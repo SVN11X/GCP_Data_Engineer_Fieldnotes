@@ -10,6 +10,14 @@ import {
   extractHtmlImages,
   DOMAIN_BADGE_COLORS,
 } from '../src/app/store.js';
+import {
+  stripLeadingNumber,
+  splitIntoLeadAndPoints,
+  extractGcpChips,
+  partitionMentalModelSections,
+  mentalModelVariantFor,
+  highlightTechnicalTokens,
+} from '../src/app/mentalModel.js';
 
 const readJson = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
@@ -122,4 +130,51 @@ test('ServiceComparator presets reference exact valid IDs in content/services.js
   assert.match(byId['service-4'], /Spanner/i);
   assert.match(byId['service-15'], /Airflow|Composer/i);
   assert.match(byId['service-16'], /Workflows/i);
+});
+
+test('Mental Model helpers strip duplicate numbers, split scannable bullets, and validate GCP chip SVGs across all 52 lessons', () => {
+  const lessons = readJson('content/lessons.json');
+  assert.equal(lessons.length, 52);
+
+  let expLessonCount = 0;
+  for (const lesson of lessons) {
+    const expectedVariant = lesson.domain <= 2 ? 'guided-stepper' : lesson.domain <= 4 ? 'studio-tabs' : 'ops-checklist';
+    assert.equal(mentalModelVariantFor(lesson), expectedVariant, lesson.id);
+
+    const { core, expansions } = partitionMentalModelSections(lesson.sections);
+    assert.equal(core.length, 3, `${lesson.id} should have 3 core sections`);
+    if (expansions.length > 0) expLessonCount += 1;
+
+    for (const item of [...core, ...expansions]) {
+      assert.ok(!/^\d+[.)]\s+/.test(item.cleanTitle), `${lesson.id} still had leading number: ${item.cleanTitle}`);
+      assert.ok(item.lead.length > 0, `${lesson.id} missing lead`);
+      for (const chip of item.chips) {
+        const iconUrl = new URL(`../assets/icons/gcp/${chip.icon}.svg`, import.meta.url);
+        assert.ok(fs.existsSync(iconUrl), `Missing GCP icon SVG: ${chip.icon}.svg`);
+      }
+    }
+
+    for (const sec of lesson.sections) {
+      const tokens = highlightTechnicalTokens(sec.body);
+      assert.equal(tokens.map(t => t.text).join(''), sec.body, `${lesson.id} token round-trip failed`);
+    }
+  }
+  assert.equal(expLessonCount, 25);
+
+  for (const d of [1, 2, 3, 4, 5]) {
+    const esOv = readJson(`content/es/lessons-d${d}.json`);
+    for (const [lid, entries] of Object.entries(esOv)) {
+      for (const [k, val] of Object.entries(entries)) {
+        if (/^sections\.\d+\.title$/.test(k)) {
+          const clean = stripLeadingNumber(val.es);
+          assert.ok(clean.length > 0 && !/^\d+[.)]\s+/.test(clean), `ES ${lid}:${k} -> ${clean}`);
+        }
+      }
+    }
+  }
+
+  const decimalTest = splitIntoLeadAndPoints('Dataflow handles 99.9% of cases, e.g. late windows and ML.PREDICT calls. Keep roles/storage.objectViewer minimal.');
+  assert.equal(decimalTest.lead, 'Dataflow handles 99.9% of cases, e.g. late windows and ML.PREDICT calls.');
+  assert.deepEqual(decimalTest.points, ['Keep roles/storage.objectViewer minimal.']);
+  assert.ok(extractGcpChips('BigQuery and Pub/Sub work with Cloud Storage and IAM').length === 4);
 });

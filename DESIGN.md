@@ -68,3 +68,7 @@ Confirmed by the owner on 2026-12-21:
 - ENERGY: calm, architectural, high craft.
 - RHYTHM: generous breathing room, dramatic typographic hierarchy, one clear decision per screen.
 - MOTION: native View Transitions and functional cause-and-effect motion only, off under `prefers-reduced-motion`.
+
+## Examples
+
+- **Mental Model Studio (`src/app/components/MentalModelStudio.jsx`, chosen by owner on 2026-12-21):** Replaces the uniform 2-column wall-of-text grid in Step 2 across all 52 lessons with three domain-matched layouts (`guided-stepper` for Domains 1 and 2, `studio-tabs` for Domains 3 and 4, and `ops-checklist` for Domain 5). Removes duplicate leading numbers, separates each block into a lead thesis plus scannable bullets with official GCP service chips, highlights technical tokens, and collapses `expansion: true` sections into an optional deep-dive accordion without altering hash-locked `content/lessons.json` or Spanish overlays.
