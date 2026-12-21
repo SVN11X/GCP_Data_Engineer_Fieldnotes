@@ -173,8 +173,46 @@ test('Mental Model helpers strip duplicate numbers, split scannable bullets, and
     }
   }
 
+  for (const d of [1, 2, 3, 4, 5]) {
+    const esOv = readJson(`content/es/lessons-d${d}.json`);
+    for (const lesson of lessons.filter(l => l.domain === d)) {
+      const ov = esOv[lesson.id] || {};
+      const esSecs = lesson.sections.map((s, idx) => ({
+        ...s,
+        title: ov[`sections.${idx}.title`]?.es || s.title,
+        body: ov[`sections.${idx}.body`]?.es || s.body,
+      }));
+      const enRoles = partitionMentalModelSections(lesson.sections).core.map(c => c.role);
+      const esRoles = partitionMentalModelSections(esSecs).core.map(c => c.role);
+      assert.deepEqual(enRoles, ['concept', 'rule', 'walkthrough'], `EN roles mismatch on ${lesson.id}`);
+      assert.deepEqual(esRoles, ['concept', 'rule', 'walkthrough'], `ES roles mismatch on ${lesson.id}`);
+    }
+  }
+
   const decimalTest = splitIntoLeadAndPoints('Dataflow handles 99.9% of cases, e.g. late windows and ML.PREDICT calls. Keep roles/storage.objectViewer minimal.');
   assert.equal(decimalTest.lead, 'Dataflow handles 99.9% of cases, e.g. late windows and ML.PREDICT calls.');
   assert.deepEqual(decimalTest.points, ['Keep roles/storage.objectViewer minimal.']);
+
+  const adminTest = splitIntoLeadAndPoints('Contact the admin. Next sentence.');
+  assert.equal(adminTest.lead, 'Contact the admin.');
+  assert.deepEqual(adminTest.points, ['Next sentence.']);
+
+  const esAbbrTest = splitIntoLeadAndPoints('Usa filtros, p. ej. por fecha. Ahorra costo.');
+  assert.equal(esAbbrTest.lead, 'Usa filtros, p. ej. por fecha.');
+  assert.deepEqual(esAbbrTest.points, ['Ahorra costo.']);
+
+  const rolePeriodTokens = highlightTechnicalTokens('Use `WRITE_TRUNCATE` and roles/storage.objectViewer.');
+  assert.deepEqual(
+    rolePeriodTokens.map(t => [t.text, t.kind]),
+    [
+      ['Use ', 'plain'],
+      ['`WRITE_TRUNCATE`', 'code'],
+      [' and ', 'plain'],
+      ['roles/storage.objectViewer', 'code'],
+      ['.', 'plain'],
+    ],
+  );
+
+  assert.deepEqual(extractGcpChips('BigQuery ML trains models.'), [{ label: 'BigQuery ML', icon: 'vertex-ai' }]);
   assert.ok(extractGcpChips('BigQuery and Pub/Sub work with Cloud Storage and IAM').length === 4);
 });
