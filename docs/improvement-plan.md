@@ -98,6 +98,6 @@ Iconify and Wikimedia MCP, Wikimedia photos, "see official photo" links, and MCP
 - [x] 48e. Y Audited 349 imported questions via content/imported-review.json (78 retired archived, 57 renamed bridged, 252 mappings fixed) and added 23 scenarios (lab-138 to lab-160) with Spanish overlays (decision 0012).
 - [x] 48f. Y Migrated UI to static Vite + React + Tailwind v4 + Motion + React Flow (src/app/), added 2026 GCP icons, self-hosted fonts, 13 missing diagrams, ES overlays, Manim clips and exam resume (decision 0014).
 - [x] 48g. G Added 2026 study notes and per-choice explanations in EN and ES for all 269 active imported questions via demand-loaded per-domain overlays without modifying content/imported.json (decision 0015).
-- [ ] BLOCKED: 49. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the other 8 Domain 1 lessons.
+- [x] 49. G Rewrote the remaining 8 Domain 1 lessons for zero prior knowledge in EN and ES with numbered sections, explained terms and current 2026 naming.
 - [ ] BLOCKED: 50. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the other 15 Domain 2 lessons.
 - [ ] BLOCKED: 51. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the 27 lessons in Domains 3, 4 and 5 and syncing Spanish overlays.

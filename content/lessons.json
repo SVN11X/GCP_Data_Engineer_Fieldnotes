@@ -161,33 +161,33 @@
     "title": "Trace identities across a private pipeline",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Find the real principal and network path at every boundary.",
+    "lead": "Trace which account performs each action and which private network path connects each hop.",
     "sections": [
       {
-        "title": "Build an identity map",
-        "body": "List the person or CI process submitting work, the service agent creating resources, the worker account and the identities of downstream readers. For each operation, write principal, action and resource. This prevents a common diagnostic mistake: changing the submitter’s role when a worker is failing to read data.",
+        "title": "1. Map every identity along the pipeline",
+        "body": "A pipeline uses multiple identities, not just one person's login. List the person or CI (continuous integration automation) starting the run, the Google-managed service agent building machines, the worker service account running code and downstream analysts reading results. Changing the launcher's IAM (Identity and Access Management) roles will not fix a Dataflow worker that fails to read a bucket.",
         "references": [
           "iam",
           "dfiam"
         ]
       },
       {
-        "title": "Then build a network map",
-        "body": "For each endpoint, verify resolution, route, firewall controls and the service’s supported private-access configuration. Reaching an API is not the same as being authorized to use it. A Shared VPC introduces host-project subnet administration as well as service-project job administration.",
+        "title": "2. Trace the private network path step by step",
+        "body": "For every connection, check domain-name resolution, routing, firewall rules and private Google API access. Reaching a network address does not grant IAM authorization, and having IAM permission does not open a blocked network route. On a Shared VPC (a central virtual private network shared across projects), network admins manage subnets in the host project while data engineers run jobs in service projects.",
         "references": [
           "network"
         ]
       },
       {
-        "title": "Use minimal evidence to narrow the fault",
-        "body": "Identify whether the error is an authorization denial, name-resolution failure, connection refusal or timeout. Follow the actual worker configuration rather than assuming a default identity. Use short-lived authentication mechanisms when appropriate and keep secrets out of code, logs and notebooks.",
+        "title": "3. Walk through a real failure using minimal evidence",
+        "body": "Suppose a Dataflow job starts and reads Cloud Storage files cleanly, yet writes to BigQuery fail with permission denied. Check whether the error is IAM denial, DNS name failure or network timeout, then inspect the worker service account's BigQuery dataset permissions instead of granting broad roles. Prefer attached service accounts and short-lived tokens so secrets never enter code or logs.",
         "references": [
           "sa",
           "wif"
         ]
       }
     ],
-    "trap": "Broad Project Owner grants can hide the boundary you need to understand.",
+    "trap": "Project Owner grants mask which identity actually failed and violate least privilege.",
     "references": [
       "iam",
       "dfiam",
@@ -198,12 +198,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "The job launches, source reads succeed and BigQuery writes fail with an access error. Which boundary is the first focus?",
-      "answer": "Inspect the sink write permissions of the identity performing the write, together with the dataset and job configuration. Starting the job and reading its source already provide evidence about other boundaries.",
+      "prompt": "A Dataflow job launches and reads its source bucket cleanly, yet writes to BigQuery fail with an access error. Which boundary should you inspect first?",
+      "answer": "Inspect the worker service account's write roles on the target BigQuery dataset and table first. Because the job already launched and read the source, both launcher permissions and source read boundaries are already working.",
       "checkpoints": [
-        "Map a principal to each operation.",
-        "Separate authorization from connectivity.",
-        "Keep credentials out of diagnostic output."
+        "Map the exact principal performing each step.",
+        "Separate network reachability from IAM permission.",
+        "Keep keys and passwords out of code and logs."
       ]
     },
     "review": {
@@ -212,9 +212,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "An engineer can start a job, but the running workers cannot read its input. They are acting as different identities.",
-      "whyItMatters": "Giving the engineer more access can leave the actual worker failure unresolved.",
-      "takeaway": "Follow the identity that performs each read and write.",
+      "context": "An engineer launches a data job cleanly, yet the cloud workers fail when reading the input bucket.",
+      "whyItMatters": "Granting extra access to the human launcher leaves broken worker permissions unfixed in production.",
+      "takeaway": "Trace the exact identity performing each read and write across network boundaries.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -225,23 +225,23 @@
     "objective": "1.1",
     "title": "Protect the values, the keys and the boundary",
     "minutes": 18,
-    "lead": "Encryption, authorization and data minimization solve different parts of the problem.",
+    "lead": "Encryption keys, access rules and privacy masking protect separate layers of your customer data.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "CMEK gives your organization control over encryption keys; it does not make every user authorized. Sensitive Data Protection can inspect and transform private values before analysts receive them."
+        "title": "1. Understand encryption, access control and privacy masking",
+        "body": "Encryption protects stored bytes under a key, whereas IAM (Identity and Access Management) decides who can read or write a resource. CMEK (customer-managed encryption keys stored in Cloud KMS) lets your company rotate or revoke keys. Sensitive Data Protection (formerly Cloud DLP) scans and hides or tokenizes personal fields such as national IDs before analysts ever query them."
       },
       {
-        "title": "Make the decision",
-        "body": "Use row policies for allowed records and column policies for restricted fields. Use a service perimeter to reduce exfiltration across supported APIs. Check residency requirements for both processing and storage."
+        "title": "2. Choose the right safeguard for each data requirement",
+        "body": "Use row-level security policies to hide specific rows, and column-level policy tags to block restricted fields. Apply dynamic masking or de-identification when users need partial values rather than raw records. Add a VPC Service Controls perimeter around projects to block data exfiltration across Google Cloud APIs, and verify data residency across both storage and processing locations."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Support agents need active customers, while analysts need all customers without national IDs. Combine a row filter for support with protected or transformed sensitive columns for analysts."
+        "title": "3. Walk through a real customer support example step by step",
+        "body": "Suppose support agents need only active customers while analysts need every customer without national IDs. Apply a row policy restricting support agents to active customer rows, and attach column security with Sensitive Data Protection masking on national IDs for analysts. Each team queries the same shared BigQuery table cleanly without copying sensitive fields."
       },
       {
-        "title": "Choose the control by what must change",
-        "body": "Row policies restrict records. Column policies restrict fields. Masking changes which representation a permitted reader receives. De-identification transforms the data itself. An authorized view exposes a chosen query result. Encryption protects data under a key-management model; it does not decide which business rows an analyst should see. Combine controls when the requirement spans these layers.",
+        "title": "4. Match row policies, column policies, masking and keys",
+        "body": "Row policies filter which rows a reader sees, while column policy tags restrict entire sensitive columns. Dynamic masking swaps visible values at query time for permitted readers, whereas de-identification transforms stored values during ingestion. Authorized views expose curated SQL results without direct base-table access. Combine these controls because CMEK encryption alone does not restrict which rows or columns authorized users see.",
         "references": [
           "row",
           "column",
@@ -250,8 +250,8 @@
         "expansion": true
       },
       {
-        "title": "Keep permissions separate from geography",
-        "body": "Selecting a dataset location and constraining resource creation address different concerns. Also inspect where processing, staging, exports and recovery copies occur. A regional label is not proof of compliance with every legal requirement, and a service perimeter is not a substitute for the dataset’s actual location.",
+        "title": "5. Keep access controls separate from geographic residency",
+        "body": "Choosing where a BigQuery dataset lives and blocking exfiltration via VPC Service Controls solve different problems. Also trace temporary staging buckets, processing workers, exports and disaster recovery backups so no copy leaves allowed countries. A regional setting alone does not verify every legal compliance rule or prevent copying through an unrestricted perimeter.",
         "references": [
           "locations",
           "vpcsc"
@@ -259,8 +259,8 @@
         "expansion": true
       },
       {
-        "title": "Trace key ownership and recovery",
-        "body": "For CMEK, the service performing the encryption must be allowed to use the relevant key and the supported key location must fit the service. Plan key access and recovery with the data recovery plan. Deleting a shared key can affect more records than intended; per-person cryptographic deletion requires deliberate key granularity.",
+        "title": "6. Plan key ownership, location and recovery",
+        "body": "When enabling CMEK, grant the Google-managed service agent permission to use the Cloud KMS key in a matching supported location. Plan key backups and revocation carefully with disaster recovery so data remains recoverable. Because destroying a single shared CMEK locks the entire table, per-person cryptographic deletion uses individual AEAD (Authenticated Encryption with Associated Data) keys instead.",
         "references": [
           "cmek",
           "dlp"
@@ -268,7 +268,7 @@
         "expansion": true
       }
     ],
-    "trap": "A firewall rule alone cannot express which BigQuery columns a user can read.",
+    "trap": "A VPC network firewall rule cannot control which BigQuery columns an analyst queries.",
     "references": [
       "cmek",
       "dlp",
@@ -281,12 +281,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "Analysts need all orders with masked identifiers; fraud investigators need original identifiers only for their cases. What must your design distinguish?",
-      "answer": "Distinguish the allowed rows, column or masked-value access, and the identity of each reader. Define which users may obtain original values and check inherited grants. A single project role or bucket encryption setting cannot express all these business conditions.",
+      "prompt": "Analysts need every order with masked customer IDs, while fraud investigators need original IDs only on their assigned cases. What must your design separate?",
+      "answer": "Separate row-level filtering for assigned cases, column masking or de-identification for customer IDs, and the group identities of analysts versus investigators. Also audit inherited project roles so no group reads raw columns unintentionally, since bucket encryption or project roles cannot enforce row and column rules.",
       "checkpoints": [
-        "Match a record restriction to row security.",
-        "Explain masking versus changing the stored dataset.",
-        "Include staging and backups in a residency decision."
+        "Match row filters to record-level restrictions.",
+        "Separate query-time masking from stored de-identification.",
+        "Verify residency across staging files and backups."
       ]
     },
     "reviewed": "2026-11-03",
@@ -296,9 +296,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A useful customer dataset contains values that some readers must never see.",
-      "whyItMatters": "Access rules, encryption and privacy transformations protect different parts of the same data journey.",
-      "takeaway": "Identify the value, identity and access boundary before choosing a security control.",
+      "context": "A single BigQuery customer table mixes non-sensitive purchase metrics with private national ID numbers.",
+      "whyItMatters": "Mixing up encryption keys, firewalls and access policies exposes private customer fields even on encrypted tables.",
+      "takeaway": "Combine row filters, column tags, masking, CMEK and perimeters based on what must stay hidden.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -384,33 +384,33 @@
     "title": "Choose locations against residency and recovery",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A geographic requirement needs an explicit map of data copies and operations.",
+    "lead": "Plan geographic residency and disaster recovery around every data copy, key and processing worker.",
     "sections": [
       {
-        "title": "List every place the data exists",
-        "body": "Include source capture, staging files, processing workers, warehouse datasets, temporary outputs, diagnostic logs and recovery copies. Ask whether the requirement covers storage, processing or both. Do not assume a single regional dataset setting constrains every other service in the route.",
+        "title": "1. Inventory every location where data and keys land",
+        "body": "Residency rules cover far more than the final warehouse table. Trace source capture, Cloud Storage staging buckets, Dataflow workers, temporary query outputs, logs and Cloud KMS encryption keys. Never assume setting a single regional BigQuery dataset automatically constrains where upstream workers run or where logs are stored.",
         "references": [
           "locations"
         ]
       },
       {
-        "title": "Compare allowed geography with failure domains",
-        "body": "A rule restricting all copies to one region can conflict with a request to recover from that region’s complete loss. Surface that constraint explicitly and compare supported designs. A multi-region label should not be treated as a guarantee of any chosen failover behavior or zero recovery time.",
+        "title": "2. Compare residency limits against regional failure domains",
+        "body": "A strict rule forcing every copy inside one single Google Cloud region conflicts with surviving a full outage of that region. Surface that tradeoff explicitly with stakeholders and compare dual-region options against legal constraints. Multi-region storage increases availability, yet never guarantees automatic compute failover or zero recovery time by itself.",
         "references": [
           "bqreliability",
           "replication"
         ]
       },
       {
-        "title": "Validate access in the recovery environment",
-        "body": "The destination needs usable keys, roles, quotas, dependencies and a procedure to redirect consumers. Test with a controlled recovery copy and compare recovered business totals. Document which failure model, loss objective and restoration objective the evidence actually supports.",
+        "title": "3. Validate recovery permissions, keys and totals in drills",
+        "body": "Before relying on a recovery region, verify that backup service accounts, IAM policies, CMEK keys, compute quotas and consumer endpoints all work there. Run controlled restore drills and reconcile business totals against source records. Document the exact RPO (Recovery Point Objective, maximum data age lost) and RTO (Recovery Time Objective, maximum restore duration) verified by test.",
         "references": [
           "cmek",
           "replication"
         ]
       }
     ],
-    "trap": "Location, jurisdiction, availability and backup retention are related but different requirements.",
+    "trap": "Residency laws, regional availability and backup retention solve different risks and often conflict.",
     "references": [
       "locations",
       "bqreliability",
@@ -420,12 +420,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A policy allows only one region, while the requested disaster plan requires another region. What is the right design response?",
-      "answer": "Expose the conflicting constraints and obtain an approved recovery scope; do not quietly place a forbidden copy elsewhere or pretend a same-region copy satisfies regional loss.",
+      "prompt": "Company policy forbids copies outside one region, yet the disaster plan asks to survive losing that entire region. How should you respond?",
+      "answer": "Escalate the conflicting rules to risk owners and get written sign-off on either cross-region replication or accepting regional outage risk. Never silently store a forbidden outside copy or claim a same-region snapshot survives a regional outage.",
       "checkpoints": [
-        "Inventory staging and recovery copies.",
-        "Distinguish allowed geography from availability.",
-        "Test recovery permissions as well as data."
+        "Trace staging buckets, workers and logs for residency.",
+        "Spot conflicts between single-region rules and regional DR.",
+        "Test IAM roles and Cloud KMS keys inside recovery drills."
       ]
     },
     "review": {
@@ -434,9 +434,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A business needs data to stay in an approved location and remain recoverable after a failure.",
-      "whyItMatters": "A convenient region choice can conflict with residency or recovery requirements.",
-      "takeaway": "Choose a location and a recovery plan against explicit constraints.",
+      "context": "Legal rules require customer records to stay within a single region while uptime targets require surviving a regional outage.",
+      "whyItMatters": "Picking regions by habit silently violates compliance laws or leaves backups unusable during a real outage.",
+      "takeaway": "Map every copy and resolve residency versus recovery conflicts explicitly on paper.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -447,23 +447,23 @@
     "objective": "1.2",
     "title": "Make correctness part of the architecture",
     "minutes": 18,
-    "lead": "A pipeline that finishes can still deliver the wrong result.",
+    "lead": "A pipeline run can show green status while quietly publishing wrong totals or duplicate rows.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Define a data contract: required fields, valid ranges, unique identifiers and freshness. An idempotent operation has the same effect when retried with the same input. ACID transactions keep related database changes consistent."
+        "title": "1. Understand data contracts and idempotent writes",
+        "body": "Every reliable pipeline enforces a data contract defining required columns, allowed numeric ranges, unique keys and freshness limits. An idempotent operation produces the exact same final state whether it runs once or repeats after a retry. In operational databases, ACID (Atomicity, Consistency, Isolation, Durability) transactions commit related changes all together or roll back cleanly."
       },
       {
-        "title": "Make the decision",
-        "body": "Check counts and business totals as well as schema. Quarantine malformed records with an error reason. Test a representative fixed dataset before changing a production transformation."
+        "title": "2. Choose checks that test business totals, not just schemas",
+        "body": "Verify row counts, null rates and summed business totals like daily revenue alongside column types. Route broken records to a dead-letter quarantine table with explicit error reasons instead of failing whole batches silently. Test code updates against a fixed snapshot dataset before deploying changes to production pipelines."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A payment retry arrives twice. Store a stable event ID and make the write idempotent, then reconcile the final totals. Exactly-once processing alone does not protect an arbitrary external API call."
+        "title": "3. Walk through a duplicate payment retry step by step",
+        "body": "Suppose a network retry delivers the same purchase event to Pub/Sub twice. Attach a unique event ID at capture time, make BigQuery writes merge or deduplicate by that key, and reconcile summed revenue against the source payment ledger. Remember that managed exactly-once stream state does not automatically deduplicate external HTTP calls."
       },
       {
-        "title": "Define the grain and the invariants",
-        "body": "The grain describes what one row represents: an order, an order line or an event observation. Define a stable business key at that grain. Quality rules should then protect required values, uniqueness, valid ranges and relationships. Reconcile a financial total as well as row counts: equal counts can still hide duplicated or corrupted values.",
+        "title": "4. Define table grain and business invariants",
+        "body": "Grain defines what a single row represents, such as one order header, one line item or one sensor reading. Choose a stable primary key matching that grain and test uniqueness, non-null invariants and valid ranges continuously. Always check summed monetary totals alongside row counts because an accidental join multiplication keeps row counts close while doubling revenue.",
         "references": [
           "dataform",
           "bqsql"
@@ -471,8 +471,8 @@
         "expansion": true
       },
       {
-        "title": "Separate transport, processing and business effects",
-        "body": "At-least-once delivery can repeat a message. A processing engine may deduplicate its managed output while still retrying user code. A destination can support idempotent writes without making an unrelated API call transactional. State the guarantee at each boundary rather than describing the whole business flow with one exactly-once label.",
+        "title": "5. Separate delivery, processing and external side-effect guarantees",
+        "body": "Messaging buses like Pub/Sub default to at-least-once delivery, meaning rare duplicates can arrive. Dataflow deduplicates internal stream shuffle state, yet still retries external calls inside user transforms if bundles restart. State the exact guarantee at every boundary instead of assuming one broad exactly-once label covers third-party webhooks.",
         "references": [
           "exactly",
           "offset"
@@ -480,8 +480,8 @@
         "expansion": true
       },
       {
-        "title": "Make replay safe before you need it",
-        "body": "A stable event ID recognizes repeats; an ordering or version rule decides which update is newest. Keep the raw evidence and a reason for rejected records. Decide whether a replay replaces a partition, merges by key, or appends an explicitly versioned observation. Blindly appending rerun output can double the result.",
+        "title": "6. Design safe data replays before incidents happen",
+        "body": "Keep raw immutable events alongside rejected bad records so teams can fix bugs and replay history. Use version timestamps or sequence numbers so older updates never overwrite newer state during backfills. Decide explicitly whether replays overwrite a date partition, merge by key or append new versions, since blind appends duplicate numbers.",
         "references": [
           "bqmerge",
           "replay"
@@ -489,7 +489,7 @@
         "expansion": true
       }
     ],
-    "trap": "Do not equate an acknowledged message with a completed external business transaction.",
+    "trap": "Acknowledging a Pub/Sub message does not guarantee an external API or database transaction committed cleanly.",
     "references": [
       "exactly",
       "spanner",
@@ -499,12 +499,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A report has the correct row count but twice the revenue. What two checks would you add?",
-      "answer": "Check the grain and join cardinality, then reconcile business totals against the source. A one-to-many join can multiply order-level revenue without changing an unrelated count metric. Use stable keys and test reruns against the same expected total.",
+      "prompt": "A finance report shows the expected row count yet double the expected revenue. Which two checks isolate the bug?",
+      "answer": "Check table grain plus join key cardinality, and reconcile revenue totals directly against the payment source. A one-to-many join can double financial rows without shifting unrelated summary counts, so stable unique keys and rerun reconciliation tests catch it quickly.",
       "checkpoints": [
-        "State the grain before designing a key.",
-        "Name the exact boundary of a delivery guarantee.",
-        "Define what a replay should change."
+        "State exact row grain before picking unique keys.",
+        "Separate messaging delivery from external side effects.",
+        "Define overwrite versus merge semantics for replays."
       ]
     },
     "reviewed": "2026-11-03",
@@ -514,9 +514,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A purchase message arrives twice after a retry. The dashboard must still represent one purchase.",
-      "whyItMatters": "A successful pipeline can publish the wrong business total if it counts repeated events.",
-      "takeaway": "Protect business identity and reconcile the result, not just the job status.",
+      "context": "A network retry sends a customer checkout event twice, risking double revenue in executive dashboards.",
+      "whyItMatters": "A green Dataflow job still misleads business decisions when retries double totals or corrupt table grain.",
+      "takeaway": "Protect stable business keys, write idempotently and reconcile final totals against the source.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -599,23 +599,23 @@
     "objective": "1.3",
     "title": "Design for the next requirement",
     "minutes": 18,
-    "lead": "Keep data discoverable and make deliberate tradeoffs about portability.",
+    "lead": "Keep stored files independent of compute engines so teams can add or swap tools without full rewrites.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Separate durable data from temporary compute. Open formats can make the same objects usable by multiple processing engines. A catalog records business meaning and technical metadata; lineage explains where an output came from."
+        "title": "1. Understand separated storage, open formats and catalogs",
+        "body": "Keeping durable data in Cloud Storage using open columnar formats like Apache Parquet or Apache Iceberg lets BigQuery, Spark and other engines share one source of truth. A metadata catalog stores table schemas, owners and business glossary definitions centrally. Data lineage automatically tracks which upstream jobs created each downstream asset."
       },
       {
-        "title": "Make the decision",
-        "body": "Choose formats, regions and interfaces against actual business constraints. A portable file format does not automatically make permissions, orchestration or application code portable."
+        "title": "2. Choose deliberate portability boundaries for formats and code",
+        "body": "Pick open table and file formats, regions and SQL interfaces based on real multi-engine or multi-cloud needs rather than hype. Remember that storing files in Apache Parquet ensures other tools can read the bytes, yet it never automatically transfers IAM roles, Cloud Composer schedules or proprietary SQL dialects."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A team reuses data in Spark and a warehouse. Keep a documented object-storage landing area and govern the assets centrally rather than copying an undocumented dataset for each tool."
+        "title": "3. Walk through a shared warehouse and Spark example step by step",
+        "body": "Suppose data scientists run feature prep in Spark while business analysts query the same curated tables in BigQuery. Keep clean objects in Cloud Storage managed through BigLake and Knowledge Catalog (formerly Dataplex Universal Catalog) instead of exporting uncataloged CSV copies into separate silos for each team."
       },
       {
-        "title": "Portability has several layers",
-        "body": "A readable open file format helps different engines consume data, but it does not transfer IAM bindings, private connectivity, scheduling or SQL semantics. Separate the durable data contract from the execution environment. Record partition layout, schemas, schema changes and ownership so another engine can reproduce the interpretation.",
+        "title": "4. Separate durable data contracts from replaceable compute",
+        "body": "Open file formats make stored bytes portable across engines, yet IAM policies, VPC private connectivity, schedules and SQL syntax remain platform-specific. Document table partitioning, schema-evolution rules and data ownership as a durable contract. Decoupling storage contracts from execution runners lets you swap engines cleanly later.",
         "references": [
           "spark",
           "architecture"
@@ -623,8 +623,8 @@
         "expansion": true
       },
       {
-        "title": "Keep discovery connected to governance",
-        "body": "A catalog can describe assets and lineage across a platform. It is not automatically the authority granting access to every underlying object. A useful product contract identifies the owner, business meaning, access path, expected freshness and quality checks. A discovered dataset can still be unusable if those details are absent.",
+        "title": "5. Pair metadata discovery with enforceable governance",
+        "body": "Knowledge Catalog (formerly Dataplex Universal Catalog) centralizes search, data quality rules and lineage across datasets, yet underlying IAM roles still control read and write permissions. Define clear data product contracts listing asset owners, definitions, update SLAs (Service Level Agreements) and quality checks so discovered tables remain trustworthy.",
         "references": [
           "catalog",
           "biglake"
@@ -632,8 +632,8 @@
         "expansion": true
       },
       {
-        "title": "Choose a measured migration boundary",
-        "body": "Preserve an existing Spark application when the business needs a fast move with minimal changes. Rewriting everything as warehouse SQL may be a later optimization rather than a prerequisite. Conversely, retaining a persistent cluster solely for a small SQL transformation can add unnecessary operational work.",
+        "title": "6. Time migration and SQL modernization deliberately",
+        "body": "Lift existing Spark workloads onto Managed Service for Apache Spark or Dataproc first when tight deadlines demand minimal code rewrites. Converting stable batch jobs to native BigQuery SQL or Dataform can wait for a planned second optimization pass. Conversely, avoid keeping idle Spark clusters alive for small queries.",
         "references": [
           "spark",
           "framework"
@@ -641,7 +641,7 @@
         "expansion": true
       }
     ],
-    "trap": "The guide says Dataplex; current documentation also uses Knowledge Catalog. Learn the governance capability as well as the name.",
+    "trap": "Exam topics mention Dataplex while current 2026 docs also say Knowledge Catalog. Master the governance role under both names.",
     "references": [
       "spark",
       "catalog",
@@ -652,12 +652,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A team says that exporting Parquet makes its entire platform portable. What is missing?",
-      "answer": "The file format addresses data readability. The team must also account for schema evolution, authorization, catalogs, network paths, transformation semantics and orchestration. Portability is a set of tested contracts, not a property guaranteed by a filename extension.",
+      "prompt": "An engineering team claims exporting tables as Parquet makes their entire analytics platform portable. What pieces did they overlook?",
+      "answer": "Parquet solves raw file readability, not full platform portability. They must still carry over schema evolution contracts, IAM access policies, governance catalogs, private network routing, SQL dialect behavior and orchestration schedules across environments.",
       "checkpoints": [
-        "Separate data portability from application portability.",
-        "Describe a data product contract.",
-        "Name one reason to modernize after a migration."
+        "Separate open file formats from pipeline portability.",
+        "List owners, SLAs and quality checks in data contracts.",
+        "Phase SQL modernization after urgent lift-and-shift."
       ]
     },
     "reviewed": "2026-11-03",
@@ -667,9 +667,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A working data platform must support another team, engine or location next year.",
-      "whyItMatters": "Hidden dependencies can turn a future migration into a costly redesign.",
-      "takeaway": "Keep the data contract separate from replaceable execution details.",
+      "context": "Next year a second analytics engine or department must read the same curated platform datasets safely.",
+      "whyItMatters": "Tightly coupled proprietary formats and undocumented copies turn engine upgrades into multi-month rewrites.",
+      "takeaway": "Keep durable open data contracts separate from replaceable compute and orchestration tools.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -680,23 +680,23 @@
     "objective": "1.4",
     "title": "Migrate with a validation and cutover plan",
     "minutes": 18,
-    "lead": "Estimate transfer time before choosing the transfer mechanism.",
+    "lead": "Calculate network transfer math first, then pick the right backfill, change capture and cutover plan.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Inventory source formats, change rates, network capacity, dependencies and acceptable downtime. A full load moves existing records; change data capture tracks later changes. Reconcile counts, checksums or business totals before cutover."
+        "title": "1. Understand full loads, change capture and reconciliation",
+        "body": "Before moving data, list source formats, daily change volume, bandwidth, downstream dependencies and allowed downtime. A backfill (initial full load) copies existing records, while CDC (Change Data Capture) continuously streams updates and deletes made afterward. Before cutting over readers, reconcile row counts, checksums and key financial totals."
       },
       {
-        "title": "Make the decision",
-        "body": "Use Datastream for supported database change capture, scheduled connectors for supported recurring imports, and Storage Transfer Service for object or file movement. Consider Transfer Appliance when offline movement suits the timeline."
+        "title": "2. Choose the managed migration tool matching your source",
+        "body": "Use Datastream for supported relational database change capture (Oracle, MySQL, PostgreSQL, SQL Server) into BigQuery or Cloud Storage. Pick Storage Transfer Service for recurring cloud or on-premises file transfers, and BigQuery Data Transfer Service for supported warehouse or SaaS imports. When petabytes exceed network deadlines, order Transfer Appliance for encrypted offline shipping."
       },
       {
-        "title": "Work through a scenario",
-        "body": "At 20 megabits per second, 1 petabyte needs about 12.7 years of ideal continuous transfer. A six-month deadline requires a different path; protocol tuning cannot close that gap."
+        "title": "3. Walk through a real bandwidth calculation step by step",
+        "body": "Suppose you must migrate 1 petabyte (1,000 TB decimal) in six months over a 20 megabit-per-second link. At 20 megabits per second, pure continuous transfer needs roughly 12.7 years even at zero overhead. Network tuning cannot bridge that math, so you order offline Transfer Appliance hardware instead."
       },
       {
-        "title": "Inventory before selecting a connector",
-        "body": "Record the source engine and version, formats, primary keys, change volume, update and delete behavior, network route and downtime limit. A named managed transfer product does not support every proprietary source. Database migration and warehouse ingestion are also different destination problems. Choose only after checking the supported source-to-target path.",
+        "title": "4. Audit source engine compatibility before choosing connectors",
+        "body": "Document exact database engine versions, primary keys, update or delete patterns and allowed maintenance windows. Managed services never support every legacy or proprietary binary format automatically. Also note that Database Migration Service moves live OLTP (Online Transaction Processing) engines into Cloud SQL or AlloyDB, whereas Datastream feeds analytical BigQuery.",
         "references": [
           "stream",
           "mysql",
@@ -705,8 +705,8 @@
         "expansion": true
       },
       {
-        "title": "Separate the snapshot from later changes",
-        "body": "A bulk backfill moves the existing state. Change capture carries later modifications. Plan the transition so changes during the backfill are not lost or applied in the wrong order. Reconcile key counts and business values, and define how deletes are represented. Keep a rollback decision until validation is complete.",
+        "title": "5. Bridge the snapshot backfill cleanly into continuous changes",
+        "body": "A bulk backfill copies state at a snapshot marker while CDC captures transactions emitted during the copy. Verify log retention covers the whole backfill duration so updates are not dropped or applied out of order. Define delete handling and keep an explicit rollback trigger until final reconciliation passes.",
         "references": [
           "stream",
           "bqmerge"
@@ -714,8 +714,8 @@
         "expansion": true
       },
       {
-        "title": "Use units in a transfer estimate",
-        "body": "For a lower-bound estimate, transfer seconds = bytes × 8 ÷ bits per second. Convert units consistently and then allow for utilization, protocol overhead, competing traffic and retries. A link’s advertised capacity is not an end-to-end application guarantee. Offline appliances add shipping and handling time even if they reduce network transfer time.",
+        "title": "6. Calculate lower-bound transfer times with consistent units",
+        "body": "Use transfer seconds = bytes × 8 ÷ bits per second, then pad generously for link contention, protocol overhead and retries. An advertised circuit speed is never guaranteed sustained throughput for one migration job. For offline appliances, also include shipping, loading and Cloud Storage ingest lead time.",
         "references": [
           "appliance",
           "transfer"
@@ -723,7 +723,7 @@
         "expansion": true
       }
     ],
-    "trap": "An unnamed proprietary file format is not automatically supported by a managed transfer connector.",
+    "trap": "A proprietary binary format on premises will not load into BigQuery without an export or supported connector.",
     "references": [
       "stream",
       "mysql",
@@ -734,12 +734,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A 10 TB snapshot is copied successfully while the source keeps changing. Is it safe to redirect production immediately?",
-      "answer": "Not from that evidence alone. Verify change capture coverage, catch-up lag, updates and deletes, business reconciliation, consumer compatibility and a rollback condition. A completed bulk copy does not prove that the destination represents the current source state.",
+      "prompt": "A 10 TB snapshot finished copying cleanly while the live source database kept taking orders. Can you switch production readers immediately?",
+      "answer": "No. Verify CDC log coverage during the copy, measure catch-up lag down near zero, confirm updates and deletes match, reconcile financial totals against source, test consumer queries and keep a rollback switch ready before redirecting traffic.",
       "checkpoints": [
-        "Explain snapshot versus CDC.",
-        "Calculate a transfer lower bound with explicit units.",
-        "Define validation and rollback criteria."
+        "Explain bulk snapshot backfill versus continuous CDC.",
+        "Convert bytes and link speeds cleanly with units.",
+        "Define numeric pass criteria for cutover and rollback."
       ]
     },
     "reviewed": "2026-11-03",
@@ -749,9 +749,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A team is moving production data while people continue to use the old system.",
-      "whyItMatters": "A copied file or green transfer status does not prove that the replacement is ready.",
-      "takeaway": "Plan the validation, cutover and rollback before switching readers.",
+      "context": "A production database is moving to Google Cloud while customers continue placing live orders every minute.",
+      "whyItMatters": "Switching readers after a fast bulk copy drops concurrent updates and breaks production reports.",
+      "takeaway": "Run bandwidth math first, bridge snapshots cleanly with CDC and reconcile before cutover.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -837,32 +837,32 @@
     "title": "Move from a snapshot to a changing source",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Plan updates, deletes, ordering and cutover as one contract.",
+    "lead": "Handle snapshot consistency, out-of-order updates, deletes and verified rollback as one cutover contract.",
     "sections": [
       {
-        "title": "Define initial and incremental state",
-        "body": "A snapshot is a representation of the source at a point or supported consistent boundary. CDC records later changes. The transition must cover modifications occurring during the full load. Check the connector’s supported source semantics rather than assuming event timestamps alone establish a consistent order.",
+        "title": "1. Anchor the snapshot to an exact change log position",
+        "body": "A consistent snapshot freezes source state at a specific transaction log position (such as an LSN or binlog offset), not an approximate clock timestamp. CDC (Change Data Capture) must capture every commit starting right from that log mark so changes made during the initial copy are never skipped or duplicated.",
         "references": [
           "stream"
         ]
       },
       {
-        "title": "Design the destination interpretation",
-        "body": "An event history can append each observed change, while a current-state table needs a version-aware application rule. Handle deletes deliberately. If multiple source versions arrive, a stale update must not overwrite a newer one simply because it was processed last. Deduplicate competing source versions before a MERGE when necessary.",
+        "title": "2. Apply updates and deletes in true source order",
+        "body": "An audit history table appends every event, whereas a current-state table merges by primary key and source sequence version. Handle source deletes deliberately as soft-delete flags or tombstones. Deduplicate competing versions by log position before MERGE so an old retried row never overwrites a newer version.",
         "references": [
           "bqmerge"
         ]
       },
       {
-        "title": "Make cutover a measured decision",
-        "body": "Measure source-to-target lag and compare source and destination business invariants. Test consumer queries against the new schema. Define what would trigger rollback and how any writes during the switch are reconciled. A green bulk-load job is only one part of the decision.",
+        "title": "3. Gate production cutover on lag and business invariants",
+        "body": "Watch source-to-target replication lag drop steadily under your target threshold before pausing source writes or switching readers. Compare row counts and business totals against the primary database, test production dashboards on the new schema and define an automatic rollback trigger if dual writes diverge.",
         "references": [
           "stream",
           "mysql"
         ]
       }
     ],
-    "trap": "Source change order and processing arrival order are not interchangeable.",
+    "trap": "Processing arrival order at the destination can differ from transaction commit order at the source.",
     "references": [
       "stream",
       "bqmerge",
@@ -871,12 +871,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "Version 4 for an entity arrives after version 5. What should a current-state merge do?",
-      "answer": "Keep the newer accepted version under the chosen source ordering contract. A MERGE condition and pre-deduplicated source should prevent the stale update from overwriting it.",
+      "prompt": "Due to network retries, version 4 of a customer row arrives in BigQuery after version 5 already merged. What should the MERGE rule do?",
+      "answer": "Reject or skip version 4 using the source transaction sequence column inside the MERGE predicate, keeping version 5 intact. Deduplicate incoming staging batches by maximum sequence number per key before applying updates to the current-state table.",
       "checkpoints": [
-        "Explain the snapshot-to-CDC boundary.",
-        "Describe update and delete behavior.",
-        "Define cutover and rollback evidence."
+        "Bind CDC start directly to the snapshot log marker.",
+        "Use source sequence numbers to protect current state.",
+        "Validate lag, deletes and totals before cutting over."
       ]
     },
     "review": {
@@ -885,9 +885,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A database snapshot is copied at noon, then more orders arrive. Change data capture tracks changes after the snapshot.",
-      "whyItMatters": "Readers can lose updates if the snapshot and subsequent changes do not meet at a consistent boundary.",
-      "takeaway": "Reconcile a consistent state before the consumer switches.",
+      "context": "A database snapshot exports at noon while live order updates and deletes continue streaming through CDC.",
+      "whyItMatters": "Out-of-order CDC retries silently overwrite newer customer records if ingestion lacks source version guards.",
+      "takeaway": "Anchor snapshots to log positions, guard merges by source version and verify totals before switching.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -898,11 +898,11 @@
     "objective": "1.4",
     "title": "Match the migration tool to the movement contract",
     "minutes": 14,
-    "lead": "Measure volume and available bandwidth, then separate object movement, offline shipping and database change capture.",
+    "lead": "Match the transfer tool to data volume, available bandwidth and whether files or live database logs are moving.",
     "sections": [
       {
-        "title": "Choose by what moves",
-        "body": "Storage Transfer Service manages supported file and object transfers. Transfer Appliance provides a physical data shipment route into Cloud Storage. For an ad hoc copy, gcloud storage cp is a command-line option. None of these facts makes a file-copy tool a database log reader.",
+        "title": "1. Separate file movement tools from live database replication",
+        "body": "Choose Storage Transfer Service for recurring cloud or on-premises file movement into Cloud Storage, gcloud storage cp for small one-time copies, and Transfer Appliance when multi-terabyte backups exceed WAN links. None of those file tools capture database changes. Use Datastream for analytical CDC (Change Data Capture) to BigQuery, or Database Migration Service for live OLTP (Online Transaction Processing) cutover.",
         "references": [
           "transfer",
           "appliance",
@@ -910,23 +910,23 @@
         ]
       },
       {
-        "title": "Use a lower-bound estimate",
-        "body": "Illustrative planning model: 100 TB (decimal) over a sustained 1 Gbit/s link requires about 9.26 days before overhead: bytes × 8 / bits per second. Shared capacity, retries, validation and change traffic increase the required window. Compare that window with appliance shipping and upload logistics rather than assuming offline is always faster.",
+        "title": "2. Run bandwidth math before picking online versus offline",
+        "body": "Convert decimal dataset size to bits cleanly: transfer seconds = bytes × 8 ÷ bits per second. At 100 TB over a sustained 1 Gbit/s network link, raw transfer alone takes roughly 9.26 days before retries, competing traffic or validation. Always compare that realistic duration against offline appliance shipping and loading lead time.",
         "references": [
           "transfer",
           "appliance"
         ]
       },
       {
-        "title": "Validate before switching readers",
-        "body": "For files, reconcile object counts, checksums where applicable, naming and access. For a changing database, choose a supported migration or CDC path and reconcile a consistent snapshot plus subsequent changes. Datastream and Database Migration Service have different destinations and use cases; validate the exact source/target pair.",
+        "title": "3. Validate every moved batch before switching consumers",
+        "body": "For object migrations, verify object counts, byte sizes, path layout, IAM roles and file checksums before deprecating old buckets. For database migrations, verify snapshot consistency, catch-up lag and deletes before shifting live apps. Confirm the exact source and destination engine compatibility matrix before promising a managed cutover.",
         "references": [
           "stream",
           "dms"
         ]
       }
     ],
-    "trap": "A copied snapshot does not include changes made after that snapshot.",
+    "trap": "Copying a static database dump misses every insert, update and delete committed after export started.",
     "references": [
       "transfer",
       "appliance",
@@ -937,12 +937,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A small one-time folder copy and a nightly on-premises file feed share a Cloud Storage destination. Must they use the same tool?",
-      "answer": "No. Consider gcloud storage cp for the ad hoc copy and a supported scheduled Storage Transfer Service job for the recurring feed. Check access, source support, connectivity and validation in both cases.",
+      "prompt": "A team needs both a one-time transfer of a 50 GB archive folder and an ongoing nightly on-premises drop to Cloud Storage. Must one tool handle both?",
+      "answer": "No. Use gcloud storage cp from the command line for the fast 50 GB one-time folder copy, and configure a scheduled Storage Transfer Service agent job for the recurring nightly feed. Verify permissions, checksums and network access on both paths.",
       "checkpoints": [
-        "Name the data type and destination.",
-        "Estimate the transfer window with units.",
-        "Define reconciliation and cutover."
+        "Separate files from live database log streams.",
+        "Calculate realistic online hours with overhead.",
+        "Match checksums and access before cutting over."
       ]
     },
     "reviewed": "2026-11-07",
@@ -965,9 +965,9 @@
       "gcloud storage cp"
     ],
     "briefing": {
-      "context": "A migration deadline is approaching and several data-movement tools look similar.",
-      "whyItMatters": "Choosing a database tool for files, or a file copy for ongoing changes, misses the movement contract.",
-      "takeaway": "Name the data type, estimate the transfer window and define reconciliation.",
+      "context": "A tight migration deadline is near and online transfers, offline appliances and CDC tools look interchangeable.",
+      "whyItMatters": "Picking a file-copy tool for changing databases or underestimating network math stalls launches past deadline.",
+      "takeaway": "Separate files from CDC, compute real bandwidth time and validate checksums before cutover.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
