@@ -368,7 +368,7 @@ export default function PracticeView({
           { id: 'active', label: `${copy.practice.scopes.active} (${counts.active})` },
           { id: 'due', label: `${isEs ? 'Repasar hoy' : 'Due today'} (${dueSet.size})`, Icon: CalendarClock },
           { id: 'authored', label: copy.practice.scopes.authored },
-          { id: 'archived', label: copy.practice.scopes.archived },
+          { id: 'archived', label: `${copy.practice.scopes.archived} (${counts.archived})` },
           { id: 'all', label: copy.practice.scopes.all },
           { id: 'bookmarked', label: `${copy.practice.scopes.bookmarked} (${bookmarkSet.size})` },
           { id: 'missed', label: `${copy.practice.scopes.missed} (${missedSet.size})` },

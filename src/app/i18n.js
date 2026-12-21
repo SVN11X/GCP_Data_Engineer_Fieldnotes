@@ -101,7 +101,7 @@ export const UI = {
       scopes: {
         active: 'Current 2026 Exam',
         all: 'All 509 (incl. Archived)',
-        archived: 'Archived Legacy (78)',
+        archived: 'Archived Legacy',
         authored: 'Original Scenarios (160)',
         bookmarked: 'Bookmarked',
         missed: 'Missed',
@@ -255,7 +255,7 @@ export const UI = {
       scopes: {
         active: 'Examen actual 2026',
         all: 'Todas las 509 (incl. archivadas)',
-        archived: 'Archivadas legado (78)',
+        archived: 'Archivadas legado',
         authored: 'Escenarios originales (160)',
         bookmarked: 'Guardadas',
         missed: 'Falladas',
