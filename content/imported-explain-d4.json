@@ -1,0 +1,563 @@
+{
+  "imp-2": {
+    "studySummary": "Clothing tastes shift over time (concept drift), so recommendation models should continuously retrain on both historical and incoming user data. Blending old and new records keeps long-term patterns intact while adapting to recent preferences.",
+    "choiceWhy": {
+      "A": "Incorrect. Retraining only on new records causes catastrophic forgetting of stable historical signals that still drive accurate recommendations.",
+      "B": "Correct. Combining historical and fresh records lets the recommendation model adapt to preference drift without losing established patterns.",
+      "C": "Incorrect. Holding all new data only for testing freezes the model on outdated tastes and never updates its learned preferences.",
+      "D": "Incorrect. Training only on new data and testing on old data overfits to recent events and measures accuracy against stale behavior."
+    }
+  },
+  "imp-5": {
+    "studySummary": "When daily CSV dumps arrive in Cloud Storage with potentially corrupted rows, Dataflow validates each record before loading clean rows into BigQuery and routes malformed lines to a dead-letter table for inspection. Note that legacy Stackdriver is now Cloud Monitoring and Cloud Logging under Google Cloud Observability.",
+    "choiceWhy": {
+      "A": "Incorrect. Querying corrupted CSVs directly via BigQuery external tables leaves malformed rows unhandled and exposes downstream SQL queries to parsing failures.",
+      "B": "Incorrect. Configuring BigQuery alerts in Stackdriver (now Cloud Monitoring and Cloud Logging) only observes failures after the fact instead of cleansing bad rows during ingestion.",
+      "C": "Incorrect. Setting max_bad_records to 0 in a gcloud or bq load job aborts the entire daily load on the first corrupt row instead of isolating errors.",
+      "D": "Correct. A Dataflow batch pipeline validates CSV records during ETL, writes clean rows to BigQuery, and captures invalid rows in a dead-letter table for troubleshooting."
+    }
+  },
+  "imp-14": {
+    "studySummary": "Unsupervised anomaly detection learns the statistical profile of normal tissue samples and flags rare deviations without needing labeled defect categories. It fits best when mutations are scarce and future mutations may look unlike any previously observed example.",
+    "choiceWhy": {
+      "A": "Correct. Rare mutation frequency creates the strong class imbalance where modeling normal samples and flagging outliers works effectively.",
+      "B": "Incorrect. Roughly equal counts of normal and mutated samples suit standard supervised classification better than anomaly detection.",
+      "C": "Correct. Expecting novel mutation features favors unsupervised modeling because it detects any departure from the normal baseline rather than memorizing past defects.",
+      "D": "Incorrect. When future mutations closely repeat known patterns, a supervised classifier learns those specific signatures more directly than an anomaly detector.",
+      "E": "Incorrect. Having complete labels for normal and mutated samples enables supervised training directly, removing the primary reason to rely on unsupervised anomaly detection."
+    }
+  },
+  "imp-15": {
+    "studySummary": "This item is disputed because waiting twice an observed average latency does not prove strong consistency or bound worst-case freshness in BigQuery. Modern ingestion uses BigQuery Storage Write API (replacing legacy streaming inserts) with explicit commit visibility contracts and completeness checks instead of arbitrary sleep delays, though D is kept as the original exam key.",
+    "choiceWhy": {
+      "A": "Incorrect. Batching loads every 2 minutes breaks near real-time visibility requirements for incoming social media messages and adds scheduled delay.",
+      "B": "Incorrect. Running separate BigQuery batch load jobs per individual message quickly exhausts daily load job quotas and fails at 10,000 messages per minute.",
+      "C": "Incorrect. Staging real-time messages in Cloud SQL and exporting hourly adds database overhead and introduces up to an hour of reporting lag.",
+      "D": "Correct. The preserved original key suggests waiting twice the average buffer flush delay, but in practice an average wait never guarantees worst-case visibility or strong consistency like committed BigQuery Storage Write API streams."
+    }
+  },
+  "imp-18": {
+    "studySummary": "With transaction columns limited to user ID, type, location, and amount (and no stated fraud labels), unlabeled methods handle fraud detection and segmentation while the recorded location enables supervised prediction. Matching each ML paradigm to whether target labels exist prevents invalid problem framing.",
+    "choiceWhy": {
+      "A": "Incorrect. Supervised fraud detection requires historical fraud labels, which the dataset description does not provide.",
+      "B": "Correct. Unsupervised anomaly detection can surface unusual transaction amounts, types, or locations as likely fraud without requiring prior fraud labels.",
+      "C": "Correct. Clustering groups transactions into N segments based on shared feature similarity without needing predefined category labels.",
+      "D": "Correct. Supervised learning can predict transaction location because location is already present in each historical row as a ground-truth label.",
+      "E": "Incorrect. Reinforcement learning optimizes sequential actions from reward signals rather than predicting a static attribute like transaction location from tabular rows.",
+      "F": "Incorrect. Unsupervised learning discovers groupings or outliers but does not directly train a predictive mapping to labeled transaction locations."
+    }
+  },
+  "imp-19": {
+    "studySummary": "Migrating Hadoop HDFS directly onto large Persistent Disks per Dataproc node locks you into paying for always-on block storage. Decoupling storage into Cloud Storage lowers cost per terabyte, lets you spin clusters up and down ephemerally, and scales storage independently of compute.",
+    "choiceWhy": {
+      "A": "Correct. Storing datasets in Cloud Storage decouples storage from Dataproc compute, eliminating 50 TB of costly Persistent Disk per node.",
+      "B": "Incorrect. Preemptible VMs (now succeeded by Spot VMs) reduce worker compute costs but do not lower the cost of attaching 50 TB of block storage per node.",
+      "C": "Incorrect. Sizing Persistent Disks still keeps all data on block storage tied to running Dataproc VMs, leaving storage costs unnecessarily high.",
+      "D": "Incorrect. Keeping hot data on Persistent Disks still requires provisioning and preserving cluster disks when idle instead of decoupling all persistent data into Cloud Storage."
+    }
+  },
+  "imp-27": {
+    "studySummary": "Reducing dimensionality speeds up ML training by removing redundant information rather than dropping strong predictors. Combining strongly co-dependent features preserves their shared signal while lowering multicollinearity and training cost.",
+    "choiceWhy": {
+      "A": "Incorrect. Dropping features strongly correlated with the rain label removes your most informative predictors and degrades model accuracy.",
+      "B": "Correct. Merging highly co-dependent features into one representative feature cuts redundant dimensionality and speeds training with minimal accuracy loss.",
+      "C": "Incorrect. Averaging arbitrary groups of 3 unrelated features mixes distinct signals together and destroys feature meaning for the model.",
+      "D": "Incorrect. Discarding columns with over 50% nulls can throw away rare yet high-signal weather indicators that could instead be imputed or flagged."
+    }
+  },
+  "imp-46": {
+    "studySummary": "For a small reference dataset of 100 prices updated every 30 minutes, a BigQuery external (federated) table over Cloud Storage avoids repeated load jobs while keeping joins fresh and inexpensive. Note that legacy Cloud Datastore mentioned in C is now Firestore in Datastore mode.",
+    "choiceWhy": {
+      "A": "Incorrect. Loading 100 updated rows into a new partitioned BigQuery table every 30 minutes creates unnecessary recurring ingestion jobs and table sprawl.",
+      "B": "Correct. Keeping the small price file in a regional Cloud Storage bucket and querying it through a BigQuery external table keeps joins current at minimal cost.",
+      "C": "Incorrect. Storing the prices in Cloud Datastore (now Firestore in Datastore mode) and joining via Dataflow adds operational overhead compared to native BigQuery SQL.",
+      "D": "Incorrect. Running a Dataflow pipeline just to join a tiny Cloud Storage price file with BigQuery adds unnecessary compute cost and latency."
+    }
+  },
+  "imp-61": {
+    "studySummary": "A finite 30-minute weekly Spark batch job on Dataproc is fault-tolerant and non-urgent, making discounted interruptible workers the best lever to cut cluster compute spend. In modern Google Cloud, Spot VMs replace legacy preemptible VMs for this same role on Dataproc secondary workers.",
+    "choiceWhy": {
+      "A": "Incorrect. Rewriting an existing Apache Spark job for Dataflow adds migration and engineering cost when the analytics team already chose Spark on Dataproc.",
+      "B": "Correct. Using preemptible VMs (now Spot VMs) lowers Dataproc compute pricing substantially for a short, retryable weekly batch job.",
+      "C": "Incorrect. Upgrading to higher-memory VMs raises hourly machine rates and often costs more overall unless the Spark job is memory-bound.",
+      "D": "Incorrect. Adding SSDs to worker nodes increases storage spend for local shuffle speed without directly addressing the lowest-cost weekly batch compute option."
+    }
+  },
+  "imp-62": {
+    "studySummary": "Apache Beam on Dataflow handles late and out-of-order events by pairing each record's event-time timestamp with watermarks that track progress through event time. Configuring watermarks and allowed lateness keeps aggregations bounded and predictable across batch and streaming inputs.",
+    "choiceWhy": {
+      "A": "Incorrect. A single global window groups all events together without time boundaries, preventing predictable per-period reporting on unbounded streams.",
+      "B": "Incorrect. Sliding windows define overlapping intervals for rolling aggregations, but they do not track event completeness or late arrivals on their own.",
+      "C": "Correct. Event-time timestamps paired with Dataflow watermarks estimate completeness and capture late or out-of-order records within predictable windows.",
+      "D": "Incorrect. Adding timestamps alone without Dataflow watermarks forces custom lag logic that still cannot determine when a window is ready to emit results."
+    }
+  },
+  "imp-63": {
+    "studySummary": "A linear classifier can only draw a straight line in the original X-Y plane, which cannot separate concentric circular classes. Adding the synthetic radial feature X squared plus Y squared maps distance from the origin so a linear threshold separates inner and outer classes.",
+    "choiceWhy": {
+      "A": "Correct. Adding X squared plus Y squared captures squared radial distance from the origin, making concentric circular classes linearly separable.",
+      "B": "Incorrect. Adding only X squared folds symmetry along the vertical axis alone and fails to isolate points inside a circle along Y.",
+      "C": "Incorrect. Adding only Y squared folds symmetry along the horizontal axis alone and cannot separate circular classes across X.",
+      "D": "Incorrect. Applying cos(X) introduces a periodic wave along X that does not describe circular radial distance from the center."
+    }
+  },
+  "imp-70": {
+    "studySummary": "Converting large text files into compressed, block-splittable Avro with Dataflow enables parallel ingestion and ANSI SQL querying through BigQuery permanent external (linked) tables backed by Cloud Storage. In 2026, Parquet or native BigQuery storage is also preferred when peak analytical query speed matters more than keeping files decoupled in Cloud Storage.",
+    "choiceWhy": {
+      "A": "Incorrect. Importing compressed Avro directly into native BigQuery storage works well for speed, though the keyed legacy exam choice favors Cloud Storage external tables to keep raw storage decoupled.",
+      "B": "Correct. Converting text to compressed, splittable Avro via Dataflow and querying it from Cloud Storage via BigQuery permanent external tables supports ANSI SQL and parallel reads.",
+      "C": "Incorrect. Gzip files are not splittable for parallel loading in BigQuery, and Grid Computing Tools is not a standard managed Google Cloud ETL option here.",
+      "D": "Incorrect. Cloud Bigtable is a low-latency NoSQL key-value database that does not provide native ANSI SQL warehouse querying over large text archives."
+    }
+  },
+  "imp-75": {
+    "studySummary": "An authorized view in BigQuery exposes aggregate query results to consumer projects without granting access to the underlying user-level tables. Because views store no duplicate bytes and queries bill the caller's project, both storage and compute charges stay cleanly allocated.",
+    "choiceWhy": {
+      "A": "Correct. An authorized view protects user-level source tables, avoids storing copied aggregate data, and bills query execution to each consuming project.",
+      "B": "Incorrect. Creating a plain view in a new dataset without authorizing it against the source dataset fails to grant consumers access to the underlying table data.",
+      "C": "Incorrect. Materializing aggregate results into a new table duplicates data and increases ongoing BigQuery storage cost compared to a virtual view.",
+      "D": "Incorrect. Granting bigquery.dataViewer on the source dataset exposes raw user-level rows directly instead of restricting consumers to aggregates."
+    }
+  },
+  "imp-79": {
+    "studySummary": "Parallel uploads into Cloud Storage are usually limited by the WAN link between the on-premises data center and Google Cloud rather than local VM resources. Expanding that ingress bandwidth directly raises daily transfer throughput.",
+    "choiceWhy": {
+      "A": "Incorrect. Adding CPU to the transfer server helps only if compression or encryption is CPU-bound, not when network ingress from on-premises is saturated.",
+      "B": "Incorrect. Enlarging Persistent Disk capacity adds storage space and baseline IOPS, which does not speed up bytes entering GCP from the data center.",
+      "C": "Correct. Increasing network bandwidth between the on-premises data center and Google Cloud directly removes the primary bottleneck on daily uploads.",
+      "D": "Incorrect. Expanding internal bandwidth between Compute Engine and Cloud Storage does not accelerate data still waiting to cross the on-premises WAN link."
+    }
+  },
+  "imp-91": {
+    "studySummary": "Predicting loan default risk from labeled historical applications is a supervised modeling problem. In modern ML practice, logistic regression or gradient boosted trees fit binary default outcomes better than linear regression, though B is the only choice that trains a predictive risk model.",
+    "choiceWhy": {
+      "A": "Incorrect. Gathering extra rows without building a model does not produce default predictions or address the core supervised learning task.",
+      "B": "Correct. This is the only option that trains a predictive risk model on labeled loans, though in practice logistic regression fits binary default probabilities better than linear regression.",
+      "C": "Incorrect. Collecting declined applications helps address selection bias over time, but it does not train a model on the existing labeled default dataset.",
+      "D": "Incorrect. Linking applicants to social media profiles introduces privacy, regulatory, and fair-lending risks before establishing any baseline model."
+    }
+  },
+  "imp-98": {
+    "studySummary": "When firewall rules block inbound external IPs to on-premises hosts, a client-side outbound sync command pushes historic and daily files straight to Cloud Storage over HTTPS. In 2026 Google Cloud docs, gcloud storage rsync replaces legacy gsutil rsync.",
+    "choiceWhy": {
+      "A": "Correct. Running gsutil rsync (now gcloud storage rsync) from on-premises initiates outbound-only HTTPS transfers to Cloud Storage without opening inbound firewall ports.",
+      "B": "Incorrect. Launching Dataflow in the cloud cannot pull directly from an isolated on-premises source blocked from inbound external IP connections.",
+      "C": "Incorrect. Using a Dataproc job template adds managed Hadoop complexity and still cannot initiate inbound connections through the on-premises firewall.",
+      "D": "Incorrect. Deploying a public FTP server on Compute Engine introduces legacy protocol security risk and unnecessary server administration."
+    }
+  },
+  "imp-102": {
+    "studySummary": "Frequent single-row BigQuery DML UPDATE calls hit concurrency and mutation overhead because BigQuery optimizes for append-heavy columnar analytics rather than OLTP edits. Streaming changes (via BigQuery Storage Write API in 2026) into a daily movement table, merging them in a view with historical balances, and compacting nightly keeps dashboards fast and accurate.",
+    "choiceWhy": {
+      "A": "Incorrect. Executing thousands of BigQuery UPDATE statements per hour triggers DML contention and inefficient full-file rewrites on columnar storage.",
+      "B": "Incorrect. Partitioning the balance table by item is invalid at high cardinality because BigQuery limits integer-range tables to 10,000 partitions and does not solve frequent DML updates.",
+      "C": "Correct. Appending real-time movements into a daily table, joining them to historical balances in a view, and updating the base table nightly avoids DML bottlenecks.",
+      "D": "Incorrect. Using bulk batch loads for the daily movement table slows freshness compared to streaming ingestion for a near real-time dashboard."
+    }
+  },
+  "imp-112": {
+    "studySummary": "Unreliable leased lines between global event collectors and processing backends benefit from a managed, durable messaging buffer. Pub/Sub absorbs latency spikes and retries asynchronously at lower cost and effort than dedicated WAN circuits or self-managed Kafka clusters.",
+    "choiceWhy": {
+      "A": "Incorrect. Operating Apache Kafka clusters inside every small global data center adds heavy local hardware, patching, and replication management cost.",
+      "B": "Correct. Publishing sensor events to Cloud Pub/Sub provides a globally durable, cost-effective buffer that decouples producers from downstream processing over flaky links.",
+      "C": "Incorrect. Provisioning Cloud Interconnect circuits from every remote site worldwide delivers dedicated bandwidth but costs far more than managed Pub/Sub buffering.",
+      "D": "Incorrect. Dataflow session windows group events after ingestion and cannot protect devices from unreliable upstream network delivery on their own."
+    }
+  },
+  "imp-115": {
+    "studySummary": "BigQuery sharing (formerly Analytics Hub) publishes live datasets as governed listings so external organizations query current tables inside their own projects with zero storage duplication. This keeps sharing costs low while letting consumers pay for their own query compute.",
+    "choiceWhy": {
+      "A": "Correct. BigQuery sharing (formerly Analytics Hub) lets external companies subscribe to live datasets without copying data, keeping data current and storage cost minimal.",
+      "B": "Incorrect. Scheduling exports to Cloud Storage duplicates data, adds egress and transfer management, and delivers stale snapshots between export runs.",
+      "C": "Incorrect. Copying data into a separate shared BigQuery dataset duplicates storage bytes and creates extra synchronization pipelines to keep rows fresh.",
+      "D": "Incorrect. Running periodic Dataflow jobs to replicate data multiplies compute cost, maintenance effort, and freshness lag compared to zero-copy listings."
+    }
+  },
+  "imp-125": {
+    "studySummary": "A petabyte platform requiring warehouse analytics inside Google Cloud plus file access for external cloud batch tools combines BigQuery for fast SQL analytics with compressed files exported or stored in Cloud Storage for interoperability.",
+    "choiceWhy": {
+      "A": "Incorrect. Keeping the petabyte exclusively in BigQuery satisfies internal SQL analytics but does not expose portable files for batch tools on other clouds.",
+      "B": "Incorrect. Cloud Bigtable is optimized for low-latency NoSQL key lookups rather than petabyte-scale data warehouse analytics or external batch file sharing.",
+      "C": "Correct. Using BigQuery for warehouse queries alongside a compressed Cloud Storage copy serves both Google Cloud analytics and multi-cloud batch file access.",
+      "D": "Incorrect. Splitting storage by a rigid 80% Cloud Storage and 20% BigQuery ratio adds an arbitrary constraint with no architectural basis and risks incomplete warehouse queries."
+    }
+  },
+  "imp-134": {
+    "studySummary": "Real-time market feeds serving live subscribers, ANSI SQL queries across fresh and historical records, and batch exports map cleanly to Pub/Sub for event streaming, BigQuery for unified SQL analytics, and Cloud Storage for file exports.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud SQL and Cloud Spanner are operational transactional databases rather than petabyte-scale ANSI SQL warehouses with native real-time feed fan-out.",
+      "B": "Correct. Pub/Sub delivers real-time event streams, BigQuery runs ANSI SQL across live and historical data, and Cloud Storage holds durable batch exports.",
+      "C": "Incorrect. Omitting Pub/Sub leaves the architecture without a managed low-latency messaging service to distribute live market event streams to consumers.",
+      "D": "Incorrect. Cloud SQL cannot match BigQuery for high-scale real-time plus historical ANSI SQL analytics, and Dataproc adds unneeded cluster management for batch exports."
+    }
+  },
+  "imp-152": {
+    "studySummary": "BigQuery uniquely combines 40 TB analytics storage, native geospatial SQL functions over GeoJSON (GEOGRAPHY type), and in-database modeling with BigQuery ML. Note that legacy Cloud Datastore listed in C is now Firestore in Datastore mode.",
+    "choiceWhy": {
+      "A": "Correct. BigQuery natively supports 40 TB analytics, GeoJSON geospatial functions, and built-in predictive modeling via BigQuery ML in one serverless store.",
+      "B": "Incorrect. Cloud Bigtable excels at high-throughput key-value reads and writes but lacks native SQL analytics, GeoJSON functions, and built-in ML training.",
+      "C": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is an operational document store without native geospatial SQL analytics or built-in ML modeling.",
+      "D": "Incorrect. Cloud SQL for PostgreSQL handles relational OLTP workloads well but is not built for 40 TB hourly telemetry warehousing with native BigQuery ML integration."
+    }
+  },
+  "imp-158": {
+    "studySummary": "Dataproc clusters blocked from the public internet can still bootstrap custom packages by staging initialization action dependencies in a private Cloud Storage bucket reachable over Private Google Access within the VPC perimeter.",
+    "choiceWhy": {
+      "A": "Incorrect. Deploying Cloud SQL Proxy only tunnels database connections to Cloud SQL and does not distribute software packages to Dataproc nodes.",
+      "B": "Incorrect. Creating an SSH tunnel to reach the public internet bypasses the corporate security policy banning outbound internet access on cluster nodes.",
+      "C": "Correct. Hosting packages inside a Cloud Storage bucket inside the VPC perimeter lets internal-only Dataproc nodes fetch dependencies privately via Private Google Access.",
+      "D": "Incorrect. Granting the Network User role controls subnet sharing permissions rather than supplying missing package files to internet-isolated VMs."
+    }
+  },
+  "imp-171": {
+    "studySummary": "Defining preprocessing inside the BigQuery ML TRANSFORM clause saves feature statistics such as scalers and encoders directly inside the model artifact, preventing training-serving skew when scoring raw inputs. Note that in BigQuery SQL, ML.PREDICT generates predictions while ML.EVALUATE computes metrics, and both automatically apply saved TRANSFORM logic.",
+    "choiceWhy": {
+      "A": "Correct. Storing SQL preprocessing inside the TRANSFORM clause automatically reapplies the exact training statistics to raw inputs during evaluation or prediction, preventing skew.",
+      "B": "Incorrect. Running a separate saved query before ML.EVALUATE duplicates transformation logic manually and causes double-transformation or drift relative to the model's TRANSFORM clause.",
+      "C": "Incorrect. Training on an external BigQuery view does not embed preprocessing statistics inside the model artifact, so raw evaluation inputs receive inconsistent feature values.",
+      "D": "Incorrect. Preprocessing training data in Dataflow without replicating identical logic at inference time leaves raw inputs untransformed and introduces severe training-serving skew."
+    }
+  },
+  "imp-172": {
+    "studySummary": "Computing a 30-second moving average every 5 seconds requires overlapping sliding (hopping) windows of 30-second duration emitted on a 5-second period. Pairing that window with AfterWatermark.pastEndOfWindow() triggers output once Dataflow estimates each window has seen its event-time data.",
+    "choiceWhy": {
+      "A": "Incorrect. A 5-second fixed window discards the prior 25 seconds needed for a 30-second moving average, and processing-time delay ignores event-time watermarks.",
+      "B": "Incorrect. A 30-second fixed window emits non-overlapping buckets every 30 seconds instead of updating a moving average every 5 seconds.",
+      "C": "Incorrect. A 5-second sliding window cannot cover a 30-second lookback range, and processing-time triggering does not align with event-time completion.",
+      "D": "Correct. A sliding window with 30-second duration and 5-second period paired with AfterWatermark.pastEndOfWindow() outputs accurate overlapping moving averages every 5 seconds."
+    }
+  },
+  "imp-176": {
+    "studySummary": "Compliance requires keeping the original 5-year raw log archive unchanged in Cloud Storage. A repeatable Dataflow batch job reads raw files, replaces out-of-range values with safe defaults, and writes the cleaned output to a separate Cloud Storage location.",
+    "choiceWhy": {
+      "A": "Incorrect. Loading into BigQuery while dropping bad rows loses the records completely instead of correcting out-of-range values and preserving a cleaned archive copy.",
+      "B": "Incorrect. Running a custom script on one Compute Engine VM that skips bad rows scales poorly for 5 years of logs and discards invalid records instead of normalizing them.",
+      "C": "Correct. A repeatable Dataflow job normalizes out-of-range values and writes to a new Cloud Storage dataset while keeping raw compliance logs intact.",
+      "D": "Incorrect. Overwriting the original Cloud Storage dataset destroys the unaltered historical logs required for compliance audits."
+    }
+  },
+  "imp-177": {
+    "studySummary": "When structured PySpark jobs exceed 12 hours and you specifically want serverless execution using SQL syntax, BigQuery replaces cluster management with massively parallel SQL processing directly over ingested Cloud Storage data.",
+    "choiceWhy": {
+      "A": "Incorrect. Running SparkSQL on Dataproc still requires cluster lifecycle management rather than meeting the serverless tool requirement.",
+      "B": "Incorrect. Cloud SQL is an operational relational database not designed for large-scale analytical ETL or federated ML transformations over big data.",
+      "C": "Correct. Loading structured data from Cloud Storage into BigQuery and rewriting PySpark transforms in BigQuery SQL delivers fast serverless SQL execution.",
+      "D": "Incorrect. Rewriting pipelines in Apache Beam Python SDK on Dataflow provides serverless streaming/batch ETL but does not use SQL as the primary transformation language."
+    }
+  },
+  "imp-189": {
+    "studySummary": "This answer is conditional: Cloud Interconnect with Storage Transfer Service is Google Cloud's recommended managed private-network transfer pattern, but 1 decimal PB over a 100 Gbit/s link still takes about 22.2 hours at ideal utilization. Finishing in a few hours requires far more provisioned end-to-end bandwidth (multiple 100 Gbit/s links). Note that legacy gsutil in D is now gcloud storage CLI.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Interconnect plus Storage Transfer Service is the right managed private-network pattern, though hitting a few-hour target for 1 PB requires far more than a single 100 Gbit/s link.",
+      "B": "Incorrect. Transfer Appliance requires shipping physical hardware and manual handling, which cannot complete a 1 PB migration in just a few hours.",
+      "C": "Incorrect. Cloud VPN caps throughput far below multi-hundred-gigabit needs, and parallel gcloud compute scp scripts lack managed verification and retries.",
+      "D": "Incorrect. Splitting 1 PB into 3 TB batches and copying with gsutil (now gcloud storage CLI) over public internet adds manual orchestration and unpredictable throughput."
+    }
+  },
+  "imp-190": {
+    "studySummary": "Dirty CSV files containing mixed STRING and INT64 values or inconsistent phone formats should be cleansed before reaching a strongly typed BigQuery schema. Cloud Data Fusion provides visual wrangling and transforms to standardize records prior to loading.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Data Fusion cleanses mixed data types and standardizes phone or address formats visually before writing cleanly into typed BigQuery tables.",
+      "B": "Incorrect. Converting CSV files directly to Avro changes the container format without repairing inconsistent values or mismatched field types inside the data.",
+      "C": "Incorrect. Loading dirty CSV rows into a staging table that already uses the strict final schema causes type-mismatch load errors before SQL cleansing can run.",
+      "D": "Incorrect. Loading directly into the final typed BigQuery table rejects mismatched STRING and INT64 rows during ingestion instead of cleaning them in place."
+    }
+  },
+  "imp-194": {
+    "studySummary": "High-volume event queuing into a Python trade API fits an event-driven serverless architecture using a Pub/Sub push subscription wired to Cloud Functions (now Cloud Run functions in 2026). This scales automatically with traffic bursts without keeping idle VMs or workflow orchestrators running.",
+    "choiceWhy": {
+      "A": "Correct. A Pub/Sub push subscription invoking Cloud Functions (now Cloud Run functions) gives a managed, auto-scaling, serverless path to call the Python API.",
+      "B": "Incorrect. Hosting a custom push endpoint on Compute Engine adds VM provisioning, patching, and manual autoscaling overhead for bursty trade events.",
+      "C": "Incorrect. Building a custom queue inside a NoSQL database reinvents message brokering, durability, and retry semantics already managed by Pub/Sub.",
+      "D": "Incorrect. Cloud Composer (managed Apache Airflow) targets scheduled batch DAGs and introduces high latency and idle cost when used as a real-time trade queue."
+    }
+  },
+  "imp-196": {
+    "studySummary": "Recurring weekly transfers of 15 TB from an on-premises POSIX filesystem over a 500 Mbps link are best managed by Storage Transfer Service for on-premises data, whose agent runs inside the local data center to reach local files securely. Note that legacy gsutil in A is now gcloud storage CLI.",
+    "choiceWhy": {
+      "A": "Incorrect. Scheduling gsutil -m (now gcloud storage CLI) via Cloud Scheduler adds brittle custom scripting and lacks built-in managed transfer monitoring, retries, and agent orchestration.",
+      "B": "Incorrect. Transfer Appliance is designed for large one-time physical shipments rather than recurring weekly incremental transfers over an existing 500 Mbps link.",
+      "C": "Correct. Installing the Storage Transfer Service agent in the on-premises data center provides direct access to POSIX files and manages reliable weekly syncs.",
+      "D": "Incorrect. Installing the on-premises transfer agent on a Google Cloud VM leaves it unable to read local POSIX files stored inside the corporate data center."
+    }
+  },
+  "imp-202": {
+    "studySummary": "Because the on-premises platform cannot accept inbound internet traffic, Storage Transfer Service for on-premises data uses a local outbound agent to land 100 GB of daily JSON files in Cloud Storage. From there, BigQuery Data Transfer Service schedules managed loads into BigQuery for SQL exploration.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud Scheduler cannot directly pull files from an on-premises server that blocks inbound access from the public internet.",
+      "B": "Incorrect. Transfer Appliance fits massive one-off physical migrations rather than transferring 100 GB of new JSON files every day.",
+      "C": "Correct. Storage Transfer Service for on-premises data pushes daily JSON files outbound to Cloud Storage, and BigQuery Data Transfer Service loads them into BigQuery.",
+      "D": "Incorrect. BigQuery Data Transfer Service dataset copy only copies existing BigQuery datasets between projects or regions, not offline on-premises JSON files."
+    }
+  },
+  "imp-204": {
+    "studySummary": "Continuous multi-vendor streams with potentially invalid values should enter through Pub/Sub, pass through Dataflow to validate and sanitize records in real time, and then land in BigQuery (using BigQuery Storage Write API in 2026 rather than legacy streaming inserts) to feed BigQuery ML and Vertex AI endpoints.",
+    "choiceWhy": {
+      "A": "Incorrect. Writing raw, unvalidated vendor events straight into BigQuery via legacy streaming inserts injects invalid values and schema errors into training data.",
+      "B": "Incorrect. Streaming directly into the BigQuery ML dataset without a sanitization layer risks corrupting model training and downstream Vertex AI serving quality.",
+      "C": "Incorrect. A single Cloud Function (now Cloud Run function) handles lightweight triggers well but lacks Dataflow's stateful streaming validation, windowing, and dead-letter handling at scale.",
+      "D": "Correct. Ingesting vendor streams into Pub/Sub and sanitizing records in Dataflow before writing to BigQuery ensures clean, reliable real-time data for ML."
+    }
+  },
+  "imp-206": {
+    "studySummary": "Cleansing advertising streams and flagging longtail or outlier records in near real time before feeding AI models calls for a managed streaming processor. Dataflow applies custom outlier detection logic in flight and writes cleansed records to BigQuery for both analytics and AI serving.",
+    "choiceWhy": {
+      "A": "Incorrect. Using Cloud Storage as a warehouse with shell scripts fails to deliver low-latency streaming outlier detection or scalable SQL analytics.",
+      "B": "Correct. Dataflow programmatically detects and cleanses longtail and outlier points in near real time before writing clean data into BigQuery.",
+      "C": "Incorrect. Relying purely on batch BigQuery SQL queries and views leaves raw anomalies in storage and adds delay compared to in-flight stream cleansing.",
+      "D": "Incorrect. Cloud Composer orchestrates scheduled batch workflows (DAGs) and is not a low-latency engine for inspecting individual streaming ad events."
+    }
+  },
+  "imp-229": {
+    "studySummary": "Standard incremental BigQuery materialized views forbid outer joins and analytic functions. Setting allow_non_incremental_definition to true with enable_refresh and a 4-hour max_staleness precomputes those complex SQL queries automatically with minimal maintenance overhead.",
+    "choiceWhy": {
+      "A": "Correct. Non-incremental materialized views (allow_non_incremental_definition = true) support outer joins and analytic functions while max_staleness = 4 hours serves fast cached results.",
+      "B": "Incorrect. Logical BigQuery views do not store precomputed results, so every dashboard query still executes the slow outer joins and analytic functions.",
+      "C": "Incorrect. Exporting Parquet files every 4 hours through Cloud Functions and Cloud Scheduler builds extra orchestration infrastructure that BigQuery manages natively.",
+      "D": "Incorrect. Incremental BigQuery materialized views cannot compile queries containing outer joins or analytic window functions."
+    }
+  },
+  "imp-243": {
+    "studySummary": "To keep rows where feature1 is null while creating the regression target price_per_sqft in BigQuery ML, combine EXCEPT(price, square_feet, feature1) with IFNULL(feature1, 0) and price/square_feet. Dropping the original columns prevents duplicate or leaked features inside training_data.",
+    "choiceWhy": {
+      "A": "Incorrect. This query replaces nulls in feature1 but forgets to compute price_per_sqft and omits dropping raw price and square_feet columns.",
+      "B": "Incorrect. This query calculates price_per_sqft but adds WHERE feature1 IS NOT NULL, dropping rows instead of replacing nulls with zeros.",
+      "C": "Correct. This query derives price_per_sqft, imputes null feature1 values to zero with IFNULL, and excludes raw columns to avoid duplicates or leakage.",
+      "D": "Incorrect. This query keeps all raw columns unfiltered for nulls and uses WHERE feature1 IS NOT NULL, discarding valid training rows."
+    }
+  },
+  "imp-244": {
+    "studySummary": "When multiple internal teams retain ownership of their datasets yet need to exchange data across projects with minimal IAM toil and zero duplication, BigQuery sharing (formerly Analytics Hub) provides a governed, self-service catalog of exchanges and subscriptions.",
+    "choiceWhy": {
+      "A": "Incorrect. Managing individual authorized views across every pair of teams creates growing IAM maintenance overhead, and bigquery.jobUser alone (note the typo in the option) grants no view access.",
+      "B": "Incorrect. Replicating customer datasets with scheduled queries duplicates storage costs and creates stale copies across team projects.",
+      "C": "Correct. Publishing datasets through Analytics Hub (now BigQuery sharing) lets each team keep ownership while others subscribe self-service with zero data duplication.",
+      "D": "Incorrect. Materialized views across separate projects duplicate precomputed storage and still require manual cross-project permissions and maintenance."
+    }
+  },
+  "imp-253": {
+    "studySummary": "Dataflow workers without external IP addresses cannot reach Cloud Storage or BigQuery APIs over the public internet. Enabling Private Google Access on the worker subnet lets internal-only VMs reach Google APIs privately while complying with the organizational IP restriction.",
+    "choiceWhy": {
+      "A": "Incorrect. Network tags only target VPC firewall rules and do not create a routing path for internal-only workers to reach Google APIs.",
+      "B": "Incorrect. VPC firewall rules filter traffic but cannot grant private access to Cloud Storage or BigQuery without Private Google Access enabled on the subnet.",
+      "C": "Incorrect. VPC Service Controls restricts which projects and clients can call Google APIs inside a perimeter, but it does not enable outbound API reachability for internal-only VMs.",
+      "D": "Correct. Enabling Private Google Access on the subnetwork gives internal-only Dataflow worker VMs direct private connectivity to Cloud Storage and BigQuery."
+    }
+  },
+  "imp-254": {
+    "studySummary": "Dataflow fuses consecutive transforms into one execution stage to skip shuffle overhead, which can trap fan-out outputs from CSV file notifications on only 10 workers. Inserting a Reshuffle step breaks fusion so downstream line-level transforms fan out and trigger Horizontal Autoscaling.",
+    "choiceWhy": {
+      "A": "Incorrect. Vertical Autoscaling resizes individual worker machines upward but does not unlock parallelism across more workers when fusion pins work to 10 tasks.",
+      "B": "Correct. Adding a Reshuffle step breaks Dataflow stage fusion after reading each CSV file, letting line-level elements redistribute across autoscaled workers.",
+      "C": "Incorrect. Raising max workers above 1000 does nothing because the pipeline is only using 10 workers due to fused execution bottlenecks.",
+      "D": "Incorrect. Fitting in Dataflow Prime tailors resource pools per stage, but it still requires breaking fusion with Reshuffle to scale out file-line fan-out."
+    }
+  },
+  "imp-261": {
+    "studySummary": "When migrating Teradata historical data to BigQuery with minimal coding and tight local disk capacity, BigQuery Data Transfer Service using JDBC with FastExport streams rows directly without staging huge local extract files on disk.",
+    "choiceWhy": {
+      "A": "Correct. BigQuery Data Transfer Service with JDBC and FastExport requires minimal custom code and avoids filling scarce local Teradata storage with intermediate dumps.",
+      "B": "Incorrect. Writing custom TPT export scripts and calling bq load demands extra scripting and consumes local disk space for staged export files.",
+      "C": "Incorrect. Using BigQuery Data Transfer Service with TPT tbuild relies on local export tooling and staging buffers that strain limited local disk capacity.",
+      "D": "Incorrect. Scripting local exports to Cloud Storage first requires custom code and intermediate local storage before Data Transfer Service can load BigQuery."
+    }
+  },
+  "imp-266": {
+    "studySummary": "Apache Beam session windows group bursts of sensor activity dynamically and close once no new record arrives during a specified inactivity gap. A 15-minute gap closes the window cleanly after 15 quiet minutes while allowing active bursts lasting over 30 minutes to stay open.",
+    "choiceWhy": {
+      "A": "Correct. Session windows with a 15-minute gap duration stay open across active sensor bursts longer than 30 minutes and close after 15 minutes of silence.",
+      "B": "Incorrect. A 30-minute session gap waits twice as long as required before closing after silence, delaying detection past the 15-minute rule.",
+      "C": "Incorrect. Hopping windows emit on fixed overlapping schedules rather than closing dynamically after 15 minutes of sensor inactivity.",
+      "D": "Incorrect. Tumbling windows slice time into rigid 15-minute blocks and break apart continuous noise bursts exceeding 30 minutes."
+    }
+  },
+  "imp-277": {
+    "studySummary": "Aggregating the previous 30 seconds of ride-hailing supply and demand every 2 seconds requires overlapping hopping (sliding) windows in Dataflow. Writing the latest computed metrics into Memorystore serves real-time dashboard lookups with sub-millisecond latency.",
+    "choiceWhy": {
+      "A": "Incorrect. Tumbling windows do not overlap, so they cannot compute a trailing 30-second rolling aggregate emitted every 2 seconds.",
+      "B": "Correct. Dataflow hopping windows compute overlapping 30-second aggregates every 2 seconds and Memorystore serves them to dashboards at low latency.",
+      "C": "Incorrect. Session windows close on inactivity gaps rather than 2-second ticks, and BigQuery is an analytical warehouse rather than a sub-millisecond live cache.",
+      "D": "Incorrect. Writing 2-second streaming dashboard state straight into BigQuery adds higher query latency and cost than serving live hot keys from Memorystore."
+    }
+  },
+  "imp-282": {
+    "studySummary": "BigQuery Storage Write API (replacing legacy streaming inserts) provides exactly-once delivery semantics through committed streams and offset management. In the legacy exam scenario, multi-region tables were selected to clear the 1.5 GB/s default streaming quota (versus lower regional caps), though in 2026 actual throughput depends on regional quotas and reservations.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery Storage Write API gives exactly-once delivery, but legacy regional table quotas historically capped default ingestion below 1.5 GB/s compared to multi-region tables.",
+      "B": "Correct. BigQuery Storage Write API enforces exactly-once semantics, and multi-region tables offered the higher default throughput limit needed for 1.5 GB/s in the legacy exam baseline.",
+      "C": "Incorrect. The legacy BigQuery Streaming API only provides best-effort at-least-once delivery rather than exactly-once guarantees, and regional caps are tighter.",
+      "D": "Incorrect. Even on a multi-region table, the legacy BigQuery Streaming API lacks the exactly-once commit semantics provided by the BigQuery Storage Write API."
+    }
+  },
+  "imp-286": {
+    "studySummary": "Migrating thousands of existing Apache Spark jobs on a tight deadline with minimal code rewrites favors a lift-and-shift managed Spark service. Moving data to Cloud Storage and executing jobs on Dataproc (or Dataproc Serverless) removes long-lived Hadoop administration.",
+    "choiceWhy": {
+      "A": "Incorrect. Rewriting thousands of Spark jobs into BigQuery SQL violates the tight timeline and minimal-code-change constraint.",
+      "B": "Incorrect. Porting thousands of Spark jobs to Apache Beam on Dataflow demands extensive code refactoring across the entire workload.",
+      "C": "Incorrect. Running self-managed Spark on Compute Engine VMs leaves your team maintaining clusters manually instead of using a managed service.",
+      "D": "Correct. Moving input data to Cloud Storage and running existing Spark code on managed Dataproc keeps refactoring minimal while retiring on-premises Hadoop ops."
+    }
+  },
+  "imp-291": {
+    "studySummary": "Internal business units needing self-service discovery and low-maintenance access to a sales warehouse dataset benefit from a private exchange in BigQuery sharing (formerly Analytics Hub). Consumers subscribe to live data without duplicating storage or managing per-table copy jobs.",
+    "choiceWhy": {
+      "A": "Correct. Creating a private exchange in Analytics Hub (now BigQuery sharing) enables self-service, zero-copy discovery and sharing across internal business units.",
+      "B": "Incorrect. Authorizing individual views for every business unit project increases ongoing IAM and view maintenance as new teams join.",
+      "C": "Incorrect. Sharing ad-hoc views directly with user lists lacks self-service catalog discovery and creates fragile manual access administration.",
+      "D": "Incorrect. Copying datasets via BigQuery Data Transfer Service schedules duplicates storage costs and introduces staleness between copy intervals."
+    }
+  },
+  "imp-305": {
+    "studySummary": "Querying both Cloud Storage and AWS S3 in place without copying data or handing users direct bucket permissions calls for BigQuery Omni connections paired with BigLake tables. BigLake enforces table-level governance and column/row access controls over multi-cloud object storage using the connection identity.",
+    "choiceWhy": {
+      "A": "Correct. A BigQuery Omni connection plus BigLake tables lets users query live Cloud Storage and AWS S3 data in place without direct bucket access.",
+      "B": "Incorrect. Standard external tables require user-level permissions on underlying storage objects and do not provide BigLake's fine-grained delegated access over S3.",
+      "C": "Incorrect. Copying AWS S3 data into Cloud Storage with Storage Transfer Service duplicates data across clouds and breaks direct querying of live S3 files.",
+      "D": "Incorrect. Transferring S3 data to Cloud Storage adds replication lag and cost, and plain external tables still expose underlying bucket permissions to users."
+    }
+  },
+  "imp-310": {
+    "studySummary": "When multiple daily queries apply the same filter and simple aggregations over a petabyte-scale BigQuery table, a materialized view precomputes and incrementally refreshes those results automatically. Subsequent reads scan only the compact view instead of petabytes of base rows.",
+    "choiceWhy": {
+      "A": "Incorrect. A daily scheduled query returns stale data between runs and adds manual schedule maintenance compared to auto-refreshing materialized views.",
+      "B": "Incorrect. BigQuery query caching only speeds up byte-for-byte identical SQL queries over unchanged data for 24 hours and breaks once new rows arrive.",
+      "C": "Incorrect. Pruning columns lowers scanned bytes slightly but still forces every repeated query to scan and aggregate petabytes of rows from scratch.",
+      "D": "Correct. A materialized view precomputes and automatically refreshes filtered aggregations, cutting latency and scanned bytes on petabyte tables."
+    }
+  },
+  "imp-312": {
+    "studySummary": "BigQuery sharing (formerly Analytics Hub) enables secure, self-service data publishing, discovery, and read-only subscriptions across teams inside an organization. Consumers query the publisher's live tables directly, keeping storage costs low and freshness at its maximum.",
+    "choiceWhy": {
+      "A": "Correct. Analytics Hub (now BigQuery sharing) delivers governed self-service discovery and zero-copy live subscriptions that cut storage spend and keep data fresh.",
+      "B": "Incorrect. Authorized datasets restrict access cleanly, but they do not provide a self-service publishing and discovery exchange across teams.",
+      "C": "Incorrect. Granting bigquery.dataViewer on individual datasets lacks centralized discovery and increases manual cross-project IAM management.",
+      "D": "Incorrect. Copying datasets into a central project via BigQuery Data Transfer Service duplicates storage bytes and introduces replication lag."
+    }
+  },
+  "imp-313": {
+    "studySummary": "Managed Service for Apache Spark (Dataproc Serverless) runs Spark 3 batch jobs reading from Cloud Storage and writing to BigQuery with zero cluster creation or patching. You still tune Spark executor properties such as 8 vCPU and 16 GB memory per run while keeping management minimal.",
+    "choiceWhy": {
+      "A": "Incorrect. Running Spark inside a new Google Kubernetes Engine cluster forces your team to configure, scale, and maintain Kubernetes infrastructure.",
+      "B": "Incorrect. Executing Spark on a Compute Engine VM eliminates managed scaling and requires manual Spark installation, patching, and operations.",
+      "C": "Incorrect. Provisioning a standard Dataproc cluster still requires defining cluster lifecycle, sizing, and patching rather than minimizing management.",
+      "D": "Correct. Dataproc Serverless (Managed Service for Apache Spark) runs Spark 3 batch jobs without clusters while letting you tune executor vCPU and memory."
+    }
+  },
+  "imp-314": {
+    "studySummary": "Disabling external IP addresses on Dataflow workers removes public internet exposure, while Private Google Access lets those internal-only VMs reach Cloud Storage, BigQuery, and Artifact Registry internally at no extra NAT gateway cost.",
+    "choiceWhy": {
+      "A": "Correct. Turning off external IPs and enabling Private Google Access provides private, low-cost worker access to Google APIs like Cloud Storage and BigQuery.",
+      "B": "Incorrect. Keeping external IPs on worker VMs increases public exposure and still relies on internet routing even when firewall rules are applied.",
+      "C": "Incorrect. Private Service Connect endpoints help advanced multi-VPC or restricted routing cases, but carry extra endpoint cost and setup unnecessary for standard Private Google Access.",
+      "D": "Incorrect. Enabling Cloud NAT adds gateway and processed-data charges when Private Google Access already handles Google API traffic privately for free."
+    }
+  },
+  "imp-315": {
+    "studySummary": "When Google Cloud Workflows hits standard library limits on a tiny 1 KB JSON payload, invoking a Python Cloud Function (now Cloud Run function in 2026) runs custom logic fast with near-zero provisioning overhead and returns the result straight to the workflow before the BigQuery load.",
+    "choiceWhy": {
+      "A": "Incorrect. Spinning up a Cloud Composer environment for a single 1 KB JSON transform introduces massive idle cost, startup time, and Airflow maintenance.",
+      "B": "Incorrect. Creating a Dataproc cluster to run PySpark on a 1 KB JSON payload wastes minutes on cluster startup and heavy compute overhead.",
+      "C": "Correct. Calling a Python Cloud Function (now Cloud Run function) executes complex Python standard library logic fast and serverlessly inside Workflows.",
+      "D": "Incorrect. A Workflows subworkflow still executes inside the same Workflows standard library expression limits and lacks Python's standard library."
+    }
+  },
+  "imp-316": {
+    "studySummary": "Under BigQuery on-demand pricing, hundreds of daily aggregations over a 50 TB fact table inflate scanned-byte charges and latency. Materialized views at day and month grains automatically store and refresh those rollups, lowering cost, query time, and operational maintenance.",
+    "choiceWhy": {
+      "A": "Incorrect. Authorized views remain virtual and do not cache data, so every BI query still scans the full 50 TB sales fact table at full on-demand cost.",
+      "B": "Incorrect. BI Engine accelerates hot interactive subsets in RAM, but putting a raw 50 TB table in BI Engine fails to minimize large-scale storage/scan economics like pre-aggregated materialized views.",
+      "C": "Correct. Materialized views at day and month levels automatically maintain small precomputed rollups, cutting latency, scanned bytes, and maintenance effort.",
+      "D": "Incorrect. Hourly scheduled queries add custom job monitoring and keep rollups stale for up to an hour compared to auto-maintaining materialized views."
+    }
+  },
+  "imp-320": {
+    "studySummary": "BigQuery BI Engine caches frequently queried columns in memory to deliver sub-second interactive performance for Looker Studio dashboards connected to BigQuery without rewriting SQL. Note that materialized views (B) also help repeated fixed aggregations, though BI Engine specifically targets ad-hoc BI dashboard acceleration.",
+    "choiceWhy": {
+      "A": "Incorrect. Shortening Looker Studio's refresh interval increases query frequency against BigQuery and worsens dashboard load pressure rather than speeding queries.",
+      "B": "Incorrect. Materialized views accelerate repeated matching aggregations, though they are less flexible for diverse ad-hoc Looker Studio filters than BI Engine's in-memory cache.",
+      "C": "Incorrect. Row-level security enforces data access governance per user and adds filter predicates rather than acting as a general dashboard performance accelerator.",
+      "D": "Correct. BigQuery BI Engine caches hot data in high-speed memory and accelerates interactive Looker Studio queries over large BigQuery tables."
+    }
+  },
+  "imp-327": {
+    "studySummary": "Retrieval-Augmented Generation (RAG) retrieves contextually similar passages by converting unstructured text chunks into dense numerical vector embeddings stored in a vector index. Note that legacy Cloud DLP mentioned in A is now Sensitive Data Protection.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud DLP (now Sensitive Data Protection) redacts PII for privacy compliance, which protects secrets but does not enable semantic retrieval for RAG.",
+      "B": "Incorrect. Compressing raw files inside a relational database reduces disk footprint without creating searchable semantic representations for similarity lookup.",
+      "C": "Correct. Converting unstructured documents into high-dimensional numerical vectors (embeddings) captures semantic meaning so RAG retrieves conceptually relevant passages.",
+      "D": "Incorrect. Indexing individual words enables lexical keyword search, which misses paraphrases and conceptual similarity captured by vector embeddings."
+    }
+  },
+  "imp-328": {
+    "studySummary": "This item is disputed because both SQL-driven external table loads (A) and managed BigQuery Data Transfer Service for Cloud Storage (B) work well for daily compressed JSON batches. A fits a pure SQL programmatic step, while B avoids manual scheduling glue for recurring loads. Note that legacy BigQuery streaming inserts referenced in C are replaced by BigQuery Storage Write API.",
+    "choiceWhy": {
+      "A": "Correct. The preserved key chooses an external table plus INSERT INTO ... SELECT for programmatic SQL loading, though managed Cloud Storage transfer jobs (B) are equally strong for recurring batches.",
+      "B": "Incorrect. BigQuery Data Transfer Service from Cloud Storage is a low-cost, managed option for recurring compressed JSON loads and is a valid alternative not disproved by the prompt.",
+      "C": "Incorrect. Parsing terabytes of compressed JSON in a Cloud Run function and calling legacy streaming inserts (now Storage Write API) wastes compute and incurs unnecessary streaming charges.",
+      "D": "Incorrect. Cloud Data Fusion adds unnecessary visual pipeline overhead and cost when straightforward batch loads populate BigQuery directly."
+    }
+  },
+  "imp-331": {
+    "studySummary": "Real-time clickstream sessionization at millions of events per second with late-arriving data combines Pub/Sub for durable ingestion, Dataflow (Apache Beam) for event-time windowing and sessionization, and BigQuery for scalable analytics storage.",
+    "choiceWhy": {
+      "A": "Incorrect. Firebase Realtime Database targets synchronized app state rather than millions-per-second clickstream analytics and complex event-time sessionization.",
+      "B": "Incorrect. Cloud Data Fusion targets batch ETL orchestration and Cloud SQL cannot scale analytical clickstream queries across millions of events per second.",
+      "C": "Correct. Pub/Sub ingests millions of events per second, Dataflow with Apache Beam handles session windows and late data, and BigQuery stores results for analytics.",
+      "D": "Incorrect. Using Cloud Storage plus Dataproc Spark batch processing cannot deliver low-latency continuous sessionization for incoming real-time clicks."
+    }
+  },
+  "imp-333": {
+    "studySummary": "Inside a Dataflow pipeline, a ParDo transform validates emails and splits invalid records via side outputs while RunInference enriches comments with sentiment labels before loading BigQuery. When calling generative endpoints from RunInference, add a compatible handler or adapter, concurrency limits, structured-output checks, and an error path.",
+    "choiceWhy": {
+      "A": "Incorrect. Pushing validation back onto the upstream source leaves Dataflow without dead-letter routing, and running ML.GENERATE_TEXT in BigQuery shifts enrichment past ingestion.",
+      "B": "Incorrect. Loading unvalidated rows first and running SQL MERGE plus BigQuery ML violates the requirement to validate and enrich before warehouse loading.",
+      "C": "Incorrect. Scanning records with a Cloud Run function after loading into BigQuery fails to route invalid entries before they enter the warehouse.",
+      "D": "Correct. ParDo validates and splits bad records via side outputs while RunInference scores sentiment before loading, given a compatible adapter, rate limits, and error handling."
+    }
+  },
+  "imp-335": {
+    "studySummary": "BigQuery pipelines (the visual workflow experience inside BigQuery Studio) gives data analysts a fully managed, no-code/low-code way to schedule daily Cloud Storage CSV loads and transformations. Option B (BigQuery Data Transfer Service plus scheduled SQL) is also widely used when analysts are comfortable with SQL scheduling.",
+    "choiceWhy": {
+      "A": "Incorrect. Writing and deploying a Cloud Run function with Cloud Scheduler requires coding and runtime maintenance rather than a no-code analyst tool.",
+      "B": "Incorrect. Combining BigQuery Data Transfer Service with a separate scheduled SQL query works well, though it splits ingestion and transforms across two configurations rather than one visual pipeline UI.",
+      "C": "Incorrect. Building a custom Apache Beam job on Dataflow scheduled by Cloud Composer requires software engineering code and heavy orchestration.",
+      "D": "Correct. BigQuery pipelines provides a fully managed, visual, no-code scheduling interface inside BigQuery for loading and transforming daily CSV files."
+    }
+  },
+  "imp-336": {
+    "studySummary": "Launching a Dataflow pipeline with --region=us-central1 uses the regional Dataflow service endpoint and spreads worker VMs across multiple zones for resilience against zonal outages. Note that legacy Multi-Regional and Regional storage labels map to Standard storage with a multi-region or region location in 2026.",
+    "choiceWhy": {
+      "A": "Correct. Setting --region=us-central1 places the Dataflow job under regional control and distributes workers across zones to survive a zonal failure.",
+      "B": "Incorrect. Pinning Dataflow workers to a single zone creates a compute single point of failure even when a regional persistent disk replicates storage.",
+      "C": "Incorrect. Using a multi-region Cloud Storage bucket (Standard storage, multi-region location) protects data durability but cannot rescue compute stuck in one failed zone.",
+      "D": "Incorrect. Specifying --zone=us-central1a forces the entire Dataflow pipeline into a single zone, guaranteeing disruption if that zone goes down."
+    }
+  },
+  "imp-337": {
+    "studySummary": "Publishing curated benchmark datasets as listings in BigQuery sharing (formerly Analytics Hub) lets external partner organizations discover and query live tables securely inside their own Google Cloud projects with centralized auditability and zero storage duplication.",
+    "choiceWhy": {
+      "A": "Correct. Publishing listings in BigQuery sharing (formerly Analytics Hub) gives external partners secure, discoverable, zero-copy SQL access from their own projects.",
+      "B": "Incorrect. Exporting datasets to partner-specific Cloud Storage buckets duplicates data, loses live freshness, and multiplies export maintenance across partners.",
+      "C": "Incorrect. Creating and managing authorized views per external partner increases IAM toil and lacks a self-service discovery catalog.",
+      "D": "Incorrect. Granting roles/bigquery.dataViewer directly to partner email groups bypasses governed listing workflows and weakens scalable cross-organization discovery."
+    }
+  },
+  "imp-342": {
+    "studySummary": "The TRANSFORM clause inside BigQuery ML CREATE MODEL bundles SQL feature engineering directly into the model so training and serving apply identical transformations automatically. In 2026 practice, window or rolling history features also need the matching historical input context supplied at prediction time (or served via Vertex AI Feature Store for real-time online scoring).",
+    "choiceWhy": {
+      "A": "Incorrect. Building a Cloud Run function feeding a separate online feature store adds significant operational complexity when BigQuery ML batch workflows use SQL natively.",
+      "B": "Incorrect. Exporting BigQuery data to Cloud Storage for custom Python Dataflow preprocessing introduces extra movement and risks skew if serving uses different code.",
+      "C": "Correct. Embedding SQL feature logic inside the CREATE MODEL TRANSFORM clause reapplies the same transformations consistently during training and prediction.",
+      "D": "Incorrect. Joining a separate precomputed feature table manually forces custom synchronization during both training and serving and risks stale or mismatched features."
+    }
+  },
+  "imp-346": {
+    "studySummary": "Repeated queries computing the same store-level real-time sales aggregation burn unnecessary BigQuery compute spend on base-table scans. A materialized view stores and incrementally maintains that aggregation automatically, lowering both cost and latency.",
+    "choiceWhy": {
+      "A": "Incorrect. Exporting an aggregation to a CSV-backed static table creates stale snapshots and manual reload effort instead of tracking live sales volume.",
+      "B": "Correct. A materialized view caches the shared store-level aggregation and refreshes incrementally, eliminating redundant scans and lowering BigQuery spend.",
+      "C": "Incorrect. Primary and foreign keys in BigQuery are non-enforced metadata hints for join optimization and do not precompute repeated store sales aggregations.",
+      "D": "Incorrect. Table partitioning prunes unselected date slices, but repeated queries over the same active sales partitions still recompute the full aggregation every time."
+    }
+  }
+}

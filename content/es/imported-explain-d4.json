@@ -1,0 +1,1378 @@
+{
+  "imp-2": {
+    "studySummary": {
+      "es": "Los gustos de moda cambian con el tiempo (deriva de concepto), por lo que un modelo de recomendación debe reentrenarse de forma continua con datos históricos y nuevos. Mezclar ambos conjuntos conserva los patrones estables y se adapta a las preferencias recientes.",
+      "src": "91e49ca2d54f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Reentrenar solo con datos nuevos provoca olvido catastrófico de los patrones históricos que siguen aportando señal útil.",
+      "src": "1274b1982aec"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Combinar datos históricos y nuevos permite que el modelo se adapte a los cambios de gusto sin perder lo aprendido antes.",
+      "src": "044d3b8a88d3"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Reservar todos los datos nuevos solo para pruebas congela el modelo con preferencias antiguas y evita que aprenda tendencias recientes.",
+      "src": "bf5809eabb68"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Entrenar solo con datos nuevos y probar con datos antiguos sobreajusta a eventos recientes y evalúa el rendimiento con comportamiento obsoleto.",
+      "src": "f3db7e50f524"
+    }
+  },
+  "imp-5": {
+    "studySummary": {
+      "es": "Cuando llegan archivos CSV diarios a Cloud Storage con filas posiblemente dañadas, Dataflow valida cada registro antes de cargar los datos limpios en BigQuery y envía las líneas con error a una tabla dead-letter para su revisión. El antiguo Stackdriver hoy forma parte de Cloud Monitoring y Cloud Logging dentro de Google Cloud Observability.",
+      "src": "f8402be92701"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Consultar archivos CSV dañados con tablas externas de BigQuery deja las filas inválidas sin limpiar y expone las consultas SQL a fallos de lectura.",
+      "src": "a7830f4268f5"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Crear alertas de BigQuery en Stackdriver (ahora Cloud Monitoring y Cloud Logging) solo detecta incidentes después de ocurrir y no corrige filas corruptas.",
+      "src": "d2a57edfd2c8"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Fijar max_bad_records en 0 al cargar con gcloud o bq detiene toda la carga diaria ante el primer error en lugar de aislar las filas defectuosas.",
+      "src": "f850274e3823"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Un pipeline batch de Dataflow valida cada fila CSV en la ingesta, carga registros limpios en BigQuery y envía errores a una tabla dead-letter para analizarlos.",
+      "src": "9603b41bcd65"
+    }
+  },
+  "imp-14": {
+    "studySummary": {
+      "es": "La detección de anomalías no supervisada aprende la distribución estadística de las muestras normales y marca desviaciones raras sin depender de etiquetas previas. Funciona mejor cuando las mutaciones son escasas y las futuras pueden tener rasgos distintos a los ya vistos.",
+      "src": "3357089c60eb"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. La baja frecuencia de mutaciones genera el desbalance típico donde modelar lo normal y detectar valores atípicos resulta más efectivo.",
+      "src": "8f31e88eda22"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Una cantidad similar de muestras normales y mutadas favorece la clasificación supervisada estándar antes que la detección de anomalías.",
+      "src": "04b1fdea72c0"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Esperar mutaciones futuras con rasgos distintos favorece el enfoque no supervisado porque detecta cualquier desvío respecto al patrón normal.",
+      "src": "9adab8a86464"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Si las mutaciones futuras repiten rasgos conocidos, un clasificador supervisado aprende esas firmas concretas de forma más precisa.",
+      "src": "8a70fd01bd8d"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. Contar ya con etiquetas de muestras normales y mutadas permite usar aprendizaje supervisado directo en lugar de métodos no supervisados.",
+      "src": "d337919ed9bf"
+    }
+  },
+  "imp-15": {
+    "studySummary": {
+      "es": "Esta pregunta está en disputa porque esperar el doble de la latencia promedio observada no garantiza consistencia fuerte ni acota el peor caso de frescura en BigQuery. La arquitectura actual emplea BigQuery Storage Write API (en lugar de las inserciones de streaming heredadas) con contratos explícitos de visibilidad y validación de integridad, aunque se conserva D como clave original.",
+      "src": "8da22320cdec"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Acumular cargas cada 2 minutos incumple la necesidad de análisis casi en tiempo real para los mensajes entrantes e introduce retrasos fijos.",
+      "src": "40577a834754"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Convertir cada mensaje individual en un trabajo batch de BigQuery agota rápido las cuotas diarias de carga y no escala a 10,000 mensajes por minuto.",
+      "src": "e947740067ed"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Guardar cada mensaje en Cloud SQL y exportarlo cada hora añade complejidad operativa y genera hasta una hora de retraso en los reportes.",
+      "src": "3e328bb96b3f"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. La clave original propone esperar el doble del retraso promedio del búfer, pero un promedio no garantiza consistencia fuerte ni visibilidad en el peor caso como sí lo hacen los flujos confirmados de BigQuery Storage Write API.",
+      "src": "78a214d3d886"
+    }
+  },
+  "imp-18": {
+    "studySummary": {
+      "es": "Como cada transacción solo incluye usuario, tipo, ubicación y monto (sin etiquetas de fraude indicadas), los métodos no supervisados sirven para detectar fraudes y segmentar, mientras que la ubicación registrada habilita un modelo supervisado. Elegir cada técnica según si existe etiqueta evita plantear mal el problema.",
+      "src": "96a3f1acb76e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. El aprendizaje supervisado para fraude exige etiquetas históricas de transacciones fraudulentas que el enunciado no indica que existan.",
+      "src": "bb5ac718f831"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. El aprendizaje no supervisado identifica montos, tipos o ubicaciones atípicas como posibles fraudes sin depender de etiquetas previas.",
+      "src": "eadb148289ee"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. El clustering agrupa transacciones en N categorías según la similitud de sus atributos sin requerir clases definidas de antemano.",
+      "src": "679e5c1bccee"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. El aprendizaje supervisado puede predecir la ubicación porque ese campo ya está presente en cada fila histórica como etiqueta conocida.",
+      "src": "0329e06d16b6"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. El aprendizaje por refuerzo optimiza decisiones secuenciales mediante recompensas y no es adecuado para predecir un campo tabular como la ubicación.",
+      "src": "ad8273bfe9a7"
+    },
+    "choiceWhy.F": {
+      "es": "Incorrecta. El aprendizaje no supervisado agrupa datos o halla anomalías, pero no entrena una predicción directa hacia etiquetas conocidas de ubicación.",
+      "src": "e8384e10706e"
+    }
+  },
+  "imp-19": {
+    "studySummary": {
+      "es": "Migrar HDFS de Hadoop directamente a discos Persistent Disk de gran tamaño en cada nodo de Dataproc obliga a pagar almacenamiento en bloque permanente. Separar el almacenamiento en Cloud Storage reduce el costo por terabyte, permite crear clústeres efímeros y escala datos y cómputo por separado.",
+      "src": "b99a4c9e8fcf"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Colocar los datos en Cloud Storage desacopla el almacenamiento del cómputo en Dataproc y elimina los 50 TB de Persistent Disk por nodo.",
+      "src": "39ec82cdefa5"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las VM preemptible (reemplazadas en la práctica por Spot VMs) bajan el costo de cómputo, pero no reducen el gasto de 50 TB de disco por nodo.",
+      "src": "bdcaf58ccc39"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Ajustar los Persistent Disk al tamaño exacto de los datos mantiene el almacenamiento acoplado a las VM activas de Dataproc y conserva costos elevados.",
+      "src": "af58d2092c40"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Dejar datos calientes en Persistent Disk obliga a mantener discos asignados en el clúster en lugar de desacoplar todos los datos en Cloud Storage.",
+      "src": "29dd36ade24a"
+    }
+  },
+  "imp-27": {
+    "studySummary": {
+      "es": "Reducir la dimensionalidad acelera el entrenamiento de modelos ML eliminando redundancia sin sacrificar predictores clave. Combinar variables muy interdependientes conserva su señal compartida mientras reduce la multicolinealidad y el tiempo de entrenamiento.",
+      "src": "d3812c7245ae"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Eliminar características muy correlacionadas con la etiqueta de lluvia descarta los predictores más valiosos y empeora la precisión.",
+      "src": "9bff0cf76906"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Combinar variables muy codependientes en una sola característica representativa reduce dimensiones redundantes y acelera el entrenamiento sin apenas pérdida de precisión.",
+      "src": "1d6447c9a338"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Promediar características en lotes arbitrarios de 3 mezcla señales distintas y destruye el significado específico de cada variable.",
+      "src": "94c3dacd8798"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Quitar columnas con más de 50% de nulos puede eliminar señales meteorológicas poco frecuentes pero muy útiles que podrían imputarse.",
+      "src": "652f22016ced"
+    }
+  },
+  "imp-46": {
+    "studySummary": {
+      "es": "Para una tabla pequeña de referencia con 100 precios que cambian cada 30 minutos, una tabla externa (federada) de BigQuery sobre Cloud Storage evita cargas repetidas y mantiene los cruces actualizados a bajo costo. El antiguo Cloud Datastore mencionado en C es hoy Firestore en modo Datastore.",
+      "src": "64890aeb4fd2"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cargar 100 filas actualizadas cada 30 minutos en una nueva tabla particionada de BigQuery añade trabajos innecesarios y proliferación de tablas.",
+      "src": "202d12b30fac"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Guardar el archivo pequeño en un bucket regional de Cloud Storage y consultarlo como tabla externa de BigQuery mantiene los cruces al día con costo mínimo.",
+      "src": "b11db187dcfc"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Almacenar los precios en Cloud Datastore (hoy Firestore en modo Datastore) y cruzarlos con Dataflow añade complejidad frente a SQL nativo en BigQuery.",
+      "src": "47bae8f72e2a"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Ejecutar un pipeline de Dataflow solo para cruzar un archivo diminuto de Cloud Storage con BigQuery introduce costo de cómputo y latencia innecesarios.",
+      "src": "d68d2bc55221"
+    }
+  },
+  "imp-61": {
+    "studySummary": {
+      "es": "Un trabajo batch semanal de Spark de 30 minutos en Dataproc tolera interrupciones y reintentos, por lo que usar nodos interrumpibles con descuento es la mejor palanca para ahorrar en cómputo. En Google Cloud actual, las Spot VMs sustituyen a las antiguas VM preemptible en los nodos secundarios de Dataproc.",
+      "src": "4eaef84ff036"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Reescribir un trabajo existente de Apache Spark para llevarlo a Dataflow genera costo extra de migración cuando el equipo ya eligió Spark en Dataproc.",
+      "src": "e3beaa76c240"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Usar VM preemptible (actualmente Spot VMs) reduce de forma notable el costo de cómputo en Dataproc para un proceso semanal corto y reintentable.",
+      "src": "66223b9ebc49"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Elegir nodos con más memoria aumenta el precio por hora y suele encarecer la ejecución salvo que el cuello de botella sea memoria.",
+      "src": "f4361ee23b4f"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Añadir SSD a los nodos worker sube el costo de disco para acelerar el shuffle sin atacar el ahorro principal del cómputo semanal.",
+      "src": "36a698d38f6c"
+    }
+  },
+  "imp-62": {
+    "studySummary": {
+      "es": "Apache Beam en Dataflow maneja datos tardíos o desordenados combinando la marca de tiempo del evento con watermarks que estiman el avance del tiempo de evento. Configurar watermarks y retraso permitido mantiene las agregaciones acotadas y predecibles en fuentes batch y streaming.",
+      "src": "abc477c7c105"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Una única ventana global agrupa todos los eventos sin cortes temporales, lo que impide emitir resultados periódicos y predecibles en flujos continuos.",
+      "src": "39e1de97c429"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las ventanas deslizantes crean intervalos superpuestos para promedios móviles, pero por sí solas no detectan cuándo faltan eventos tardíos.",
+      "src": "3dc1c9352671"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Las marcas de tiempo de evento junto con los watermarks de Dataflow estiman el cierre de cada ventana y capturan datos tardíos o desordenados.",
+      "src": "bf413794b0ea"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Añadir solo marcas de tiempo sin usar watermarks en Dataflow obliga a programar lógica manual que no resuelve de forma fiable el cierre de ventanas.",
+      "src": "9923d0eb07fc"
+    }
+  },
+  "imp-63": {
+    "studySummary": {
+      "es": "Un clasificador lineal solo traza fronteras rectas en el plano X-Y original y no separa clases con forma circular concéntrica. Añadir la característica sintética X al cuadrado más Y al cuadrado representa la distancia radial desde el origen para que un umbral lineal separe ambas clases.",
+      "src": "447515eb1b5e"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Sumar X al cuadrado más Y al cuadrado mide la distancia radial al cuadrado respecto al origen y vuelve linealmente separables los círculos concéntricos.",
+      "src": "2f71ef474033"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Añadir solo X al cuadrado solo refleja la simetría horizontal y no separa puntos dentro del círculo respecto al eje Y.",
+      "src": "c3c20b9a9b81"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Añadir solo Y al cuadrado solo refleja la simetría vertical y no logra separar fronteras circulares sobre el eje X.",
+      "src": "abbf6995d1fa"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Aplicar cos(X) introduce una onda periódica sobre X que no modela la distancia radial de un círculo.",
+      "src": "55ee2dc42dc3"
+    }
+  },
+  "imp-70": {
+    "studySummary": {
+      "es": "Convertir archivos de texto grandes a Avro comprimido y divisible con Dataflow permite lecturas paralelas y consultas ANSI SQL mediante tablas externas permanentes de BigQuery sobre Cloud Storage. En 2026 también se suele preferir Parquet o almacenamiento nativo en BigQuery cuando importa más la velocidad analítica que mantener los archivos desacoplados.",
+      "src": "93cc201d5c34"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cargar Avro comprimido en almacenamiento nativo de BigQuery ofrece mejor rendimiento, pero la clave heredada prioriza tablas externas en Cloud Storage para desacoplar el almacenamiento.",
+      "src": "3a72755efd86"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Transformar el texto a Avro comprimido con Dataflow y consultarlo en Cloud Storage mediante tablas externas permanentes de BigQuery habilita ANSI SQL y lectura paralela.",
+      "src": "c139609f2313"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Los archivos gzip no se pueden dividir para carga paralela en BigQuery y Grid Computing Tools no es un servicio gestionado estándar de ETL en Google Cloud.",
+      "src": "6ee89e14f264"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud Bigtable es una base NoSQL clave-valor de baja latencia y no ofrece consultas analíticas ANSI SQL nativas sobre archivos masivos de texto.",
+      "src": "cb9e4942a1b3"
+    }
+  },
+  "imp-75": {
+    "studySummary": {
+      "es": "Una vista autorizada en BigQuery expone resultados agregados a otros proyectos sin otorgar acceso a las tablas base a nivel de usuario. Como la vista no duplica datos y cada consulta se factura al proyecto que la ejecuta, los costos de almacenamiento y cómputo quedan bien controlados.",
+      "src": "56ef378be83f"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Una vista autorizada protege los datos detallados de usuario, evita duplicar almacenamiento y carga el costo de consulta al proyecto consumidor.",
+      "src": "7ffc1c7b4462"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Crear una vista normal en un nuevo dataset sin autorizarla en el dataset origen impide que los consumidores puedan leer los datos subyacentes.",
+      "src": "04de3c93ac40"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Materializar los agregados en una tabla nueva de BigQuery duplica datos y aumenta el costo de almacenamiento frente a una vista virtual.",
+      "src": "de9e137567b0"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Conceder el rol dataViewer sobre el dataset completo expone las filas individuales de usuario en lugar de limitar la lectura a los agregados.",
+      "src": "3ca175c69ff9"
+    }
+  },
+  "imp-79": {
+    "studySummary": {
+      "es": "Las subidas paralelas a Cloud Storage suelen verse limitadas por el enlace WAN entre el centro de datos local y Google Cloud, más que por la VM intermedia. Ampliar ese ancho de banda de entrada incrementa directamente la velocidad de las transferencias diarias.",
+      "src": "e61fa94cd571"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Aumentar la CPU del servidor solo ayuda si la compresión o el cifrado saturan el procesador, no cuando el cuello de botella es el enlace desde on-premises.",
+      "src": "ce510ab399d7"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Ampliar el tamaño de Persistent Disk da más capacidad de disco, pero no acelera el flujo de red que llega desde el centro de datos local.",
+      "src": "c7b927dcfe38"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Aumentar el ancho de banda de red entre el centro de datos local y Google Cloud elimina directamente el cuello de botella principal de las cargas diarias.",
+      "src": "fcd065a6ce15"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Mejorar el ancho de banda interno entre Compute Engine y Cloud Storage no acelera los datos que aún tardan en cruzar el enlace desde on-premises.",
+      "src": "1aeec32d5224"
+    }
+  },
+  "imp-91": {
+    "studySummary": {
+      "es": "Predecir el riesgo de impago a partir de solicitudes históricas etiquetadas es un problema de aprendizaje supervisado. En la práctica actual, la regresión logística o los árboles con boosting modelan resultados binarios mejor que la regresión lineal, aunque B es la única opción que entrena un modelo predictivo.",
+      "src": "6a00a6ffc575"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Recopilar más datos sin entrenar ningún modelo no genera predicciones de riesgo de impago ni resuelve la tarea principal.",
+      "src": "fbc6be68c229"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Es la única opción que entrena un modelo predictivo con datos etiquetados, aunque en la práctica la regresión logística se ajusta mejor que la lineal para probabilidades binarias.",
+      "src": "87c9c625ab01"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Incluir solicitudes rechazadas ayuda a corregir el sesgo de selección a futuro, pero no entrena el modelo sobre el conjunto actual.",
+      "src": "9312c5678050"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cruzar solicitantes con perfiles sociales genera riesgos legales, éticos y de privacidad antes siquiera de crear un modelo base.",
+      "src": "ebc07ca3121a"
+    }
+  },
+  "imp-98": {
+    "studySummary": {
+      "es": "Cuando las reglas de seguridad bloquean conexiones externas entrantes hacia la red local, un comando de sincronización ejecutado en salida sube datos históricos y diarios a Cloud Storage por HTTPS. En la documentación de 2026 de Google Cloud, gcloud storage rsync reemplaza al antiguo gsutil rsync.",
+      "src": "2b8f2a1de912"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Ejecutar gsutil rsync (hoy gcloud storage rsync) desde on-premises abre solo conexiones salientes HTTPS hacia Cloud Storage sin requerir acceso entrante.",
+      "src": "f1bb4d7a8f6e"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Dataflow ejecutándose en la nube no puede conectarse de forma entrante hacia un entorno local bloqueado para IPs externas.",
+      "src": "7b719f270e55"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Crear una plantilla en Dataproc añade sobrecarga de clústeres Spark o Hadoop y tampoco atraviesa el bloqueo entrante del firewall local.",
+      "src": "f2e6e7dc6ee5"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Montar un servidor FTP en una VM de Compute Engine expone un protocolo inseguro y agrega mantenimiento de infraestructura innecesario.",
+      "src": "c92fd9b924a9"
+    }
+  },
+  "imp-102": {
+    "studySummary": {
+      "es": "Lanzar muchas sentencias DML UPDATE fila por fila en BigQuery genera contención y sobrecarga porque BigQuery está diseñado para analítica columnar con anexado continuo y no para transacciones OLTP. Ingestar movimientos por streaming (con BigQuery Storage Write API en 2026) en una tabla diaria, unirlos en una vista con el saldo histórico y consolidar cada noche mantiene el tablero rápido y exacto.",
+      "src": "4135f1e66a75"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Ejecutar miles de sentencias UPDATE por hora en BigQuery produce contención DML y reescrituras ineficientes sobre almacenamiento columnar.",
+      "src": "16319065d608"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Particionar la tabla por artículo en BigQuery falla con alta cardinalidad por el límite de 10,000 particiones y no resuelve el costo de las actualizaciones frecuentes.",
+      "src": "877e13fbe3bb"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Registrar cambios por streaming en una tabla diaria de movimientos, combinarlos con el saldo histórico en una vista y consolidar cada noche evita límites DML.",
+      "src": "0b755284ccc7"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Usar carga masiva batch en la tabla diaria retrasa la visibilidad de cambios frente a un esquema de streaming casi en tiempo real.",
+      "src": "f471cff02f21"
+    }
+  },
+  "imp-112": {
+    "studySummary": {
+      "es": "Cuando las líneas dedicadas entre centros remotos y el backend son inestables, conviene interponer un búfer gestionado y duradero de mensajería. Pub/Sub absorbe picos de latencia y desacopla productores de consumidores con menor costo y esfuerzo que circuitos WAN dedicados o clústeres Kafka propios.",
+      "src": "bf11c414470c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Desplegar clústeres Apache Kafka en cada pequeño centro de datos obliga a mantener hardware, parches y replicación local con alto costo operativo.",
+      "src": "41ac513bd26e"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Publicar los eventos en Cloud Pub/Sub ofrece un búfer global duradero y económico que desacopla los sensores del procesamiento ante redes inestables.",
+      "src": "764e4dbc3690"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Contratar Cloud Interconnect en todos los centros remotos alrededor del mundo resulta mucho más caro que amortiguar eventos con Pub/Sub.",
+      "src": "5bb8bb342c05"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las ventanas de sesión en Dataflow agrupan datos ya recibidos, pero no resuelven las caídas ni la latencia impredecible del enlace de entrada.",
+      "src": "40c0d1b1a985"
+    }
+  },
+  "imp-115": {
+    "studySummary": {
+      "es": "BigQuery sharing (anteriormente Analytics Hub) publica conjuntos de datos en vivo mediante listados gobernados para que terceros consulten tablas actualizadas desde sus propios proyectos sin duplicar almacenamiento. Así se mantienen bajos los costos y cada consumidor paga su propio cómputo.",
+      "src": "1aa8e4d22180"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. BigQuery sharing (antes Analytics Hub) permite que empresas externas se suscriban a datasets en vivo sin copiar datos, garantizando frescura y bajo costo.",
+      "src": "6393f0644b9c"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Programar exportaciones hacia Cloud Storage duplica datos, añade mantenimiento y entrega copias desactualizadas entre cada ejecución.",
+      "src": "6533cb3405d9"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Crear otro dataset físico de BigQuery con los datos copiados duplica el almacenamiento y exige sincronización continua para mantenerlos al día.",
+      "src": "340045a36853"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Ejecutar trabajos periódicos de Dataflow para replicar el dataset eleva el costo de cómputo y agrega retraso frente a un listado sin copia.",
+      "src": "50ec70f162a4"
+    }
+  },
+  "imp-125": {
+    "studySummary": {
+      "es": "Una plataforma de un petabyte que requiere analítica tipo data warehouse en Google Cloud y también acceso por archivos desde herramientas batch en otras nubes combina BigQuery para SQL analítico con copias comprimidas en Cloud Storage para interoperabilidad.",
+      "src": "3107bac2edb8"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Guardar el petabyte únicamente en BigQuery cubre las consultas internas, pero no expone archivos directos para herramientas batch de otras nubes.",
+      "src": "e2243fd13674"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Cloud Bigtable está orientado a búsquedas NoSQL de baja latencia y no sirve para analítica masiva de almacén de datos ni intercambio batch por archivos.",
+      "src": "6f84c29cabe3"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Usar BigQuery para consultas de almacén y mantener una copia comprimida en Cloud Storage atiende tanto la analítica en Google Cloud como la lectura batch multicloud.",
+      "src": "29668e4c97a9"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Fijar una división arbitraria de 80% Cloud Storage y 20% BigQuery carece de fundamento técnico y arriesga consultas de almacén incompletas.",
+      "src": "ad1aad0769e8"
+    }
+  },
+  "imp-134": {
+    "studySummary": {
+      "es": "Un flujo financiero que requiere entrega de eventos en vivo, consultas ANSI SQL sobre datos recientes e históricos y exportaciones batch se resuelve con Pub/Sub para streaming, BigQuery para analítica SQL unificada y Cloud Storage para archivos de exportación.",
+      "src": "cf00c00a47a5"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud SQL y Cloud Spanner son bases transaccionales operativas y no almacenes analíticos masivos ni servicios de distribución de eventos en tiempo real.",
+      "src": "2629ec884d65"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Pub/Sub entrega el flujo en tiempo real, BigQuery ejecuta ANSI SQL sobre datos en vivo e históricos y Cloud Storage almacena las exportaciones batch.",
+      "src": "d6e488c1a650"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Al omitir Pub/Sub falta un servicio gestionado de mensajería de baja latencia para distribuir el flujo de mercado en vivo a los consumidores.",
+      "src": "8489923e0589"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud SQL no escala como BigQuery para analítica histórica más tiempo real y Dataproc introduce administración innecesaria de clústeres.",
+      "src": "b2c6a02e8655"
+    }
+  },
+  "imp-152": {
+    "studySummary": {
+      "es": "BigQuery combina en un mismo servicio serverless almacenamiento analítico para 40 TB, funciones geoespaciales nativas sobre GeoJSON (tipo GEOGRAPHY) y modelado integrado con BigQuery ML. El antiguo Cloud Datastore de la opción C es hoy Firestore en modo Datastore.",
+      "src": "c742c6904b1b"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. BigQuery integra de forma nativa analítica a escala de 40 TB, funciones geoespaciales GeoJSON y modelos predictivos con BigQuery ML en una sola plataforma.",
+      "src": "55a4b95d655d"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Cloud Bigtable destaca en lecturas y escrituras clave-valor masivas, pero carece de SQL analítico nativo, soporte GeoJSON y entrenamiento ML integrado.",
+      "src": "ab7948e84eb1"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cloud Datastore (ahora Firestore en modo Datastore) es una base documental operativa sin analítica geoespacial masiva ni ML integrado.",
+      "src": "3a8d54126881"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud SQL for PostgreSQL está pensado para cargas relacionales OLTP y no para consolidar 40 TB de telemetría horaria con integración nativa de BigQuery ML.",
+      "src": "5f66b07475a0"
+    }
+  },
+  "imp-158": {
+    "studySummary": {
+      "es": "Los clústeres de Dataproc sin salida a internet pública pueden instalar dependencias al iniciar si los paquetes se guardan en un bucket privado de Cloud Storage accesible mediante Private Google Access dentro del perímetro VPC.",
+      "src": "1d7d72e44c9d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Desplegar Cloud SQL Proxy solo crea túneles hacia bases Cloud SQL y no distribuye dependencias de software en los nodos de Dataproc.",
+      "src": "fb903adb1b96"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Abrir un túnel SSH hacia internet vulnera directamente la política de seguridad que prohíbe acceso a internet desde los nodos del clúster.",
+      "src": "9c62a17f1f0e"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Copiar los paquetes en un bucket de Cloud Storage dentro del perímetro VPC permite a nodos internos de Dataproc descargar dependencias de forma privada mediante Private Google Access.",
+      "src": "66d0184b1b26"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Asignar el rol Network User gestiona permisos de uso de subred, pero no provee acceso a paquetes externos desde VM aisladas.",
+      "src": "9e51bd83f6b9"
+    }
+  },
+  "imp-171": {
+    "studySummary": {
+      "es": "Definir el preprocesamiento dentro de la cláusula TRANSFORM de BigQuery ML guarda las estadísticas de transformación dentro del modelo y evita sesgo entre entrenamiento y predicción al recibir datos crudos. En BigQuery SQL, ML.PREDICT genera predicciones y ML.EVALUATE calcula métricas, y ambos aplican automáticamente la lógica de TRANSFORM.",
+      "src": "c67c7bdac8ac"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Incluir las transformaciones en la cláusula TRANSFORM reaplica automáticamente las mismas estadísticas de entrenamiento sobre datos crudos y evita el sesgo.",
+      "src": "234b0deec6b1"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Aplicar además una consulta guardada antes de ML.EVALUATE duplica la lógica de forma manual y provoca doble transformación o desajuste respecto al modelo.",
+      "src": "268de1db565c"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Entrenar sobre una vista de BigQuery no incrusta las estadísticas dentro del modelo, por lo que evaluar datos crudos produce valores inconsistentes.",
+      "src": "f60dbd95df6e"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Preprocesar solo el entrenamiento en Dataflow sin repetir el mismo cálculo en inferencia deja los datos crudos sin transformar y genera sesgo severo.",
+      "src": "4fefb753cf20"
+    }
+  },
+  "imp-172": {
+    "studySummary": {
+      "es": "Calcular un promedio móvil de 30 segundos cada 5 segundos exige ventanas deslizantes (sliding o hopping) superpuestas con duración de 30 segundos y período de 5 segundos. Combinarlas con el disparador AfterWatermark.pastEndOfWindow() emite cada resultado cuando Dataflow estima que llegaron todos los eventos de esa ventana.",
+      "src": "b846f134a804"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Una ventana fija de 5 segundos descarta los 25 segundos previos necesarios para el promedio móvil de 30 segundos e ignora el watermark de evento.",
+      "src": "dbf3f1989dcc"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Una ventana fija de 30 segundos genera bloques no superpuestos cada 30 segundos en vez de recalcular el promedio móvil cada 5 segundos.",
+      "src": "c5d0e6358947"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Una ventana deslizante de 5 segundos no abarca los 30 segundos requeridos y el disparo por tiempo de procesamiento no respeta el tiempo de evento.",
+      "src": "fa5fedf7d0b0"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Una ventana deslizante de 30 segundos con período de 5 segundos y AfterWatermark.pastEndOfWindow() calcula promedios móviles superpuestos cada 5 segundos.",
+      "src": "5f3e8ebc70c1"
+    }
+  },
+  "imp-176": {
+    "studySummary": {
+      "es": "Por cumplimiento normativo, los 5 años de logs originales deben permanecer intactos en Cloud Storage. Un pipeline batch reutilizable en Dataflow lee los archivos originales, corrige valores fuera de rango con un valor por defecto y escribe el resultado limpio en un destino nuevo dentro de Cloud Storage.",
+      "src": "6d409846016e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cargar los datos en BigQuery omitiendo las filas con errores descarta registros en lugar de corregir valores fuera de rango y mantener un archivo limpio.",
+      "src": "fc89b78884d7"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Ejecutar una copia en una sola VM de Compute Engine saltando filas defectuosas no escala bien para 5 años de logs y elimina registros.",
+      "src": "99df837fb22c"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Un flujo reutilizable de Dataflow corrige los valores fuera de rango y guarda la salida en un nuevo conjunto en Cloud Storage sin alterar los logs originales.",
+      "src": "49dda659ab7a"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Sobrescribir el mismo conjunto en Cloud Storage destruye los logs originales inalterados que exige el cumplimiento normativo.",
+      "src": "d0c98fdb3fe7"
+    }
+  },
+  "imp-177": {
+    "studySummary": {
+      "es": "Cuando los procesos PySpark estructurados tardan más de 12 horas y se busca ejecución serverless basada en sintaxis SQL, BigQuery elimina la administración de clústeres y ejecuta transformaciones SQL masivamente paralelas sobre los datos cargados desde Cloud Storage.",
+      "src": "ae74b1152521"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Ejecutar SparkSQL en Dataproc mantiene la gestión de clústeres y no cumple el requisito de usar una herramienta serverless.",
+      "src": "22773b370761"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Cloud SQL es una base relacional transaccional que no está diseñada para ETL analítico masivo ni transformaciones pesadas de big data.",
+      "src": "3c67b6065ada"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Cargar los datos estructurados desde Cloud Storage en BigQuery y migrar la lógica PySpark a BigQuery SQL brinda ejecución serverless rápida en SQL.",
+      "src": "dce656c9c378"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Reescribir las transformaciones en Python con Apache Beam y Dataflow es serverless, pero no emplea sintaxis SQL como pide el equipo.",
+      "src": "e72f5d7553ae"
+    }
+  },
+  "imp-189": {
+    "studySummary": {
+      "es": "Esta respuesta es condicional: Cloud Interconnect con Storage Transfer Service es el patrón gestionado recomendado por Google Cloud en red privada, pero 1 PB decimal a 100 Gbit/s tarda unas 22.2 horas incluso al máximo uso teórico. Completarlo en pocas horas exige mucha más capacidad dedicada de extremo a extremo (varios enlaces de 100 Gbit/s). El antiguo gsutil en D hoy es gcloud storage CLI.",
+      "src": "1c9bedc48298"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Cloud Interconnect más Storage Transfer Service es el patrón gestionado adecuado por red privada, aunque transferir 1 PB en pocas horas exige mucho más que un enlace de 100 Gbit/s.",
+      "src": "538c616e7c59"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Transfer Appliance implica envío físico de hardware y pasos manuales, por lo que no completa una migración de 1 PB en pocas horas.",
+      "src": "c63357bfc1a9"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cloud VPN limita el caudal muy por debajo de lo necesario y ejecutar gcloud compute scp en paralelo carece de gestión robusta de transferencias.",
+      "src": "5c4bd4a99f42"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Partir 1 PB en lotes de 3 TB con gsutil (ahora gcloud storage CLI) añade coordinación manual y velocidad impredecible sobre internet pública.",
+      "src": "df070c596a7c"
+    }
+  },
+  "imp-190": {
+    "studySummary": {
+      "es": "Los archivos CSV con tipos mezclados como STRING e INT64 o formatos inconsistentes deben limpiarse antes de entrar a un esquema tipado estricto en BigQuery. Cloud Data Fusion ofrece preparación visual y transformaciones para estandarizar las filas antes de la carga.",
+      "src": "85a7340e20b8"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Cloud Data Fusion limpia tipos mezclados y estandariza teléfonos o direcciones antes de cargar datos válidos en las tablas tipadas de BigQuery.",
+      "src": "b680f066581a"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Convertir CSV a Avro solo cambia el formato contenedor y no corrige valores inválidos ni inconsistencias de tipo dentro de las columnas.",
+      "src": "0dcab7828441"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cargar los CSV sucios en una tabla intermedia con el esquema final estricto puede rechazar las filas erróneas antes de que corra el SQL de limpieza.",
+      "src": "fc12e0ebeb5d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cargar directamente en la tabla tipada final de BigQuery rechaza filas STRING e INT64 incompatibles durante la ingesta en lugar de limpiarlas en el lugar.",
+      "src": "e065c4f96494"
+    }
+  },
+  "imp-194": {
+    "studySummary": {
+      "es": "Una cola segura de alto volumen para invocar una API en Python se ajusta a una arquitectura serverless orientada a eventos con una suscripción push de Pub/Sub hacia Cloud Functions (ahora Cloud Run functions en 2026). Escala automáticamente ante picos sin mantener VM ni orquestadores encendidos.",
+      "src": "70dd8cc298de"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Una suscripción push de Pub/Sub que dispara Cloud Functions (hoy Cloud Run functions) brinda un entorno gestionado, serverless y escalable para llamar la API.",
+      "src": "59608bab8a42"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Alojar el receptor push en Compute Engine agrega mantenimiento de VM, parches y autoescalado manual para picos de operaciones.",
+      "src": "b9c8cde561ee"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Construir una cola propia en una base NoSQL reimplementa reintentos, durabilidad y entregas que Pub/Sub ya resuelve de forma gestionada.",
+      "src": "3c1884f063f1"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud Composer (Apache Airflow gestionado) está diseñado para DAG batch programados y añade latencia y costo innecesario como cola de trading.",
+      "src": "8fb2b70e9d69"
+    }
+  },
+  "imp-196": {
+    "studySummary": {
+      "es": "Las transferencias semanales recurrentes de 15 TB desde un sistema de archivos POSIX local sobre un enlace de 500 Mbps se gestionan mejor con Storage Transfer Service para datos on-premises, instalando su agente en el centro de datos local. El antiguo gsutil de A hoy es gcloud storage CLI.",
+      "src": "0011d62920a1"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Programar gsutil -m (hoy gcloud storage CLI) con Cloud Scheduler depende de scripts propios sin el seguimiento, reintentos ni orquestación gestionada de transferencia.",
+      "src": "67ea14ea20ba"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Transfer Appliance está pensado para migraciones físicas únicas y masivas, no para sincronizaciones semanales continuas sobre un enlace de 500 Mbps.",
+      "src": "0a059e4c575f"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Instalar el agente de Storage Transfer Service en el centro de datos local permite leer archivos POSIX de forma directa y programar cargas semanales fiables.",
+      "src": "8853551d23d4"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Instalar el agente on-premises en una VM de Google Cloud impide acceder directamente a los archivos POSIX alojados en la red local.",
+      "src": "015ee19dc21a"
+    }
+  },
+  "imp-202": {
+    "studySummary": {
+      "es": "Como el entorno local no permite acceso entrante desde internet pública, Storage Transfer Service para datos on-premises usa un agente local saliente para subir 100 GB diarios de JSON a Cloud Storage. Luego BigQuery Data Transfer Service programa su carga gestionada hacia BigQuery para análisis SQL.",
+      "src": "7b4b34b79952"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud Scheduler no puede leer archivos directamente desde servidores locales inaccesibles desde internet pública.",
+      "src": "31703b43d63c"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Transfer Appliance sirve para migraciones físicas puntuales muy grandes, no para transferir 100 GB diarios de archivos JSON.",
+      "src": "9cb993927fb0"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Storage Transfer Service para datos on-premises sube los JSON diarios en salida hacia Cloud Storage y BigQuery Data Transfer Service los carga en BigQuery.",
+      "src": "5960ec5a2ba4"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. La copia de datasets de BigQuery Data Transfer Service solo replica datasets existentes entre ubicaciones o proyectos de BigQuery, no archivos locales.",
+      "src": "281b1b91c558"
+    }
+  },
+  "imp-204": {
+    "studySummary": {
+      "es": "Los flujos continuos de múltiples proveedores con posibles valores inválidos deben entrar por Pub/Sub, pasar por Dataflow para validarse y limpiarse en tiempo real y luego escribirse en BigQuery (con BigQuery Storage Write API en 2026 en lugar de inserciones de streaming heredadas) para alimentar BigQuery ML y Vertex AI.",
+      "src": "46bd3f8ba55e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Enviar eventos crudos de proveedores directo a BigQuery con inserciones de streaming heredadas introduce datos inválidos y fallos de esquema en el entrenamiento.",
+      "src": "b5d9f301e7c7"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Ingestar sin limpieza previa en el dataset de BigQuery ML contamina el entrenamiento del modelo y afecta la calidad del endpoint en Vertex AI.",
+      "src": "f3e9d8ff5b6d"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Conectar solo una Cloud Function (hoy Cloud Run function) no ofrece las capacidades de validación streaming, ventanas ni manejo de dead-letter que aporta Dataflow a escala.",
+      "src": "708ef9777120"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Recibir los flujos en Pub/Sub y sanitizarlos en Dataflow antes de cargarlos en BigQuery garantiza datos limpios y confiables en tiempo real para ML.",
+      "src": "4d631373591d"
+    }
+  },
+  "imp-206": {
+    "studySummary": {
+      "es": "Limpiar datos de publicidad y detectar registros atípicos o de cola larga casi en tiempo real antes de alimentar modelos de IA requiere un motor de streaming gestionado. Dataflow aplica esa lógica en vuelo y envía los datos depurados a BigQuery para analítica y modelos.",
+      "src": "4597346d20d6"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Tratar Cloud Storage como almacén con scripts shell no ofrece detección de anomalías en tiempo real ni analítica SQL escalable.",
+      "src": "dd3df80c667d"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Dataflow identifica y limpia valores atípicos y de cola larga casi en tiempo real mediante código antes de escribir los resultados en BigQuery.",
+      "src": "2cce8b192783"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Procesar todo por lotes con consultas y vistas en BigQuery retrasa la limpieza y deja pasar anomalías antes de servir modelos de IA.",
+      "src": "94300be2913b"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud Composer orquesta flujos batch programados y no funciona como motor de baja latencia para evaluar eventos publicitarios en flujo.",
+      "src": "7372c9a61570"
+    }
+  },
+  "imp-229": {
+    "studySummary": {
+      "es": "Las vistas materializadas incrementales estándar de BigQuery no permiten outer joins ni funciones analíticas. Activar allow_non_incremental_definition = true junto con enable_refresh y max_staleness de 4 horas precalcula esas consultas complejas automáticamente con mantenimiento mínimo.",
+      "src": "10fd26588d09"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Las vistas materializadas no incrementales admiten outer joins y funciones analíticas, y con max_staleness de 4 horas responden rápido con actualización automática.",
+      "src": "2e3477e51797"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las vistas lógicas de BigQuery no almacenan resultados precalculados y siguen ejecutando joins y funciones lentas en cada visualización.",
+      "src": "f0f1e6fc7ead"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Exportar archivos Parquet cada 4 horas con Cloud Functions y Cloud Scheduler añade infraestructura innecesaria que BigQuery gestiona de forma nativa.",
+      "src": "f5e49b5db4f4"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las vistas materializadas incrementales de BigQuery no admiten outer joins ni funciones de ventana analíticas.",
+      "src": "e19d12a6074f"
+    }
+  },
+  "imp-243": {
+    "studySummary": {
+      "es": "Para conservar filas donde feature1 es nulo y además calcular el objetivo price_per_sqft en BigQuery ML, se usa EXCEPT(price, square_feet, feature1) junto con IFNULL(feature1, 0) y price/square_feet. Excluir las columnas originales evita duplicados o fuga de datos en el entrenamiento.",
+      "src": "9e730f063b28"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Esta consulta reemplaza nulos en feature1, pero omite calcular price_per_sqft y no excluye las columnas originales price y square_feet.",
+      "src": "6141d5ea8d75"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Esta consulta calcula price_per_sqft, pero incluye WHERE feature1 IS NOT NULL y elimina filas en vez de reemplazar los nulos por ceros.",
+      "src": "c96c1407f596"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Esta consulta deriva price_per_sqft, reemplaza los nulos de feature1 con cero mediante IFNULL y excluye columnas originales para evitar duplicados o fuga de datos.",
+      "src": "164178b82a53"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Esta consulta devuelve todas las columnas sin imputar nulos y filtra con WHERE feature1 IS NOT NULL, descartando registros de entrenamiento.",
+      "src": "3d83ec8280d6"
+    }
+  },
+  "imp-244": {
+    "studySummary": {
+      "es": "Cuando varios equipos necesitan conservar el control de sus datasets e intercambiar datos entre proyectos con mínima carga operativa de IAM y sin duplicar almacenamiento, BigQuery sharing (anteriormente Analytics Hub) ofrece un catálogo gobernado de intercambios y suscripciones.",
+      "src": "0cd5173727b3"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Mantener vistas autorizadas entre cada par de equipos multiplica la gestión de permisos IAM y el rol jobUser por sí solo no concede acceso a vistas.",
+      "src": "e143d0333096"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Replicar datasets de clientes mediante consultas programadas duplica costos de almacenamiento y crea copias desactualizadas entre proyectos.",
+      "src": "107468b7daf4"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Publicar los datos en Analytics Hub (hoy BigQuery sharing) permite que cada equipo conserve la propiedad mientras otros se suscriben sin duplicar bytes.",
+      "src": "a1e7eb5e51c7"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Crear vistas materializadas en cada proyecto consumidor duplica almacenamiento precalculado y mantiene gestión manual de permisos cruzados.",
+      "src": "02d4bd3875f5"
+    }
+  },
+  "imp-253": {
+    "studySummary": {
+      "es": "Los workers de Dataflow sin IP externa no pueden comunicarse con las API de Cloud Storage o BigQuery por internet pública. Activar Private Google Access en la subred permite que las VM con solo IP interna accedan de forma privada a las API de Google cumpliendo la política organizacional.",
+      "src": "c20d5199642a"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Las etiquetas de red solo aplican reglas de firewall y no proporcionan una ruta para que VM sin IP externa alcancen las API de Google.",
+      "src": "add6f061b4b0"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las reglas de firewall controlan tráfico permitido, pero no habilitan la conectividad privada hacia Cloud Storage o BigQuery sin Private Google Access.",
+      "src": "cf60f1b9dc3a"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. VPC Service Controls define perímetros de seguridad contra exfiltración, pero no reemplaza Private Google Access para conectar VM con IP interna.",
+      "src": "afc3efc4a722"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Habilitar Private Google Access en la subred permite que los workers de Dataflow con solo IP interna accedan privadamente a Cloud Storage y BigQuery.",
+      "src": "ec1e5c420488"
+    }
+  },
+  "imp-254": {
+    "studySummary": {
+      "es": "Dataflow fusiona transformaciones consecutivas en una sola etapa para reducir shuffling, lo que puede limitar a 10 workers el procesamiento masivo de líneas tras leer archivos CSV. Insertar un paso Reshuffle rompe esa fusión y permite que el autoescalado horizontal distribuya el trabajo.",
+      "src": "a26d31a69b79"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. El autoescalado vertical agranda cada máquina worker, pero no resuelve el bloqueo de paralelismo cuando la fusión concentra el trabajo en 10 tareas.",
+      "src": "ad89faa5f067"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Añadir un paso Reshuffle rompe la fusión de etapas en Dataflow tras leer los CSV y permite repartir las líneas entre muchos más workers.",
+      "src": "3d848a6eb336"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Subir el límite máximo por encima de 1000 workers no cambia nada si la tubería sigue estancada en 10 workers por culpa de la fusión.",
+      "src": "1b5fc1e3c12d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Right Fitting en Dataflow Prime ajusta recursos por etapa, pero no sustituye romper la fusión mediante Reshuffle para distribuir cada línea.",
+      "src": "63c789db4a38"
+    }
+  },
+  "imp-261": {
+    "studySummary": {
+      "es": "Al migrar datos históricos de Teradata hacia BigQuery con mínimo desarrollo y poco espacio en disco local, BigQuery Data Transfer Service con el controlador JDBC y FastExport extrae datos de forma directa sin llenar el almacenamiento local con archivos intermedios.",
+      "src": "b18c8497f554"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. BigQuery Data Transfer Service mediante JDBC con FastExport minimiza la programación y evita ocupar el escaso disco local con volcados intermedios.",
+      "src": "b10035118303"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Crear scripts de exportación TPT y cargar con la CLI bq exige más desarrollo y consume disco local para archivos temporales.",
+      "src": "acdb8203aca1"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Configurar BigQuery Data Transfer Service con TPT tbuild depende de utilidades y búferes locales poco viables cuando el disco está muy limitado.",
+      "src": "c4c7e4fefa6e"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Exportar primero en lotes locales para subir a Cloud Storage requiere código propio y almacenamiento local antes de que Data Transfer Service pueda cargar en BigQuery.",
+      "src": "992c3d20c80e"
+    }
+  },
+  "imp-266": {
+    "studySummary": {
+      "es": "Las ventanas de sesión de Apache Beam agrupan ráfagas dinámicas de actividad por sensor y se cierran cuando no llegan nuevos eventos durante un período de inactividad. Un intervalo de 15 minutos mantiene abierta una ráfaga superior a 30 minutos y la cierra tras 15 minutos de silencio.",
+      "src": "a05bd3723b21"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Las ventanas de sesión con hueco de 15 minutos permanecen abiertas durante ráfagas de más de 30 minutos y se cierran tras 15 minutos sin datos.",
+      "src": "0ebe75e25ef9"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un hueco de sesión de 30 minutos espera el doble de lo pedido tras el silencio y retrasa el cierre respecto a la regla de 15 minutos.",
+      "src": "7f49b2a65025"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las ventanas hopping se cortan en intervalos superpuestos fijos en lugar de cerrarse según 15 minutos de inactividad del sensor.",
+      "src": "d791ae15a62f"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las ventanas tumbling dividen el tiempo en bloques fijos de 15 minutos y parten las ráfagas continuas mayores de 30 minutos.",
+      "src": "38f64f08a3cc"
+    }
+  },
+  "imp-277": {
+    "studySummary": {
+      "es": "Agregar oferta y demanda de los últimos 30 segundos cada 2 segundos requiere ventanas hopping (deslizantes) superpuestas en Dataflow. Escribir los agregados recientes en Memorystore permite consultar tableros en tiempo real con latencia mínima.",
+      "src": "b9c2f5ee163f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Las ventanas tumbling no se superponen y no pueden calcular un agregado móvil de los últimos 30 segundos actualizado cada 2 segundos.",
+      "src": "b25d5ffad2ba"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Las ventanas hopping en Dataflow calculan agregados superpuestos de 30 segundos cada 2 segundos y Memorystore los entrega a baja latencia.",
+      "src": "de058ca5eff3"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las ventanas de sesión cierran por inactividad y no cada 2 segundos, y BigQuery es un almacén analítico, no una caché en memoria de submilisegundos.",
+      "src": "fe29137ff39e"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Escribir el estado vivo cada 2 segundos directo en BigQuery introduce mayor latencia y costo de consulta frente a servirlo desde Memorystore.",
+      "src": "8d53718cbb00"
+    }
+  },
+  "imp-282": {
+    "studySummary": {
+      "es": "BigQuery Storage Write API (que reemplaza las inserciones de streaming heredadas) ofrece entrega exactamente una vez mediante flujos confirmados y control de offsets. En el escenario histórico del examen, las tablas multirregión cubrían la cuota predeterminada para 1.5 GB/s, aunque en 2026 la capacidad real depende de las cuotas y reservas vigentes de cada región.",
+      "src": "675f1751f835"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. BigQuery Storage Write API ofrece entrega exactamente una vez, pero en el escenario clásico las tablas regionales tenían un límite por defecto menor a 1.5 GB/s.",
+      "src": "e6bdb4f15728"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. BigQuery Storage Write API garantiza entrega exactamente una vez y las tablas multirregión daban la cuota predeterminada superior para sostener 1.5 GB/s.",
+      "src": "7a64b8004add"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. La antigua API de streaming de BigQuery solo ofrece entrega al menos una vez sin garantía exactamente una vez y además tiene cuotas regionales menores.",
+      "src": "be72623ae2e2"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Aunque se use una tabla multirregión, la API de streaming heredada no ofrece los flujos confirmados exactamente una vez de BigQuery Storage Write API.",
+      "src": "f10ca4fb5fcc"
+    }
+  },
+  "imp-286": {
+    "studySummary": {
+      "es": "Migrar miles de trabajos existentes de Apache Spark con poco plazo y cambios mínimos en el código apunta a un servicio gestionado de Spark. Llevar los datos a Cloud Storage y ejecutarlos en Dataproc (o Dataproc Serverless) elimina la gestión de un clúster Hadoop permanente.",
+      "src": "1f6b4b987355"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Reescribir miles de trabajos Spark a SQL en BigQuery incumple el plazo ajustado y el requisito de cambios mínimos de código.",
+      "src": "07665e8589fe"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Portar miles de trabajos Spark a Apache Beam en Dataflow exige una refactorización muy extensa de toda la base de código.",
+      "src": "2f29e1f4a7da"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Instalar Spark por cuenta propia en VM de Compute Engine mantiene la carga operativa de administrar clústeres en vez de usar un servicio gestionado.",
+      "src": "99fab956e636"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Mover los datos a Cloud Storage y ejecutar los trabajos existentes en Dataproc gestionado minimiza cambios de código y retira la gestión de Hadoop.",
+      "src": "4328dfdaf453"
+    }
+  },
+  "imp-291": {
+    "studySummary": {
+      "es": "Cuando varias unidades de negocio requieren descubrir y consumir un dataset de ventas en autoservicio con bajo mantenimiento, un intercambio privado en BigQuery sharing (anteriormente Analytics Hub) es la opción adecuada. Los consumidores se suscriben a datos en vivo sin duplicar almacenamiento ni mantener copias.",
+      "src": "5c2ba87f3cff"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Crear un intercambio privado en Analytics Hub (hoy BigQuery sharing) habilita autoservicio sin duplicar datos y simplifica la gobernanza entre áreas.",
+      "src": "ad27a3956a0b"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Autorizar vistas por separado para cada proyecto aumenta la gestión manual de IAM y vistas conforme se suman nuevos equipos.",
+      "src": "141e067c4e0e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Compartir vistas directamente con usuarios no ofrece descubrimiento de autoservicio y genera administración frágil de permisos.",
+      "src": "94c3ae26c480"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Programar copias con BigQuery Data Transfer Service duplica el gasto de almacenamiento y genera desfases entre cada copia.",
+      "src": "ed792099e1ce"
+    }
+  },
+  "imp-305": {
+    "studySummary": {
+      "es": "Consultar datos en Cloud Storage y AWS S3 sin copiarlos y sin dar acceso directo a los buckets requiere una conexión de BigQuery Omni junto con tablas BigLake. BigLake aplica controles de acceso a nivel de tabla, fila y columna usando la identidad delegada de la conexión.",
+      "src": "adb2ea3577ba"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Una conexión BigQuery Omni con tablas BigLake permite consultar datos vivos en Cloud Storage y AWS S3 sin dar permisos directos sobre los buckets.",
+      "src": "777d4efb7600"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las tablas externas tradicionales exigen permisos directos sobre los objetos subyacentes y no aportan el control delegado fino de BigLake sobre S3.",
+      "src": "e103286b032e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Copiar AWS S3 a Cloud Storage con Storage Transfer Service duplica datos entre nubes e impide consultar directamente el almacenamiento S3 vivo.",
+      "src": "05c07be5001d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Mover datos de S3 a Cloud Storage añade retraso y costo de copia, y las tablas externas simples siguen requiriendo permisos en el bucket.",
+      "src": "0dfc6791ab20"
+    }
+  },
+  "imp-310": {
+    "studySummary": {
+      "es": "Cuando varias consultas diarias aplican los mismos filtros y agregaciones simples sobre una tabla de petabytes en BigQuery, una vista materializada precalcula y actualiza esos resultados de forma automática. Así cada lectura escanea la vista compacta en vez de petabytes completos.",
+      "src": "57d71bfbb49b"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Una consulta programada diaria deja resultados desactualizados entre ejecuciones y añade mantenimiento manual frente a una vista materializada.",
+      "src": "d528481443ec"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. La caché de resultados de BigQuery solo acelera consultas idénticas sobre tablas sin cambios durante 24 horas y se invalida apenas entran filas nuevas.",
+      "src": "71fce000330b"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Limitar columnas reduce algo los bytes leídos, pero sigue obligando a escanear y agregar petabytes de filas en cada ejecución.",
+      "src": "0bb912465aeb"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Una vista materializada almacena agregaciones precalculadas con actualización automática, acelerando las consultas y reduciendo el escaneo.",
+      "src": "d575282bd208"
+    }
+  },
+  "imp-312": {
+    "studySummary": {
+      "es": "BigQuery sharing (anteriormente Analytics Hub) permite publicar, descubrir y suscribirse a datos de solo lectura en autoservicio entre equipos de forma segura. Los consumidores consultan las tablas vivas del publicador, reduciendo costos de almacenamiento y maximizando la frescura.",
+      "src": "eb4012aaae35"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Analytics Hub (hoy BigQuery sharing) ofrece descubrimiento en autoservicio y suscripciones en vivo sin copia, ahorrando almacenamiento con datos frescos.",
+      "src": "35688a1f5bdc"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Los datasets autorizados controlan bien el acceso, pero no brindan un catálogo de autoservicio para publicar y descubrir datasets.",
+      "src": "a5831fb84a05"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Asignar bigquery.dataViewer dataset por dataset carece de descubrimiento centralizado y multiplica la gestión manual de permisos IAM.",
+      "src": "9fe0157c4613"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Copiar datasets hacia un proyecto central con BigQuery Data Transfer Service duplica almacenamiento y añade retraso de replicación.",
+      "src": "20bd41f799df"
+    }
+  },
+  "imp-313": {
+    "studySummary": {
+      "es": "Managed Service for Apache Spark (Dataproc Serverless) ejecuta trabajos batch de Spark 3 que leen de Cloud Storage y escriben en BigQuery sin crear ni parchear clústeres. Además permite ajustar propiedades del ejecutor como 8 vCPU y 16 GB de memoria con mínima gestión operativa.",
+      "src": "72f0c826f01c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Desplegar Spark en un clúster nuevo de Google Kubernetes Engine obliga a configurar, escalar y mantener la infraestructura de Kubernetes.",
+      "src": "e8d54387b066"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Correr Spark en una VM de Compute Engine obliga a instalar, parchear y operar todo manualmente sin escalado gestionado.",
+      "src": "5dcdc78cbd9b"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Crear un clúster estándar de Dataproc todavía exige administrar su ciclo de vida, tamaño y parches frente a una ejecución sin clústeres.",
+      "src": "7e694c23fb1f"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Dataproc Serverless (Managed Service for Apache Spark) ejecuta Spark 3 sin administrar clústeres y permite configurar vCPU y memoria por ejecutor.",
+      "src": "e12d6565e4cc"
+    }
+  },
+  "imp-314": {
+    "studySummary": {
+      "es": "Deshabilitar las IP externas en los workers de Dataflow reduce la exposición a internet pública, y Private Google Access permite que esas VM internas alcancen Cloud Storage, BigQuery y Artifact Registry de forma privada sin pagar una puerta de enlace NAT.",
+      "src": "5546d53fbcbe"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Quitar las IP externas y activar Private Google Access ofrece acceso privado y económico hacia API de Google como Cloud Storage y BigQuery.",
+      "src": "5a0b9cb1d8bd"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Mantener IP externas en los workers aumenta la superficie de exposición pública aunque existan reglas de firewall.",
+      "src": "66782365b42e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Un endpoint de Private Service Connect añade configuración y costo extra innecesario cuando Private Google Access cubre el acceso a API de Google.",
+      "src": "ef8b3b2baecb"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Activar Cloud NAT suma cargos por puerta de enlace y datos procesados cuando Private Google Access resuelve ese tráfico de forma privada.",
+      "src": "2b9b0563d24f"
+    }
+  },
+  "imp-315": {
+    "studySummary": {
+      "es": "Cuando Google Cloud Workflows llega al límite de su biblioteca estándar sobre un JSON diminuto de 1 KB, invocar una Cloud Function en Python (ahora Cloud Run function en 2026) ejecuta el código rápido y devuelve el resultado al flujo antes de cargar en BigQuery.",
+      "src": "a1799fbd49d5"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Desplegar Cloud Composer para transformar un único JSON de 1 KB agrega un costo fijo elevado y mantenimiento de Apache Airflow innecesario.",
+      "src": "74e3f565bd38"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Crear un clúster de Dataproc con PySpark para procesar 1 KB desperdicía minutos de arranque y cómputo sobredimensionado.",
+      "src": "e52e08f26691"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Invocar una Cloud Function (hoy Cloud Run function) en Python ejecuta la lógica compleja de forma rápida, sencilla y serverless desde Workflows.",
+      "src": "3f20a8380f6d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Un subflujo de Workflows sigue limitado a la biblioteca estándar de Workflows y no aporta la biblioteca estándar de Python.",
+      "src": "2868c09a8aa3"
+    }
+  },
+  "imp-316": {
+    "studySummary": {
+      "es": "Bajo el modelo on-demand de BigQuery, cientos de agregaciones diarias sobre una tabla de 50 TB disparan tanto el costo por bytes escaneados como la latencia. Las vistas materializadas por día y mes guardan y actualizan esos resúmenes automáticamente, bajando costo, tiempo y mantenimiento.",
+      "src": "78c1b802bb58"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Las vistas autorizadas son virtuales y no precalculan nada, por lo que cada consulta sigue escaneando los 50 TB completos con el mismo costo.",
+      "src": "36878cd25eb2"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. BI Engine acelera subconjuntos interactivos en memoria, pero no reemplaza reducir el escaneo de 50 TB mediante agregaciones materializadas compactas.",
+      "src": "6af0143dabc2"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Las vistas materializadas por día y mes mantienen resúmenes compactos de forma automática, reduciendo latencia, bytes leídos y operación.",
+      "src": "d79ab6991e61"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las consultas programadas por hora requieren supervisar trabajos propios y pueden mostrar datos atrasados hasta una hora.",
+      "src": "63dab3546a70"
+    }
+  },
+  "imp-320": {
+    "studySummary": {
+      "es": "BigQuery BI Engine almacena columnas frecuentes en memoria para dar respuestas interactivas de menos de un segundo a tableros de Looker Studio conectados a BigQuery sin reescribir SQL. Las vistas materializadas (B) también ayudan en agregaciones fijas, pero BI Engine está enfocado en acelerar consultas BI ad-hoc.",
+      "src": "af59a9f7983d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Acortar el intervalo de actualización en Looker Studio dispara más consultas hacia BigQuery y empeora la carga en lugar de acelerar el tablero.",
+      "src": "5d206aa0276c"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las vistas materializadas aceleran agregaciones fijas repetidas, pero resultan menos flexibles ante filtros variados de Looker Studio que la caché en memoria de BI Engine.",
+      "src": "21e4d7a3cf99"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. La seguridad a nivel de fila controla permisos por usuario y no está pensada como mecanismo de aceleración general para tableros lentos.",
+      "src": "03aa7ca2c245"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. BigQuery BI Engine cachea datos frecuentes en memoria de alta velocidad para acelerar consultas interactivas de Looker Studio sobre BigQuery.",
+      "src": "a037e06f2ff0"
+    }
+  },
+  "imp-327": {
+    "studySummary": {
+      "es": "La generación aumentada por recuperación (RAG) encuentra fragmentos relevantes convirtiendo texto no estructurado en vectores numéricos densos (embeddings) que representan su significado semántico. El antiguo Cloud DLP citado en A ahora se llama Sensitive Data Protection.",
+      "src": "efbb380e9eed"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud DLP (ahora Sensitive Data Protection) detecta y redacta datos sensibles, pero no habilita la búsqueda semántica necesaria para RAG.",
+      "src": "cc437b10764e"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Comprimir documentos dentro de una base relacional ahorra espacio, pero no genera representaciones semánticas consultables por similitud.",
+      "src": "fd70519b1d2f"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Transformar los documentos en vectores numéricos de alta dimensión (embeddings) captura el significado semántico para recuperar contexto relevante en RAG.",
+      "src": "dad0abe6c60e"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Indexar palabras sueltas solo habilita búsqueda léxica por coincidencia exacta y pierde relaciones conceptuales que sí capturan los embeddings.",
+      "src": "d2437bbff6e4"
+    }
+  },
+  "imp-328": {
+    "studySummary": {
+      "es": "Esta pregunta está en disputa porque tanto la carga mediante tabla externa con SQL (A) como BigQuery Data Transfer Service desde Cloud Storage (B) son válidas para lotes diarios de JSON comprimido. A encaja en un paso programático en SQL y B simplifica la programación recurrente. Las inserciones de streaming citadas en C hoy se sustituyen por BigQuery Storage Write API.",
+      "src": "8690b912d7dc"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. La clave conservada usa una tabla externa con INSERT INTO ... SELECT para carga programática en SQL, aunque las transferencias administradas desde Cloud Storage (B) también son sólidas para lotes recurrentes.",
+      "src": "3a57350df6e5"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. BigQuery Data Transfer Service desde Cloud Storage es gestionado, económico y escalable para cargas recurrentes de JSON comprimido, por lo que no queda descartado técnicamente.",
+      "src": "c1b68850c92a"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Leer terabytes de JSON comprimido en una Cloud Run function usando inserciones de streaming heredadas (hoy Storage Write API) encarece la ingesta frente a carga batch.",
+      "src": "11f47daba86a"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cloud Data Fusion agrega costo y complejidad visual innecesarios cuando basta una carga batch directa hacia BigQuery.",
+      "src": "4c048dd7d7bf"
+    }
+  },
+  "imp-331": {
+    "studySummary": {
+      "es": "La sesionización de clics en tiempo real a millones de eventos por segundo con datos tardíos combina Pub/Sub para ingesta duradera, Dataflow (Apache Beam) para ventanas de sesión por tiempo de evento y BigQuery para almacenamiento analítico escalable.",
+      "src": "24e3f76a2733"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Firebase Realtime Database sirve para sincronizar estado de aplicaciones y no para sesionización analítica a millones de eventos por segundo.",
+      "src": "4123d7d2ee2c"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Cloud Data Fusion está orientado a ETL batch y Cloud SQL no escala para analítica masiva de clics en continuo.",
+      "src": "2e586ad563d9"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Pub/Sub absorbe millones de eventos por segundo, Dataflow con Apache Beam gestiona ventanas de sesión y datos tardíos, y BigQuery habilita la analítica.",
+      "src": "bff849ca4dc0"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Combinar Cloud Storage con Dataproc Spark en modo batch no ofrece procesamiento continuo de baja latencia para personalización en vivo.",
+      "src": "b6916d6cfa67"
+    }
+  },
+  "imp-333": {
+    "studySummary": {
+      "es": "En un pipeline de Dataflow, una transformación ParDo valida correos y desvía filas inválidas con side outputs mientras RunInference asigna sentimiento antes de cargar en BigQuery. Al invocar modelos generativos con RunInference conviene usar un adaptador compatible, límites de concurrencia, validación de salida estructurada y manejo de errores.",
+      "src": "561cdb15036b"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Delegar la validación al sistema origen deja a Dataflow sin desvío propio de errores y ejecutar ML.GENERATE_TEXT en BigQuery traslada el enriquecimiento tras la ingesta.",
+      "src": "e7b3a0af6cf3"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Cargar primero filas sin validar para marcarlas luego con SQL MERGE y BigQuery ML incumple el requisito de limpiar y enriquecer antes del almacén.",
+      "src": "9f6371dbe646"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Ejecutar una Cloud Run function tras completar la carga en BigQuery deja entrar registros inválidos al data warehouse antes de filtrarlos.",
+      "src": "717ed5a815bc"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. ParDo valida y separa registros mediante side outputs mientras RunInference enriquece el sentimiento antes de la carga, cuidando adaptador, límites y ruta de error.",
+      "src": "e9fa013479e0"
+    }
+  },
+  "imp-335": {
+    "studySummary": {
+      "es": "BigQuery pipelines (el flujo visual integrado en BigQuery Studio) permite a los analistas programar cargas diarias de CSV desde Cloud Storage y transformaciones sin código. La opción B (BigQuery Data Transfer Service más SQL programado) también es común cuando el analista domina SQL.",
+      "src": "0b7fd89ae30d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Crear y desplegar una Cloud Run function con Cloud Scheduler exige programación y mantenimiento en lugar de una solución sin código.",
+      "src": "8ba82b18c15b"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Unir BigQuery Data Transfer Service con una consulta SQL programada funciona bien, pero divide ingesta y transformación en dos configuraciones distintas.",
+      "src": "925812ae4341"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Construir un pipeline propio en Apache Beam sobre Dataflow y orquestarlo con Cloud Composer requiere desarrollo de código y operación avanzada.",
+      "src": "6055c153c923"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. BigQuery pipelines ofrece una interfaz visual gestionada y sin código dentro de BigQuery para programar cargas y transformaciones diarias de CSV.",
+      "src": "5ced23f08e8f"
+    }
+  },
+  "imp-336": {
+    "studySummary": {
+      "es": "Lanzar un pipeline de Dataflow con --region=us-central1 emplea el endpoint regional y distribuye los workers entre varias zonas para resistir caídas zonales. Las antiguas clases Multi-Regional y Regional hoy corresponden a Standard storage con ubicación multi-region o region en 2026.",
+      "src": "4756394d93d3"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Indicar --region=us-central1 despliega Dataflow a nivel regional y reparte workers entre zonas para mantener continuidad ante una falla zonal.",
+      "src": "838fb901c74b"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Fijar los workers de Dataflow en una sola zona deja un punto único de falla en cómputo aunque un disco persistente regional replique almacenamiento.",
+      "src": "c5867afa994e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Usar un bucket multirregión de Cloud Storage (Standard storage con ubicación multi-region) protege la durabilidad de los datos, pero no rescata cómputo atascado en una zona caída.",
+      "src": "5686a1236f7c"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Usar --zone=us-central1a concentra todo el pipeline de Dataflow en una única zona y garantiza interrupciones si esa zona cae.",
+      "src": "6d7592ef2cfb"
+    }
+  },
+  "imp-337": {
+    "studySummary": {
+      "es": "Publicar datasets curados como listados en BigQuery sharing (anteriormente Analytics Hub) permite que socios externos descubran y consulten tablas vivas de forma segura desde sus propios proyectos de Google Cloud, con auditoría centralizada y sin duplicar almacenamiento.",
+      "src": "d07242241e28"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Publicar listados en BigQuery sharing (antes Analytics Hub) da a socios externos acceso SQL seguro, descubrible y sin copia desde sus proyectos.",
+      "src": "e792a339e305"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exportar los datasets a buckets de Cloud Storage por cada socio duplica datos, pierde frescura en vivo y multiplica la gestión operativa.",
+      "src": "72c59eeec777"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Crear vistas autorizadas para cada socio aumenta la carga manual de IAM y carece de un catálogo de descubrimiento en autoservicio.",
+      "src": "342a6e423921"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Otorgar roles/bigquery.dataViewer directo a grupos externos evita el flujo gobernado de listados y dificulta escalar el intercambio.",
+      "src": "28bdc9fdb0c6"
+    }
+  },
+  "imp-342": {
+    "studySummary": {
+      "es": "La cláusula TRANSFORM dentro de CREATE MODEL en BigQuery ML empaqueta la ingeniería de características en SQL dentro del modelo para aplicar la misma lógica en entrenamiento y predicción. En 2026, las métricas móviles o de ventana también requieren proveer el contexto histórico al predecir (o usar Vertex AI Feature Store en inferencia en línea).",
+      "src": "7e43d1c17af8"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Mantener una Cloud Run function y un feature store externo agrega complejidad operativa innecesaria cuando el flujo batch usa BigQuery ML con SQL.",
+      "src": "3a35814a64ba"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exportar datos de BigQuery a Cloud Storage para transformarlos con Python en Dataflow añade movimientos extra y riesgo de sesgo en predicción.",
+      "src": "9962f0cb88d0"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Incluir la lógica SQL dentro de la cláusula TRANSFORM de CREATE MODEL reaplica las mismas transformaciones en entrenamiento y predicción.",
+      "src": "61c6bb10e442"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Unir manualmente una tabla aparte de características precalculadas obliga a sincronizar ambos flujos y arriesga valores desactualizados o inconsistentes.",
+      "src": "979a16f1fabf"
+    }
+  },
+  "imp-346": {
+    "studySummary": {
+      "es": "Ejecutar repetidamente la misma agregación de ventas por tienda genera gasto innecesario de cómputo en BigQuery al escanear la tabla base cada vez. Una vista materializada almacena y actualiza incrementalmente ese resultado, reduciendo costo y latencia.",
+      "src": "c495f9d3048c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Crear una tabla estática desde un archivo CSV genera datos desactualizados y recargas manuales en lugar de reflejar el volumen de ventas en tiempo real.",
+      "src": "a95f7bb1f3e5"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Una vista materializada almacena en caché la agregación compartida por tienda y se actualiza incrementalmente, evitando escaneos redundantes y ahorrando costos en BigQuery.",
+      "src": "2857502cb03e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las claves primarias y foráneas en BigQuery son sugerencias no obligatorias para optimizar joins y no precalculan agregaciones repetidas.",
+      "src": "bbe3c6cee902"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. El particionado reduce el escaneo por rango de fechas, pero cada consulta sobre las particiones activas sigue recalculando toda la agregación.",
+      "src": "9f9dd97859b1"
+    }
+  }
+}

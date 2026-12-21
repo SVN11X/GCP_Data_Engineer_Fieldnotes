@@ -1,0 +1,482 @@
+{
+  "imp-8": {
+    "studySummary": "Legacy BigQuery streaming inserts deliver at least once and are now superseded by the BigQuery Storage Write API, which supports exactly-once delivery. When deduplicating rows interactively in SQL, rank duplicates per unique ID with ROW_NUMBER() and keep only row 1.",
+    "choiceWhy": {
+      "A": "Incorrect. ORDER BY with LIMIT 1 returns only one row for the entire query rather than one per unique ID, and DESK is a typo for DESC.",
+      "B": "Incorrect. GROUP BY with SUM merges duplicate metric values instead of keeping a single original record per unique ID.",
+      "C": "Incorrect. LAG returns NULL for the first row of each partition, so WHERE LAG IS NOT NULL drops every unique record and keeps only duplicate rows.",
+      "D": "Correct. ROW_NUMBER() OVER (PARTITION BY unique_id ORDER BY event_timestamp DESC) assigns 1 to one chosen row per ID and removes all duplicates."
+    }
+  },
+  "imp-29": {
+    "studySummary": "Cloud Bigtable splits rows across tablets by lexicographic row-key order, so leading monotonic timestamps funnel all writes onto one tablet and create a write hotspot. Placing the sensor ID before the timestamp (shown with a minor leading typo in D as >#<sensorid>#<timestamp>) spreads writes across sensors while keeping each sensor's readings contiguous.",
+    "choiceWhy": {
+      "A": "Incorrect. A leading timestamp sends every new factory reading to the same tail tablet, creating a severe Bigtable write hotspot.",
+      "B": "Incorrect. Using only sensorid collapses history onto one row key per sensor, causing cell version limits or overwrites instead of distinct time-series rows.",
+      "C": "Incorrect. Starting the key with a monotonically increasing timestamp still hotspots a single Bigtable node even when sensorid is appended afterward.",
+      "D": "Correct. Prefixing the key with sensorid before timestamp distributes writes across tablets for different sensors and enables fast per-sensor range scans (ignoring the stray ># typo in the prompt)."
+    }
+  },
+  "imp-32": {
+    "studySummary": "Cloud Bigtable achieves linear throughput only when reads and writes spread evenly across the full row-key space and cluster nodes. Redesigning skewed row keys fixes hotspotting bottlenecks without paying for extra nodes.",
+    "choiceWhy": {
+      "A": "Correct. Evenly distributing reads and writes across the Bigtable row-key space removes tablet hotspots and boosts throughput without raising cluster cost.",
+      "B": "Incorrect. Adding more Bigtable nodes does not cure a skewed row key, since a single hot tablet can still be served by only one node.",
+      "C": "Incorrect. Funneling frequent updates into a single row key creates an extreme hotspot and hits Bigtable per-row update contention limits.",
+      "D": "Incorrect. Sequential numeric user IDs push new users and writes onto the last Bigtable split, worsening hotspots during rapid campaign growth."
+    }
+  },
+  "imp-44": {
+    "studySummary": "Cloud Datastore (now Firestore in Datastore mode) builds composite indexes that cross-product multiple array properties, causing exploding index counts and write-cost spikes. Manually declaring separate composite indexes in index.yaml for each needed query avoids combinatorial explosion while keeping queries fast.",
+    "choiceWhy": {
+      "A": "Correct. Although the YAML snippet is omitted from the text snapshot, this answer represents defining separate manual composite indexes in index.yaml for actors with date_released and tags with date_released.",
+      "B": "Incorrect. Although the YAML snippet is omitted from the text snapshot, this distractor does not match the separate composite index definitions needed to avoid cross-product index growth in Datastore.",
+      "C": "Incorrect. Exclude_from_indexes on actors and tags prevents Datastore from indexing those properties at all, breaking queries filtering by actor or tag.",
+      "D": "Incorrect. Excluding date_published neither targets the right property name (date_released) nor prevents combinatorial indexing across multi-valued properties actors and tags."
+    }
+  },
+  "imp-47": {
+    "studySummary": "Cloud SQL is the right choice for relational transactional data linking users, profiles, and orders with ACID updates. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document store less suited for relational order joins.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery is a columnar analytics data warehouse designed for large batch and SQL aggregations, not low-latency transactional order writes.",
+      "B": "Correct. Cloud SQL provides managed relational storage with ACID transactions and foreign-key relationships for user profiles, accounts, and orders.",
+      "C": "Incorrect. Cloud Bigtable is a keyed wide-column NoSQL store lacking multi-table joins and ACID transactions across normalized order entities.",
+      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document database without native relational joins across accounts, profiles, and orders."
+    }
+  },
+  "imp-49": {
+    "studySummary": "With 20,000 tiny 4 KB files per hour over a 200 ms latency link and low bandwidth usage, round-trip connection overhead is the bottleneck rather than throughput. In 2026 Google Cloud recommends gcloud storage cp (replacing gsutil) for parallel uploads, paired with batching small files into TAR archives before transfer.",
+    "choiceWhy": {
+      "A": "Incorrect. Compressing each 4 KB CSV separately adds CPU work and still sends 20,000 sequential round-trips per hour over the 200 ms link.",
+      "B": "Incorrect. Bandwidth utilization is already low on the 50 Mbps line, so upgrading to 100 Mbps does not eliminate per-file SFTP round-trip latency.",
+      "C": "Correct. Parallel uploads with gsutil -m (now superseded by gcloud storage cp) overlap requests across many threads and overcome single-file 200 ms latency.",
+      "D": "Correct. Bundling 1,000 small CSV files into each TAR archive cuts TCP, TLS, and Cloud Storage object creation calls by 1,000 times before unpacking in the cloud.",
+      "E": "Incorrect. Deploying an S3-compatible endpoint on-premises for Storage Transfer Service adds unnecessary infrastructure and still suffers small-object overhead without batching."
+    }
+  },
+  "imp-67": {
+    "studySummary": "Using the managed Cloud Video Intelligence API extracts video entity labels without building custom Dataproc ML models. Storing those multi-terabyte preference signals in Cloud Bigtable delivers fast low-latency key lookups and prefix filtering at scale.",
+    "choiceWhy": {
+      "A": "Incorrect. Building and operating a custom Spark MLlib classification pipeline on Dataproc adds heavy ML engineering overhead when a pretrained Video Intelligence API already detects video entities.",
+      "B": "Incorrect. Maintaining two custom Spark MLlib models on Dataproc increases training and serving complexity compared to calling the managed Video Intelligence API and serving lookups from Bigtable.",
+      "C": "Correct. Cloud Video Intelligence API generates entity labels without custom training, and Cloud Bigtable serves low-latency key-based filtering across multiple terabytes of customer preferences.",
+      "D": "Incorrect. Cloud SQL struggles to scale high-throughput, low-latency filtering and multi-way joins across several terabytes of preference signals compared to Bigtable."
+    }
+  },
+  "imp-73": {
+    "studySummary": "Cloud Spanner is Google Cloud's relational database built for horizontally scalable ACID transactions across 10 TB and beyond. Adding secondary indexes optimizes non-key range queries without full table scans.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud SQL scales write compute vertically on a single primary instance rather than scaling transactional writes horizontally.",
+      "B": "Incorrect. Cloud SQL does not scale transactions horizontally, and rewriting tables continuously in Dataflow adds unnecessary pipeline lag and cost.",
+      "C": "Correct. Cloud Spanner scales relational ACID transactions horizontally across nodes and secondary indexes accelerate range scans on non-key columns.",
+      "D": "Incorrect. Cloud Spanner secondary indexes serve non-key range queries natively with strong consistency, without duplicating data through Dataflow."
+    }
+  },
+  "imp-74": {
+    "studySummary": "Cloud Bigtable is built for continuously updated 50 TB time-series workloads with single-digit millisecond latency and integrates directly with Apache Hadoop jobs through Dataproc connectors. Cloud Datastore (now Firestore in Datastore mode) targets smaller document workloads without Hadoop batch integration.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Bigtable supports high-throughput streaming updates on 50 TB of financial time-series data and exposes native HBase and Hadoop connectors for Dataproc jobs.",
+      "B": "Incorrect. BigQuery is an append-oriented analytics warehouse that performs poorly for frequent row-level mutations and low-latency operational time-series serving.",
+      "C": "Incorrect. Google Cloud Storage stores immutable objects and cannot efficiently handle frequent in-place updates on streaming time-series records.",
+      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is not designed for 50 TB high-throughput time-series ingestion or direct Apache Hadoop analytics."
+    }
+  },
+  "imp-84": {
+    "studySummary": "Proving exact parity between two tables without a primary key requires comparing every row rather than sampling. Reading both tables deterministically through the BigQuery connector on Dataproc, sorting, excluding changing timestamps, and comparing full-table hashes confirms identical outputs.",
+    "choiceWhy": {
+      "A": "Incorrect. RAND() inspects only a random subset of rows and can easily miss silent discrepancies or dropped records.",
+      "B": "Incorrect. Hashing a random sample still ignores unchecked rows and cannot guarantee both tables are identical.",
+      "C": "Correct. Reading every row via Dataproc and the BigQuery Hadoop connector, sorting, and computing a deterministic hash over non-timestamp columns proves full dataset parity without a primary key.",
+      "D": "Incorrect. Stratified sampling with OVER() still inspects only a sample instead of verifying every migrated record."
+    }
+  },
+  "imp-92": {
+    "studySummary": "Cloud SQL provides managed MySQL, PostgreSQL, and SQL Server compatibility for a low-cost lift-and-shift migration of a 2 TB relational database without heavy refactoring.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud Spanner carries higher baseline cost and typically requires schema, driver, or SQL refactoring from legacy relational engines.",
+      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column database without relational SQL joins, forcing a complete application rewrite.",
+      "C": "Incorrect. Cloud Firestore is a NoSQL document database that cannot host a lifted relational SQL schema without refactoring.",
+      "D": "Correct. Cloud SQL runs standard relational engines up to 64 TB at lower cost, letting you migrate a 2 TB database with minimal code changes."
+    }
+  },
+  "imp-93": {
+    "studySummary": "Cloud Bigtable replication supports adding a dedicated cluster to the same instance to isolate workloads. Using app profiles with single-cluster routing sends live traffic to one cluster and heavy hourly analytics scans to the other so neither affects production reliability.",
+    "choiceWhy": {
+      "A": "Incorrect. Exporting a full Bigtable dump to Cloud Storage every hour adds heavy batch overhead and scan load on the production cluster while increasing pipeline complexity.",
+      "B": "Incorrect. Multi-cluster routing spreads or fails over requests across both clusters, allowing batch analytics scans to bleed onto the live-traffic cluster.",
+      "C": "Correct. Single-cluster routing app profiles pin live application traffic and hourly batch analytics to separate Bigtable clusters inside the same replicated instance.",
+      "D": "Incorrect. Doubling one cluster's size still lets full-table analytics scans contend for CPU, cache, and disk I/O with live reads and writes."
+    }
+  },
+  "imp-99": {
+    "studySummary": "In BigQuery, partitioning by timestamp and clustering by ID lets the engine prune entire date partitions and skip non-matching storage blocks with zero changes to existing WHERE filters.",
+    "choiceWhy": {
+      "A": "Incorrect. Creating one table per ID explodes table management, breaks simple SQL queries, and hits BigQuery metadata scaling anti-patterns.",
+      "B": "Incorrect. LIMIT only caps returned output rows after BigQuery scans the referenced columns and partitions.",
+      "C": "Correct. Recreating the table partitioned on timestamp and clustered on ID enables partition pruning and block-level data skipping for existing WHERE filters.",
+      "D": "Incorrect. Maximum_bytes_billed cancels an expensive query with an error instead of reducing the bytes BigQuery actually needs to scan."
+    }
+  },
+  "imp-116": {
+    "studySummary": "Classic BigQuery CDC avoids row-by-row DML overhead by appending CDC events to a staging table and applying periodic batched MERGE statements. In 2026, BigQuery Storage Write API replaces legacy streaming inserts and also supports native CDC upserts when configured with primary keys.",
+    "choiceWhy": {
+      "A": "Incorrect. Running individual DML INSERT, UPDATE, or DELETE statements per CDC event saturates BigQuery DML quotas and adds severe compute cost.",
+      "B": "Correct. Streaming every CDC change and operation code into an append-only staging table uses low-overhead ingestion (Storage Write API in 2026).",
+      "C": "Incorrect. Periodic DELETE statements alone cannot apply new inserts or updated column values from the CDC stream.",
+      "D": "Correct. Periodic DML MERGE batches inserts, updates, and deletes from the staging table into the reporting table efficiently in fewer scans.",
+      "E": "Incorrect. BigQuery materialized views do not support window deduplication functions like ROW_NUMBER() or CDC delete-tombstone semantics directly on raw logs."
+    }
+  },
+  "imp-123": {
+    "studySummary": "BigQuery's columnar storage excels with denormalized, wide or nested schemas and append-only ingestion that avoids expensive row-level UPDATE mutations on petabyte-scale tables. Status history stays intact for analytics and ML feature generation.",
+    "choiceWhy": {
+      "A": "Correct. Denormalizing heavily reduces expensive distributed shuffle joins in BigQuery across 1.5 PB of transaction data.",
+      "B": "Incorrect. Keeping a heavily normalized relational schema forces repeated multi-table joins on petabyte-scale BigQuery scans.",
+      "C": "Incorrect. Frequent row-level BigQuery UPDATE DML statements rewrite entire storage blocks at high compute cost and discard historical status transitions.",
+      "D": "Correct. Appending new status-change rows avoids costly UPDATE rewrites on columnar storage while preserving full historical state for ML training.",
+      "E": "Incorrect. Querying daily Avro external tables in Cloud Storage forfeits BigQuery native columnar performance, partitioning, and hourly freshness."
+    }
+  },
+  "imp-132": {
+    "studySummary": "Cloud Spanner is the only listed database that combines horizontal write scaling (handling hundreds of thousands of writes per second when sized appropriately), ANSI SQL, a single global endpoint, and strict external consistency via multi-region placement.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery is an analytics warehouse that requires choosing a region or multi-region and cannot serve high-QPS strongly consistent transactional APIs.",
+      "B": "Correct. Multi-region Cloud Spanner offers ANSI SQL, a single global endpoint, horizontal write scale, and globally strong consistency with North America leaders and global read-only replicas.",
+      "C": "Incorrect. Cloud SQL for PostgreSQL uses asynchronous cross-region read replicas that serve stale data and relies on a single primary instance that cannot scale 250,000 writes per second.",
+      "D": "Incorrect. Cloud Bigtable is a NoSQL wide-column store without full ANSI SQL transactions or strict global external consistency across multi-cluster replication."
+    }
+  },
+  "imp-140": {
+    "studySummary": "Cloud Spanner partitions tables into splits ordered lexicographically by primary key, so monotonically increasing values hotspot the newest split. Random version 4 UUIDs (or bit-reversed sequences in newer Spanner apps) distribute writes uniformly across all splits.",
+    "choiceWhy": {
+      "A": "Incorrect. Epoch timestamps always increase monotonically, directing every concurrent sale insert to the single rightmost Spanner split.",
+      "B": "Incorrect. Prefixing with product name still hotspots any popular product's range when combined with a monotonically increasing epoch timestamp.",
+      "C": "Correct. A random UUIDv4 spreads primary keys evenly across the full keyspace, balancing Cloud Spanner split writes and maximizing insert throughput.",
+      "D": "Incorrect. Sequentially increasing order IDs append all new rows to the end of the table, creating a classic Cloud Spanner write hotspot."
+    }
+  },
+  "imp-159": {
+    "studySummary": "Cloud Spanner is the fully managed GCP relational database with automatic horizontal compute autoscaling, ACID transactions, standard SQL, and seamless scale well past 6 TB. Cloud Datastore (now Firestore in Datastore mode) is NoSQL without standard SQL or relational joins.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud SQL automatically expands storage but cannot automatically scale primary CPU and memory horizontally without vertical instance resizing and downtime.",
+      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column database that lacks standard relational ACID transactions and full SQL semantics.",
+      "C": "Correct. Cloud Spanner delivers managed SQL, strict ACID consistency, multi-terabyte capacity beyond 6 TB, and horizontal compute autoscaling.",
+      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document database without full relational SQL query support."
+    }
+  },
+  "imp-160": {
+    "studySummary": "Cloud SQL supports up to 64 TB of storage for MySQL, PostgreSQL, and SQL Server, comfortably fitting a 20 TB on-premises operational database without global horizontal sharding. Cloud Datastore (now Firestore in Datastore mode) is NoSQL and does not host lifted relational schemas.",
+    "choiceWhy": {
+      "A": "Correct. Cloud SQL accommodates 20 TB relational operational databases (up to 64 TB supported) with drop-in MySQL, PostgreSQL, or SQL Server compatibility.",
+      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column store unsuitable for migrating an operational relational database without full redesign.",
+      "C": "Incorrect. Cloud Spanner is designed for globally distributed horizontal scaling and carries higher cost and migration effort when Cloud SQL already handles 20 TB.",
+      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL database that lacks full relational SQL compatibility for an operational DBMS migration."
+    }
+  },
+  "imp-161": {
+    "studySummary": "Cloud Bigtable avoids per-query scan fees (unlike on-demand BigQuery) and suits high-volume one-second server telemetry. A narrow table schema with one row per computer ID and timestamp keeps rows compact, well under Bigtable's 10 MB recommended row size limit, and simplifies range reads.",
+    "choiceWhy": {
+      "A": "Incorrect. On-demand BigQuery charges per bytes scanned on every ad hoc query, violating the requirement to avoid per-query execution charges.",
+      "B": "Incorrect. Adding a new BigQuery column for every second creates an unusable schema explosion and incurs expensive DML updates plus per-query scan charges.",
+      "C": "Correct. A narrow Cloud Bigtable table keyed by computer identifier plus second timestamp avoids per-query scan billing and keeps rows small and fast to scan.",
+      "D": "Incorrect. A wide Bigtable row packing 60 seconds of samples per minute forces wider row reads and grows harder to query and bound than a narrow row-per-second layout."
+    }
+  },
+  "imp-165": {
+    "studySummary": "Financial account transfers across North America need ACID isolation and strict external consistency with SQL. Cloud Spanner locking read-write transactions prevent anomalies such as double spending while scaling across regions.",
+    "choiceWhy": {
+      "A": "Incorrect. Stale reads return slightly outdated snapshots, which is unsafe for modifying bank balances where exact current state is mandatory.",
+      "B": "Correct. Cloud Spanner locking read-write transactions guarantee strict serializability, ACID durability, and standard SQL across North America.",
+      "C": "Incorrect. BigQuery is an analytics data warehouse lacking high-concurrency OLTP ACID banking locks, and disabling query cache does not add transactional isolation.",
+      "D": "Incorrect. Single-region Cloud SQL lacks multi-region horizontal write scale across North America, and BigQuery federated queries are for analytics rather than OLTP transactions."
+    }
+  },
+  "imp-166": {
+    "studySummary": "When a BigQuery table is already partitioned by ingest date, adding clustering on package-tracking ID co-locates each package's events inside the daily partitions so BigQuery skips unrelated storage blocks during lookups.",
+    "choiceWhy": {
+      "A": "Incorrect. Clustering on the same ingest date column that already partitions the table adds minimal block-pruning benefit for package lookups.",
+      "B": "Correct. Clustering on package-tracking ID organizes rows inside each ingest-date partition and cuts bytes scanned when filtering by package ID.",
+      "C": "Incorrect. Offloading older data to Cloud Storage external tables typically slows queries down compared to BigQuery native columnar storage.",
+      "D": "Incorrect. Replacing ingest-date partitioning with delivery-date partitioning leaves tracking-ID lookups unclustered across full daily partitions and breaks active in-transit packages without delivery dates."
+    }
+  },
+  "imp-169": {
+    "studySummary": "BigQuery partition pruning isolates the 30-day transaction window first, and clustering column order determines which filters prune storage blocks most effectively. Placing state, then city, then store ID mirrors the top-down geographic rollup.",
+    "choiceWhy": {
+      "A": "Correct. Partitioning by transaction time prunes scans to 30 days and clustering by state, city, then store ID matches the hierarchical geographic queries.",
+      "B": "Incorrect. Placing store ID first prevents BigQuery clustering from efficiently pruning queries that filter only by state or state plus city.",
+      "C": "Incorrect. BigQuery cannot cluster without time-based partitioning here and still scan only 30 days as cheaply as true partition pruning on transaction time.",
+      "D": "Incorrect. Omitting time partitioning forces wider scans for 30-day windows, and starting clustering with store ID hurts broader state and city rollups."
+    }
+  },
+  "imp-175": {
+    "studySummary": "Partitioning a BigQuery fact table by transaction date speeds up 30-day queries through partition pruning with zero extra storage charges. Denormalizing duplicates dimension attributes and increases stored bytes.",
+    "choiceWhy": {
+      "A": "Incorrect. Denormalizing repeats dimension strings inside every fact row, raising storage costs and violating the no-extra-storage requirement.",
+      "B": "Incorrect. Sharding tables by customer ID fragments metadata across many tables and does not prune scans by the past 30 days.",
+      "C": "Incorrect. Logical views (and referencing views without materialization or partitioning) do not physically reduce scanned fact bytes in BigQuery.",
+      "D": "Correct. Partitioning by transaction date lets BigQuery skip older partitions for 30-day queries at no additional storage cost."
+    }
+  },
+  "imp-183": {
+    "studySummary": "Using one shared Cloud Bigtable table keyed with the index identifier followed by timestamp scopes queries cleanly per index while avoiding single-tablet write hotspots. As the technical review notes, newest-first access is even simpler with a reversed timestamp after the index prefix or a supported reverse-scan query.",
+    "choiceWhy": {
+      "A": "Correct. As the closest listed layout because one table prefixed by index avoids creating table sprawl and write hotspots, though pairing index with a reversed timestamp simplifies reading newest prices first.",
+      "B": "Incorrect. A leading reverse timestamp without an index prefix funnels all newest writes for every index onto the same starting tablet, causing a Bigtable write hotspot.",
+      "C": "Incorrect. Splitting each index into a separate table adds schema overhead and still hotspots every table's tail tablet with a leading monotonic timestamp.",
+      "D": "Incorrect. Maintaining separate tables per index increases operational overhead and hotspots the start of each table on leading reverse timestamps compared to one index-prefixed table."
+    }
+  },
+  "imp-188": {
+    "studySummary": "Cloud Spanner provides a native JDBC driver, SQL, and a seamless upgrade path from a cost-controlled single-region instance to strongly consistent multi-region instances as the startup expands globally.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Spanner supports native JDBC, starts cheaply on a single-region instance (even with processing units), and scales globally to multi-region strong consistency later.",
+      "B": "Incorrect. Cloud Bigtable lacks a native relational JDBC driver and requires rewriting SQL access logic during the transition from Cloud SQL.",
+      "C": "Incorrect. Moving from Cloud SQL to Cloud Bigtable breaks the native JDBC driver requirement and changes the database engine completely.",
+      "D": "Incorrect. Cloud SQL high availability only adds zonal failover within one region rather than global multi-region presence and low-latency reads across continents."
+    }
+  },
+  "imp-197": {
+    "studySummary": "Cloud SQL high availability (HA) runs a synchronous standby instance in another zone with automatic failover, satisfying ACID compliance and minimizing human intervention during a zonal outage.",
+    "choiceWhy": {
+      "A": "Incorrect. Point-in-time recovery (PITR) restores data manually into a new instance after logical errors rather than failing over automatically on a zonal outage.",
+      "B": "Correct. Cloud SQL for PostgreSQL with HA provides ACID transactions and automatic failover to a standby zone without manual operator intervention.",
+      "C": "Incorrect. Cloud Bigtable is a NoSQL database without multi-row relational ACID transactions, and multi-cluster replication is eventually consistent.",
+      "D": "Incorrect. BigQuery is a columnar analytics warehouse rather than a low-latency OLTP ACID transactional database."
+    }
+  },
+  "imp-207": {
+    "studySummary": "BigQuery allows partitioning on only one column, so create_date should drive partition pruning for recent data. Clustering on up to four columns (location_id, then device_version) sorts blocks inside each partition to reduce bytes scanned and cost.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery only permits partitioning on a single column, not three columns simultaneously.",
+      "B": "Correct. Partitioning by create_date prunes date ranges and clustering by location_id and device_version skips non-matching blocks within each partition.",
+      "C": "Incorrect. Clustering on create_date alone loses guaranteed partition-level pruning and cost estimation guarantees on time-bounded IoT queries.",
+      "D": "Incorrect. BigQuery cannot partition by two string or attribute columns (location_id and device_version) at once, and time belongs in the partition key."
+    }
+  },
+  "imp-208": {
+    "studySummary": "Pub/Sub buffers the 3-minute mobile voting spike, Dataflow provides deduplication and writes both to Cloud Bigtable for live partial tallies and to BigQuery for accurate final counts, then deleting Bigtable stops node charges. Note that Cloud Functions is now branded Cloud Run functions.",
+    "choiceWhy": {
+      "A": "Incorrect. Memorystore is an in-memory cache rather than a durable analytical store for exactly-once final vote auditing.",
+      "B": "Incorrect. A single Cloud SQL primary can bottleneck under a huge 3-minute mobile write burst, and read replicas still lag behind rapid writes.",
+      "C": "Incorrect. Pub/Sub delivers at least once, so Cloud Functions (now Cloud Run functions) streaming directly into BigQuery risks duplicates and lacks a low-latency serving store for live vote counts.",
+      "D": "Correct. Pub/Sub absorbs the spike, Dataflow deduplicates into BigQuery while feeding Bigtable for real-time tallies, and shutting down Bigtable afterward cuts ongoing node costs."
+    }
+  },
+  "imp-209": {
+    "studySummary": "Copying tracking data into a table clustered by package-tracking ID keeps the existing ingest-date partition while co-locating rows per package so BigQuery skips irrelevant storage blocks when querying package lifecycles.",
+    "choiceWhy": {
+      "A": "Incorrect. Repartitioning on delivery date ignores active in-transit packages without delivery dates and does not co-locate queries filtered by package-tracking ID.",
+      "B": "Correct. Clustering by package-tracking ID physically groups each package's rows inside partitions, letting BigQuery prune unrelated blocks during lifecycle queries.",
+      "C": "Incorrect. Clustering on ingest date duplicates the existing partition key and fails to speed up package-tracking ID lookups.",
+      "D": "Incorrect. External tables on Cloud Storage read slower than native BigQuery columnar storage and do not optimize tracking-ID pruning."
+    }
+  },
+  "imp-210": {
+    "studySummary": "In a Dataplex data mesh, each data product gets its own virtual lake with separate landing, raw, and curated zones. Zone-level IAM enforces least privilege across lifecycle stages while curated assets stay easy to share with consumers.",
+    "choiceWhy": {
+      "A": "Incorrect. One shared lake and one zone mix landing, raw, and curated assets together, preventing per-product and per-stage IAM isolation.",
+      "B": "Incorrect. Placing all products and stages in one zone and granting zone-level access exposes every team's raw and landing assets to everyone.",
+      "C": "Incorrect. A single zone per product blends raw and curated files, preventing strict access separation between ingestion stages and shareable curated tables.",
+      "D": "Correct. Separate lakes isolate each data product and separate landing, raw, and curated zones let Dataplex restrict stage access while exposing curated products cleanly."
+    }
+  },
+  "imp-213": {
+    "studySummary": "BigQuery partitioning supports only DATE, DATETIME, TIMESTAMP, integer range, or ingestion time, never STRING columns. Because country_name and username are strings, clustering on those two columns is the right design to skip irrelevant storage blocks on a 10 PB table.",
+    "choiceWhy": {
+      "A": "Correct. Clustering on country_name and username organizes storage blocks by both STRING columns so BigQuery reads only matching blocks for support dashboard filters.",
+      "B": "Incorrect. BigQuery does not allow partitioning on username, which is a STRING data type.",
+      "C": "Incorrect. Neither country_name nor username can be used as a BigQuery partition key since both are STRING columns.",
+      "D": "Incorrect. _PARTITIONTIME exists only on ingestion-time partitioned tables and does not prune queries filtering strictly on country_name and username."
+    }
+  },
+  "imp-232": {
+    "studySummary": "Organization Policy constraints enforce compliance preventively at the Google Cloud Resource Manager API level regardless of deployment tool. Setting constraints/gcp.resourceLocations to in:europe-west3-locations restricts new resources strictly to that single region.",
+    "choiceWhy": {
+      "A": "Correct. Constraints/gcp.resourceLocations with in:europe-west3-locations blocks creating resources outside europe-west3 across Console, gcloud, and Terraform.",
+      "B": "Incorrect. Terraform variable validation protects only Terraform runs and can be bypassed via Console, API calls, or gcloud commands.",
+      "C": "Incorrect. In:eu-locations permits multiple EU regions and multi-regions rather than limiting deployments strictly to europe-west3.",
+      "D": "Incorrect. A reactive Cloud Function destroys resources only after non-compliant creation already occurred and can introduce race conditions or policy gaps."
+    }
+  },
+  "imp-234": {
+    "studySummary": "Split analytical history from low-latency serving by matching each engine to its access pattern. BigQuery stores and scans the 10 PB history cost-effectively, while Cloud SQL serves the 10 GB current-state table at up to 1,000 QPS with sub-second API latency.",
+    "choiceWhy": {
+      "A": "Incorrect. Serving 1,000 QPS directly from BigQuery (even via a materialized view) incurs query startup latency and high analytical query costs.",
+      "B": "Incorrect. Running petabyte-scale historical analytics inside Firestore is impractical and far more expensive than BigQuery columnar scans.",
+      "C": "Incorrect. Cloud SQL is not suited or cost-effective for storing and analyzing 10 PB of historical product analytics.",
+      "D": "Correct. BigQuery handles the 10 PB analytical history economically while Cloud SQL serves the compact 10 GB latest-state lookup table at 1,000 QPS under one second."
+    }
+  },
+  "imp-245": {
+    "studySummary": "Once raw data is cleaned and processed in the ML lifecycle, the next step before training is splitting it into training and evaluation (test) sets to measure generalization honestly and prevent data leakage.",
+    "choiceWhy": {
+      "A": "Incorrect. Running predictions on fresh customer data requires a model that has already been trained and validated.",
+      "B": "Incorrect. Model monitoring happens only after a trained model is deployed into production.",
+      "C": "Correct. Delineating training and test splits immediately follows data processing so the model can be trained and evaluated without leakage.",
+      "D": "Incorrect. Evaluating model performance comes after splitting the data and training the model on the training set."
+    }
+  },
+  "imp-247": {
+    "studySummary": "Data mesh pushes ownership to business domains instead of a central bottleneck team. In Dataplex, map each business domain (airlines, hotels, ride-hailing) to its own lake, each team to a zone inside that lake, and grant domains ownership of their lake assets.",
+    "choiceWhy": {
+      "A": "Incorrect. Grouping lakes by team instead of domain and keeping central management leaves the central platform bottleneck intact.",
+      "B": "Incorrect. Modeling lakes by team mixes separate business domains together inside the same Dataplex governance boundary.",
+      "C": "Correct. One Dataplex lake per domain with team zones aligns ownership to business boundaries and removes the central data platform bottleneck.",
+      "D": "Incorrect. Having the central data platform team manage every lake still keeps the central team as the bottleneck causing stale pipelines."
+    }
+  },
+  "imp-249": {
+    "studySummary": "Cloud Storage Autoclass automatically shifts unaccessed objects into colder classes (Nearline, and optionally Coldline and Archive) and moves accessed objects back to Standard with instant availability and zero data retrieval or early deletion fees, charging only a small per-1,000-object management fee.",
+    "choiceWhy": {
+      "A": "Correct. Autoclass optimizes unpredictable access patterns automatically, keeps instant access, and waives data retrieval fees when reading colder objects.",
+      "B": "Incorrect. Object Lifecycle Management transitions objects to Nearline, Coldline, and Archive without waiving retrieval fees when those objects are later read.",
+      "C": "Incorrect. Moving objects to Coldline at 30 days and back to Nearline at 90 days is backwards and still charges retrieval fees upon reads.",
+      "D": "Incorrect. Object Lifecycle Management transitions on fixed ages (even forcing Archive at 60 days) and incurs retrieval and early deletion fees on unpredictable reads."
+    }
+  },
+  "imp-251": {
+    "studySummary": "Locking a Cloud Storage retention policy (Bucket Lock) enforces an immutable minimum storage duration so no user, not even project owners, can delete or overwrite objects early. For legal holds with unknown duration, Cloud Storage also provides object holds.",
+    "choiceWhy": {
+      "A": "Correct. Configuring and locking a retention policy permanently enforces write-once-read-many immutability against deletion or modification during the retention period.",
+      "B": "Incorrect. An unlocked retention policy can still be shortened or removed by privileged users, and Archive class affects pricing rather than immutability.",
+      "C": "Incorrect. Object Versioning retains deleted generations but still allows authorized users to delete noncurrent versions or modify lifecycle rules.",
+      "D": "Incorrect. Object Versioning and cross-region copies protect against accidental loss but do not prevent privileged deletion or modification."
+    }
+  },
+  "imp-252": {
+    "studySummary": "A denormalized, append-only BigQuery table with nested and repeated fields (STRUCT and ARRAY) plus an ingestion timestamp tracks full monthly history cleanly without expensive joins, DML updates, or separate snapshot tables.",
+    "choiceWhy": {
+      "A": "Incorrect. A normalized schema requires multi-table joins on queries, and copying full monthly snapshots increases storage and management overhead.",
+      "B": "Incorrect. Storing history only as raw files in Cloud Storage forces slower external reads and complex reconciliation against current BigQuery tables.",
+      "C": "Incorrect. Updating rows in place triggers costly BigQuery DML rewrites and forces you to manage extra snapshots to preserve history.",
+      "D": "Correct. A denormalized append-only design with nested repeated fields avoids joins and DML rewrites while the ingestion timestamp gives simple point-in-time history."
+    }
+  },
+  "imp-257": {
+    "studySummary": "Cloud Storage Autoclass automatically optimizes storage classes per object based on real access patterns, transitioning idle objects to cheaper tiers and bringing read objects back to Standard transparently with zero retrieval fees or app changes.",
+    "choiceWhy": {
+      "A": "Correct. Autoclass adapts transparently to random per-object access patterns without manual lifecycle rules, retrieval fees, or client bucket changes.",
+      "B": "Incorrect. A fixed 30-day age rule pushes randomly accessed objects into Coldline and incurs early deletion or retrieval fees whenever they are read.",
+      "C": "Incorrect. Transitioning only noncurrent (not live) objects leaves active live objects with random access sitting permanently in Standard.",
+      "D": "Incorrect. Splitting objects across two buckets breaks application transparency by forcing clients to track which bucket holds each object."
+    }
+  },
+  "imp-267": {
+    "studySummary": "Immutable one-to-many retail relationships like header and line items fit BigQuery best as a single denormalized table using nested and repeated fields (ARRAY of STRUCT), avoiding both join shuffles and duplicated header bytes.",
+    "choiceWhy": {
+      "A": "Correct. Storing sales_transaction_line as repeated nested STRUCT fields inside each sales_transaction_header row eliminates joins without duplicating header columns.",
+      "B": "Incorrect. Flattening header columns onto every line row duplicates header bytes repeatedly and inflates storage and scan cost.",
+      "C": "Incorrect. Storing structured header and line fields as an untyped JSON column loses native columnar sub-field pruning efficiency and strict schema typing.",
+      "D": "Incorrect. Keeping two separate tables still forces an expensive distributed BigQuery JOIN regardless of WHERE clause ordering."
+    }
+  },
+  "imp-281": {
+    "studySummary": "Cloud Bigtable garbage collection (GC) runs asynchronously during compaction and can take up to a week to physically purge expired cells. To guarantee analysts never see records older than 30 days, queries must apply a timestamp range filter at read time.",
+    "choiceWhy": {
+      "A": "Incorrect. Setting GC expiration to 29 days still relies on asynchronous compaction, so stale cells can remain visible past 30 days.",
+      "B": "Correct. A read-time timestamp range filter strictly excludes cells older than 30 days immediately with zero extra storage or scan jobs.",
+      "C": "Incorrect. A daily full-table scan and delete job adds heavy CPU, I/O, and operational cost when Bigtable filters cell timestamps natively at read time.",
+      "D": "Incorrect. Increasing max versions to 2 retains more historical cell values and still does not make asynchronous GC synchronous."
+    }
+  },
+  "imp-284": {
+    "studySummary": "Combine Cloud Bigtable for single-digit millisecond point lookups by sensor ID and timestamp with BigQuery (via daily export) for complex daily SQL joins and analytics, since neither engine handles both workloads alone.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery cannot deliver median single-digit millisecond point lookups, and BigQuery primary keys are unenforced optimization metadata rather than OLTP indexes.",
+      "B": "Correct. Bigtable row key sensor_id#timestamp serves single-digit millisecond point reads and daily export to BigQuery supports complex analytical SQL joins.",
+      "C": "Incorrect. Putting the variable metric value in the row key instead of timestamp prevents looking up a sensor reading by its specific timestamp.",
+      "D": "Incorrect. BigQuery does not meet single-digit millisecond point-read latency, and keying by metric breaks sensor-and-time lookups."
+    }
+  },
+  "imp-293": {
+    "studySummary": "Dataplex lets departments own their projects, Cloud Storage buckets, and BigQuery datasets as data lakes and zones in a unified data mesh. Analytics Hub (now renamed BigQuery sharing) shares BigQuery datasets and views rather than unifying Cloud Storage buckets with BigQuery governance.",
+    "choiceWhy": {
+      "A": "Incorrect. Relying on central IT to manually administer IAM groups for every bucket and dataset recreates a central governance bottleneck rather than a self-service data mesh.",
+      "B": "Incorrect. Analytics Hub (now BigQuery sharing) focuses on discovering and subscribing to BigQuery assets, leaving Cloud Storage buckets outside a unified lake-and-zone mesh.",
+      "C": "Incorrect. Putting every department inside one central project, bucket, and BigQuery dataset breaks decentralized domain ownership.",
+      "D": "Correct. Separate departmental projects mapped to Dataplex lakes and zones give each department decentralized ownership and cross-product sharing across Cloud Storage and BigQuery."
+    }
+  },
+  "imp-294": {
+    "studySummary": "Pub/Sub topic message retention (up to 31 days) stores published messages regardless of which subscriptions already existed, allowing any newly created subscription to seek back and replay the previous 30 days.",
+    "choiceWhy": {
+      "A": "Incorrect. Creating a new topic and republishing 30 days of historical messages manually adds duplicate pipelines and storage outside Pub/Sub.",
+      "B": "Correct. Configuring a 30-day topic retention policy keeps published messages available so any brand-new subscriber can replay them.",
+      "C": "Incorrect. Subscription retention holds messages only for subscriptions that already existed when the messages were published, not new future subscribers.",
+      "D": "Incorrect. Asking upstream clickstream producers to re-push 30 days of events on demand couples producers to analytics consumers and fails if sources do not keep history."
+    }
+  },
+  "imp-300": {
+    "studySummary": "AlloyDB for PostgreSQL stays 100 percent PostgreSQL-compatible while adding a built-in columnar engine for hybrid transactional and analytical processing (HTAP) inside one database.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud Spanner changes the underlying database management system and architecture compared to standard PostgreSQL and carries higher migration complexity.",
+      "B": "Correct. AlloyDB for PostgreSQL runs transactional workloads with full PostgreSQL compatibility and accelerates analytical queries using its integrated columnar engine.",
+      "C": "Incorrect. BigQuery is analytics-only and cannot serve low-latency PostgreSQL OLTP transactions.",
+      "D": "Incorrect. Cloud SQL for PostgreSQL lacks AlloyDB's integrated columnar engine for accelerating heavy analytical queries on the same database."
+    }
+  },
+  "imp-303": {
+    "studySummary": "Dataplex curated zones enforce analytics-ready formats (Parquet, Avro, or ORC) and structured layout rules for auto-discovery. Unstructured or text-based JSON and CSV uploads belong in a raw zone where Dataplex automatically discovers them.",
+    "choiceWhy": {
+      "A": "Correct. Dataplex raw zones support automatic schema discovery for JSON and CSV files, whereas curated zones reject them for lacking Parquet, Avro, or ORC formats.",
+      "B": "Incorrect. Auto-discovery on a curated zone still ignores non-conforming JSON and CSV formats that fail curated quality rules.",
+      "C": "Incorrect. Loading files into BigQuery manually (with a typo bg for bq CLI) bypasses fixing Dataplex bucket discovery in the data lake.",
+      "D": "Incorrect. Cloud Storage object permissions do not relax Dataplex curated-zone file format requirements."
+    }
+  },
+  "imp-304": {
+    "studySummary": "BigQuery materialized views incrementally precompute single-table AVG, MAX, and SUM aggregates and auto-refresh on base table changes, keeping queries fast and fresh while leaving full history intact in the base table.",
+    "choiceWhy": {
+      "A": "Correct. A filtered materialized view precomputes last-year aggregations with automatic incremental refresh while preserving full historical partitions in the base table.",
+      "B": "Incorrect. Setting a 1-year partition expiration on the base table permanently deletes older history, violating the retention requirement.",
+      "C": "Incorrect. A standard logical view recomputes AVG, MAX, and SUM across the base table on every single execution with high compute cost.",
+      "D": "Incorrect. A scheduled query recreating an aggregate table hourly adds maintenance overhead and returns stale results between runs."
+    }
+  },
+  "imp-307": {
+    "studySummary": "Cloud SQL Auth Proxy authenticates connections with IAM credentials and encrypts traffic automatically without requiring IP allowlists. Leaving Authorized Networks empty blocks direct unproxied public internet access even when apps use dynamic IPs.",
+    "choiceWhy": {
+      "A": "Incorrect. Adding 0.0.0.0/0 opens the Cloud SQL public endpoint to the entire internet, exposing it to direct connection attempts bypassing the proxy.",
+      "B": "Incorrect. Maintaining dynamic public application IPs in Authorized Networks creates constant operational churn and temporary outages when IPs rotate.",
+      "C": "Correct. Leaving Authorized Networks empty forces every client through Cloud SQL Auth Proxy using IAM authentication and TLS without IP allowlist risk.",
+      "D": "Incorrect. Adding 0.0.0.0/0 defeats the network isolation benefit of Cloud SQL Auth Proxy by allowing direct connections from any public IP."
+    }
+  },
+  "imp-309": {
+    "studySummary": "Partitioning a BigQuery table by the semantic weather datetime column and setting a 30-day partition expiration drops whole expired partitions automatically at zero DML compute cost while handling late-arriving records accurately.",
+    "choiceWhy": {
+      "A": "Incorrect. Deleting rows with a scheduled query on ingestion time incurs DML scan costs, requires schedule maintenance, and tracks load time instead of weather date.",
+      "B": "Correct. Partitioning by the weather datetime column with 30-day partition expiration automatically removes outdated partitions for free based on the actual weather window.",
+      "C": "Incorrect. Ingestion-time partitioning keeps late-arriving historical weather records for 30 days after upload rather than expiring them by the weather date.",
+      "D": "Incorrect. A scheduled DELETE DML job adds compute costs and operational upkeep compared to automatic partition expiration."
+    }
+  },
+  "imp-329": {
+    "studySummary": "Object Lifecycle Management (OLM) automates both fixed-age class transitions and mandatory deletion. Here, moving objects to Archive after two years and deleting them after seven years satisfies both cost and maximum-retention rules, whereas Autoclass cannot delete objects.",
+    "choiceWhy": {
+      "A": "Incorrect. Running a custom VM script on Compute Engine via Cloud Scheduler to list and delete objects adds compute cost and maintenance when OLM does it natively.",
+      "B": "Correct. Object Lifecycle Management transitions rarely used objects to Archive after two years and automatically deletes them after seven years.",
+      "C": "Incorrect. Cloud Storage Autoclass changes storage classes based on access patterns but cannot enforce mandatory object deletion after seven years.",
+      "D": "Incorrect. Copying historical data to another region duplicates or adds transfer cost and omits transitioning objects to Archive after two years."
+    }
+  },
+  "imp-332": {
+    "studySummary": "For clickstream queries filtering by event date ranges and user ID UUIDs, partition BigQuery by event date for deterministic partition pruning and cluster by user ID so rows for each UUID are co-located inside every partition.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery cannot partition directly on a UUID STRING column, and event date belongs in the partition key rather than only clustering.",
+      "B": "Incorrect. Ingestion-time partitioning reflects load timestamp rather than event date, causing wider scans when querying late-arriving event date ranges.",
+      "C": "Incorrect. Clustering on both columns without event-date partitioning forfeits guaranteed date-partition pruning and accurate bytes-scanned savings.",
+      "D": "Correct. Partitioning by event date prunes date-range scans and clustering by user ID skips unrelated storage blocks for UUID filters."
+    }
+  },
+  "imp-348": {
+    "studySummary": "Dataplex Universal Catalog (evolving into Knowledge Catalog on the dataplex API) is Google Cloud's managed governance platform for unifying metadata discovery, cataloging, and automated data quality checks across both Cloud Storage and BigQuery.",
+    "choiceWhy": {
+      "A": "Incorrect. Vertex AI focuses on ML workflows rather than automated multi-repository data cataloging and lakehouse metadata governance.",
+      "B": "Incorrect. Streaming raw multi-format files straight into BigQuery skips raw Cloud Storage staging and does not replace unified cross-store data quality cataloging.",
+      "C": "Correct. Combining Cloud Storage and BigQuery with Dataplex Universal Catalog (now Knowledge Catalog via the dataplex API) automates metadata discovery, cataloging, and data quality checks.",
+      "D": "Incorrect. Writing custom cataloging and quality pipelines in a Cloud Run function replaces a managed governance service with heavy DIY maintenance."
+    }
+  }
+}

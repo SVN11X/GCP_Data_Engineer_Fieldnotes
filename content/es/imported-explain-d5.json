@@ -1,0 +1,1518 @@
+{
+  "imp-16": {
+    "studySummary": {
+      "es": "Cloud Audit Logs (antes Stackdriver Audit Logs, ahora parte de Google Cloud Observability) registra quién consultó y accedió a los conjuntos de datos y tablas de BigQuery. Revisar esos registros primero revela los patrones reales de uso antes de restringir IAM.",
+      "src": "70e1cad25da6"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Cloud Audit Logs (antes Stackdriver) muestra el acceso real a los datos y el historial de consultas para mapear el uso actual.",
+      "src": "8f146bd4a1e5"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Consultar las políticas IAM de cada tabla solo muestra permisos estáticos amplios, no quién consulta cada tabla.",
+      "src": "24dfff21637d"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las métricas de slots en Cloud Monitoring reflejan consumo de cómputo agregado y no identifican qué usuario accedió a cada dataset.",
+      "src": "a7f0d7149e96"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. La Cloud Billing API solo muestra la cuenta de facturación y los costos, sin visibilidad sobre el acceso por usuario.",
+      "src": "73075ca12284"
+    }
+  },
+  "imp-25": {
+    "studySummary": {
+      "es": "En Cloud Logging (antes Stackdriver Logging, parte de Google Cloud Observability), un sumidero de registros de proyecto con filtro de inclusión selecciona solo los trabajos de inserción de una tabla de BigQuery y los envía a Pub/Sub en tiempo real. Los suscriptores del tema reciben alertas inmediatas sin ruido de otras tablas.",
+      "src": "e135b7572a9e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Consultar la API de Cloud Logging para listar registros es un proceso manual con latencia, no una notificación instantánea.",
+      "src": "b5c44f20b443"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exportar los registros a BigQuery sirve para análisis histórico con SQL y no dispara alertas inmediatas.",
+      "src": "78795a30202b"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Exportar a Pub/Sub sin un filtro de inclusión envía todos los registros del proyecto y notifica sobre otras tablas.",
+      "src": "9806b7cb8880"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Un sumidero de proyecto con filtro de inclusión envía solo los trabajos de inserción de esa tabla a Pub/Sub para alertas inmediatas.",
+      "src": "f6c1ad5dc821"
+    }
+  },
+  "imp-28": {
+    "studySummary": {
+      "es": "Al leer tablas de registros en BigQuery que crecen rápido desde Dataflow, seleccionar solo las columnas necesarias en origen reduce bytes escaneados y entrada/salida en workers. Usar BigQueryIO.read().fromQuery() trae solo las características requeridas, y los pipelines modernos suelen usar la BigQuery Storage Read API con withSelectedFields() para menor sobrecarga.",
+      "src": "af54f0ddf415"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Indicar TableReference lee la tabla completa sin limitar la extracción a las columnas de características necesarias.",
+      "src": "7074a1d28646"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. FromQuery() permite elegir únicamente las columnas clave mediante SQL para que Dataflow lea mucho menos volumen desde BigQuery.",
+      "src": "3ba202113f03"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. TableSchema y TableFieldSchema definen la estructura de una tabla y no filtran columnas durante la lectura en BigQuery.",
+      "src": "404d7ea4e025"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Devolver objetos TableRow completos sigue trayendo todas las columnas de cada fila hacia Dataflow antes de filtrar.",
+      "src": "b406eeb3b6d1"
+    }
+  },
+  "imp-30": {
+    "studySummary": {
+      "es": "Ejecutar analítica pesada directamente sobre un clúster MySQL transaccional saturado afecta las operaciones de clientes y pedidos. Extraer los datos mediante ETL hacia BigQuery separa las consultas analíticas (OLAP) del sistema transaccional (OLTP) en un almacén sin servidores.",
+      "src": "6ce1fe74e19d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Agregar un nodo MySQL para un cubo OLAP mantiene la carga analítica pesada dentro del clúster transaccional de producción.",
+      "src": "365d11954e8c"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Cargar los datos de MySQL en BigQuery aísla las consultas analíticas de las transacciones activas sin administrar servidores.",
+      "src": "1f76dd4311a9"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Conectar un clúster Hadoop local a MySQL sigue sobrecargando la base activa y suma mantenimiento de infraestructura.",
+      "src": "7690e55fd1bf"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Montar respaldos en Cloud SQL y procesarlos con Dataproc añade gestión de instancias y clústeres frente a BigQuery serverless.",
+      "src": "23e48666f5bd"
+    }
+  },
+  "imp-33": {
+    "studySummary": {
+      "es": "Los registros confirman que todos los mensajes llegan a Pub/Sub, por lo que el siguiente paso es aislar la lógica de Dataflow. Ejecutar un conjunto de datos fijo y determinista en el pipeline revela si alguna transformación o filtro descarta registros antes de revisar el tablero.",
+      "src": "ce8fb6306d0b"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Revisar solo la interfaz del tablero no verifica si Dataflow realmente generó todos los registros esperados.",
+      "src": "6435cf8241ec"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Pasar un conjunto de datos fijo por Dataflow permite depurar de forma determinista qué transformación pierde mensajes.",
+      "src": "053285e74ff0"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las métricas de Pub/Sub en Cloud Monitoring (antes Stackdriver) miden volumen, no errores de filtrado dentro del código de Dataflow.",
+      "src": "d2886eca8325"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Dataflow ya consume Pub/Sub mediante streaming pull y cambiar el modo de entrega no corrige errores en el código.",
+      "src": "f6f216bc8a3d"
+    }
+  },
+  "imp-57": {
+    "studySummary": {
+      "es": "En Apache Beam sobre Dataflow, las colecciones PCollection ilimitadas usan GlobalWindow por defecto, por lo que las operaciones de agrupación fallan al construir el pipeline si falta una ventana no global o triggers explícitos. Para escribir en BigQuery en 2026, BigQuery Storage Write API reemplaza a las inserciones streaming heredadas.",
+      "src": "16a0884b3dbb"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Pub/Sub asigna marcas de tiempo automáticamente, así que su ausencia no provoca el fallo de creación del trabajo.",
+      "src": "fe8402a80a96"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. No configurar triggers para datos tardíos afecta el manejo en ejecución, no la validación inicial del grafo.",
+      "src": "6213bd526d57"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. GlobalWindow ya es el valor por defecto en streaming y precisamente origina el error al agrupar sin triggers personalizados.",
+      "src": "a85ee29d46a4"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Las agrupaciones en streaming requieren una ventana no global o triggers configurados para que el pipeline pueda crearse.",
+      "src": "d724819eb79a"
+    }
+  },
+  "imp-60": {
+    "studySummary": {
+      "es": "Las tablas fragmentadas por fecha en BigQuery (LOGS_yyyymmdd) crean una tabla diaria y superan el límite de 1,000 tablas en consultas con comodín tras tres años. Consolidarlas en una sola tabla particionada por fecha elimina ese límite y conserva la poda de particiones.",
+      "src": "31e23b623569"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Convertir cada tabla diaria por separado mantiene más de 1,000 tablas distintas al usar comodines.",
+      "src": "9b9be4e7717b"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Unir las tablas fragmentadas en una sola tabla particionada por fecha elimina el límite de 1,000 tablas y mantiene el rendimiento.",
+      "src": "76e90cfdddd6"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. La caché de consultas de BigQuery reutiliza resultados previos idénticos y no evita el límite de 1,000 tablas.",
+      "src": "c79ea7342de0"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las vistas mensuales siguen leyendo las tablas diarias subyacentes y añaden complejidad operativa en consultas multianuales.",
+      "src": "bc291d2a5e32"
+    }
+  },
+  "imp-68": {
+    "studySummary": {
+      "es": "Dataflow gestiona cargas variables de streaming de Pub/Sub a BigQuery con autoescalado automático de workers y mínima operación manual. Supervisar el retraso del sistema (system lag) en Cloud Monitoring (antes Stackdriver) permite vigilar la cola conforme varía el tráfico.",
+      "src": "62cb399da6d1"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Usar Dataproc y redimensionar nodos manualmente por CLI eleva la carga operativa y encarece los periodos de baja demanda.",
+      "src": "fcbdaa159a37"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Ejecutar el comando diagnose en Dataproc analiza cuellos de botella de forma manual sin escalar elásticamente el flujo.",
+      "src": "1f1b80e724ef"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Dataflow con autoescalado por defecto y monitoreo de system lag en Cloud Monitoring (antes Stackdriver) ajusta costos y capacidad automáticamente.",
+      "src": "280be3c0017f"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Muestrear duraciones y cambiar tipos de máquina Compute Engine manualmente evita aprovechar el autoescalado automático.",
+      "src": "116fc34d251d"
+    }
+  },
+  "imp-69": {
+    "studySummary": {
+      "es": "Esta pregunta está en disputa porque BigQuery Data Transfer Service carga los datos de canales de YouTube directamente en un dataset de BigQuery, no en Cloud Storage. Aunque la clave importada marca C por mencionar BigQuery Data Transfer Service y almacenamiento Standard multirregión (antes clase Multi-Regional), ni C ni D describen un destino completo válido.",
+      "src": "924e87be29b2"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Storage Transfer Service mueve archivos entre sistemas de almacenamiento y no ingiere informes administrados de canales de YouTube.",
+      "src": "9b19532f6c74"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Storage Transfer Service no tiene un conector nativo para YouTube ni prepara los datos directamente para análisis ANSI SQL.",
+      "src": "3cfa98ed97b4"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Coincide solo parcialmente con la clave importada, nombra bien BigQuery Data Transfer Service, pero señala por error un bucket de Cloud Storage en vez de un dataset de BigQuery.",
+      "src": "146523009b78"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. BigQuery Data Transfer Service entrega los datos de YouTube en un dataset de BigQuery y no en un bucket regional de Cloud Storage.",
+      "src": "deccfdabf1a4"
+    }
+  },
+  "imp-76": {
+    "studySummary": {
+      "es": "BigQuery genera registros nativos Data Access en Cloud Audit Logs que documentan las consultas de lectura y el acceso a cada dataset, cumpliendo mandatos regulatorios de auditoría. Así obtienes trazabilidad integrada de quién leyó los datos sin crear proxies de registro propios.",
+      "src": "5004f62a3e4d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cifrar con claves del cliente protege la confidencialidad, pero no genera un registro auditable nativo de cada lectura.",
+      "src": "068e06d2c309"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Limitar permisos en el dataset de BigQuery y usar los registros Data Access audita de forma nativa quién consultó los datos.",
+      "src": "4883831e02df"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Los registros Admin Activity de Cloud SQL auditan cambios administrativos y no cada lectura individual de datos.",
+      "src": "a11ab6a52036"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Un proxy propio en App Engine aumenta el mantenimiento y pierde control si el enlace descargado se comparte.",
+      "src": "92fa0dcbccda"
+    }
+  },
+  "imp-86": {
+    "studySummary": {
+      "es": "Como el enunciado prohíbe plugins de Kafka Connect y exige replicación por mirroring, debes reflejar los temas desde Kafka local hacia un clúster Kafka en máquinas virtuales Compute Engine y luego escribir en Cloud Storage con Dataflow o Dataproc. Sin esa restricción de VMs, Managed Service for Apache Kafka puede sustituir brokers autogestionados.",
+      "src": "9af2a377fcfa"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Usar mirroring hacia Kafka en Compute Engine evita Kafka Connect mientras Dataflow o Dataproc cargan los datos a Cloud Storage.",
+      "src": "25ddd0c89e89"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. El conector sink de Pub/Sub para Kafka requiere Kafka Connect y viola la restricción del enunciado.",
+      "src": "9d6791665633"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Usar el conector de Pub/Sub como origen en local emplea Kafka Connect e invierte la dirección de replicación.",
+      "src": "4d2f925bc631"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Instalar el conector sink de Pub/Sub en el clúster local requiere Kafka Connect y rompe el requisito indicado.",
+      "src": "b4be474e7ada"
+    }
+  },
+  "imp-90": {
+    "studySummary": {
+      "es": "El agente de Stackdriver Monitoring (reemplazado en 2026 por Ops Agent dentro de Google Cloud Observability) incluye un complemento MySQL preconstruido compatible con MariaDB. Activarlo recopila conexiones, entrada/salida de disco y estado de replicación con mínimo esfuerzo de desarrollo.",
+      "src": "ea61b30b88f0"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Construir un colector y exportador propio con OpenCensus exige mucho desarrollo existiendo ya un complemento integrado.",
+      "src": "15ee50b29cfd"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un health check de grupo de instancias solo valida disponibilidad básica y no expone métricas de replicación ni disco de MariaDB.",
+      "src": "914b3af71d92"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. El agente de logs con fluentd in_tail lee texto de registros en lugar de recolectar métricas estructuradas de la base.",
+      "src": "5c7922b4d20c"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. El Monitoring Agent (hoy Ops Agent en Google Cloud Observability) aprovecha el complemento MySQL integrado para métricas de MariaDB.",
+      "src": "4061d8dad7b3"
+    }
+  },
+  "imp-95": {
+    "studySummary": {
+      "es": "Incluso con claves de fila bien diseñadas que evitan puntos calientes, Bigtable requiere más nodos cuando la latencia de escritura sube de forma sostenida o cuando el almacenamiento supera el 70% de capacidad. Ambas señales indican falta de capacidad global y no desbalance de claves.",
+      "src": "e8c26dd949e3"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. El índice de presión de lectura en Key Visualizer detecta accesos desbalanceados y no dimensionamiento general de escritura.",
+      "src": "1d3fe9f52bd1"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. La presión de escritura en Key Visualizer señala claves sesgadas, pero el enunciado parte de claves ya bien diseñadas.",
+      "src": "34727ce4bbe9"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Un aumento sostenido de latencia de escritura indica falta de capacidad en el clúster Bigtable y exige agregar nodos.",
+      "src": "7f691d217787"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Google Cloud recomienda añadir nodos en Bigtable cuando el uso de almacenamiento supera el 70% para mantener margen de compactación.",
+      "src": "37db978f450e"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. Revisar lecturas mayores a 100 ms mide el lado de lectura y no el cuello de botella del pipeline de escritura.",
+      "src": "33c21b6d3d12"
+    }
+  },
+  "imp-103": {
+    "studySummary": {
+      "es": "Esta pregunta está en disputa porque confunde RPO (pérdida máxima tolerable de datos) con una retención de 30 días. Una ubicación multirregión en BigQuery mejora la disponibilidad, antes llamada almacenamiento Multi-Regional, pero el time travel solo cubre 7 días, así que ni A ni C ofrecen 30 días de recuperación sin snapshots retenidos o respaldos programados.",
+      "src": "048ab8d3919a"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Un dataset regional con un snapshot puntual no protege ante caída regional ni retiene 30 días de historial automáticamente.",
+      "src": "9c94510f4874"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. En disponibilidad multirregional, aunque las copias programadas con fecha y retención de 30 días sí cubren un historial de 30 días.",
+      "src": "7e347cc2ae8b"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Solo clave importada y en disputa, la ubicación multirregión mejora disponibilidad, pero no otorga recuperación puntual de 30 días por sí sola.",
+      "src": "d35e225f14c7"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Más sólida técnicamente para historial de 30 días si las copias se conservan 30 días, aunque duplicar tablas completas al día cuesta más que snapshots incrementales de BigQuery.",
+      "src": "21968dcb6143"
+    }
+  },
+  "imp-105": {
+    "studySummary": {
+      "es": "Cloud Composer es el servicio administrado de Apache Airflow en Google Cloud para orquestar flujos diarios de múltiples pasos entre herramientas como Dataproc y Dataflow. Su modelo DAG gestiona dependencias, reintentos y orden de ejecución.",
+      "src": "26dff2705d04"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cron programa comandos sin un grafo nativo de dependencias ni visibilidad de reintentos entre servicios de GCP.",
+      "src": "f28281ed083c"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Cloud Composer (Apache Airflow administrado) orquesta tareas diarias interdependientes de Dataproc y Dataflow mediante DAGs.",
+      "src": "745ea5269eb3"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cloud Scheduler dispara invocaciones individuales y no coordina dependencias de múltiples pasos entre servicios.",
+      "src": "34f8b5bef7cb"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Dataproc Workflow Templates solo ordena trabajos de Dataproc y no orquesta ni programa trabajos externos de Dataflow.",
+      "src": "30512a571f40"
+    }
+  },
+  "imp-109": {
+    "studySummary": {
+      "es": "Las Cloud Run functions (antes Cloud Functions) que leen de Pub/Sub muestran tasas infladas de procesamiento sin errores en Cloud Logging cuando los mensajes se reentregan en bucle. Omitir acknowledgments provoca reintentos en Pub/Sub, y no manejar excepciones en ejecución corta el proceso sin registrar errores claros.",
+      "src": "f357b30eef4f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Una cuota baja de publicación frena el ingreso de mensajes y no infla la tasa de procesamiento del suscriptor.",
+      "src": "d8c3d0e3bf31"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exceder el máximo de 10 MB pendientes detiene entregas adicionales en lugar de multiplicar ejecuciones.",
+      "src": "892318c4f7d1"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Un manejo deficiente de errores en ejecución puede abortar el proceso en silencio sin logs y disparar reentregas repetidas de Pub/Sub.",
+      "src": "ce983e60fc9f"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Un suscriptor lento acumula retraso en la cola en lugar de disparar tasas altísimas de procesamiento sin errores.",
+      "src": "e651a5be0f31"
+    },
+    "choiceWhy.E": {
+      "es": "Correcta. No confirmar (ack) los mensajes hace que Pub/Sub los reentregue al vencer el plazo, elevando artificialmente el conteo.",
+      "src": "536c36324442"
+    }
+  },
+  "imp-119": {
+    "studySummary": {
+      "es": "Iniciar una clave de fila en Bigtable con un timestamp secuencial concentra todas las operaciones nuevas en un solo tablet, causando puntos calientes de escritura. Antepponer el símbolo bursátil distribuye las escrituras entre nodos y mantiene contiguas las lecturas por empresa y rango de tiempo.",
+      "src": "2c85c01c6e0c"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Usar el símbolo de la acción al inicio distribuye las escrituras entre tablets y acelera consultas por rango de tiempo.",
+      "src": "597e48f0ae72"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un prefijo aleatorio reparte escrituras pero dispersa los datos de una misma acción y encarece los rangos de lectura.",
+      "src": "351f1814e6fc"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. BigQuery está diseñado para analítica y no para miles de consultas concurrentes de baja latencia por registro.",
+      "src": "149bd0f8196d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Guardar resúmenes Avro en Cloud Storage suma complejidad con dos almacenes y retrasa los datos del día.",
+      "src": "c7d177714f2a"
+    }
+  },
+  "imp-120": {
+    "studySummary": {
+      "es": "Para detectar un pipeline streaming de Dataflow detenido en Cloud Monitoring (antes Stackdriver, parte de Google Cloud Observability), crea alertas cuando crece el retraso en el origen y cae la tasa de escritura en el destino. Los mensajes pendientes se acumulan mientras Cloud Storage deja de recibir bytes.",
+      "src": "eac8a504dbf5"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Menos mensajes pendientes y mayor escritura en almacenamiento describen un pipeline sano procesando normalmente.",
+      "src": "7ddc3b089eb4"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. El aumento de subscription/num_undelivered_messages junto con la caída del crecimiento de bytes en Cloud Storage detecta el bloqueo.",
+      "src": "eba92ef70f0c"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Intercambia las métricas de origen y destino al medir almacenamiento en Pub/Sub y mensajes pendientes en Cloud Storage.",
+      "src": "648644da5629"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Además de intercambiar origen y destino, evalúa direcciones inversas a las de una interrupción del flujo.",
+      "src": "a6696132824c"
+    }
+  },
+  "imp-122": {
+    "studySummary": {
+      "es": "En Firestore in Datastore mode (antes Cloud Datastore), las exportaciones administradas generan respaldos restaurables para recuperación puntual y clonación entre proyectos. Guardarlos en Nearline o Coldline en Cloud Storage reduce costos, y en 2026 BigQuery Storage Write API reemplaza a las inserciones streaming heredadas.",
+      "src": "8a6439d25239"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Guardar exportaciones administradas en Nearline o Coldline en Cloud Storage ofrece archivos de bajo costo para recuperación.",
+      "src": "add9c1779a58"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Importar la exportación en otro proyecto bajo un namespace dedicado clona el conjunto de datos en otro entorno.",
+      "src": "8c5ff1ed8044"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cargar en BigQuery y borrar los archivos temporales impide restaurar los datos de forma nativa en Datastore.",
+      "src": "001300c7ed5f"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Leer cada entidad por biblioteca cliente hacia BigQuery streaming inserts resulta costoso y no permite restaurar entidades de Datastore de forma nativa.",
+      "src": "31b40ee19825"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. Almacenar respaldos JSON de telemetría en Cloud Source Repositories abusa de un repositorio Git y no sirve para clonar Datastore de forma nativa.",
+      "src": "1c0cf74cbc6f"
+    }
+  },
+  "imp-129": {
+    "studySummary": {
+      "es": "El time travel de BigQuery (antes decoradores de snapshot) conserva solo hasta 7 días de historial, así que los errores detectados tras 2 semanas no pueden revertirse allí. Organizar tablas por mes y exportar respaldos comprimidos a Cloud Storage brinda recuperación económica a mayor plazo.",
+      "src": "03d698b3146f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Guardar todo en una única tabla dificulta exportar y restaurar selectivamente solo el mes afectado.",
+      "src": "3478e46ebdf2"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Dividir en tablas mensuales y exportarlas comprimidas a Cloud Storage mantiene respaldos baratos más allá de 7 días.",
+      "src": "e04fa26accb8"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Duplicar tablas mensuales completas en otro dataset de BigQuery encarece el almacenamiento frente a archivos comprimidos en Cloud Storage.",
+      "src": "5a1ce7188a89"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Los decoradores de snapshot (time travel) cubren máximo 7 días y no alcanzan para errores detectados a las 2 semanas.",
+      "src": "21f8c978d6d3"
+    }
+  },
+  "imp-130": {
+    "studySummary": {
+      "es": "Ejecutar sentencias DML UPDATE masivas sobre 1 millón de registros puede agotar las cuotas o límites DML de BigQuery. Cargar el CSV a una tabla de staging y aplicar un MERGE en lote hacia una nueva tabla procesa las actualizaciones de forma eficiente.",
+      "src": "9626ca7f170a"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Reducir el número de registros actualizados incumple el requerimiento de negocio sin resolver el patrón de carga masiva.",
+      "src": "683bacd9a42e"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Solicitar mayor cuota de UPDATE DML oculta un patrón ineficiente de actualización masiva frente a usar staging y MERGE en BigQuery.",
+      "src": "7f2e8bcd63d9"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Partir el CSV en archivos menores genera más trabajos y sentencias DML, agravando el error quotaExceeded.",
+      "src": "c92610c526cb"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Cargar el CSV en una tabla temporal y ejecutar un MERGE hacia una nueva tabla evita los límites de UPDATE.",
+      "src": "50d30905a10c"
+    }
+  },
+  "imp-137": {
+    "studySummary": {
+      "es": "Un tablero lento alimentado por Dataflow hacia Bigtable necesita más paralelismo de escritura y mayor capacidad de lectura. Subir maxNumWorkers en Dataflow acelera la agregación e ingesta, y agregar nodos en Bigtable atiende tanto la escritura como a miles de lectores concurrentes.",
+      "src": "6a65f8a97519"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Ejecutar localmente (DirectRunner) corre todo en una sola máquina y hunde el rendimiento en producción.",
+      "src": "d7c13581a08c"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Aumentar maxNumWorkers en PipelineOptions aporta más workers paralelos en Dataflow para acelerar la escritura de métricas.",
+      "src": "e1af19e8b517"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Sumar nodos al clúster de Bigtable amplía la capacidad de escritura y de lecturas concurrentes para miles de usuarios.",
+      "src": "40df12a420a3"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Flatten solo une varias PCollections y no incrementa el cómputo ni la capacidad de servicio de Bigtable.",
+      "src": "4e841a88fff6"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. CoGroupByKey introduce un shuffle por clave que añade latencia en lugar de acelerar las escrituras en Bigtable.",
+      "src": "385c00a931f8"
+    }
+  },
+  "imp-138": {
+    "studySummary": {
+      "es": "Cloud Composer (Apache Airflow administrado) permite programar trabajos Spark en Dataproc mediante DAGs con pasos secuenciales y ramas paralelas. Ofrece programación integrada, reintentos e historial de ejecuciones para grafos complejos.",
+      "src": "9b7a63216543"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Un Dataproc Workflow Template ordena trabajos pero carece de programador nativo para ejecutarse automáticamente por horario.",
+      "src": "6168858172d0"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las acciones de inicialización solo ejecutan scripts al arrancar nodos del clúster, no flujos Spark recurrentes.",
+      "src": "8fe5d28dfeea"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Un DAG en Cloud Composer programa trabajos Spark secuenciales y concurrentes en Dataproc con control total de dependencias.",
+      "src": "4409f30dbb30"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Un script Bash con Cloud SDK es frágil y carece de observabilidad, reintentos e interfaz de dependencias de Airflow.",
+      "src": "4e28ec3e4c7d"
+    }
+  },
+  "imp-142": {
+    "studySummary": {
+      "es": "La métrica slots/allocated_for_project de BigQuery en Cloud Monitoring muestra directamente el uso de slots de cada proyecto. Las métricas basadas en logs añaden exportaciones y configuración extra para algo que BigQuery ya publica.",
+      "src": "a25fb42cfbdf"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. La métrica query/scanned_bytes mide los bytes escaneados por las consultas, no la capacidad de slots usada.",
+      "src": "cf0642717b10"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Un panel de Cloud Monitoring basado en slots/allocated_for_project lee directamente el uso de slots por proyecto.",
+      "src": "a3018ff66147"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las métricas personalizadas desde logs por proyecto añaden exportaciones y sobrecarga para datos de slots que ya están en Cloud Monitoring.",
+      "src": "dfe27e5c7659"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Una exportación agregada de logs a nivel de organización mezcla proyectos y añade complejidad cuando cada equipo monitorea su propio proyecto.",
+      "src": "03cfffaf461a"
+    }
+  },
+  "imp-144": {
+    "studySummary": {
+      "es": "A 20 Mb/sec, copiar 2 PB por red tomaría más de 25 años y no cumpliría el plazo de seis meses. Transfer Appliance mueve petabytes sin conexión en hardware cifrado, y gsutil ahora es gcloud storage.",
+      "src": "5feb988447d7"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Transfer Appliance copia conjuntos locales enormes sin conexión y los envía a Google, logrando mover 2 PB en seis meses con un enlace de 20 Mb/sec.",
+      "src": "aef26591854d"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Subir por un enlace de 20 Mb/sec con gcloud storage (antes gsutil) y compresión seguiría tardando muchos años para 2 PB.",
+      "src": "ef38edc1509a"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Storage Transfer Service sigue usando tu enlace de salida de 20 Mb/sec, así que 2 PB no terminan en seis meses.",
+      "src": "42f77afb7ea4"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Limitar el ancho de banda de gsutil por debajo de 20 Mb/sec hace la copia aún más lenta, tardando décadas para 2 PB.",
+      "src": "77d390612f17"
+    }
+  },
+  "imp-147": {
+    "studySummary": {
+      "es": "Cloud Composer (Managed Service for Apache Airflow) orquesta flujos programados con pasos interdependientes de Hadoop, shell y BigQuery además de reintentos configurables. Cloud Functions (ahora Cloud Run functions) y Cloud Scheduler no gestionan dependencias DAG de varias horas de forma nativa.",
+      "src": "62b67587a809"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud Scheduler solo dispara un único destino por horario cron y no gestiona dependencias entre pasos ni reintentos por tarea.",
+      "src": "5afdd91c64e7"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Dataflow ejecuta grafos de procesamiento distribuido de datos en vez de orquestar scripts shell, trabajos Hadoop y consultas de BigQuery.",
+      "src": "92eb4fc77a6b"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cloud Run functions (antes Cloud Functions) tienen tiempos límite cortos y no sirven para orquestar flujos de varias horas entre servicios.",
+      "src": "fe4db083449e"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Cloud Composer ejecuta DAG de Apache Airflow que controlan el orden, scripts shell, BigQuery, trabajos largos y reintentos fijos.",
+      "src": "c0d41c8b72de"
+    }
+  },
+  "imp-153": {
+    "studySummary": {
+      "es": "Una ventana deslizante de 1 hora en Dataflow evaluada cada 5 minutos actualiza el promedio móvil de forma continua desde KafkaIO. Las ventanas fijas esperan una hora completa, y consultar Bigtable o BigQuery añade almacenamiento y latencia.",
+      "src": "8c22cc0d0eda"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. KafkaIO en Dataflow con ventana deslizante de 1 hora cada 5 minutos calcula el promedio móvil y alerta pronto si baja de 4000.",
+      "src": "bbf596e69987"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Una ventana fija de 1 hora espera hasta una hora entre evaluaciones en lugar de mantener un promedio móvil continuo.",
+      "src": "bfee41b506aa"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Consultar Bigtable cada hora tarda en detectar caídas rápidas y escribe estado intermedio innecesario para un conteo simple.",
+      "src": "4237084e5252"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Escribir cada mensaje de Kafka en BigQuery solo para contar filas cada 5 minutos suma costo de ingesta y componentes extra.",
+      "src": "f15cc0ff507a"
+    }
+  },
+  "imp-154": {
+    "studySummary": {
+      "es": "La alta disponibilidad regional de Cloud SQL empareja una instancia primaria con una réplica de conmutación por error en otra zona de la misma región. Las réplicas de lectura requieren promoción manual o escalan lecturas en lugar de conmutar automáticamente ante fallos zonales.",
+      "src": "2a415b3743fc"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Colocar la primaria y una réplica de failover en dos zonas de la misma región da alta disponibilidad automática ante el fallo de una zona.",
+      "src": "40946a267869"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Una réplica de lectura escala lecturas y no hace failover automático cuando cae la zona primaria.",
+      "src": "c758ff5fec03"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Una réplica de lectura externa en otra región no actúa como respaldo automático administrado ante fallos zonales.",
+      "src": "e7062daa4487"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Los respaldos automáticos en Cloud Storage protegen los datos, pero no mantienen el servicio en línea sin caída durante un fallo zonal.",
+      "src": "323a482ac1f3"
+    }
+  },
+  "imp-185": {
+    "studySummary": {
+      "es": "Cuando un trabajo de Dataflow supera la validación, arranca workers y procesa algunos elementos antes de fallar en un DoFn concreto, la causa son excepciones no controladas en tiempo de ejecución dentro del código del worker.",
+      "src": "652c8457b5d7"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. La validación del trabajo ocurre antes de lanzar workers y procesar elementos, así que impide que el trabajo arranque.",
+      "src": "41ca315fe2ed"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Las excepciones no manejadas en el código DoFn del worker ocurren con ciertos registros después del inicio y detienen la tarea.",
+      "src": "329d3546f3fe"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. La construcción del grafo se completa al enviar el trabajo en el cliente antes de procesar datos.",
+      "src": "76d78d1b1e0d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Los permisos insuficientes de IAM fallan al enviar el trabajo o al acceder a etapas iniciales, no a mitad del código de un DoFn.",
+      "src": "e2074b6aa51a"
+    }
+  },
+  "imp-198": {
+    "studySummary": {
+      "es": "Cloud Composer se despliega en el proyecto de servicio de una VPC compartida consumiendo la red del proyecto anfitrión. Dataflow no es un orquestador de flujos de trabajo.",
+      "src": "b2a5f62ebdf8"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Dataflow procesa datos en streaming o lotes y no sustituye a un orquestador de flujos sobre GKE.",
+      "src": "fff8bff36759"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Los scripts shell sobre Dataflow añaden mantenimiento frágil en lugar de un programador administrado.",
+      "src": "998729a73315"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. En Shared VPC, las cargas como Cloud Composer van en el proyecto de servicio, mientras el proyecto anfitrión administra la red VPC.",
+      "src": "e74c8121f3f2"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Cloud Composer es el orquestador administrado de Airflow y debe desplegarse en el proyecto de servicio de la VPC compartida.",
+      "src": "51f606731356"
+    }
+  },
+  "imp-199": {
+    "studySummary": {
+      "es": "BigQuery BI Engine combinado con vistas materializadas ofrece agregaciones en caché por debajo del segundo para Looker Studio (antes Google Data Studio) ante alta concurrencia. Las vistas lógicas y vistas autorizadas recalculan agregaciones pesadas.",
+      "src": "3a3ee4281698"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. BI Engine almacena en memoria resultados de vistas materializadas, dando a Looker Studio (antes Data Studio) respuestas rápidas con muchos usuarios simultáneos.",
+      "src": "9de5585e7250"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las vistas lógicas ejecutan repetidamente la agregación SQL subyacente sin aprovechar precalculados materializados.",
+      "src": "2808cc2699ad"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. BI Engine acelera consultas analíticas y vistas materializadas en lugar de buffers de streaming sin agregar.",
+      "src": "1606131d513b"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las vistas autorizadas controlan el acceso a datos, no aceleran agregaciones pesadas bajo alta concurrencia.",
+      "src": "d425e1d2bd55"
+    }
+  },
+  "imp-201": {
+    "studySummary": {
+      "es": "Tomar un respaldo RDB, subirlo a Cloud Storage con gcloud storage (antes gsutil) e importarlo en Memorystore for Redis es la ruta recomendada por Google de menor esfuerzo. Dataflow o réplicas en Compute Engine añaden código y operación extra.",
+      "src": "de2c2084bb3e"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Exportar una instantánea RDB e importarla desde Cloud Storage a Memorystore for Redis minimiza costo, tiempo y esfuerzo.",
+      "src": "62af752fbba3"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Montar un nodo secundario de Redis en Compute Engine añade infraestructura y complejidad en el corte en vivo.",
+      "src": "74db5f753175"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Escribir un trabajo propio de Dataflow para copiar claves de Redis añade código innecesario cuando Memorystore importa archivos RDB.",
+      "src": "ebb412029751"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Un script shell propio es más lento y propenso a fallos frente a la importación nativa de RDB desde Cloud Storage.",
+      "src": "812aef06b7a6"
+    }
+  },
+  "imp-211": {
+    "studySummary": {
+      "es": "Exportar diariamente la tabla multi-región de BigQuery a un bucket de Cloud Storage de región dual o multi-región da un respaldo económico fuera de BigQuery con un RPO menor a 24 horas.",
+      "src": "fb1bcff6f4e4"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Una exportación diaria programada a un bucket de Cloud Storage dual-region o multi-region mantiene el costo mínimo y cumple el RPO de 24 horas.",
+      "src": "df78ac14b9e3"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Copiar todo el conjunto de datos entre regiones duplica almacenamiento y costos frente a una exportación simple de la tabla.",
+      "src": "ba1643386cb0"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las instantáneas de tablas en BigQuery viven en la misma ubicación del conjunto de datos y no protegen ante un fallo regional.",
+      "src": "14ae48a15773"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Modificar el ETL para escribir en dos regiones encarece y complica la carga cuando basta un RPO de 24 horas.",
+      "src": "d24df3ee0614"
+    }
+  },
+  "imp-212": {
+    "studySummary": {
+      "es": "Los workers de Dataflow se comunican entre sí por los puertos TCP 12345 y 12346 usando la etiqueta de red dataflow. Revisar la regla de firewall asociada a esa etiqueta sigue las buenas prácticas de red de Google.",
+      "src": "cd154a60997e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Una etiqueta personalizada por sí sola no explica el bloqueo sin revisar la regla de firewall esperada para Dataflow.",
+      "src": "abcccbe92433"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Comprobar si existe la regla de firewall para los puertos TCP 12345 y 12346 en la etiqueta de red dataflow identifica por qué los workers de Dataflow no se comunican.",
+      "src": "3c0ec751a549"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Abrir los puertos a toda la subred en lugar de filtrarlos con la etiqueta de red de Dataflow reduce el aislamiento.",
+      "src": "4aca747f247a"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Habilitar direcciones IP externas afecta al tráfico saliente, no a la comunicación interna entre workers dentro de la VPC.",
+      "src": "310e53b3b01b"
+    }
+  },
+  "imp-214": {
+    "studySummary": {
+      "es": "Para simular una conmutación por error fiel sin afectar producción, crea una instancia Memorystore for Redis Standard Tier en desarrollo y ejecuta failover manual con modo force-data-loss, que imita una caída abrupta real.",
+      "src": "fc03b8e78357"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. El modo limited-data-loss sincroniza réplicas antes de conmutar y no reproduce una caída inesperada.",
+      "src": "756a579114c0"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Una instancia Standard Tier en desarrollo con failover en modo force-data-loss protege producción y prueba la recuperación real.",
+      "src": "6a8688411fc6"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Ejecutar force-data-loss sobre la instancia de producción pone en riesgo escrituras en vuelo y el servicio activo.",
+      "src": "f1d61f9c5dfd"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Lanzar un failover manual en producción introduce cortes y riesgo innecesario sobre los datos en vivo.",
+      "src": "3e24fa27114d"
+    }
+  },
+  "imp-218": {
+    "studySummary": {
+      "es": "Tras caer Region 1 y promover la réplica de lectura de Region 2 a primaria, solo Region 3 conserva réplica. Crear 2 réplicas nuevas desde la nueva primaria (1 en Region 3 y 1 en una región nueva) recupera la capacidad antes de redirigir tráfico.",
+      "src": "3c36cceecde3"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Habilitar alta disponibilidad zonal en la instancia caída de Region 1 y crear solo 1 réplica no restituye la capacidad completa de lectura bajo la nueva primaria de Region 2.",
+      "src": "fb2b333582ec"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Una réplica en cascada desde Region3 sigue dejando una sola rama directa desde la primaria tras el desastre.",
+      "src": "9cc5b70b99fb"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Crear 2 nuevas réplicas de lectura directamente bajo la nueva primaria promovida en Region 2 recupera la capacidad previa antes de cambiar conexiones.",
+      "src": "3105a409510c"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Crear una réplica de nuevo en Region 1 y promoverla no es posible mientras Region 1 está fuera de servicio.",
+      "src": "72711973f709"
+    }
+  },
+  "imp-219": {
+    "studySummary": {
+      "es": "Los operadores de Apache Airflow ofrecen el parámetro on_failure_callback para disparar una notificación cuando una tarea falla tras agotar reintentos. Los demás avisos responden a reintentos o incumplimiento de SLA.",
+      "src": "5729c397bea3"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. On_retry_callback se ejecuta durante cada reintento transitorio y no únicamente cuando la tarea falla de forma definitiva.",
+      "src": "637f86c91348"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. La métrica sla_missed avisa por retrasos en el horario previsto aunque la tarea termine con éxito.",
+      "src": "9ef1392c3160"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Asignar la función de aviso a on_failure_callback en el operador ejecuta la alerta justo cuando la tarea no tiene éxito.",
+      "src": "d42275acff66"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Sla_miss_callback vigila incumplimientos de tiempo máximo esperado, no errores de ejecución en la tarea.",
+      "src": "a880cc2eb2f7"
+    }
+  },
+  "imp-227": {
+    "studySummary": {
+      "es": "Memorystore for Redis en nivel Standard admite réplicas de lectura (capacidad desde 5 GB con réplicas) para absorber cientos de clientes de solo lectura manteniendo alta disponibilidad. Basic Tier no tiene réplicas y Memcached obliga a reescribir código.",
+      "src": "62fe07ea56d7"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Configurar Standard Tier con 4 GB y sin réplicas de lectura mantiene un único nodo para todos los lectores.",
+      "src": "8e9222def8aa"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Standard Tier con 5 GB y varias réplicas de lectura escala las lecturas rápidamente sin modificar Dataflow ni las aplicaciones cliente.",
+      "src": "c697526c180d"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Migrar a Memorystore for Memcached rompe la compatibilidad con Redis y exige reescribir tanto Dataflow como los clientes.",
+      "src": "8d7cf8c1c28c"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Repartir a mano entre varias instancias Basic Tier obliga a cambiar los clientes y sigue sin dar conmutación administrada.",
+      "src": "1dab52e5ee02"
+    }
+  },
+  "imp-231": {
+    "studySummary": {
+      "es": "Las expulsiones de pods worker de Airflow por alto uso de memoria se corrigen aumentando la memoria por worker y reduciendo la concurrencia por pod junto con más workers máximos. La clave original solo listaba C, pero la solución técnica completa combina C y D.",
+      "src": "61f9e232441f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cambiar el intervalo de lectura de archivos DAG afecta al scheduler, no a las expulsiones por falta de memoria en los workers.",
+      "src": "014d155733de"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Subir el tamaño general del entorno no corrige directamente la concurrencia excesiva dentro de cada worker.",
+      "src": "52e006e66c6b"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Aumentar el máximo de workers y bajar su concurrencia reparte menos tareas simultáneas por pod y alivia la memoria.",
+      "src": "7e9f705fd953"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Dar más memoria disponible a los workers de Airflow evita que alcancen el límite y sean expulsados.",
+      "src": "3a64ac9c1800"
+    },
+    "choiceWhy.E": {
+      "es": "Incorrecta. Subir la memoria del triggerer solo ayuda a tareas diferidas, no a la memoria usada durante la ejecución en workers.",
+      "src": "26a8b9030b54"
+    }
+  },
+  "imp-233": {
+    "studySummary": {
+      "es": "Los gráficos administrativos de recursos de BigQuery junto con vistas de INFORMATION_SCHEMA permiten inspeccionar el uso histórico de slots, colas y contención por consulta. Las alertas solas no identifican qué consulta se atascó.",
+      "src": "51cd3fade40e"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Asignar reservas de slots antes de diagnosticar la contención actúa a ciegas sin ver qué consultas compiten.",
+      "src": "f48c408080db"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las alertas de Cloud Monitoring avisan de umbrales generales pero no detallan tiempos de espera ni consultas concretas.",
+      "src": "fbb555829a94"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Los gráficos administrativos de recursos y las consultas a INFORMATION_SCHEMA revelan el consumo de slots y el rendimiento exacto de cada trabajo.",
+      "src": "4ed09fb6d088"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Los registros de Cloud Logging revisan cambios de permisos IAM, no colas de slots ni rendimiento SQL.",
+      "src": "695501e84d05"
+    }
+  },
+  "imp-235": {
+    "studySummary": {
+      "es": "Activar una Cloud Run function (antes Cloud Function) desde notificaciones de Cloud Storage para lanzar el DAG de cada tabla procesa los archivos apenas llegan, sin desperdicias ejecuciones cada hora sobre cientos de tablas.",
+      "src": "e151ae5a8fb2"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Ejecutar un único DAG horario para todas las tablas mezcla transformaciones distintas y retrasa la disponibilidad de datos nuevos.",
+      "src": "fd6244adc873"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Programar cientos de DAG por separado cada hora lanza comprobaciones vacías si no llegó ningún archivo y añade latencia.",
+      "src": "0b7ff9e34242"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Compartir un mismo DAG entre cientos de transformaciones de BigQuery por tabla complica el flujo y empeora el aislamiento.",
+      "src": "428f182064e4"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Crear un DAG por tabla y dispararlo de forma reactiva con eventos de Cloud Storage maximiza la frescura y el mantenimiento.",
+      "src": "1d67175f2c91"
+    }
+  },
+  "imp-236": {
+    "studySummary": {
+      "es": "Una instancia Cloud SQL con alta disponibilidad en Region A más una réplica en Region B también en alta disponibilidad y réplicas en cascada permiten promover Region B con bajo RPO y RTO ante caída regional. El almacenamiento multi-región citado corresponde a clase Standard.",
+      "src": "7f3e5ca2f64c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Restaurar un respaldo desde Cloud Storage tarda demasiado para un RTO bajo y pierde transacciones posteriores al backup.",
+      "src": "837d0710d183"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Réplicas simples sin alta disponibilidad quedan expuestas a fallos zonales si la región de respaldo asume la carga.",
+      "src": "ea12fc276983"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Una primaria HA en región A, una réplica HA en región B y réplicas en cascada minimizan RPO, RTO y cortes para lectores globales.",
+      "src": "c8620e48908b"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las réplicas y conmutación dentro de la misma región A dejan de funcionar si toda la región A queda fuera de servicio.",
+      "src": "c49a1d288f71"
+    }
+  },
+  "imp-241": {
+    "studySummary": {
+      "es": "Un bucket dual-region de Cloud Storage (almacenamiento Standard en ubicación dual) con Turbo Replication activa replica de forma asíncrona objetos nuevos a la segunda región con un objetivo RPO de 15 minutos sin modificar las aplicaciones.",
+      "src": "a8812efa822d"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud Storage multi-region estándar no garantiza el SLA de replicación de 15 minutos de Turbo Replication entre dos regiones concretas.",
+      "src": "bb96794b05d9"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Hacer doble escritura desde la aplicación hacia dos buckets regionales añade complejidad y riesgo de inconsistencias ante fallos.",
+      "src": "f2a9a431e746"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Un bucket dual-region de Cloud Storage con Turbo Replication ofrece resiliencia con mínimo RPO sin tocar la aplicación.",
+      "src": "b1fbfa9b9c69"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Copiar una vez al día entre dos buckets regionales expone hasta 24 horas de datos ante un fallo regional.",
+      "src": "f72993b0b4e5"
+    }
+  },
+  "imp-242": {
+    "studySummary": {
+      "es": "Combinar un bucket dual-region de Cloud Storage con Turbo Replication (RPO de 15 minutos) y Seek en Pub/Sub (retrocediendo 60 minutos para cubrir ese RPO de 15 minutos más el arranque de Dataflow) evita pérdidas ante un fallo regional.",
+      "src": "2f9daa58361c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Sin habilitar Turbo Replication, un bucket dual-region no ofrece el objetivo garantizado de RPO de 15 minutos.",
+      "src": "55ca83953b91"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un bucket multi-region estándar no dispone de Turbo Replication para garantizar el RPO de 15 minutos.",
+      "src": "1336abb823f6"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Un bucket regional almacena datos en una sola región y queda inaccesible si esa región sufre una caída.",
+      "src": "264a18f9441f"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Almacenamiento dual-region con Turbo Replication cubre el RPO de 15 minutos sobre los objetos mientras Seek en Pub/Sub recupera eventos recientes en la región secundaria.",
+      "src": "8fbf5c4d3ad2"
+    }
+  },
+  "imp-255": {
+    "studySummary": {
+      "es": "Datastream ofrece captura de cambios (CDC) sin servidor desde Oracle hacia BigQuery sobre conectividad privada en tu VPC, evitando mantener máquinas virtuales o clústeres Kafka.",
+      "src": "bdf92f6d3126"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Desplegar Apache Kafka, Kafka Connect y Dataflow en tu VPC exige administrar servidores y conectores continuamente.",
+      "src": "a6de7918dda1"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Operar un conector Debezium propio para Oracle añade máquinas o contenedores que vigilar y parchear.",
+      "src": "0261a9ef14e1"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Mantener Kafka más conectores CDC y BigQuery Sink en la VPC introduce una sobrecarga operativa innecesaria.",
+      "src": "bdae72f84209"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Datastream con conectividad privada VPC sincroniza las 50 tablas de Oracle con BigQuery de forma continua y administrada.",
+      "src": "68b71cbbe494"
+    }
+  },
+  "imp-256": {
+    "studySummary": {
+      "es": "En Cloud Composer 2, Private Service Connect (PSC) permite que una Cloud Run function (antes Cloud Function) llame a la API REST de Airflow dentro de una subred privada sin acceso a internet.",
+      "src": "c179ac526825"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Enviar mensajes push de Pub/Sub directo a una URL privada del servidor web falla sin enrutamiento privado ni llamadas autenticadas a la API REST.",
+      "src": "c6d3935151a1"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. La API de Cloud Composer junto con Serverless VPC Access apunta al diseño antiguo de Composer 1 y no a la integración PSC de Composer 2.",
+      "src": "95b3cdf4000a"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Habilitar la API REST de Airflow y conectar la función disparada por Cloud Storage mediante un endpoint Private Service Connect funciona de forma privada en Composer 2.",
+      "src": "60f5524d806b"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Usar Serverless VPC Access directo a la URL del servidor web sin PSC no sigue el patrón privado recomendado para Composer 2.",
+      "src": "4b0f2f882180"
+    }
+  },
+  "imp-260": {
+    "studySummary": {
+      "es": "BigQuery Editions permite asignar una reserva Enterprise con base de 300 slots y autoescalado de hasta 500 slots para cargas con SLA mientras el proyecto ad-hoc sigue bajo facturación por demanda por bytes escaneados.",
+      "src": "2acb00c4ce2b"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Compartir una misma reserva entre ambos proyectos impide que las consultas ad-hoc paguen por bytes escaneados.",
+      "src": "de08e25c1b0a"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Una reserva Enterprise dedicada (base de 300 slots y autoescalado hasta 500) protege las cargas con SLA y mantiene el proyecto ad-hoc bajo demanda.",
+      "src": "b8fa52ac4dd9"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Colocar el proyecto ad-hoc bajo una reserva lo cambia a facturación por capacidad en lugar de por bytes escaneados.",
+      "src": "bc8804e28883"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Mantener 800 slots fijos desperdicia capacidad cuando solo se usan 300 y además saca al proyecto ad-hoc de la facturación por demanda.",
+      "src": "13225bfe2a66"
+    }
+  },
+  "imp-263": {
+    "studySummary": {
+      "es": "La fusión de etapas de Dataflow une transformaciones compatibles en un solo paso, ocultando dónde ocurre el retraso. Insertar Reshuffle separa etapas para que la consola de Dataflow muestre el tiempo de cada paso.",
+      "src": "b1e30f731a57"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Insertar un Reshuffle tras cada paso rompe la fusión de etapas y permite ver el cuello de botella exacto en la consola de Dataflow.",
+      "src": "3b04c3b66162"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Escribir salidas intermedias a almacenamiento externo frena aún más el trabajo y suma costos de I/O solo para depurar.",
+      "src": "f6373a728b66"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Registrar mensajes debug por fila no separa las etapas fusionadas en el grafo ni mide el rendimiento agregado.",
+      "src": "a1345b3a78a7"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Los permisos IAM determinan el acceso del trabajo a los destinos y provocan fallos de autorización, no ejecución lenta por etapas fusionadas.",
+      "src": "cc2cb63446da"
+    }
+  },
+  "imp-264": {
+    "studySummary": {
+      "es": "Las reservas de BigQuery se asignan a nivel de proyecto (o carpeta u organización), no por trabajo ni por cuenta de servicio. Asociar el proyecto que ejecuta escaneos de 10 TB a una reserva cambia el cobro por TB a capacidad predecible.",
+      "src": "7a3ae16d60f9"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Las reservas se vinculan a proyectos, carpetas u organizaciones, no a conjuntos de datos individuales de BigQuery.",
+      "src": "a6ac8739045e"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. BigQuery no permite asignar una reserva de slots directamente a trabajos individuales.",
+      "src": "4d5d7c092d4e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las reservas no se vinculan a cuentas de servicio de IAM, sino al proyecto que ejecuta las consultas.",
+      "src": "ed7a5282b788"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Crear una reserva de BigQuery para el proyecto cubre los escaneos intensivos de 10 TB con un costo mensual predecible.",
+      "src": "92e1174d62ed"
+    }
+  },
+  "imp-265": {
+    "studySummary": {
+      "es": "El viaje en el tiempo (time travel) de BigQuery conserva el historial de la tabla por 7 días sin configuración adicional, permitiendo restaurar el estado exacto previo a la corrupción con un RPO mínimo.",
+      "src": "35d68f675dc9"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Consultar el estado previo mediante time travel en BigQuery recupera los datos dentro de los últimos 7 días con el menor RPO y sin costo extra de canalización.",
+      "src": "b966516104b6"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exportar la tabla tras el daño no restaura las filas modificadas o borradas antes del incidente.",
+      "src": "05470ef4fbfd"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Una instantánea diaria de tabla introduce un RPO de hasta 24 horas entre copias programadas.",
+      "src": "4fb4ea26bef6"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. BigQuery no usa buckets y cambiar la ubicación de datos no protege contra errores lógicos o corrupción en tablas.",
+      "src": "ae753980df4a"
+    }
+  },
+  "imp-270": {
+    "studySummary": {
+      "es": "Las consultas programadas de BigQuery publican eventos en Pub/Sub cada 2 horas, donde una Cloud Run function (antes Cloud Function) cuenta 3 fallos seguidos antes de enviar el correo, evitando levantar un entorno Cloud Composer.",
+      "src": "15bc5bb2289b"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Levantar Cloud Composer para una sola consulta suma costo continuo y BigQueryUpsertTableOperator modifica metadatos de tabla, no ejecuta la transformación.",
+      "src": "22a919c0bf02"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. BigQueryInsertJobOperator en Cloud Composer mantiene un clúster entero activo y email_on_failure notifica tras el fallo en lugar de contar 3 ciclos fallidos.",
+      "src": "21c1b6ee86c5"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. La notificación por correo integrada en consultas programadas avisa ante cualquier fallo suelto y no tras 3 fallos consecutivos.",
+      "src": "55b214f83c46"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Publicar avisos de la consulta programada en Pub/Sub y usar una Cloud Run function (antes Cloud Function) permite contar 3 fallos seguidos antes de enviar el correo.",
+      "src": "8fc6710669a9"
+    }
+  },
+  "imp-271": {
+    "studySummary": {
+      "es": "Si algunas particiones diarias duplican su tamaño con el mismo tráfico en Pub/Sub, confirma duplicados en BigQuery, rastrea los job ID en los registros de auditoría y comprueba en Cloud Monitoring si hay dos trabajos Dataflow escribiendo a la vez.",
+      "src": "8038b63c993f"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Programar scripts SQL de deduplicación limpia tarde sin detener el origen de las escrituras duplicadas.",
+      "src": "01464b70d185"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Restaurar tablas sin identificar si dos trabajos Dataflow siguen activos deja intacto el problema de doble ingesta.",
+      "src": "7bdd9d74b218"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Buscar filas duplicadas, rastrear los job ID en los logs de auditoría de BigQuery y revisar versiones en Cloud Monitoring detecta trabajos concurrentes de Dataflow leyendo la misma suscripción.",
+      "src": "4fa6ba014af5"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Revertir a ciegas y reprocesar Pub/Sub vuelve a inyectar mensajes sin confirmar si trabajos paralelos causaron el aumento del 50%.",
+      "src": "d8e7a3e73214"
+    }
+  },
+  "imp-273": {
+    "studySummary": {
+      "es": "Cloud Composer lee los archivos Python de los DAG directamente desde la carpeta dags en Cloud Storage. Cloud Build valida el cambio etiquetado en Git en el bucket de desarrollo y luego lo copia al bucket de producción.",
+      "src": "faae2e5622ac"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Usar Cloud Build en etiquetas Git para probar los DAG en el bucket de Cloud Storage de desarrollo y copiarlos al de producción sigue el flujo nativo.",
+      "src": "7073e6dfafb8"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Empaquetar scripts DAG en contenedores con KubernetesPodOperator no es la forma en que Cloud Composer carga los DAG de Airflow.",
+      "src": "921f7e48ed29"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Desplegar DAG de desarrollo dentro de un pod GKE confunde la ejecución de tareas en contenedor con la sincronización de DAG de Cloud Composer desde Cloud Storage.",
+      "src": "712053c84bfb"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Contenerizar el código DAG para producción rompe el mecanismo nativo de actualización mediante el bucket de Cloud Composer.",
+      "src": "cf320c35d922"
+    }
+  },
+  "imp-278": {
+    "studySummary": {
+      "es": "Cuando el DoFn de Dataflow ya confirmó el mensaje en Pub/Sub, el dead-letter nativo de Pub/Sub no se dispara ante errores de lógica interna. Capturar excepciones en el DoFn y enviarlas por side output a un tema vigilado por Cloud Monitoring resuelve el caso.",
+      "src": "b1a659282693"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Retener mensajes confirmados en Pub/Sub sirve para reprocesar con Seek, pero no detecta fallos de lógica interna dentro de Dataflow.",
+      "src": "0f895ddee574"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Capturar la excepción en el DoFn y enviar el fallo vía side output a un tema de Pub/Sub vigilado por Cloud Monitoring detecta cada error de lógica.",
+      "src": "f58ac1694754"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. El dead-letter de Pub/Sub solo actúa cuando nadie confirma un mensaje a tiempo, no cuando Dataflow ya lo leyó y confirmó.",
+      "src": "7b7ed80c8b12"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Una instantánea de Pub/Sub guarda el estado de lecturas y no recopila automáticamente mensajes que fallaron en Dataflow.",
+      "src": "759e924a311c"
+    }
+  },
+  "imp-285": {
+    "studySummary": {
+      "es": "Exportar los 100 GB antiguos a Cloud Storage en clase Archive con política de retención bloqueada garantiza 3 años de inmutabilidad al menor costo, y una tabla externa de BigQuery permite consultarlos con SQL una o dos veces al año.",
+      "src": "fdd172ef0895"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Los clones de tablas en BigQuery comparten almacenamiento subyacente, permiten modificaciones y no dan cumplimiento inmutable.",
+      "src": "eb8394e72d68"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Las instantáneas de BigQuery cuestan más que la clase Archive y requieren restaurarse antes de consultarlas.",
+      "src": "a4e239462d6e"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. El versionado del bucket protege sobrescrituras, pero un usuario con permisos puede borrar versiones si no hay retención bloqueada.",
+      "src": "2cd7098f8bc2"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Exportar a Cloud Storage Archive con política de retención bloqueada garantiza 3 años inmutables a costo mínimo y permite consultas SQL externas en BigQuery.",
+      "src": "228ec2efa91a"
+    }
+  },
+  "imp-287": {
+    "studySummary": {
+      "es": "Una reserva de capacidad fija de 500 slots sin autoescalado asegura al equipo de marketing un gasto mensual constante en BigQuery en vez de cargos variables por demanda o picos de autoescalado.",
+      "src": "abe921aaf718"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Usar autoescalado entre 250 y 500 slots sigue generando variaciones mensuales en la factura según los picos.",
+      "src": "2f8efd606c64"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Fijar cuotas máximas de bytes escaneados corta los informes del equipo al llegar al tope sin dar capacidad estable.",
+      "src": "593446ae8681"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Una reserva de 500 slots fijos sin autoescalado mantiene un gasto mensual plano y predecible para marketing.",
+      "src": "7e6d968b01f4"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Una base de 0 slots con autoescalado pay-as-you-go en Standard varía por completo según cada consulta ejecutada.",
+      "src": "74ea1594dd1f"
+    }
+  },
+  "imp-292": {
+    "studySummary": {
+      "es": "Ejecutar consultas federadas o Spark sobre Cloud SQL entre 100 y 300 veces al día sobrecarga las bases transaccionales. Datastream replica de forma continua MySQL y PostgreSQL en BigQuery para que marketing consulte solo el almacén. Dataproc Serverless ahora es Managed Service for Apache Spark.",
+      "src": "9d4b898afcd5"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Las consultas federadas de BigQuery consultan en vivo las instancias Cloud SQL en cada una de las 100 a 300 campañas diarias, saturándolas.",
+      "src": "f8a4906720a5"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Ejecutar Spark en Managed Service for Apache Spark (antes Dataproc Serverless) contra Cloud SQL sigue cargando las bases transaccionales.",
+      "src": "936c49e2b7f4"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Replicar las tablas necesarias con Datastream a BigQuery aísla las 100 a 300 consultas diarias de marketing sin tocar Cloud SQL.",
+      "src": "6b3d1db07da8"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Trino sobre Dataproc lee directamente Cloud SQL y además exige mantener un clúster adicional.",
+      "src": "649143f5efef"
+    }
+  },
+  "imp-299": {
+    "studySummary": {
+      "es": "Un bucket dual-region de Cloud Storage en us-central1 y us-south1 con Turbo Replication garantiza un RPO de 15 minutos, y ejecutar Dataproc en us-central1 leyendo datos locales minimiza la latencia antes de conmutar ante fallos.",
+      "src": "60ddb549c089"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Copiar cada hora con Storage Transfer Service permite hasta 60 minutos de pérdida de datos, incumpliendo el RPO de 15 minutos.",
+      "src": "d7e502225475"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un bucket multi-region de EE. UU. no ofrece la garantía RPO de 15 minutos de Turbo Replication.",
+      "src": "25391a94eb98"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Ejecutar Dataproc en us-central1 leyendo datos desde us-south1 añade latencia entre regiones en cada lectura normal.",
+      "src": "c7e214b67dfc"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Un bucket dual-region (us-central1, us-south1) con Turbo Replication asegura 15 minutos de RPO y correr Dataproc en us-central1 minimiza la latencia.",
+      "src": "18c7d57b129a"
+    }
+  },
+  "imp-302": {
+    "studySummary": {
+      "es": "Guardar métricas cada 30 segundos en una tabla aparte particionada por timestamp con inserciones INSERT evita reescribir la tabla sensors de 500 MB y abarata las consultas semanales con poda de particiones.",
+      "src": "10f88b89cb77"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Hacer UPDATE cada 30 segundos sobre un campo repetido reescribe datos sin cesar y encarece el almacenamiento y DML.",
+      "src": "a956f6ba210e"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Insertar filas completas de sensor repetidas cada 30 segundos en sensors duplica metadatos estáticos en lugar de separar hechos particionados por fecha.",
+      "src": "1dda0b84fa6a"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Crear una tabla metrics particionada por timestamp con cargas INSERT y sensorId como clave minimiza costos y aprovecha la poda semanal.",
+      "src": "9a43d00a61cd"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Ejecutar UPDATE cada 30 segundos sobre la tabla metrics para añadir filas obliga a reescrituras DML innecesarias.",
+      "src": "9b8d6ced7663"
+    }
+  },
+  "imp-308": {
+    "studySummary": {
+      "es": "Las transferencias largas con Storage Transfer Service devuelven HTTP 403 cuando caducan las URL firmadas del origen. Generar URL nuevas de mayor vigencia para los archivos restantes y dividir el TSV en lotes paralelos evita que vuelvan a expirar.",
+      "src": "02bf9149e9c4"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Usar Cloud Storage FUSE con un script shell pierde reintentos administrados de Storage Transfer Service, seguimiento y velocidad, y las URL originales siguen caducadas.",
+      "src": "4ab51d81ad51"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Un error HTTP 403 en URL firmadas señala firma caducada en la URL, no un certificado TLS vencido en el servidor.",
+      "src": "10d6717e925a"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Crear nuevos archivos TSV más pequeños con URL firmadas de mayor vigencia y lanzarlos en paralelo evita expiraciones y acelera la reanudación.",
+      "src": "54e2bb20600a"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Cambiar algoritmos de suma de verificación de MD5 a SHA256 no renueva firmas HTTP 403 caducadas en URL firmadas.",
+      "src": "9010d5e07090"
+    }
+  },
+  "imp-318": {
+    "studySummary": {
+      "es": "Exportar una vez al día la tabla regional de BigQuery a un bucket de Cloud Storage dual-region o multi-region proporciona respaldo fuera de la región con un RPO menor a 24 horas y costo mínimo.",
+      "src": "71f8d3572872"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Una exportación diaria programada a un bucket de Cloud Storage dual-region o multi-region protege la tabla ante fallos regionales por debajo de 24 horas al menor costo.",
+      "src": "f6a6caf7c697"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Replicar todo el conjunto de datos entre regiones incurre en mayor costo continuo de almacenamiento y copia que exportar una tabla.",
+      "src": "772fca17c012"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Las instantáneas en BigQuery permanecen en la misma región original y no sobreviven a una caída regional completa.",
+      "src": "4fd7e83193a8"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Duplicar la escritura desde las canalizaciones ETL encarece el procesamiento y complica el mantenimiento.",
+      "src": "188fc08a145f"
+    }
+  },
+  "imp-324": {
+    "studySummary": {
+      "es": "Modelar cada etapa de conciliación (SFTP, descifrado, carga a Cloud Storage y SQL en BigQuery) como una tarea separada en Cloud Composer permite reintentos aislados, reejecución por paso y alertas de SLA a las 7:00 AM.",
+      "src": "2726826c44ac"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Agrupar todos los pasos dentro de un solo PythonOperator impide relanzar limpiamente solo el paso fallido de BigQuery o descifrado.",
+      "src": "06edb806e48a"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Definir cada paso como tarea con su operador Airflow en Cloud Composer da máxima observabilidad, alertas SLA a las 7:00 AM y reejecución puntual.",
+      "src": "07ef21780eae"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Dividir el flujo entre Composer y Cloud Scheduler rompe la vista única de dependencias y fallos.",
+      "src": "866ad177264d"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Ejecutar un script Bash único desde BashOperator oculta el estado granular de cada paso en Airflow.",
+      "src": "f803a441762d"
+    }
+  },
+  "imp-326": {
+    "studySummary": {
+      "es": "En el modelo bajo demanda de BigQuery, las cuotas compartidas aplican límites de memoria y cómputo que provocan errores Resources exceeded en consultas enormes. Pasar a reservas de slots da capacidad dedicada predecible para completar la carga diaria.",
+      "src": "daad7d94315c"
+    },
+    "choiceWhy.A": {
+      "es": "Correcta. Pasar del modelo bajo demanda a reservas de slots en BigQuery aporta capacidad dedicada para evitar errores de recursos excedidos.",
+      "src": "28645f31fa1f"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Si la consulta falló tras 20 minutos de ejecución no tiene un error de sintaxis SQL, sino falta de capacidad de cómputo o memoria.",
+      "src": "55590bd9d6b0"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. BigQuery no tiene un límite máximo de tamaño de tabla configurable que bloquee la ejecución de consultas.",
+      "src": "f8aff5d6c539"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. La cuota de peticiones API limita llamadas por minuto, no la memoria o slots de una consulta SQL masiva.",
+      "src": "7a26af625632"
+    }
+  },
+  "imp-334": {
+    "studySummary": {
+      "es": "Cloud Workflows orquesta pasos secuenciales sobre APIs de Google Cloud (Dataflow, BigQuery y Vertex AI) sin servidor y sin levantar clústeres de Airflow, ideal para flujos ligeros.",
+      "src": "a22cb624b75c"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Cloud Composer mantiene un entorno Airflow administrado en GKE, lo que sobredimensiona un flujo secuencial simple.",
+      "src": "059af763cc2f"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Usar cron en Compute Engine obliga a administrar el sistema operativo y carece de orquestación administrada.",
+      "src": "9ffe65eb8f4f"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Apache Oozie en Dataproc pertenece al ecosistema Hadoop heredado y no encaja con la orquestación sin servidor de Dataflow, BigQuery y Vertex AI.",
+      "src": "6a51e0a91d14"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Cloud Workflows encadena Dataflow, BigQuery y Vertex AI sin servidor y con mínima sobrecarga operativa.",
+      "src": "989b95d43e03"
+    }
+  },
+  "imp-339": {
+    "studySummary": {
+      "es": "El historial de consultas de BigQuery y su gráfico de ejecución muestran al instante qué etapa del JOIN sufre shuffle o cuello de botella, sin volver a ejecutar la consulta.",
+      "src": "f794ef373f96"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Un dry_run solo estima bytes de lectura y valida sintaxis, pero no ejecuta ni perfila cuellos de botella del JOIN.",
+      "src": "7da1a56f68d6"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Mirar total_bytes_processed en INFORMATION_SCHEMA mide volumen leído, no en qué etapa interna se frena el JOIN.",
+      "src": "9527f6ffaf45"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Los registros de auditoría en Cloud Logging muestran quién ejecutó consultas, no el perfil de ejecución de cada etapa.",
+      "src": "0a15942eb82d"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Abrir Query History en BigQuery y revisar el gráfico de ejecución expone rápido el cuello de botella dentro del JOIN.",
+      "src": "3ba62f78fc01"
+    }
+  },
+  "imp-340": {
+    "studySummary": {
+      "es": "La replicación de conjuntos de datos entre regiones de BigQuery copia automáticamente desde us-central1 hacia us-east1 con mínima complejidad, cumpliendo el RPO de 24 horas y el RTO de 4 horas sin canalizaciones propias.",
+      "src": "1d083009cebb"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Montar consultas continuas y Pub/Sub para replicar tablas añade complejidad y mantenimiento innecesario con un RPO de 24 horas.",
+      "src": "918680173668"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. Exportar cada día a CSV en Cloud Storage de forma manual añade esfuerzo operativo y arriesga el RTO de 4 horas.",
+      "src": "d8d84370b2b4"
+    },
+    "choiceWhy.C": {
+      "es": "Correcta. Configurar la replicación entre regiones en BigQuery desde us-central1 hacia us-east1 automatiza la copia con baja complejidad y cumple el RPO de 24 horas y el RTO de 4 horas.",
+      "src": "022fec8311a2"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Las instantáneas de tablas de BigQuery permanecen en us-central1 y no pueden restaurarse si us-central1 sufre una caída.",
+      "src": "d43099412e69"
+    }
+  },
+  "imp-344": {
+    "studySummary": {
+      "es": "Spanner es la base relacional de Google Cloud escalable horizontalmente que garantiza transacciones ACID completas con alto rendimiento concurrente y baja latencia.",
+      "src": "e2128f3be7d1"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Bigtable ofrece atomicidad a nivel de fila y baja latencia, pero no transacciones SQL ACID multifila para finanzas.",
+      "src": "14088e81ab79"
+    },
+    "choiceWhy.B": {
+      "es": "Incorrecta. BigQuery es un almacén analítico para escaneos masivos, no para transacciones operativas concurrentes de baja latencia.",
+      "src": "eed337bac346"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Cloud Storage guarda objetos inmutables y no procesa transacciones ACID fila a fila de baja latencia.",
+      "src": "d5c0c5c8fcd2"
+    },
+    "choiceWhy.D": {
+      "es": "Correcta. Spanner combina escalado administrado, alta concurrencia de lectura y escritura, y cumplimiento estricto de transacciones ACID.",
+      "src": "26179b0b241a"
+    }
+  },
+  "imp-345": {
+    "studySummary": {
+      "es": "Para evitar el sesgo entre entrenamiento y servicio en Vertex AI Endpoints con simplicidad, aplica exactamente las mismas transformaciones de escalado y codificación one-hot en la canalización de inferencia que en entrenamiento.",
+      "src": "934bbf1b93cf"
+    },
+    "choiceWhy.A": {
+      "es": "Incorrecta. Escribir un manejador personalizado dentro del endpoint añade código extra en el contenedor cuando basta alinear el preprocesamiento previo.",
+      "src": "2c06badac125"
+    },
+    "choiceWhy.B": {
+      "es": "Correcta. Replicar la misma lógica exacta de escalado y one-hot encoding en la canalización de inferencia elimina el sesgo entre entrenamiento y servicio.",
+      "src": "1cca2ff9d732"
+    },
+    "choiceWhy.C": {
+      "es": "Incorrecta. Enviar datos sin procesar a un modelo entrenado sobre variables escaladas y codificadas produce predicciones erróneas.",
+      "src": "9037ab20c8f1"
+    },
+    "choiceWhy.D": {
+      "es": "Incorrecta. Tomar una muestra aleatoria de datos de entrenamiento para servir no alinea las transformaciones de entrada.",
+      "src": "c387a751a2c6"
+    }
+  }
+}

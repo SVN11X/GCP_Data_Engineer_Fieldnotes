@@ -9,6 +9,7 @@ import {validateOverlay,overlayDomains,readOverlay,esTitles} from './lesson-es.m
 import {validateOverlay as validateQuestionOverlay,overlayDomains as questionDomains,readOverlay as readQuestionOverlay,englishQuestions} from './question-es.mjs';
 import {validateOverlay as validateImportedOverlay,overlayDomains as importedDomains,readOverlay as readImportedOverlay,englishImported} from './imported-es.mjs';
 import {validateContentOverlay,overlayKinds,readOverlay as readContentOverlay,englishItems} from './content-es.mjs';
+import {DOMAINS as explainDomains,readExplain,readExplainEs,validateExplain,validateExplainEs} from './imported-explain.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=n=>JSON.parse(fs.readFileSync(path.join(root,'content',n+'.json'),'utf8'));
 const imported=read('imported'),importedReview=read('imported-review'),imageText=read('image-text'),preservation=read('imported-preservation');
@@ -50,9 +51,12 @@ for(const [d,overlay] of esQuestions){const errors=validateQuestionOverlay(overl
 // Spanish overlays for the imported questions (content/es/imported-d<N>.json): same rules plus html structure checks. A stale entry fails the build.
 const esImportedDomains=importedDomains(),esImported=new Map(esImportedDomains.map(d=>[d,readImportedOverlay(d)]));
 for(const [d,overlay] of esImported){const errors=validateImportedOverlay(overlay,englishImported(d));if(errors.length)throw new Error('Invalid content/es/imported-d'+d+'.json:'+String.fromCharCode(10)+errors.join(String.fromCharCode(10)));}
+// Study notes for the active imported questions (content/imported-explain-d<N>.json and content/es/...): validated, a stale or missing entry fails the build.
+const explainEn=new Map(explainDomains.map(d=>[d,readExplain(d)])),explainEs=new Map(explainDomains.map(d=>[d,readExplainEs(d)]));
+for(const d of explainDomains){const errors=[...validateExplain(d,explainEn.get(d),imported.questions,importedReview.items),...validateExplainEs(d,explainEs.get(d),explainEn.get(d))];if(errors.length)throw new Error('Invalid imported study notes for domain '+d+':'+String.fromCharCode(10)+errors.join(String.fromCharCode(10)));}
 const walk=dir=>fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(d=>d.isDirectory()?walk(path.join(dir,d.name)):[path.join(dir,d.name)]):[];
 const uiFiles=[...walk(path.join(root,'src/app')),...fs.readdirSync(path.join(root,'src/scripts')).sort().map(f=>path.join(root,'src/scripts',f)),...fs.readdirSync(path.join(root,'src/styles')).sort().map(f=>path.join(root,'src/styles',f)),path.join(root,'index.html'),path.join(root,'src/index.html'),path.join(root,'src/credits.html'),path.join(root,'content/i18n-es.json'),path.join(root,'content/diagrams.json'),path.join(root,'content/es/diagrams.json'),path.join(root,'content/imported-review.json')];
-const hasher=crypto.createHash('sha256').update(JSON.stringify(data)).update(JSON.stringify([...esOverlays])).update(JSON.stringify([...esContent])).update(JSON.stringify([...esQuestions])).update(JSON.stringify([...esImported]));
+const hasher=crypto.createHash('sha256').update(JSON.stringify(data)).update(JSON.stringify([...esOverlays])).update(JSON.stringify([...esContent])).update(JSON.stringify([...esQuestions])).update(JSON.stringify([...esImported])).update(JSON.stringify([...explainEn])).update(JSON.stringify([...explainEs]));
 for(const f of uiFiles)if(fs.statSync(f).isFile())hasher.update(fs.readFileSync(f));
 const release=hasher.digest('hex').slice(0,16);
 data.release=release;
@@ -71,6 +75,8 @@ fs.mkdirSync(path.join(dataDir,'es','questions'),{recursive:true});
 for(const [d,overlay] of esQuestions)write('es/questions/domain-'+d,overlay);
 fs.mkdirSync(path.join(dataDir,'es','imported'),{recursive:true});
 for(const [d,overlay] of esImported)write('es/imported/domain-'+d,overlay);
+for(const sub of ['imported-explain','es/imported-explain'])fs.mkdirSync(path.join(dataDir,sub),{recursive:true});
+for(const d of explainDomains){write('imported-explain/domain-'+d,explainEn.get(d));write('es/imported-explain/domain-'+d,explainEs.get(d));}
 // Verification log: validated, then served as its own demand-loaded file. Missing records fail the build, entries older than 90 days only warn.
 const verificationLog=read('verification-log'),logIds={lesson:data.lessons.map(l=>l.id),service:data.services.map(x=>x.id),comparison:comparisonIds(path.join(root,'content'))};
 const logErrors=validateLog(verificationLog,logIds);

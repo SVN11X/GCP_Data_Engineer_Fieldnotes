@@ -503,6 +503,39 @@ export function localizeQuestion(q, overlay) {
   };
 }
 
+/* Turns a Spanish study-note overlay entry ({studySummary:{es}, 'choiceWhy.A':{es}}) into the plain shape that applyImportedReview reads. */
+export function esStudyNote(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const note = { choiceWhy: {} };
+  if (entry.studySummary?.es) note.studySummary = entry.studySummary.es;
+  for (const [key, value] of Object.entries(entry)) {
+    if (key.startsWith('choiceWhy.') && value?.es) note.choiceWhy[key.slice(10)] = value.es;
+  }
+  return note;
+}
+
+/* Applies non-destructive imported-review.json (and optional ES overlay) without mutating sourceAnswer or sourceExplanation. */
+export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = false) {
+  if (!q || !reviewItem) return q;
+  const studySummary = (useEs && esReviewItem?.studySummary) || reviewItem.studySummary || '';
+  const enWhy = reviewItem.choiceWhy || null;
+  const esWhy = (useEs && esReviewItem?.choiceWhy) || null;
+  return {
+    ...q,
+    lesson: reviewItem.lesson || q.lesson,
+    examRelevance: reviewItem.examRelevance || q.examRelevance,
+    modernEquivalent: reviewItem.modernEquivalent ?? q.modernEquivalent,
+    retiredReason: reviewItem.retiredReason ?? q.retiredReason,
+    duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
+    displayChoices: reviewItem.displayChoices ?? q.displayChoices,
+    ...(studySummary ? { studySummary } : {}),
+    choices: (q.choices || []).map(c => {
+      const overlayWhy = esWhy?.[c.letter] || enWhy?.[c.letter];
+      return overlayWhy && !c.why ? { ...c, why: overlayWhy } : c;
+    }),
+  };
+}
+
 export function gcpIconFor(text) {
   const t = String(text || '').toLowerCase();
   if (/pub\/sub|pubsub|publish|subscrib|topic|message|mensaj|event|dead-letter/.test(t)) return 'pubsub';

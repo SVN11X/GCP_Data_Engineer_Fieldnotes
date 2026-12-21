@@ -1,0 +1,619 @@
+{
+  "imp-16": {
+    "studySummary": "Cloud Audit Logs (formerly Stackdriver Audit Logs, now part of Google Cloud Observability) record who queried and accessed BigQuery datasets and tables. Reviewing those logs first establishes real access patterns before you tighten IAM permissions.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Audit Logs (formerly Stackdriver) show actual user data access and query history so you can map real usage first.",
+      "B": "Incorrect. Reading table IAM policies only shows who currently has broad permission, not who is actually querying each table.",
+      "C": "Incorrect. Cloud Monitoring slot metrics show aggregate compute consumption rather than which users accessed specific datasets.",
+      "D": "Incorrect. The Cloud Billing API identifies the billing account and spend, giving no visibility into dataset-level user behavior."
+    }
+  },
+  "imp-25": {
+    "studySummary": "In Cloud Logging (formerly Stackdriver Logging, part of Google Cloud Observability), a project log sink with an inclusion filter targets insert jobs for only one BigQuery table and routes matching entries to Pub/Sub in real time. Subscribers to that topic receive instant notifications without noise from other tables.",
+    "choiceWhy": {
+      "A": "Incorrect. Polling the Cloud Logging API to list logs is manual and delayed rather than delivering instant event notifications.",
+      "B": "Incorrect. Exporting logs to BigQuery stores them for historical SQL analysis instead of triggering real-time alerts.",
+      "C": "Incorrect. Creating a Pub/Sub sink without an inclusion filter forwards all project logs and causes notifications for unrelated tables.",
+      "D": "Correct. A project sink with a targeted inclusion filter streams only that table's insert-job logs to Pub/Sub for instant alerting."
+    }
+  },
+  "imp-28": {
+    "studySummary": "When reading rapidly growing BigQuery log tables from Dataflow, pushing column selection into BigQuery reduces scanned bytes and worker I/O. Calling BigQueryIO.read().fromQuery() retrieves only the needed features, and modern pipelines often pair Storage Read API column projection with withSelectedFields() for even lower overhead.",
+    "choiceWhy": {
+      "A": "Incorrect. Specifying TableReference reads the entire table without restricting the query to only the required feature columns.",
+      "B": "Correct. FromQuery() lets you select only the specific key feature columns in SQL so Dataflow reads far less data from BigQuery.",
+      "C": "Incorrect. TableSchema and TableFieldSchema define table structure metadata rather than pruning columns during a BigQuery read.",
+      "D": "Incorrect. Returning full TableRow objects still transfers every column of every row into Dataflow before filtering."
+    }
+  },
+  "imp-30": {
+    "studySummary": "Running heavy analytics directly against a busy transactional MySQL cluster degrades customer and order operations. Extracting data via ETL into BigQuery separates analytical queries (OLAP) from transactional processing (OLTP) in a serverless warehouse.",
+    "choiceWhy": {
+      "A": "Incorrect. Adding a MySQL node and building an OLAP cube there keeps heavy analytical load inside the production transactional cluster.",
+      "B": "Correct. Loading MySQL data into BigQuery isolates analytical queries from live transactions with no server management.",
+      "C": "Incorrect. Querying MySQL directly from an on-premises Hadoop cluster still pressures the live database and adds cluster operations.",
+      "D": "Incorrect. Restoring dumps to Cloud SQL and running Dataproc adds unnecessary VM and cluster management compared to serverless BigQuery."
+    }
+  },
+  "imp-33": {
+    "studySummary": "Logs confirm that every message enters Pub/Sub, so the next debugging step is isolating the Dataflow processing logic. Running a fixed, deterministic test dataset through the pipeline reveals whether transforms or filters are dropping records before blaming the dashboard.",
+    "choiceWhy": {
+      "A": "Incorrect. Inspecting only the dashboard UI ignores whether Dataflow actually emitted all expected records downstream.",
+      "B": "Correct. Feeding a fixed test dataset into Dataflow lets you deterministically trace and reproduce missing messages in transform logic.",
+      "C": "Incorrect. Cloud Monitoring (formerly Stackdriver) Pub/Sub metrics track volumes rather than pinpointing record-level drops inside Dataflow code.",
+      "D": "Incorrect. Dataflow already consumes Pub/Sub via streaming pull internally, and changing delivery mode does not fix bugs in transform logic."
+    }
+  },
+  "imp-57": {
+    "studySummary": "In Apache Beam on Dataflow, unbounded streaming PCollections default to GlobalWindow, so grouping transforms fail at pipeline construction unless you apply a non-global windowing function or explicit triggers. Note that for writing results in 2026, BigQuery Storage Write API replaces legacy streaming inserts.",
+    "choiceWhy": {
+      "A": "Incorrect. Pub/Sub attaches timestamps automatically to messages, so missing timestamps is not why construction fails.",
+      "B": "Incorrect. Omitting late-data triggers affects how late records are handled at runtime rather than causing immediate graph failure.",
+      "C": "Incorrect. GlobalWindow is already the default for streaming PCollections and triggers the error when paired with grouping without custom triggers.",
+      "D": "Correct. Streaming grouping transforms require a non-global windowing function or custom triggers, or pipeline creation fails."
+    }
+  },
+  "imp-60": {
+    "studySummary": "Date-sharded BigQuery tables (LOGS_yyyymmdd) create one table per day, hitting the 1,000-table wildcard query cap over roughly three years. Consolidating shards into a single date-partitioned table removes that limit and preserves low-cost partition pruning.",
+    "choiceWhy": {
+      "A": "Incorrect. Keeping separate daily tables as partitioned tables still leaves more than 1,000 distinct tables in wildcard queries.",
+      "B": "Correct. Merging the sharded tables into one date-partitioned table eliminates the 1,000-table query limit while keeping fast pruning.",
+      "C": "Incorrect. BigQuery query caching reuses exact previous results and does not bypass the 1,000-table wildcard expansion limit.",
+      "D": "Incorrect. Monthly views still query the underlying daily sharded tables and add extra maintenance without fixing multi-year scans."
+    }
+  },
+  "imp-68": {
+    "studySummary": "Dataflow handles variable Pub/Sub-to-BigQuery streaming workloads with automatic worker autoscaling and minimal manual operations. Monitoring Dataflow system lag in Cloud Monitoring (formerly Stackdriver) tracks backlog health as traffic rises and falls.",
+    "choiceWhy": {
+      "A": "Incorrect. Running Dataproc and manually resizing cluster workers via CLI increases operational effort and wastes capacity between spikes.",
+      "B": "Incorrect. Running Dataproc diagnose archives finds bottlenecks reactively rather than automating elastic scaling for fluctuating traffic.",
+      "C": "Correct. Dataflow with default autoscaling and Cloud Monitoring (formerly Stackdriver) system lag handles variable traffic automatically at lower cost.",
+      "D": "Incorrect. Manually sampling job durations and switching Compute Engine machine types undermines hands-off autoscaling."
+    }
+  },
+  "imp-69": {
+    "studySummary": "This question is disputed because BigQuery Data Transfer Service loads YouTube channel data directly into a BigQuery dataset, not Cloud Storage. Although the imported key picks C for naming BigQuery Data Transfer Service and multi-region Standard storage (formerly Multi-Regional class), neither C nor D describes a valid complete destination.",
+    "choiceWhy": {
+      "A": "Incorrect. Storage Transfer Service copies object files between storage systems rather than ingesting managed YouTube channel reports.",
+      "B": "Incorrect. Storage Transfer Service lacks a managed YouTube channel connector and targets object backups rather than ANSI SQL warehousing.",
+      "C": "Correct. Partially matches imported key only, it correctly picks BigQuery Data Transfer Service for YouTube, but wrongly names a Cloud Storage bucket instead of a BigQuery dataset as the destination.",
+      "D": "Incorrect. BigQuery Data Transfer Service loads YouTube reports into a BigQuery dataset, not a regional Cloud Storage bucket."
+    }
+  },
+  "imp-76": {
+    "studySummary": "BigQuery generates native Data Access audit logs that record read queries and dataset access, meeting strict regulatory audit mandates. That gives you a built-in record of who read sensitive data without building custom logging proxies.",
+    "choiceWhy": {
+      "A": "Incorrect. Encrypting objects with customer-supplied keys protects confidentiality but creates no built-in per-read data access audit trail.",
+      "B": "Correct. Restricting BigQuery dataset access and reviewing Data Access audit logs natively captures who queried each dataset.",
+      "C": "Incorrect. Cloud SQL Admin Activity logs record configuration and administrative events rather than every user SELECT read query.",
+      "D": "Incorrect. A custom App Engine download proxy adds maintenance burden and cannot track further sharing once a link leaves the app."
+    }
+  },
+  "imp-86": {
+    "studySummary": "Because the prompt forbids Kafka Connect plugins and requires topic mirroring, you mirror from on-premises Kafka to a target Kafka cluster on Compute Engine VMs, then read into Cloud Storage using Dataflow or Dataproc. In modern architectures without that VM constraint, Managed Service for Apache Kafka can replace self-managed brokers.",
+    "choiceWhy": {
+      "A": "Correct. Mirroring to Kafka on Compute Engine VMs avoids Kafka Connect plugins while Dataflow or Dataproc writes topics to Cloud Storage.",
+      "B": "Incorrect. Configuring the Pub/Sub Kafka sink connector depends on Kafka Connect, violating the explicit ban on Kafka Connect plugins.",
+      "C": "Incorrect. Deploying the Pub/Sub Kafka connector on-premises as a source connector uses Kafka Connect and reverses the replication direction.",
+      "D": "Incorrect. Deploying the Pub/Sub Kafka sink connector on-premises relies on Kafka Connect, violating the stated constraint."
+    }
+  },
+  "imp-90": {
+    "studySummary": "The Stackdriver Monitoring Agent (replaced in 2026 by the Ops Agent under Google Cloud Observability) includes a prebuilt MySQL plugin compatible with MariaDB. Enabling it collects connections, disk I/O, and replication status automatically with minimal engineering effort.",
+    "choiceWhy": {
+      "A": "Incorrect. Writing a custom OpenCensus collector and exporter takes heavy development effort when a built-in plugin already exists.",
+      "B": "Incorrect. An instance group health check reports only basic VM availability and omits MariaDB replication and disk I/O metrics.",
+      "C": "Incorrect. The Logging Agent with fluentd in_tail reads text log entries rather than collecting structured MariaDB telemetry metrics.",
+      "D": "Correct. The Monitoring Agent (now Ops Agent in Google Cloud Observability) uses the built-in MySQL plugin to gather MariaDB metrics easily."
+    }
+  },
+  "imp-95": {
+    "studySummary": "Even with well-designed row keys that prevent hotspotting, Bigtable needs more nodes when sustained write latency climbs or when storage utilization passes 70% of node capacity. Those two signals indicate cluster-wide throughput or disk headroom exhaustion rather than key skew.",
+    "choiceWhy": {
+      "A": "Incorrect. Key Visualizer read pressure indices diagnose hotspotting and uneven access patterns rather than general write-pipeline sizing.",
+      "B": "Incorrect. Key Visualizer write pressure flags skewed row keys, whereas this scenario explicitly assumes well-designed balanced row keys.",
+      "C": "Correct. Sustained increases in write latency show the Bigtable cluster lacks enough serving capacity and needs additional nodes.",
+      "D": "Correct. Google Cloud recommends adding Bigtable nodes once storage utilization exceeds 70% of capacity to preserve compaction headroom.",
+      "E": "Incorrect. Monitoring read latency above 100 ms evaluates read performance rather than capacity limits on this write-heavy pipeline."
+    }
+  },
+  "imp-103": {
+    "studySummary": "This question is disputed because it confuses RPO (maximum acceptable data loss window) with a 30-day retention horizon. BigQuery multi-region location improves availability, formerly termed Multi-Regional storage, but time travel covers only 7 days, so neither A nor C provides 30-day point-in-time recovery without retained snapshots or scheduled backups.",
+    "choiceWhy": {
+      "A": "Incorrect. A regional dataset with one ad hoc point-in-time snapshot neither survives regional outages nor automatically retains 30 days of history.",
+      "B": "Incorrect. For high availability across regions, yet scheduled timestamped table copies retained 30 days actually deliver a 30-day retention window unlike bare time travel.",
+      "C": "Correct. Imported key only and disputed, multi-region location raises availability, but does not grant 30 days of point-in-time recovery automatically.",
+      "D": "Incorrect. Technically stronger for 30-day history if backups are kept 30 days, though copying full tables daily costs more than incremental BigQuery table snapshots."
+    }
+  },
+  "imp-105": {
+    "studySummary": "Cloud Composer is Google Cloud's managed Apache Airflow service for daily, multi-step orchestration across heterogeneous tools like Dataproc and Dataflow. Its DAG model natively tracks step dependencies, retries, and execution order.",
+    "choiceWhy": {
+      "A": "Incorrect. Cron runs shell commands on unmanaged schedules with no native dependency graph or retry visibility across GCP jobs.",
+      "B": "Correct. Cloud Composer (managed Apache Airflow) orchestrates daily interdependent Dataproc and Dataflow jobs through DAGs.",
+      "C": "Incorrect. Cloud Scheduler fires standalone scheduled triggers without managing multi-step dependencies across services.",
+      "D": "Incorrect. Dataproc Workflow Templates coordinate Dataproc jobs only and do not natively schedule or orchestrate external Dataflow jobs."
+    }
+  },
+  "imp-109": {
+    "studySummary": "Cloud Run functions (formerly Cloud Functions) pulling from Pub/Sub experience inflated processing rates without Cloud Logging errors when messages keep getting redelivered. Missing acknowledgments cause Pub/Sub retries, and swallowed runtime exceptions silently prevent completion without logging clear errors.",
+    "choiceWhy": {
+      "A": "Incorrect. A small publisher quota throttles incoming messages rather than inflating the subscriber processing rate.",
+      "B": "Incorrect. Hitting the 10 MB outstanding byte limit pauses further delivery instead of multiplying invocation rate.",
+      "C": "Correct. Poor runtime error handling can abort processing silently without error logs, triggering repeated Pub/Sub redeliveries.",
+      "D": "Incorrect. A slow subscriber builds backlog and latency rather than driving orders-of-magnitude higher processing counts without errors.",
+      "E": "Correct. Failing to acknowledge pulled messages makes Pub/Sub redeliver them after the ack deadline expires, spiking pull rates."
+    }
+  },
+  "imp-119": {
+    "studySummary": "Starting a Bigtable row key with a sequential timestamp funnels all incoming stock trades onto a single tablet, creating write hotspots. Prefixing the key with the stock symbol distributes writes across nodes and keeps company time-range scans contiguous.",
+    "choiceWhy": {
+      "A": "Correct. Prefixing row keys with the stock symbol distributes writes across tablets and speeds time-window reads per company.",
+      "B": "Incorrect. A random prefix balances writes but scatters one company's trades across tablets, hurting average-price range queries.",
+      "C": "Incorrect. BigQuery is built for analytics rather than serving thousands of concurrent low-latency operational stock lookups.",
+      "D": "Incorrect. Batching Avro summaries on Cloud Storage adds dual-store complexity and stale intraday query behavior."
+    }
+  },
+  "imp-120": {
+    "studySummary": "To detect a stalled Dataflow streaming pipeline in Cloud Monitoring (formerly Stackdriver, part of Google Cloud Observability), alert on both backlog growth at the source and falling write activity at the sink. Unprocessed messages pile up while Cloud Storage output stops growing.",
+    "choiceWhy": {
+      "A": "Incorrect. Falling undelivered messages paired with rising storage writes describes a healthy pipeline draining its input.",
+      "B": "Correct. Rising subscription/num_undelivered_messages plus a falling write rate in Cloud Storage signals the pipeline stopped processing.",
+      "C": "Incorrect. This swaps the source and destination metrics, checking storage bytes on Pub/Sub and undelivered messages on Cloud Storage.",
+      "D": "Incorrect. This both swaps the source and destination metrics and checks opposite movement directions from a stall."
+    }
+  },
+  "imp-122": {
+    "studySummary": "For Firestore in Datastore mode (formerly Cloud Datastore), managed exports create restorable snapshots for point-in-time recovery and cross-project cloning. Store archives in Nearline or Coldline Cloud Storage to control cost, and note BigQuery Storage Write API replaces legacy streaming inserts in 2026.",
+    "choiceWhy": {
+      "A": "Correct. Managed exports written to Nearline or Coldline Cloud Storage deliver low-cost long-term snapshots for recovery.",
+      "B": "Correct. Importing a managed export into a separate project and unique namespace clones the dataset cleanly across environments.",
+      "C": "Incorrect. Loading into BigQuery and deleting the temporary export files leaves no native backup to restore into Datastore.",
+      "D": "Incorrect. Reading every entity via client libraries into BigQuery streaming inserts is costly and cannot natively restore Datastore entities.",
+      "E": "Incorrect. Committing telemetry JSON archives to Cloud Source Repositories misuses Git hosting for large backups and cannot natively clone Datastore."
+    }
+  },
+  "imp-129": {
+    "studySummary": "BigQuery time travel (formerly snapshot decorators) keeps only up to 7 days of table history, so errors noticed after 2 weeks cannot be undone with it. Partitioning storage into monthly tables and exporting compressed backups to Cloud Storage ensures economical, longer-term recovery.",
+    "choiceWhy": {
+      "A": "Incorrect. Keeping all data in one monolithic table makes exporting and selectively restoring a single corrupted month slower and pricier.",
+      "B": "Correct. Separate monthly tables exported and compressed to Cloud Storage keep cheap backups past 7 days for targeted recovery.",
+      "C": "Incorrect. Duplicating full monthly tables inside another BigQuery dataset keeps higher storage costs than compressed Cloud Storage archives.",
+      "D": "Incorrect. Time travel (snapshot decorators) only retains history for 7 days, missing errors discovered 2 weeks later."
+    }
+  },
+  "imp-130": {
+    "studySummary": "Running heavy DML UPDATE operations directly on 1 million rows can hit BigQuery DML quota or mutation limits. Loading the CSV into a staging table and executing a bulk MERGE into a new destination table handles updates efficiently in one set-based job.",
+    "choiceWhy": {
+      "A": "Incorrect. Dropping or delaying daily marketing updates fails the business need instead of switching to a scalable bulk load pattern.",
+      "B": "Incorrect. Asking for higher UPDATE DML quotas masks a poor bulk-update pattern instead of using BigQuery staging and MERGE.",
+      "C": "Incorrect. Splitting the CSV into smaller files adds extra jobs and DML statements, worsening quotaExceeded contention.",
+      "D": "Correct. Loading the CSV into a staging table and running a MERGE job to produce the updated table avoids per-statement UPDATE quota errors."
+    }
+  },
+  "imp-137": {
+    "studySummary": "Slow dashboard updates backed by Dataflow writing to Bigtable need higher write parallelism plus larger serving capacity. Raising Dataflow maxNumWorkers speeds aggregation and ingestion, while adding Bigtable nodes handles both write throughput and thousands of concurrent readers.",
+    "choiceWhy": {
+      "A": "Incorrect. Local execution runs the pipeline on a single machine (DirectRunner), drastically lowering throughput versus distributed workers.",
+      "B": "Correct. Raising maxNumWorkers in PipelineOptions gives Dataflow more parallel workers to process and write time-series metrics faster.",
+      "C": "Correct. Adding Bigtable cluster nodes increases both write ingestion capacity and read throughput for thousands of concurrent users.",
+      "D": "Incorrect. Flatten simply merges multiple PCollections into one without increasing compute workers or Bigtable serving capacity.",
+      "E": "Incorrect. CoGroupByKey adds a shuffle join across keys that increases latency rather than speeding Bigtable writes."
+    }
+  },
+  "imp-138": {
+    "studySummary": "Cloud Composer (managed Apache Airflow) lets you schedule Spark jobs on Dataproc as DAGs with both sequential dependencies and parallel branches. It supplies built-in scheduling, retries, and run history across complex task graphs.",
+    "choiceWhy": {
+      "A": "Incorrect. A Dataproc Workflow Template defines job ordering but lacks a built-in cron scheduler to automate recurring runs by itself.",
+      "B": "Incorrect. Initialization actions run setup scripts only when cluster nodes start, not recurring scheduled Spark workflows.",
+      "C": "Correct. A DAG in Cloud Composer schedules sequential and concurrent Dataproc Spark jobs with full dependency management.",
+      "D": "Incorrect. A custom Bash script with gcloud commands is brittle and omits built-in Airflow monitoring, retries, and DAG visibility."
+    }
+  },
+  "imp-142": {
+    "studySummary": "The BigQuery metric slots/allocated_for_project in Cloud Monitoring shows each project's slot usage directly. Custom log metrics add extra log exports and scripts for something BigQuery already exports.",
+    "choiceWhy": {
+      "A": "Incorrect. The query/scanned_bytes metric measures bytes scanned by queries, not slot capacity used.",
+      "B": "Correct. A Cloud Monitoring dashboard using slots/allocated_for_project reads per-project slot usage directly.",
+      "C": "Incorrect. Log-based custom metrics per project add log sinks and overhead for slot data already available in Cloud Monitoring.",
+      "D": "Incorrect. An organization-level log export mixes all projects and adds unnecessary setup when each team monitors its own project."
+    }
+  },
+  "imp-144": {
+    "studySummary": "At 20 Mb/sec, copying 2 PB over the network would take over 25 years and miss a six-month deadline. Transfer Appliance moves petabytes offline on encrypted hardware, and gsutil is now gcloud storage.",
+    "choiceWhy": {
+      "A": "Correct. Transfer Appliance copies large on-premises datasets offline and ships them to Google, fitting 2 PB within six months over a 20 Mb/sec link.",
+      "B": "Incorrect. Uploading over a 20 Mb/sec link with gcloud storage (formerly gsutil) and compression still takes many years for 2 PB.",
+      "C": "Incorrect. Storage Transfer Service still transfers over your 20 Mb/sec outbound link, so 2 PB cannot finish in six months, and public URLs do not fit private data.",
+      "D": "Incorrect. Throttling gsutil below 20 Mb/sec makes the transfer even slower, taking decades to copy 2 PB."
+    }
+  },
+  "imp-147": {
+    "studySummary": "Cloud Composer (Managed Service for Apache Airflow) orchestrates scheduled workflows with interdependent Hadoop, shell and BigQuery steps plus configurable task retries. Cloud Functions (now Cloud Run functions) and Cloud Scheduler do not manage multi-hour DAG dependencies natively.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud Scheduler only triggers a single endpoint on a cron schedule and cannot manage multi-step dependencies or per-step retries.",
+      "B": "Incorrect. Dataflow executes distributed data processing graphs rather than orchestrating shell scripts, Hadoop clusters and BigQuery jobs.",
+      "C": "Incorrect. Cloud Run functions (formerly Cloud Functions) have short execution timeouts and are not designed to orchestrate multi-hour multi-service workflows.",
+      "D": "Correct. Cloud Composer runs Apache Airflow DAGs that manage task order, shell and BigQuery steps, long jobs and fixed retries."
+    }
+  },
+  "imp-153": {
+    "studySummary": "A Dataflow sliding window of 1 hour evaluated every 5 minutes updates the moving average continuously over KafkaIO input. Fixed windows wait a full hour, and hourly Bigtable or BigQuery polls add storage and scheduling latency.",
+    "choiceWhy": {
+      "A": "Correct. KafkaIO in Dataflow with a 1 hour sliding window every 5 minutes maintains the moving average and alerts promptly when rate falls below 4000.",
+      "B": "Incorrect. A 1 hour fixed window waits up to an hour between evaluations instead of updating a moving average continuously.",
+      "C": "Incorrect. Polling Bigtable every hour misses rapid drops and writes unnecessary intermediate state for a simple stream count.",
+      "D": "Incorrect. Writing every Kafka message to BigQuery just to count rows every 5 minutes adds ingestion cost and extra components."
+    }
+  },
+  "imp-154": {
+    "studySummary": "Cloud SQL regional high availability pairs a primary instance with a standby failover replica in another zone of the same region. Read replicas and cross-region replicas require manual promotion or handle read scaling rather than automatic zonal failover.",
+    "choiceWhy": {
+      "A": "Correct. Placing a primary and a failover replica across two zones in the same region provides automatic high availability if a zone fails.",
+      "B": "Incorrect. A read replica scales read traffic and does not perform automatic failover when the primary zone goes down.",
+      "C": "Incorrect. An external read replica in another region is not a managed automatic zonal high-availability standby.",
+      "D": "Incorrect. Automated backups in Cloud Storage protect durability, not continuous availability without downtime during a zone outage."
+    }
+  },
+  "imp-185": {
+    "studySummary": "Once a Dataflow job passes validation, launches workers and processes a few elements, failure inside a specific DoFn points to unhandled runtime exceptions in worker code rather than startup checks.",
+    "choiceWhy": {
+      "A": "Incorrect. Job validation happens before workers launch and process elements, so validation errors prevent the job from starting.",
+      "B": "Correct. Unhandled exceptions in worker DoFn code occur on specific input records after startup and crash the task.",
+      "C": "Incorrect. Pipeline graph construction completes at submission time on the client before any data is processed.",
+      "D": "Incorrect. Insufficient IAM permissions fail during job submission or stage access before processing elements partway through a DoFn."
+    }
+  },
+  "imp-198": {
+    "studySummary": "Cloud Composer deploys into a Shared VPC service project while consuming the shared network provided by the host project. Dataflow is not a workflow orchestrator.",
+    "choiceWhy": {
+      "A": "Incorrect. Dataflow processes data streams and batches rather than scheduling multi-service GKE workflows.",
+      "B": "Incorrect. Shell scripts with Dataflow add fragile custom glue instead of a managed workflow scheduler.",
+      "C": "Incorrect. In Shared VPC, workloads like Cloud Composer belong in the service project, whereas the host project owns the VPC network.",
+      "D": "Correct. Cloud Composer is a managed Airflow orchestrator and belongs in the Shared VPC service project that runs workloads."
+    }
+  },
+  "imp-199": {
+    "studySummary": "BigQuery BI Engine combined with materialized views delivers sub-second cached aggregations for Looker Studio (formerly Google Data Studio) under heavy concurrent dashboard traffic. Logical views and unindexed authorized views recompute large aggregations.",
+    "choiceWhy": {
+      "A": "Correct. BI Engine caches materialized view results in memory, giving Looker Studio (formerly Data Studio) fast sub-second responses for many concurrent users.",
+      "B": "Incorrect. Logical views run the underlying SQL aggregation repeatedly and miss precomputed materialized storage benefits.",
+      "C": "Incorrect. BI Engine accelerates analytical queries and materialized views rather than optimizing raw unaggregated streaming buffers.",
+      "D": "Incorrect. Authorized views enforce access control, not pre-aggregated query acceleration for high concurrency."
+    }
+  },
+  "imp-201": {
+    "studySummary": "Taking an RDB snapshot, uploading it to Cloud Storage with gcloud storage (formerly gsutil) and importing it into Memorystore for Redis is the Google-recommended low-effort migration path. Dataflow and Compute Engine secondaries add extra code and operations.",
+    "choiceWhy": {
+      "A": "Correct. Exporting an RDB snapshot and importing it from Cloud Storage into Memorystore for Redis minimizes cost, time and manual code.",
+      "B": "Incorrect. Standing up a secondary Redis node on Compute Engine adds infrastructure setup and live cutover complexity.",
+      "C": "Incorrect. Building a custom Dataflow job to copy Redis keys adds unnecessary code when Memorystore natively imports RDB files.",
+      "D": "Incorrect. A custom migration shell script is slower and error prone compared with Cloud Storage RDB import."
+    }
+  },
+  "imp-211": {
+    "studySummary": "Exporting the BigQuery multi-region table daily to a dual-region or multi-region Cloud Storage bucket gives a low-cost backup outside BigQuery with an RPO under 24 hours. Daily dataset copies double storage across regions and ETL dual writes double pipeline cost.",
+    "choiceWhy": {
+      "A": "Correct. A scheduled daily export to a dual-region or multi-region Cloud Storage bucket keeps costs low while meeting the 24 hour RPO.",
+      "B": "Incorrect. Cross-region dataset copies duplicate all table storage and incur continuous replication charges beyond the low-cost export need.",
+      "C": "Incorrect. BigQuery table snapshots stay inside the same region or multi-region and do not protect against a regional outage there.",
+      "D": "Incorrect. Writing every ETL update to two regions complicates pipelines and raises ingestion cost unnecessarily for a 24 hour RPO."
+    }
+  },
+  "imp-212": {
+    "studySummary": "Dataflow workers communicate with each other over TCP ports 12345 and 12346 using the dataflow network tag. Checking the firewall rule tied to that tag follows Google networking best practices.",
+    "choiceWhy": {
+      "A": "Incorrect. Custom network tags alone do not explain blocked worker traffic unless the standard Dataflow tag rules are checked.",
+      "B": "Correct. Verifying the firewall rule allowing TCP ports 12345 and 12346 for the Dataflow network tag isolates why workers cannot talk.",
+      "C": "Incorrect. Opening ports broadly across the whole subnet rather than scoping by the Dataflow network tag is less secure than tag-based rules.",
+      "D": "Incorrect. External IP addresses control internet egress, not internal worker-to-worker shuffle traffic inside the VPC."
+    }
+  },
+  "imp-214": {
+    "studySummary": "To test failover accurately without risking production, create a matching Standard Tier Memorystore for Redis instance in development and run manual failover with force-data-loss mode, which mirrors an unexpected outage.",
+    "choiceWhy": {
+      "A": "Incorrect. Limited-data-loss mode syncs replicas cleanly first and does not simulate an abrupt real-world Redis crash.",
+      "B": "Correct. Using a development Standard Tier instance with force-data-loss failover protects production while accurately exercising crash recovery.",
+      "C": "Incorrect. Running force-data-loss failover directly on the production instance risks dropping uncommitted production writes.",
+      "D": "Incorrect. Triggering any manual failover on production creates customer interruption even in limited-data-loss mode."
+    }
+  },
+  "imp-218": {
+    "studySummary": "After Region 1 fails and you promote the Region 2 read replica to primary, only Region 3 keeps a replica. Creating 2 new read replicas from the new primary (1 in Region 3 plus 1 in another region) restores full read capacity before switching traffic.",
+    "choiceWhy": {
+      "A": "Incorrect. Adding zonal HA on the failed Region 1 primary plus 1 replica does not replace the missing second read replica under the new Region 2 primary.",
+      "B": "Incorrect. A cascading replica from Region 3 still leaves only one top-level read replica path if you need balanced capacity before cutover.",
+      "C": "Correct. Creating 2 new read replicas directly under the promoted Region 2 primary restores pre-outage read capacity before switching connections.",
+      "D": "Incorrect. Creating a replica back in Region 1 and promoting it cannot work while Region 1 is unavailable."
+    }
+  },
+  "imp-219": {
+    "studySummary": "Apache Airflow operators provide the on_failure_callback hook to trigger notifications whenever a task fails after its retries. Other callbacks fire on retries or SLA misses, not final task failure.",
+    "choiceWhy": {
+      "A": "Incorrect. The on_retry_callback fires on transient retries rather than notifying you only when the task fails for good.",
+      "B": "Incorrect. The sla_missed metric alerts when a task exceeds a time budget, even if the task eventually succeeds.",
+      "C": "Correct. Setting on_failure_callback on the Airflow operator executes your notification logic directly when the task fails.",
+      "D": "Incorrect. The sla_miss_callback tracks late execution schedules rather than failed task outcomes."
+    }
+  },
+  "imp-227": {
+    "studySummary": "Memorystore for Redis Standard Tier supports read replicas (minimum 5 GB per shard or instance with replicas) to offload hundreds of read-only clients while adding high availability. Basic Tier lacks replicas and Memcached requires code changes.",
+    "choiceWhy": {
+      "A": "Incorrect. Basic vs Standard Tier with 4 GB and zero read replicas does not scale read-only throughput across hundreds of clients.",
+      "B": "Correct. Standard Tier at 5 GB with multiple read replicas scales read-only capacity rapidly without rewriting Dataflow or clients.",
+      "C": "Incorrect. Switching to Memorystore for Memcached breaks Redis client compatibility and forces pipeline and application rewrites.",
+      "D": "Incorrect. Sharding manually across separate Basic Tier Redis instances complicates client routing and still lacks managed HA replicas."
+    }
+  },
+  "imp-231": {
+    "studySummary": "Worker pod evictions from rising Airflow worker memory usage are fixed by raising worker memory limits and reducing per-worker concurrency (or raising max workers so each pod handles fewer concurrent tasks). Note the imported source key listed only C, while the technically complete fix combines C and D.",
+    "choiceWhy": {
+      "A": "Incorrect. Changing the DAG file parsing interval affects the scheduler, not out-of-memory worker pod evictions.",
+      "B": "Incorrect. Upgrading environment presets broadly is coarser and does not directly fix excessive per-worker task concurrency.",
+      "C": "Correct. Lowering worker concurrency and raising max workers spreads tasks across more pods so each worker uses less memory.",
+      "D": "Correct. Allocating more memory to each Airflow worker prevents worker pods from hitting memory limits and getting evicted.",
+      "E": "Incorrect. Increasing triggerer memory helps deferred async triggers, not task execution inside worker pods."
+    }
+  },
+  "imp-233": {
+    "studySummary": "BigQuery administrative resource charts combined with INFORMATION_SCHEMA job views let admins inspect historical slot utilization, job queuing and contention per query. Monitoring alerts alone do not reveal which queries stalled.",
+    "choiceWhy": {
+      "A": "Incorrect. Buying slot reservations before measuring actual contention guesses at sizing without diagnosing which queries queued.",
+      "B": "Incorrect. Cloud Monitoring alerts only notify on threshold crossings and do not expose SQL text or stage breakdown.",
+      "C": "Correct. Administrative resource charts plus INFORMATION_SCHEMA queries show slot usage over time and exact per-job wait times.",
+      "D": "Incorrect. Cloud Logging access audit entries track IAM changes rather than query slot queuing or execution plans."
+    }
+  },
+  "imp-235": {
+    "studySummary": "Using Cloud Storage notifications to trigger a Cloud Run function (formerly Cloud Function) that starts the matching per-table DAG launches processing as soon as files arrive, avoiding wasted hourly runs across hundreds of tables.",
+    "choiceWhy": {
+      "A": "Incorrect. Polling all tables every hour in one shared DAG mixes unrelated table schedules and delays files that arrive mid-hour.",
+      "B": "Incorrect. Running separate DAGs on an hourly cron still wastes checks when no file arrived and adds latency for fresh files.",
+      "C": "Incorrect. Sharing one DAG across hundreds of table-specific BigQuery transforms creates complex branching and poor per-table isolation.",
+      "D": "Correct. Separating DAGs per table and triggering them reactively on Cloud Storage events gives immediate freshness and clean maintainability."
+    }
+  },
+  "imp-236": {
+    "studySummary": "A highly available Cloud SQL primary in Region A paired with a highly available read replica in Region B (plus cascading read replicas in multiple regions) lets you promote Region B rapidly with low RPO and RTO if Region A fails. Multi-regional buckets here refer to Standard storage.",
+    "choiceWhy": {
+      "A": "Incorrect. Restoring a cold Cloud Storage backup into a new instance has a much higher RTO and loses recent transactions compared with replica promotion.",
+      "B": "Incorrect. Single-zone read replicas lack high availability protection if a zone fails in the failover target region.",
+      "C": "Correct. An HA primary in Region A plus an HA cross-region replica in Region B and cascading replicas minimize RPO, RTO and reader disruption.",
+      "D": "Incorrect. Same-region read replicas and standby failovers do not survive when all of Region A goes offline."
+    }
+  },
+  "imp-241": {
+    "studySummary": "A dual-region Cloud Storage bucket (Standard storage in dual-region location) with Turbo Replication enabled asynchronously replicates newly written objects to the second region within a 15-minute RPO target without changing applications. Multi-region buckets alone do not carry the Turbo Replication SLA.",
+    "choiceWhy": {
+      "A": "Incorrect. Standard multi-region Cloud Storage has no 15-minute Turbo Replication RPO SLA across two specific regions.",
+      "B": "Incorrect. Rewriting the application to dual-write into two regional buckets doubles client logic and creates partial-failure drift.",
+      "C": "Correct. A dual-region Cloud Storage bucket with Turbo Replication gives low RPO resilience automatically with zero application rewrites.",
+      "D": "Incorrect. A daily batch copy between two regional buckets exposes up to 24 hours of data loss if a region fails."
+    }
+  },
+  "imp-242": {
+    "studySummary": "Combining a dual-region Cloud Storage bucket with Turbo Replication (15-minute RPO for objects) and Pub/Sub Seek (seeking back 60 minutes covers the 15-minute RPO plus Dataflow start buffers) avoids losing data on regional failure. Multi-region buckets lack Turbo Replication.",
+    "choiceWhy": {
+      "A": "Incorrect. Without Turbo Replication enabled, a dual-region bucket defaults to best-effort async replication rather than the 15-minute RPO SLA.",
+      "B": "Incorrect. A multi-region bucket does not offer Turbo Replication to ensure the 15-minute RPO on writes before regional failover.",
+      "C": "Incorrect. A regional bucket stores data in one region only, so objects written before the outage become unavailable during regional failure.",
+      "D": "Correct. Dual-region storage with Turbo Replication covers the 15-minute RPO on written objects while Pub/Sub Seek recovers recent events in the secondary region."
+    }
+  },
+  "imp-255": {
+    "studySummary": "Datastream provides serverless change data capture from Oracle directly into BigQuery over a private connectivity configuration to your VPC, needing zero Kafka VMs to patch or scale.",
+    "choiceWhy": {
+      "A": "Incorrect. Self-managing Apache Kafka, Kafka Connect and Dataflow inside your VPC introduces heavy cluster and connector operations.",
+      "B": "Incorrect. Hosting a custom Debezium connector requires maintaining a dedicated VM or GKE runtime for Oracle log mining.",
+      "C": "Incorrect. Deploying Kafka and two connector plugins inside your VPC creates unnecessary operational burden when a managed CDC service exists.",
+      "D": "Correct. Datastream with VPC private connectivity continuously syncs 50 Oracle tables to BigQuery without managing replication infrastructure."
+    }
+  },
+  "imp-256": {
+    "studySummary": "In Cloud Composer 2, Private Service Connect (PSC) lets a Cloud Run function (formerly Cloud Function) reach the Airflow REST API inside a no-internet private subnet without exposing the webserver publicly.",
+    "choiceWhy": {
+      "A": "Incorrect. Pushing Pub/Sub messages directly to a private Airflow webserver URL fails without private routing and proper REST API authentication.",
+      "B": "Incorrect. Serverless VPC Access alone targets older Cloud Composer 1 GKE webserver topologies rather than the Composer 2 PSC integration pattern.",
+      "C": "Correct. Enabling the Airflow REST API and connecting the Cloud Storage triggered function through a Private Service Connect endpoint works privately in Composer 2.",
+      "D": "Incorrect. Using Serverless VPC Access to hit a web server URL without PSC does not follow the recommended Composer 2 private architecture."
+    }
+  },
+  "imp-260": {
+    "studySummary": "BigQuery Editions let you assign one Enterprise reservation with a 300-slot baseline and autoscaling up to 500 extra slots (or ceiling) to SLA jobs while leaving the ad-hoc project unreserved on on-demand byte billing.",
+    "choiceWhy": {
+      "A": "Incorrect. Sharing one reservation across both projects breaks the requirement to bill the ad-hoc project per scanned bytes.",
+      "B": "Correct. A dedicated Enterprise Edition reservation (300 baseline, 500 max or autoscaling slots) protects SLA workloads while leaving ad-hoc queries on demand.",
+      "C": "Incorrect. Putting the ad-hoc project on a reservation switches it to slot billing instead of paying by bytes scanned.",
+      "D": "Incorrect. Paying a flat 800-slot baseline wastes money during normal 300-slot usage and shifts ad-hoc queries off on-demand billing."
+    }
+  },
+  "imp-263": {
+    "studySummary": "Dataflow stage fusion merges compatible transforms into one worker step, hiding where time is spent. Adding a Reshuffle break separates stages so the Dataflow UI shows throughput and latency per step.",
+    "choiceWhy": {
+      "A": "Correct. Inserting Reshuffle between transforms prevents stage fusion so the Dataflow monitoring console isolates the slow step.",
+      "B": "Incorrect. Writing intermediate results to external sinks slows the pipeline further and adds storage cost solely for debugging.",
+      "C": "Incorrect. Debug logs per record do not show aggregate stage throughput or break apart fused steps in the execution graph.",
+      "D": "Incorrect. IAM permissions determine job access to sinks and fail with errors rather than causing slow fused execution."
+    }
+  },
+  "imp-264": {
+    "studySummary": "BigQuery reservations are assigned at the project (or folder/organization) level, not per job or service account. Assigning the project running the 10 TB scans to a slot reservation replaces per-terabyte billing with predictable slot pricing.",
+    "choiceWhy": {
+      "A": "Incorrect. Reservations bind to projects, folders or organizations rather than individual BigQuery datasets.",
+      "B": "Incorrect. BigQuery does not assign slot reservations directly to single query jobs.",
+      "C": "Incorrect. Reservations apply to projects running jobs, not directly to individual IAM service accounts.",
+      "D": "Correct. Assigning a BigQuery slot reservation to the project puts all its 10 TB MERGE scans under predictable capacity pricing."
+    }
+  },
+  "imp-265": {
+    "studySummary": "BigQuery time travel retains table history for up to 7 days by default at no extra configuration cost, letting you query or restore the exact state right before corruption for minimal RPO.",
+    "choiceWhy": {
+      "A": "Correct. BigQuery time travel accesses table state at any point within the last 7 days with zero extra backup pipeline and near-zero RPO.",
+      "B": "Incorrect. Exporting after corruption already occurred only copies remaining rows and does not bring back lost historical state.",
+      "C": "Incorrect. Daily table snapshots leave up to a 24-hour gap between backups and require managing snapshot schedules.",
+      "D": "Incorrect. BigQuery does not have buckets, and switching regions moves data without recovering from application table corruption."
+    }
+  },
+  "imp-270": {
+    "studySummary": "BigQuery scheduled queries natively publish completion and failure status to a Pub/Sub topic every 2 hours, where a Cloud Run function (formerly Cloud Function) can count 3 consecutive failures and send an email. Built-in query email alerts fire on single failures without Cloud Composer overhead.",
+    "choiceWhy": {
+      "A": "Incorrect. Deploying Cloud Composer just for one SQL query adds continuous environment cost, and BigQueryUpsertTableOperator creates or updates metadata rather than running SQL.",
+      "B": "Incorrect. BigQueryInsertJobOperator with 3 retries handles retries in Airflow, but email_on_failure sends on every task failure and runs a full Airflow cluster for one query.",
+      "C": "Incorrect. Standard scheduled query email notifications alert immediately on every failure rather than waiting for 3 consecutive failures.",
+      "D": "Correct. Publishing scheduled query notifications to Pub/Sub and counting 3 failures in a Cloud Run function (formerly Cloud Function) meets retry and threshold alerting without Composer."
+    }
+  },
+  "imp-271": {
+    "studySummary": "When daily BigQuery table partitions double even though Pub/Sub volume stayed flat, verify duplicate rows in BigQuery, inspect BigQuery Audit Logs for writing job IDs, and check Cloud Monitoring for overlapping Dataflow jobs with old and new code versions.",
+    "choiceWhy": {
+      "A": "Incorrect. Scheduling SQL deduplication masks the symptom without stopping two concurrent pipelines from writing duplicate rows.",
+      "B": "Incorrect. Time travel restoration misses ongoing duplicate writes if the old and new Dataflow jobs are still running together.",
+      "C": "Correct. Checking for duplicate rows, tracing job IDs in BigQuery Audit Logs and checking Cloud Monitoring identifies overlapping Dataflow jobs ingesting the same subscription.",
+      "D": "Incorrect. Blindly rolling back and seeking Pub/Sub replays old messages again without confirming whether duplicate active pipelines caused the 50% jump."
+    }
+  },
+  "imp-273": {
+    "studySummary": "Cloud Composer reads DAG Python files directly from the environment's Cloud Storage DAGs bucket. Cloud Build tests the Git tag commit, uploads DAGs to dev for validation and then promotes them to the production DAGs bucket.",
+    "choiceWhy": {
+      "A": "Correct. Cloud Build triggers on Git tags to sync tested DAG code straight to dev and prod Cloud Storage DAG buckets.",
+      "B": "Incorrect. Packaging DAG Python scripts inside containers with KubernetesPodOperator is not how Cloud Composer loads Airflow DAGs.",
+      "C": "Incorrect. Deploying dev DAGs inside a GKE pod operator mixes task container execution with Composer's Cloud Storage DAG syncing.",
+      "D": "Incorrect. Using KubernetesPodOperator to deploy the production DAG ignores Composer's built-in GCS dags folder mechanism."
+    }
+  },
+  "imp-278": {
+    "studySummary": "Once a Dataflow DoFn acknowledges the Pub/Sub message, Pub/Sub dead-lettering never triggers on business-logic exceptions. Catching errors inside the DoFn and routing failed items via side output to an alert topic with Cloud Monitoring solves this.",
+    "choiceWhy": {
+      "A": "Incorrect. Retaining acked messages in Pub/Sub keeps history for Seek but does not detect business-logic failures inside Dataflow.",
+      "B": "Correct. Catching DoFn exceptions to emit failed records to a side output and alert Pub/Sub topic monitored via num_unacked_messages_by_region captures logic failures.",
+      "C": "Incorrect. Pub/Sub dead-letter queues only trigger on unacknowledged delivery timeouts, not after Dataflow has already acked and read the message.",
+      "D": "Incorrect. Pub/Sub snapshots save subscription acknowledgement positions and never automatically collect records rejected by DoFn code."
+    }
+  },
+  "imp-285": {
+    "studySummary": "Exporting 100 GB of cold historical data to Archive class Cloud Storage with Bucket Lock (a locked retention policy) satisfies 3-year immutability at minimal cost, while an external table keeps SQL analytics available once or twice a year.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery table clones share underlying active or long-term storage but are mutable tables and do not give WORM compliance.",
+      "B": "Incorrect. BigQuery table snapshots preserve point-in-time state, yet cost more than Archive storage and must be restored before SQL queries.",
+      "C": "Incorrect. Bucket object versioning preserves history against overwrites, but allows version deletion without a locked retention policy.",
+      "D": "Correct. Exporting to Archive Cloud Storage with a locked retention policy enforces 3-year immutability cheaply and supports BigQuery external SQL queries."
+    }
+  },
+  "imp-287": {
+    "studySummary": "A fixed-capacity reservation of 500 slots with zero autoscaling guarantees the marketing team a predictable, constant monthly BigQuery spend instead of variable on-demand or autoscaling charges.",
+    "choiceWhy": {
+      "A": "Incorrect. Enabling autoscaling from 250 up to 500 slots still causes variable monthly charges depending on query spikes.",
+      "B": "Incorrect. Byte scan quotas halt queries mid-day once reached rather than keeping monthly analytics spend consistent with headroom.",
+      "C": "Correct. A fixed 500-slot reservation with autoscaling turned off provides flat predictable monthly billing for marketing.",
+      "D": "Incorrect. A 0-slot baseline with Standard pay-as-you-go autoscaling varies completely with query consumption just like variable spend."
+    }
+  },
+  "imp-292": {
+    "studySummary": "Running federated queries or Spark jobs against Cloud SQL 100 to 300 times daily puts heavy analytical load on transactional databases. Datastream continuously replicates Cloud SQL MySQL and PostgreSQL tables into BigQuery so marketing queries run purely on the warehouse. Dataproc Serverless is now Managed Service for Apache Spark.",
+    "choiceWhy": {
+      "A": "Incorrect. BigQuery federated queries query the live Cloud SQL instances every time, overloading them across 100 to 300 daily campaigns.",
+      "B": "Incorrect. Running Spark on Managed Service for Apache Spark (formerly Dataproc Serverless) over live Cloud SQL still pushes analytical load onto the transactional databases.",
+      "C": "Correct. Replicating required Cloud SQL MySQL and PostgreSQL tables to BigQuery with Datastream isolates all 100 to 300 marketing queries onto BigQuery.",
+      "D": "Incorrect. Trino on Dataproc queries Cloud SQL directly over JDBC, creating heavy read pressure and extra cluster management."
+    }
+  },
+  "imp-299": {
+    "studySummary": "A dual-region Cloud Storage bucket spanning us-central1 and us-south1 with Turbo Replication enforces a 15-minute RPO, and placing Dataproc in us-central1 reading locally minimizes read latency before failing over.",
+    "choiceWhy": {
+      "A": "Incorrect. Hourly Storage Transfer Service copies allow up to 60 minutes of data loss, missing the 15-minute RPO.",
+      "B": "Incorrect. A US multi-region bucket does not offer Turbo Replication's 15-minute RPO guarantee across two chosen regions.",
+      "C": "Incorrect. Running Dataproc in us-central1 while reading from us-south1 introduces cross-region network latency on every read.",
+      "D": "Correct. Dual-region storage (us-central1, us-south1) with Turbo Replication ensures 15-minute RPO, while local us-central1 execution minimizes latency."
+    }
+  },
+  "imp-302": {
+    "studySummary": "Storing high-frequency metrics every 30 seconds in a separate timestamp-partitioned table appended via INSERT avoids rewriting the 500 MB sensors metadata table and limits weekly scan costs via partition pruning.",
+    "choiceWhy": {
+      "A": "Incorrect. Running UPDATE every 30 seconds on an array column rewrites table storage constantly and fails scale and cost goals.",
+      "B": "Incorrect. Inserting full repeated sensor rows every 30 seconds duplicates static metadata or breaks array updates without clean partitioning.",
+      "C": "Correct. A separate metrics table partitioned by timestamp with INSERT appends and a sensorId foreign key minimizes write cost and enables weekly partition pruning.",
+      "D": "Incorrect. Using UPDATE every 30 seconds on a metrics table instead of INSERT triggers costly DML row rewrites."
+    }
+  },
+  "imp-308": {
+    "studySummary": "Long Storage Transfer Service jobs fail with HTTP 403 once pre-signed source URLs expire mid-run. Regenerating fresh longer-lived signed URLs for the remaining files and splitting into parallel smaller TSV jobs prevents expiration.",
+    "choiceWhy": {
+      "A": "Incorrect. Mounting via Cloud Storage FUSE with a shell script drops managed Storage Transfer Service retries, speed and progress tracking, and old URLs still expire.",
+      "B": "Incorrect. HTTP 403 on signed URLs indicates expired URL signatures, not an expired TLS server certificate.",
+      "C": "Correct. Refreshing the remaining signed URLs with longer validity and splitting into parallel TSV jobs avoids timeouts and resumes quickly.",
+      "D": "Incorrect. Changing checksum algorithms from MD5 to SHA256 does not fix expired HTTP 403 URL signatures on signed HTTPS endpoints."
+    }
+  },
+  "imp-318": {
+    "studySummary": "Exporting a regional BigQuery table once a day to a dual-region or multi-region Cloud Storage bucket gives a sub-24-hour RPO backup outside the single region at minimal cost.",
+    "choiceWhy": {
+      "A": "Correct. Scheduling a daily export to a dual-region or multi-region Cloud Storage bucket protects against regional outages under 24 hours cheaply.",
+      "B": "Incorrect. Cross-region dataset replication copies full dataset storage and incurs higher ongoing replication cost for a simple table.",
+      "C": "Incorrect. BigQuery snapshots stay in the same regional location and become inaccessible if that region goes down.",
+      "D": "Incorrect. Modifying ETL jobs to write to two regions adds pipeline complexity and double ingestion cost."
+    }
+  },
+  "imp-324": {
+    "studySummary": "Defining each reconciliation stage (SFTP, decrypt, GCS load, BigQuery SQL) as a separate Airflow task in Cloud Composer enables granular retries, individual step re-runs and SLA deadline alerts by 7:00 AM.",
+    "choiceWhy": {
+      "A": "Incorrect. Packing all steps inside one PythonOperator prevents re-running only a single failed BigQuery or decrypt step cleanly.",
+      "B": "Correct. Using dedicated Airflow operators per step in Cloud Composer maximizes observability, SLA tracking to 7:00 AM and individual step re-runs.",
+      "C": "Incorrect. Splitting orchestration across Composer and Cloud Scheduler fragments dependency tracking and status visibility.",
+      "D": "Incorrect. Running one giant BashOperator shell script loses per-task Airflow observability, state checkpoints and step-level retry controls."
+    }
+  },
+  "imp-326": {
+    "studySummary": "In BigQuery on-demand billing, shared multi-tenant pools enforce tighter memory and compute limits that cause Resources exceeded on massive queries. Moving to dedicated slot reservations gives predictable dedicated compute to finish heavy daily queries.",
+    "choiceWhy": {
+      "A": "Correct. Switching from on-demand to BigQuery slot reservations unlocks dedicated memory and compute capacity for massive daily scans.",
+      "B": "Incorrect. A Resources exceeded runtime failure after 20 minutes means execution capacity limits were hit, not an invalid SQL syntax error.",
+      "C": "Incorrect. BigQuery tables have no user-configurable maximum table size limit blocking query execution.",
+      "D": "Incorrect. API request quota governs API calls per minute, whereas long-running SQL memory exhaustion is a query execution resource limit."
+    }
+  },
+  "imp-334": {
+    "studySummary": "Cloud Workflows orchestrates sequential Google Cloud API steps (Dataflow, BigQuery and Vertex AI) serverlessly without provisioning Airflow clusters, ideal for lightweight pipelines.",
+    "choiceWhy": {
+      "A": "Incorrect. Cloud Composer provisions an always-on GKE Airflow environment, adding cost and overhead for a simple sequential chain.",
+      "B": "Incorrect. A Compute Engine VM running cron scripts requires OS patching and lacks managed retries and execution history.",
+      "C": "Incorrect. Apache Oozie on Dataproc is a legacy Hadoop scheduler ill-suited to serverless Dataflow, BigQuery and Vertex AI orchestration.",
+      "D": "Correct. Cloud Workflows executes sequential Dataflow, BigQuery and Vertex AI API steps serverlessly with minimal operational cost."
+    }
+  },
+  "imp-339": {
+    "studySummary": "BigQuery's Query History view (or Execution Graph in Cloud Console) displays the visual stage breakdown, shuffle bytes and slowest JOIN stages immediately without rerunning or scanning logs.",
+    "choiceWhy": {
+      "A": "Incorrect. The bq dry_run check only estimates bytes to be scanned and validates syntax without running or profiling any JOIN bottleneck.",
+      "B": "Incorrect. Querying total_bytes_processed in INFORMATION_SCHEMA shows scan volume, not stage-by-stage JOIN execution bottlenecks.",
+      "C": "Incorrect. Cloud Logging audit logs record who ran queries and accessed tables rather than detailed SQL stage timing graphs.",
+      "D": "Correct. Viewing Query History and the execution graph in BigQuery surfaces the exact slow JOIN stage and shuffle skew quickly."
+    }
+  },
+  "imp-340": {
+    "studySummary": "BigQuery cross-region dataset replication natively copies the dataset from us-central1 to us-east1 automatically with minimal operational setup, keeping within the 24-hour RPO and 4-hour RTO without custom pipelines. Multi-regional classes refer to Standard storage.",
+    "choiceWhy": {
+      "A": "Incorrect. Building continuous queries and Pub/Sub streams for every table adds ongoing infrastructure complexity and cost for a 24-hour RPO.",
+      "B": "Incorrect. Manual daily CSV exports to Cloud Storage plus bq load adds manual toil and risks missing the 4-hour RTO.",
+      "C": "Correct. BigQuery cross-region dataset replication from us-central1 to us-east1 keeps the replica automatically synced at low complexity and meets the 24-hour RPO and 4-hour RTO.",
+      "D": "Incorrect. BigQuery table snapshots stay inside us-central1 and cannot restore if the us-central1 region is down."
+    }
+  },
+  "imp-344": {
+    "studySummary": "Spanner is Google Cloud's globally scalable relational database offering full ACID transactions with high concurrent read and write throughput at millisecond latency.",
+    "choiceWhy": {
+      "A": "Incorrect. Bigtable offers single-row atomicity and low latency, not multi-row SQL ACID transactions for financial workloads.",
+      "B": "Incorrect. BigQuery is an analytical data warehouse optimized for large scans, not low-latency concurrent OLTP transactions.",
+      "C": "Incorrect. Cloud Storage stores immutable objects and cannot execute concurrent low-latency row ACID transactions.",
+      "D": "Correct. Spanner delivers managed horizontal scalability alongside strict ACID transactional guarantees for high concurrency."
+    }
+  },
+  "imp-345": {
+    "studySummary": "To prevent training-serving skew when deploying on Vertex AI Endpoints without custom container rewrites, ensure the online inference pipeline applies the exact same scaling and encoding transformations used during training.",
+    "choiceWhy": {
+      "A": "Incorrect. Writing a custom endpoint handler adds extra inference container code when aligning preprocessing before calling the endpoint is simpler.",
+      "B": "Correct. Applying identical scaling and one-hot encoding logic in the serving pipeline directly eliminates training-serving skew.",
+      "C": "Incorrect. Passing raw unprocessed features to a model trained on scaled encoded values guarantees severe skew and wrong predictions.",
+      "D": "Incorrect. Sampling training features for serving has nothing to do with transformation consistency between training and online prediction."
+    }
+  }
+}

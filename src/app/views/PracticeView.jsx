@@ -17,6 +17,8 @@ import {
   Info,
 } from 'lucide-react';
 import {
+  applyImportedReview,
+  esStudyNote,
   fetchData,
   localizeQuestion,
   equalAnswers,
@@ -224,12 +226,17 @@ export default function PracticeView({
       ? `es/questions/domain-${activeMeta.domain}.json`
       : `es/imported/domain-${activeMeta.domain}.json`;
 
+    const isImp = activeMeta.origin === 'imported';
+    const noteFile = `imported-explain/domain-${activeMeta.domain}.json`;
+
     Promise.all([
       fetchData(file),
-      fetchData('imported-review.json').catch(() => ({ items: {} })),
+      isImp ? fetchData('imported-review.json').catch(() => ({ items: {} })) : Promise.resolve(null),
       isEs ? fetchData(esFile).catch(() => null) : Promise.resolve(null),
+      isImp ? fetchData(noteFile).catch(() => null) : Promise.resolve(null),
+      isEs && isImp ? fetchData(`es/${noteFile}`).catch(() => null) : Promise.resolve(null),
     ])
-      .then(([list, impRev, esOv]) => {
+      .then(([list, impRev, esOv, enNotes, esNotes]) => {
         if (!alive) return;
         const found = list.find(x => x.id === activeMeta.id);
         if (!found) {
@@ -237,20 +244,15 @@ export default function PracticeView({
           return;
         }
         const rv = impRev?.items?.[found.id];
-        const enriched = rv
-          ? {
-              ...found,
-              lesson: rv.lesson,
-              examRelevance: rv.examRelevance,
-              modernEquivalent: rv.modernEquivalent,
-              retiredReason: rv.retiredReason,
-              duplicateOf: rv.duplicateOf,
-              displayChoices: rv.displayChoices,
-            }
-          : found;
-        setOrigQ(enriched);
+        const rvEn = rv ? { ...rv, ...(enNotes?.[found.id] || {}) } : null;
+        const esRv = esStudyNote(esNotes?.[found.id]);
+        const origEn = rvEn ? applyImportedReview(found, rvEn, null, false) : found;
+        const localized = isEs
+          ? (rvEn ? applyImportedReview(localizeQuestion(found, esOv), rvEn, esRv, true) : localizeQuestion(found, esOv))
+          : origEn;
+        setOrigQ(origEn);
         setShowOriginalEn(false);
-        setFullQ(isEs ? localizeQuestion(enriched, esOv) : enriched);
+        setFullQ(localized);
       })
       .catch(err => {
         if (alive) setLoadError(err.message || 'Failed to load question.');
@@ -708,9 +710,29 @@ export default function PracticeView({
                 </div>
               )}
 
-              <p className="whitespace-pre-line text-xs leading-relaxed">
-                {displayQ.explanation || displayQ.sourceExplanation}
-              </p>
+              {displayQ.studySummary && (
+                <div className="rounded-xl border border-blue-600/25 bg-[var(--surface)]/80 px-3 py-2.5 text-xs leading-relaxed text-[var(--fg)]">
+                  <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                    {isEs ? 'Nota de estudio (revisión 2026)' : 'Study note (2026 review)'}
+                  </div>
+                  <p className="whitespace-pre-line">{displayQ.studySummary}</p>
+                </div>
+              )}
+
+              {(displayQ.explanation || displayQ.sourceExplanation) && (
+                <div className="space-y-1">
+                  {displayQ.origin === 'imported' && (
+                    <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
+                      {displayQ.explanation
+                        ? (isEs ? 'Explicación revisada' : 'Reviewed rationale')
+                        : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
+                    </div>
+                  )}
+                  <p className="whitespace-pre-line text-xs leading-relaxed">
+                    {displayQ.explanation || displayQ.sourceExplanation}
+                  </p>
+                </div>
+              )}
 
               {displayQ.reviewNote && (
                 <p className="text-xs italic opacity-90">{displayQ.reviewNote}</p>
