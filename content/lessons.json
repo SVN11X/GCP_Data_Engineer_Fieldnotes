@@ -2816,23 +2816,23 @@
     "objective": "3.1",
     "title": "Start with the access pattern",
     "minutes": 18,
-    "lead": "Select storage from the required reads and writes, not from dataset size alone.",
+    "lead": "Pick your storage engine from how queries read and write data rather than total dataset gigabytes.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "BigQuery targets large analytical scans. Bigtable serves keyed, high-throughput access. Cloud SQL provides managed relational engines; Spanner supports strongly consistent distributed transactions. Cloud Storage stores objects. A cache such as Memorystore is a separate serving layer."
+        "title": "1. Understand analytical, keyed, relational and object stores",
+        "body": "BigQuery scans billions of analytical rows fast, while Bigtable serves high-throughput lookups by row key in milliseconds. Cloud SQL runs familiar MySQL, PostgreSQL and SQL Server databases, AlloyDB scales PostgreSQL workloads, and Spanner delivers globally distributed ACID transactions. Cloud Storage stores raw binary objects, while Memorystore acts as an in-memory speed cache."
       },
       {
-        "title": "Make the decision",
-        "body": "Ask whether the application needs joins, row lookups, multi-row transactions, document access or object reads. Firestore fits document-oriented applications; AlloyDB targets PostgreSQL-compatible relational workloads."
+        "title": "2. Choose databases by query shape, consistency and joins",
+        "body": "Ask whether users run analytical multi-row aggregations, millisecond single-row reads, ACID financial writes, JSON document lookups or bulk object downloads. Pick Firestore for hierarchical document apps and Cloud SQL, AlloyDB or Spanner when relational foreign keys and SQL transactions drive business state."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Sensor lookups need milliseconds while daily analytics need joins. Serve the keyed path from Bigtable and publish a warehouse copy for analytical scans."
+        "title": "3. Walk through a multi-store sensor platform step by step",
+        "body": "Suppose connected trucks need millisecond device lookups on a live dashboard while analysts run multi-year fleet fuel averages overnight. Serve live keyed reads from Bigtable for speed and copy clean summaries into BigQuery for heavy multi-table analytical queries."
       },
       {
-        "title": "Ask six questions before choosing",
-        "body": "What does a read request look like? Which writes must be atomic together? How much data is read per request? What consistency is required? What availability and recovery scope are needed? Which engine or API compatibility must remain? Data volume alone cannot answer these questions. A one-row serving request and a terabyte scan can require different stores over related data.",
+        "title": "4. Ask six core access questions before committing",
+        "body": "Define what one live read requests, which writes must succeed atomically together, how many megabytes each call reads, how strict consistency must stay, what regional uptime SLA applies and which wire API existing apps speak. Total terabytes alone never separates a one-row operational database from a petabyte analytical warehouse.",
         "references": [
           "spanner",
           "bigtable",
@@ -2841,8 +2841,8 @@
         "expansion": true
       },
       {
-        "title": "Separate a system of record from a serving projection",
-        "body": "A warehouse can retain analytical history while a keyed database serves low-latency application queries. A cache may accelerate derived values without replacing their durable source. Each additional copy needs an update contract, consistency expectation and recovery procedure; duplicating data is a design responsibility rather than a free optimization.",
+        "title": "5. Separate authoritative source records from fast caches",
+        "body": "BigQuery can store historical truth while Bigtable or Memorystore serves millisecond lookups in front of users. Remember every secondary copy or Redis cache adds an explicit refresh pipeline, consistency lag window and rebuild runbook instead of counting as free optimization.",
         "references": [
           "redis",
           "bqreliability"
@@ -2850,8 +2850,8 @@
         "expansion": true
       },
       {
-        "title": "Avoid overgeneralizing database labels",
-        "body": "NoSQL does not mean there are no transactions, and SQL does not mean every query pattern is efficient. Firestore supports a document model and transaction capabilities; Bigtable emphasizes keyed access; Spanner addresses distributed transactions. Check the actual transaction scope and access interface instead of deciding from the category name.",
+        "title": "6. Check real transaction limits past generic SQL labels",
+        "body": "Do not judge capabilities from NoSQL or SQL buzzwords alone. Firestore documents support multi-document transactions, Bigtable limits atomicity to a single row, and Spanner handles distributed ACID transactions across regions. Inspect exact API transaction guarantees and latency contracts before choosing.",
         "references": [
           "firestore",
           "bigtable",
@@ -2860,7 +2860,7 @@
         "expansion": true
       }
     ],
-    "trap": "A warehouse is not automatically the best transactional point-of-sale database.",
+    "trap": "BigQuery analytics performance never makes a data warehouse suitable for high-concurrency checkout transactions.",
     "references": [
       "cloudsql",
       "alloydb",
@@ -2875,12 +2875,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A solution requires millisecond entity reads and daily cross-entity analytical joins. Why might two stores be reasonable?",
-      "answer": "The access paths optimize different work. A keyed serving projection can handle individual entities while the warehouse handles scans and joins. The design must still explain how updates propagate, what lag consumers accept and how the projection is rebuilt.",
+      "prompt": "An application needs 5-millisecond customer profile reads plus complex nightly revenue joins across orders. Why use two separate storage engines?",
+      "answer": "Each access path needs conflicting optimizations. Serve single-key lookups quickly from Bigtable or Firestore while loading batch history into BigQuery for joins, and explicitly document sync lag, deletion propagation and rebuild procedures between them.",
       "checkpoints": [
-        "Describe read and write shapes concretely.",
-        "Name the transactional boundary.",
-        "Distinguish durable state from a cache or projection."
+        "Compare millisecond point reads against analytical table scans.",
+        "Identify atomic single-row versus multi-row SQL transaction boundaries.",
+        "Document sync lag and rebuild strategy for derived serving caches."
       ]
     },
     "reviewed": "2026-11-03",
@@ -2890,9 +2890,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "An application needs fast keyed reads while analysts need historical joins and aggregations.",
-      "whyItMatters": "A storage service can be excellent for one access pattern and unsuitable for the other.",
-      "takeaway": "Start from the critical read, write and consistency requirement.",
+      "context": "A live customer application needs 5-millisecond row reads while analysts run multi-year SQL joins.",
+      "whyItMatters": "Forcing one database to serve both OLTP lookups and analytical scans creates slow queries or high bills.",
+      "takeaway": "Start from critical query shape, transaction boundaries and latency rather than dataset size.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -2978,23 +2978,23 @@
     "objective": "3.1",
     "title": "Treat retention and cost as separate controls",
     "minutes": 18,
-    "lead": "Cheap storage is useful only if its access and retention behavior fits.",
+    "lead": "Manage Cloud Storage tiers, automated lifecycle rules and immutable retention locks as separate controls.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Cloud Storage classes trade storage cost against retrieval and minimum-duration conditions. Lifecycle rules can change class or delete eligible objects. A retention policy prevents deletion until the required age; locking it is a consequential administrative choice."
+        "title": "1. Understand storage classes, lifecycle transitions and retention locks",
+        "body": "Cloud Storage offers Standard, Nearline, Coldline and Archive tiers trading lower monthly per-gigabyte rates for higher retrieval charges and minimum storage durations. Lifecycle rules automatically transition aging objects into cheaper classes or delete expired data. A retention policy protects files against premature deletion, and locking it makes retention irrevocable."
       },
       {
-        "title": "Make the decision",
-        "body": "Estimate the access pattern instead of assuming older data is never read. Distinguish availability, geographic placement, versioning and legal retention."
+        "title": "2. Choose classes from real read frequency rather than file age",
+        "body": "Estimate how often users or Spark jobs read files before choosing Nearline, Coldline or Archive, because frequent reads erase cheap storage savings through retrieval fees. Keep availability regions, object versioning, lifecycle transitions and compliance retention locks distinct in architecture reviews."
       },
       {
-        "title": "Work through a scenario",
-        "body": "An audit archive is rarely read and must remain immutable for years. Choose an appropriate archival class and a retention policy, then test your retrieval procedure."
+        "title": "3. Walk through a multi-year audit archive step by step",
+        "body": "Suppose compliance logs must remain untouched for years and are opened only during rare legal audits. Store them in an Archive class bucket with an explicit compliance retention policy locked for the required period, and verify restoration procedures regularly without deleting needed records."
       },
       {
-        "title": "Separate four independent decisions",
-        "body": "Bucket geography affects the placement and availability model. Storage class affects storage and retrieval economics. Lifecycle rules automate eligible object actions. Retention controls prevent premature modification or deletion under the configured policy. Choosing an archival class does not by itself make an object immutable or restrict who can read it.",
+        "title": "4. Separate location, storage class, lifecycle and retention controls",
+        "body": "Bucket location sets multi-region or dual-region availability, whereas storage class adjusts storage versus retrieval cost. Object lifecycle policies automate tier transitions cleanly, while retention locks enforce compliance immutability. Choosing Archive class alone never stops privileged admins from deleting objects.",
         "references": [
           "classes",
           "lifecycle",
@@ -3003,16 +3003,16 @@
         "expansion": true
       },
       {
-        "title": "Model the actual access pattern",
-        "body": "Estimate how often data is read, how long it remains and how much is retrieved. A very cheap stored-byte rate can be offset by retrieval or minimum-duration conditions. Use current official pricing and class rules when deploying; a study scenario should identify the relevant cost dimensions rather than memorize a permanent dollar figure.",
+        "title": "5. Model reads, minimum durations and early-deletion penalties",
+        "body": "Check how long files stay stored, how many gigabytes are pulled per restore and how minimum storage windows apply before picking cold tiers. Using Archive for weekly machine-learning reads costs more due to retrieval fees and 365-day minimum commitments than Standard or Autoclass.",
         "references": [
           "classes"
         ],
         "expansion": true
       },
       {
-        "title": "Recoverability needs more than keeping old objects",
-        "body": "An organization can retain many versions but still lack the permissions, metadata or documented procedure needed to restore the intended state. Rehearse the recovery and confirm the required time and data-loss objectives. Consider how accidental deletions, overwrites and region failures differ.",
+        "title": "6. Test end-to-end restores beyond object versioning",
+        "body": "Retaining deleted object versions fails compliance recovery if engineers lack bucket permissions, CMEK decryption keys or documented restore steps. Practice full recovery drills verifying time budgets across accidental deletes, buggy overwrites and regional unavailability.",
         "references": [
           "protect",
           "replication"
@@ -3020,7 +3020,7 @@
         "expansion": true
       }
     ],
-    "trap": "A lifecycle delete rule does not override an active retention requirement.",
+    "trap": "An Archive lifecycle transition rule never prevents deletion until a compliance retention policy is enforced.",
     "references": [
       "classes",
       "lifecycle",
@@ -3029,12 +3029,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A user proposes an archive storage class as the only way to prevent deletion for seven years. What is missing?",
-      "answer": "A supported retention policy and any required lock or object protection must enforce the minimum period. IAM controls access separately. Storage class is an economic choice and does not replace retention enforcement or recovery testing.",
+      "prompt": "An architect picks the Archive storage class alone to satisfy a 7-year non-deletion rule. What critical guardrails are missing?",
+      "answer": "They must attach and lock a supported Cloud Storage retention policy for 7 years and restrict IAM delete permissions. Storage class only changes pricing and minimum billing duration rather than enforcing legal immutability.",
       "checkpoints": [
-        "Keep geography, class, lifecycle and retention separate.",
-        "Identify retrieval and early-deletion considerations.",
-        "Define what a restore must prove."
+        "Keep location, storage class, lifecycle rules and retention policies distinct.",
+        "Check retrieval fees and minimum retention windows before moving to Coldline or Archive.",
+        "Test IAM roles and Cloud KMS key access during real archive restores."
       ]
     },
     "reviewed": "2026-11-03",
@@ -3044,9 +3044,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A large archive must be kept for years, but only a small part is read regularly.",
-      "whyItMatters": "Storage rates, retrieval costs and required retention can push in different directions.",
-      "takeaway": "Separate cost optimization from the rule that protects required data.",
+      "context": "A 500 TB compliance archive sits untouched most months yet requires guaranteed 7-year preservation.",
+      "whyItMatters": "Picking Coldline or Archive without measuring reads or locking retention causes surprise bills or lost data.",
+      "takeaway": "Optimize cost with storage classes and enforce immutability separately with locked retention policies.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3132,19 +3132,19 @@
     "objective": "3.1",
     "title": "Choose a database from the query and transaction",
     "minutes": 14,
-    "lead": "Begin with access patterns, transaction boundaries, engine compatibility and recovery requirements.",
+    "lead": "Match BigQuery, Bigtable, Cloud SQL, AlloyDB and Spanner to latency, consistency and transaction scope.",
     "sections": [
       {
-        "title": "Separate analytical and operational reads",
-        "body": "BigQuery is designed for analytical work across records. Bigtable is a candidate for keyed high-throughput access when its row-key design fits the workload. Neither label alone proves the latency required by an application. Build a representative workload before choosing.",
+        "title": "1. Separate operational single-row speed from analytical scans",
+        "body": "BigQuery compresses columnar history for multi-terabyte SQL aggregations rather than 10-millisecond checkout requests. Cloud Bigtable excels at single-row keyed time-series or user-profile lookups at massive write rates when rows are sorted cleanly by row key. Always benchmark real query latency before committing.",
         "references": [
           "compute",
           "bigtable"
         ]
       },
       {
-        "title": "State the relational requirement",
-        "body": "Cloud SQL offers managed familiar relational engines. AlloyDB is PostgreSQL-compatible. Spanner provides a distributed relational database with strong consistency. Compare supported features, transaction scope, scale and location requirements rather than choosing only from data size.",
+        "title": "2. Choose relational databases by engine, scale and strong consistency",
+        "body": "Pick Cloud SQL for lift-and-shift MySQL, PostgreSQL or SQL Server apps inside one region, and AlloyDB when heavy PostgreSQL enterprise workloads need higher read throughput and fast analytics acceleration. Choose Spanner for globally distributed workloads needing horizontal write scale plus external strong relational consistency.",
         "references": [
           "cloudsql",
           "alloydb",
@@ -3152,8 +3152,8 @@
         ]
       },
       {
-        "title": "Use multiple stores with explicit ownership",
-        "body": "Original scenario: checkout transactions and hourly historical sales analysis need different access paths. Keep an authoritative transaction system and publish validated analytical data. Document freshness, deletion propagation and reconciliation between the systems instead of demanding that one database serve every query.",
+        "title": "3. Walk through a split checkout and sales reporting design",
+        "body": "Suppose an online store needs strictly consistent checkout updates alongside hourly global revenue summaries. Keep checkout state inside Cloud SQL or Spanner as the ACID source of truth, stream changes via Datastream or Dataflow into BigQuery, and document acceptable sync lag cleanly.",
         "references": [
           "cloudsql",
           "stream",
@@ -3161,7 +3161,7 @@
         ]
       }
     ],
-    "trap": "A cache hit rate is not evidence that the durable source can be recovered.",
+    "trap": "High Redis cache hit rates never replace durable transactional backup and restore planning.",
     "references": [
       "cloudsql",
       "alloydb",
@@ -3173,12 +3173,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A team chooses BigQuery for a checkout path because it stores a large volume. What requirements are still missing?",
-      "answer": "Measure point-read and write latency, concurrent transaction behavior, consistency, supported constraints and recovery. Volume alone does not select the serving database.",
+      "prompt": "A team picks BigQuery as a live shopping-cart database because cart history reaches 20 TB. What requirements were ignored?",
+      "answer": "They ignored 10-millisecond point-read and write latency, high-concurrency row locking, multi-table relational integrity constraints and OLTP transaction guarantees that Cloud SQL or Spanner provide rather than an analytical warehouse.",
       "checkpoints": [
-        "Name the critical query.",
-        "Define transaction and consistency boundaries.",
-        "Test recovery and realistic load."
+        "State critical live latency and throughput targets per request.",
+        "Match transaction consistency needs to Cloud SQL, AlloyDB or Spanner.",
+        "Design failover, replication lag and restore verification upfront."
       ]
     },
     "reviewed": "2026-11-07",
@@ -3202,9 +3202,9 @@
       "Cloud SQL"
     ],
     "briefing": {
-      "context": "A team chooses a checkout database only from the size of its historical dataset.",
-      "whyItMatters": "Volume does not establish the transaction and latency contract of a live checkout.",
-      "takeaway": "Name the critical query and transaction before selecting the database.",
+      "context": "A team picks an e-commerce checkout database purely from the 20 TB size of historical orders.",
+      "whyItMatters": "Raw dataset gigabytes fail to reflect millisecond locking and ACID constraints on live checkouts.",
+      "takeaway": "Choose databases from transaction scope, consistency and point-read latency first.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3290,23 +3290,23 @@
     "objective": "3.2",
     "title": "Model the warehouse around its queries",
     "minutes": 18,
-    "lead": "Reduce repeated work without losing the meaning of a record.",
+    "lead": "Shape BigQuery schemas with nested structures, partitions and clustering around real report filters.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Nested and repeated fields can represent related analytical entities without repeated joins. Partitioning separates data into segments; clustering organizes blocks within a table or partition. Column selection also affects scan volume."
+        "title": "1. Understand nested fields, partitioning and clustering",
+        "body": "Denormalized BigQuery tables store line items inside ARRAY and STRUCT fields cleanly, removing repetitive multi-table joins. Time-unit or integer-range partitioning divides a large table into date buckets so queries prune unseen days, while clustering sorts rows inside each partition by high-cardinality filters like customer ID."
       },
       {
-        "title": "Make the decision",
-        "body": "Match partitions to common range filters and clustering order to selective access patterns. Preserve event identity and business keys. Avoid copying a transactional normalization rule into every analytical model."
+        "title": "2. Choose partition dates and clustering columns from filters",
+        "body": "Partition on your primary time filter (avoid creating tiny daily partitions under a few gigabytes) and order up to four clustering columns with the most common filter first. Always preserve unique event IDs and avoid forcing strict OLTP normalization into every analytical table."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Orders are queried by recent date and customer. Partition by order date, cluster by customer ID, and keep line items nested when that matches the reporting model."
+        "title": "3. Walk through an order reporting model step by step",
+        "body": "Suppose analysts filter the last 30 days of orders by customer ID and inspect item quantities. Partition the orders table by order date, cluster by customer ID, and nest purchased item arrays inside each order row so queries skip untouched months and avoid parent-row revenue duplication."
       },
       {
-        "title": "Model the business grain before optimizing",
-        "body": "An order-level amount should not be repeatedly summed after a join that expands one order into many lines. Define keys and cardinalities, then choose a model that represents the report’s grain. Nested and repeated fields can preserve a parent-child relationship without requiring the same join in every analytical query.",
+        "title": "4. Align table grain before picking optimization features",
+        "body": "Never join one order table against multiple child line items and then sum parent order totals across expanded rows. Match physical table grain to the business metric first, keeping repeated items nested cleanly when analysts need both order totals and line attributes together.",
         "references": [
           "bqnested",
           "bqsql"
@@ -3314,8 +3314,8 @@
         "expansion": true
       },
       {
-        "title": "Use filters that storage can exploit",
-        "body": "Partitioning helps when a query can eliminate partitions using an appropriate predicate. Clustering can skip irrelevant blocks within the remaining data. Column order matters for multi-column clustering. A selective-looking filter on an unrelated expression is not automatic evidence that the intended partitions or blocks were pruned. Inspect the actual plan and processed bytes.",
+        "title": "5. Write SQL WHERE filters that actually trigger pruning",
+        "body": "Wrapping a partitioned DATE column inside functions like FORMAT_DATE stops BigQuery from pruning partitions, forcing full-table scans. Keep partitioned columns bare on one side of comparisons, list required columns instead of SELECT *, and confirm reduced bytes using dry runs.",
         "references": [
           "prune",
           "cluster"
@@ -3323,8 +3323,8 @@
         "expansion": true
       },
       {
-        "title": "Keep changes and history explicit",
-        "body": "An append-only event table, a current-state dimension and a historical dimension answer different questions. Decide whether an update overwrites current truth or creates a new version. Use a stable key and a deterministic ordering rule for deduplication; a random choice among tied updates can make a rerun disagree with the previous output.",
+        "title": "6. Track current dimensions versus historical snapshots cleanly",
+        "body": "Decide explicitly whether dimension tables keep latest customer status via MERGE or append versioned rows over time. Pair deterministic tie-breakers like source log sequence with unique primary keys so rerunning jobs never picks different winning rows when timestamps match.",
         "references": [
           "bqmerge",
           "bqwindow"
@@ -3343,12 +3343,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A report filters thirty days and a customer ID, but still scans much more than expected. What would you verify?",
-      "answer": "Check the actual partition column and predicate, selected columns, clustering specification and query plan. Confirm the report is not expanding rows through joins or UNNEST. Compare measured processed bytes under the same input and filters before claiming a storage-layout improvement.",
+      "prompt": "An analyst filters the past 30 days by customer ID yet BigQuery still scans the whole multi-year table. What must you inspect first?",
+      "answer": "Inspect whether the SQL predicate wrapped the partition column in a function preventing pruning, whether SELECT * scanned unused columns, whether customer ID matches the leading cluster key, and confirm bytes read in query execution details.",
       "checkpoints": [
-        "Explain the reporting grain.",
-        "Write a predicate that targets the partition.",
-        "Use a deterministic rule for current-state rows."
+        "Confirm table grain prevents revenue duplication during item joins.",
+        "Write sargable partition filters that trigger block and partition pruning.",
+        "Deduplicate dimension updates deterministically on tie timestamps."
       ]
     },
     "reviewed": "2026-11-03",
@@ -3358,9 +3358,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A report needs order totals by date and customer without repeatedly scanning unnecessary data.",
-      "whyItMatters": "Poor grain and layout can make results slower, more expensive or incorrect.",
-      "takeaway": "Choose the business grain, then a layout aligned with the queries.",
+      "context": "Daily executive queries filter by recent order dates and customer ID while scanning terabytes repeatedly.",
+      "whyItMatters": "Unpartitioned tables and bloated joins inflate BigQuery scan bills and warp summed totals.",
+      "takeaway": "Design grain with nested fields, bare partition filters and query-matched clustering keys.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3467,34 +3467,34 @@
     "title": "Read SQL at the grain of the business question",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Joins, arrays and analytical functions can change what one row means.",
+    "lead": "Track row grain across joins, UNNEST arrays and analytic window functions so sums never multiply.",
     "sections": [
       {
-        "title": "Track cardinality through a query",
-        "body": "A one-to-many join repeats fields from the parent row. Summing a parent total after that expansion can multiply revenue. Pre-aggregate to a compatible grain or choose a representation that preserves the relationship. COUNT(DISTINCT parent_id) can fix one count but does not automatically fix every sum in the same query.",
+        "title": "1. Trace row multiplication across one-to-many joins",
+        "body": "Joining an orders table directly with line items repeats every order header field once per item. Running SUM on the parent order total across those joined rows overcounts revenue immediately. Pre-aggregate child items to order grain first or store items nested and compute sums at each level cleanly.",
         "references": [
           "bqsql",
           "bqnested"
         ]
       },
       {
-        "title": "Use analytical functions for a defined purpose",
-        "body": "ROW_NUMBER can select one observation per business key when paired with a deterministic ordering rule. A running total uses a partition, ordering and frame whose meaning should be explicit. QUALIFY filters analytical results; WHERE filters the relevant earlier row relation. None of these constructs chooses the correct business key for you.",
+        "title": "2. Use ROW_NUMBER and QUALIFY for deterministic deduplication",
+        "body": "Pairing ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) with QUALIFY row_num = 1 deterministically keeps the latest version per unique key. Specify frame clauses explicitly in running totals, and remember WHERE runs before analytic window calculations while QUALIFY filters after.",
         "references": [
           "bqwindow",
           "bqsql"
         ]
       },
       {
-        "title": "Handle unknown values and empty relationships",
-        "body": "NULL is not always zero: it may mean unavailable, inapplicable or unobserved. A WHERE filter on a nullable right-side column after a LEFT JOIN can remove rows without a match. When expanding arrays, verify how empty arrays affect the intended population and aggregation. Test these cases with tiny explicit fixtures.",
+        "title": "3. Handle NULL columns and empty arrays in LEFT JOINs",
+        "body": "In SQL, NULL marks missing or unknown data rather than zero. Filtering a right-side column inside WHERE after a LEFT JOIN quietly converts it into an INNER JOIN, dropping unmatched parent records. Use LEFT JOIN predicates or UNNEST with LEFT JOIN carefully when zero-item orders must survive.",
         "references": [
           "bqsql",
           "bqnested"
         ]
       }
     ],
-    "trap": "SUM(DISTINCT amount) is not a general repair for duplicated parent rows.",
+    "trap": "Writing SUM(DISTINCT order_total) breaks quietly whenever two legitimate orders share the exact same dollar price.",
     "references": [
       "bqsql",
       "bqnested",
@@ -3503,12 +3503,12 @@
     "code": "WITH joined AS (\n  SELECT 'o1' AS order_id, 100 AS order_total, 'a' AS item\n  UNION ALL SELECT 'o1', 100, 'b'\n  UNION ALL SELECT 'o2', 80, 'c'\n)\nSELECT SUM(order_total) AS wrong_grain_total\nFROM joined; -- 280, not the order-grain total 180",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "Two orders total 100 and 80. The first has two items, the second one. What does SUM(order_total) after the item join return?",
-      "answer": "The joined rows contain 100, 100 and 80, giving 280 instead of the intended order-grain total 180. Fix the grain or pre-aggregate; do not substitute a generally unsafe DISTINCT on the amount.",
+      "prompt": "Order 1 ($100) has 2 items and Order 2 ($80) has 1 item. Joining orders to items and running SUM(order_total) returns what number?",
+      "answer": "It returns $280 ($100 + $100 + $80) instead of the true $180 order revenue because the two items on Order 1 duplicated the parent order total. Pre-aggregate line items by order ID before joining.",
       "checkpoints": [
-        "Predict row multiplication.",
-        "Explain a deterministic window ordering.",
-        "Preserve missing values and unmatched records deliberately."
+        "Spot one-to-many row multiplication before summing parent columns.",
+        "Use ROW_NUMBER plus QUALIFY with deterministic tie-breaking.",
+        "Guard LEFT JOIN and UNNEST against accidental row drops."
       ]
     },
     "review": {
@@ -3517,9 +3517,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "One order has several line items. A join can repeat its order-level amount on every line.",
-      "whyItMatters": "A syntactically correct SQL query can multiply revenue while looking plausible.",
-      "takeaway": "State what one row represents before joining and summing.",
+      "context": "An order table joins to its items and repeats order amounts on every matching child item row.",
+      "whyItMatters": "Valid SQL silently doubles revenue metrics whenever developers forget what one row represents.",
+      "takeaway": "Verify row grain before joining or summing, pre-aggregate child levels and test small fixtures.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3605,23 +3605,23 @@
     "objective": "3.3",
     "title": "Make the lake usable, not just large",
     "minutes": 18,
-    "lead": "Raw files need schema, metadata, access rules and quality checks.",
+    "lead": "Turn raw Cloud Storage buckets into structured data lakes with explicit stages, schemas, owners and checks.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "A lake stores durable objects that different engines can process. Columnar formats can reduce work for analytical reads. BigLake can provide governed access to supported external data; a catalog makes assets discoverable."
+        "title": "1. Understand lake zones, open columnar files and metadata catalogs",
+        "body": "A Cloud Storage data lake separates raw incoming files from validated and curated tables so Spark, Dataflow and BigQuery can share one durable copy cleanly. Columnar Apache Parquet or Iceberg files cut analytical I/O, while BigLake governs table access and Knowledge Catalog (formerly Dataplex Universal Catalog) organizes schemas and lineage."
       },
       {
-        "title": "Make the decision",
-        "body": "Separate landing, validated and curated stages with explicit contracts. Monitor stale partitions and failed discovery. Check supported format and location combinations before choosing a query path."
+        "title": "2. Choose clear landing, validated and curated stages",
+        "body": "Enforce clear contracts between raw landing objects, cleaned schema-checked tables and business-ready curated outputs instead of piling unlabeled dumps into one bucket. Monitor broken partition drops alongside metadata discovery and verify format compatibility before building external queries."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A team needs reusable curated sales objects. Publish their schema, owner and freshness target, then validate incoming partitions instead of treating every uploaded object as trustworthy."
+        "title": "3. Walk through publishing a curated retail lake zone",
+        "body": "Suppose regional stores upload daily receipts into a Cloud Storage lake. Keep raw drops intact in the landing zone for replay, convert validated rows into partitioned Parquet inside the curated zone with an owner, freshness target and data quality checks attached cleanly in Knowledge Catalog."
       },
       {
-        "title": "Organize stages by their contract",
-        "body": "A raw landing area preserves received evidence; a validated layer enforces interpretable schema and basic quality; a curated product exposes business-ready meaning. The number of folders is not the important property. Each transition should say which validation was performed and whether a consumer may safely use its result.",
+        "title": "4. Define strict entrance contracts at every lake transition",
+        "body": "Landing buckets preserve immutable evidence exactly as partners delivered it. Validated zones enforce readable encoding, required keys and data types, while curated zones certify reconciled business metrics. Value comes from clear accountability and validation rules per tier rather than arbitrary subfolder counts.",
         "references": [
           "catalog",
           "dataform"
@@ -3629,8 +3629,8 @@
         "expansion": true
       },
       {
-        "title": "Choose access delegation deliberately",
-        "body": "A BigLake table can use a connection identity to reach supported external storage while readers receive table access. This differs from giving every analyst direct object permissions. The supported formats, locations, connector behavior and security features must fit the chosen source. A normal external table and a governed delegated-access design are not interchangeable labels.",
+        "title": "5. Pick delegated BigLake access over sprawling bucket IAM",
+        "body": "Instead of handing dozens of analyst groups raw Cloud Storage Object Viewer permissions on whole buckets, use a BigLake connection service identity to read external Parquet files while enforcing BigQuery row and column security at the table layer cleanly.",
         "references": [
           "biglake",
           "locations"
@@ -3638,8 +3638,8 @@
         "expansion": true
       },
       {
-        "title": "Monitor discovery and freshness separately",
-        "body": "Metadata discovery describes what exists; a freshness check asks whether the expected data arrived on time. A successful discovery scan can coexist with an incomplete daily partition. Monitor the input contract and data-quality result, not merely whether the catalog service is running.",
+        "title": "6. Track ingestion freshness separately from catalog scanning",
+        "body": "Automated catalog discovery merely detects whichever schemas happen to sit in a bucket. A healthy catalog scan can still succeed when yesterday's 10 PM store batch never uploaded. Monitor expected file arrival deadlines and row-level completeness tests separately.",
         "references": [
           "catalog",
           "alerts"
@@ -3647,7 +3647,7 @@
         "expansion": true
       }
     ],
-    "trap": "A catalog organizes metadata; it does not automatically cleanse every file it discovers.",
+    "trap": "Registering bucket files in Knowledge Catalog organizes metadata rather than cleaning broken records inside files.",
     "references": [
       "catalog",
       "fusion",
@@ -3658,12 +3658,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "New files are discoverable in the catalog but yesterday’s report is incomplete. Which contract should be examined?",
-      "answer": "Inspect expected arrivals, partition completeness, transformation quality and report freshness. Discovery succeeded as a metadata operation; it did not prove that every business record or scheduled partition was present.",
+      "prompt": "Knowledge Catalog lists today's partition metadata cleanly, yet analysts report half of regional stores are missing. Which contract failed?",
+      "answer": "The ingestion completeness and arrival SLA check failed. Catalog discovery only verifies readable metadata for existing files, so pipelines also need expected batch counts, file arrival alerts and row-completeness checks.",
       "checkpoints": [
-        "Explain what each lake stage guarantees.",
-        "Distinguish delegated table access from direct object access.",
-        "Separate discovery success from freshness."
+        "Define distinct retention and quality contracts for raw versus curated layers.",
+        "Prefer BigLake delegated connections over broad raw bucket permissions.",
+        "Monitor missing file arrivals separately from catalog discovery jobs."
       ]
     },
     "reviewed": "2026-11-03",
@@ -3673,9 +3673,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Files accumulate in a bucket, but people cannot tell what they mean or whether they are trustworthy.",
-      "whyItMatters": "A large collection of files is hard to reuse without ownership, schema and quality evidence.",
-      "takeaway": "Make the lake discoverable, governed and understandable to its readers.",
+      "context": "Thousands of daily files land in Cloud Storage without clear owners, schemas or quality checks.",
+      "whyItMatters": "An ungoverned bucket quickly turns into a messy swamp nobody trusts for executive analytics.",
+      "takeaway": "Structure lake layers with contracts, open formats, Knowledge Catalog metadata and freshness alerts.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3762,34 +3762,34 @@
     "title": "Compare lake access with warehouse access",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Choose where the data stays and which identity reads it.",
+    "lead": "Balance BigQuery native tables against BigLake external tables using connection delegation and metadata speed.",
     "sections": [
       {
-        "title": "Native and external storage imply different work",
-        "body": "A native warehouse table stores data in the warehouse service. An external table queries a supported external representation. Data movement, caching, format, location and performance needs influence the choice. Keeping files external is not automatically faster or cheaper for every frequently repeated analytical workload.",
+        "title": "1. Compare BigQuery native storage with external lake queries",
+        "body": "Native BigQuery tables store managed columnar Capacitor blocks directly inside BigQuery for maximum speed, BI Engine caching and zero object-listing overhead. External tables read Apache Parquet or CSV straight from Cloud Storage, avoiding data ingestion copies yet sometimes trading higher scan latency on frequently queried dashboards.",
         "references": [
           "biglake",
           "bqload"
         ]
       },
       {
-        "title": "Explain delegated access",
-        "body": "A BigLake connection can use a service identity to read supported underlying storage while consumer authorization is managed at the table layer. This can avoid broad direct object access for each analyst. The relevant connection and policy configuration still need explicit permissions and supported locations.",
+        "title": "2. Understand BigLake connection delegation and governance",
+        "body": "BigLake external tables link BigQuery to Cloud Storage through a Cloud Resource connection service account. Only that connection account needs Cloud Storage read permission, letting admins apply uniform BigQuery column policy tags and row-level filters for analysts without ever granting raw bucket object access.",
         "references": [
           "biglake",
           "column"
         ]
       },
       {
-        "title": "Understand metadata and freshness",
-        "body": "File metadata caching can improve some external-query workloads, but cached metadata has refresh and supported-feature behavior. A recently changed object layout may not immediately be reflected by a cached view of the files. Choose a freshness contract and inspect the current feature limitations.",
+        "title": "3. Account for BigLake metadata caching and freshness rules",
+        "body": "Enabling metadata caching on BigLake tables speeds up large file listings inside Cloud Storage dramatically by storing file paths inside BigQuery for a configured staleness interval. When external Spark jobs write fresh Parquet objects inside that interval, decide explicitly how stale queries may read.",
         "references": [
           "biglake",
           "catalog"
         ]
       }
     ],
-    "trap": "An external table definition is not proof that every reader has the required governed access.",
+    "trap": "Creating an external BigQuery table without BigLake delegation still forces analysts to hold direct Cloud Storage IAM permissions.",
     "references": [
       "biglake",
       "column",
@@ -3799,12 +3799,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "Analysts should query external files without receiving direct bucket access. What capability should you evaluate?",
-      "answer": "Evaluate a supported BigLake delegated-access setup with a connection identity and table-level controls. Verify permissions, format and location. Do not simply grant every analyst object-viewer access and call it delegation.",
+      "prompt": "Analysts must query external Parquet files with row security while having zero direct Cloud Storage IAM permissions. What feature solves this?",
+      "answer": "Create a BigLake table using a BigQuery Cloud Resource connection, grant only that connection service account Storage Object Viewer on the bucket, and apply BigQuery table IAM plus row-level access policies for analysts.",
       "checkpoints": [
-        "Compare native and external access paths.",
-        "Name the identity reading the external objects.",
-        "Explain how metadata freshness affects a query."
+        "Compare native Capacitor storage against BigLake external reads.",
+        "Use connection service accounts to decouple analyst IAM from buckets.",
+        "Align metadata cache staleness bounds with Spark write schedules."
       ]
     },
     "review": {
@@ -3813,9 +3813,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Analysts need to query existing object-store data without receiving direct access to every file.",
-      "whyItMatters": "The table boundary is useful only if the selected access path actually enforces its policy.",
-      "takeaway": "Trace the reader, connection identity and underlying storage separately.",
+      "context": "Analysts need governed row-filtered queries over external Parquet data without direct Cloud Storage access.",
+      "whyItMatters": "Plain external tables expose whole object buckets or block row and column security controls.",
+      "takeaway": "Use BigLake connection delegation for table-level governance and configure metadata cache freshness deliberately.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -3901,32 +3901,32 @@
     "objective": "3.3",
     "title": "Distinguish external BigLake access from managed Iceberg",
     "minutes": 14,
-    "lead": "Identify who owns the files, who mutates the table and which access path enforces policy.",
+    "lead": "Separate read-only BigLake external tables from writable BigQuery tables for Apache Iceberg.",
     "sections": [
       {
-        "title": "Read the table type",
-        "body": "BigLake external tables delegate supported object-store access through a connection. Users can be granted table access without direct access to the underlying objects. Those external tables are read-only in BigQuery; do not generalize that limitation to every product containing BigLake or Iceberg in its name.",
+        "title": "1. Understand read-only BigLake external tables",
+        "body": "Standard BigLake external tables give governed SQL reads, caching and column security over Parquet, Avro, ORC or JSON files sitting in Cloud Storage or cross-cloud object stores via BigQuery Omni. Remember BigQuery cannot run INSERT, UPDATE or DELETE mutations against plain external object tables.",
         "references": [
           "biglake"
         ]
       },
       {
-        "title": "Compare the managed format",
-        "body": "Apache Iceberg managed tables in BigQuery store data in customer-owned Cloud Storage buckets and support documented table mutations. BigQuery manages storage optimization and exports Iceberg metadata for interoperability. Check the current feature and limitation list for the exact table type.",
+        "title": "2. Compare BigQuery managed Apache Iceberg tables",
+        "body": "BigQuery tables for Apache Iceberg combine open Iceberg table formats stored inside your own Cloud Storage bucket with full BigQuery SQL DML (INSERT, UPDATE, DELETE, MERGE) and automatic storage optimization. BigQuery exports Iceberg metadata snapshots so external Spark engines can also interoperate.",
         "references": [
           "iceberg-managed"
         ]
       },
       {
-        "title": "Apply the distinction",
-        "body": "Original scenario: a team wants governed read access over existing Parquet files. Compare an external BigLake table with loading a native table. A different team needs BigQuery-managed mutation of an open-format table in its own bucket; evaluate managed Iceberg and test its supported access paths.",
+        "title": "3. Walk through choosing external BigLake versus managed Iceberg",
+        "body": "Suppose one analytics team only needs read queries over upstream Parquet files managed by an external partner, whereas another team wants Spark interoperability plus SQL MERGE updates inside their own bucket. Pick read-only BigLake external tables for the first case and BigQuery managed Apache Iceberg tables for the second.",
         "references": [
           "biglake",
           "iceberg-managed"
         ]
       }
     ],
-    "trap": "The words open format do not imply that every external engine may safely write the same managed table.",
+    "trap": "Saying open table format never grants unlimited simultaneous multi-engine write access without writer coordination.",
     "references": [
       "biglake",
       "iceberg-managed"
@@ -3934,12 +3934,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A design says all BigLake tables reject DML. What missing qualification should you request?",
-      "answer": "Ask for the exact table type. BigLake external object tables and Apache Iceberg managed tables have different write contracts. Confirm the documented mutation path.",
+      "prompt": "An architecture review claims all BigLake tables forbid SQL DML statements. What missing distinction clarifies this?",
+      "answer": "Distinguish read-only BigLake external object tables from BigQuery tables for Apache Iceberg. Standard external object tables forbid DML mutations in BigQuery, whereas BigQuery managed Apache Iceberg tables support full SQL DML while storing open data in Cloud Storage.",
       "checkpoints": [
-        "Identify the table type.",
-        "Separate file ownership from table management.",
-        "Verify the policy enforcement path."
+        "Specify exact table flavor: external object BigLake versus managed Iceberg.",
+        "Separate storage ownership in Cloud Storage from catalog mutation rights.",
+        "Check single-writer locks before combining BigQuery and external Spark writes."
       ]
     },
     "reviewed": "2026-11-07",
@@ -3961,9 +3961,9 @@
       "access delegation"
     ],
     "briefing": {
-      "context": "A design says its lake table can be queried and modified, but only names BigLake.",
-      "whyItMatters": "External access and managed Iceberg tables have different mutation contracts.",
-      "takeaway": "Ask for the exact table type and supported read and write paths.",
+      "context": "A proposal assumes an open Iceberg or BigLake label means every tool can both read and mutate files.",
+      "whyItMatters": "Confusing read-only external tables with writable managed Iceberg breaks planned MERGE pipelines.",
+      "takeaway": "Name the exact table contract and supported SQL mutation path before picking a lakehouse format.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4048,19 +4048,19 @@
     "objective": "3.3",
     "title": "Design lake files for the readers that use them",
     "minutes": 14,
-    "lead": "A useful lake needs discoverable datasets, deliberate object layout and a lifecycle contract.",
+    "lead": "Optimize lake file sizes, directory partitions and lifecycle classes so Spark and BigLake read fast.",
     "sections": [
       {
-        "title": "Match layout to queries",
-        "body": "Columnar formats such as Parquet can be useful for analytical scans. Organize files around common filtering dimensions and test file-size distribution with the intended reader. Tiny files can add per-object overhead; one very large file can restrict parallelism depending on its format and reader. These are design hypotheses to measure, not universal size thresholds.",
+        "title": "1. Align file size distribution and folder layout to readers",
+        "body": "Storing streaming output as millions of tiny 50 KB files swamps metadata listing and slows BigQuery and Spark down with per-object open overhead. Conversely, one giant uncompressed file limits parallel tasks. Group objects into query-aligned date folders in Parquet and measure reader throughput under compaction.",
         "references": [
           "biglake",
           "spark"
         ]
       },
       {
-        "title": "Separate retention from retrieval cost",
-        "body": "Cloud Storage classes differ in storage and access economics. Lifecycle rules automate eligible object actions; retention controls protect required data. A cheap storage rate alone does not establish the cost of frequent access or early deletion.",
+        "title": "2. Separate compaction lifecycle from legal retention locks",
+        "body": "Compact tiny raw hourly drops into larger clean Parquet objects inside the curated layer, while keeping raw replay history under deliberate lifecycle and retention rules. Never blindly lower a storage class before checking how often analytics engines scan those compacted objects.",
         "references": [
           "classes",
           "lifecycle",
@@ -4068,15 +4068,15 @@
         ]
       },
       {
-        "title": "Make ownership visible",
-        "body": "Original scenario: a raw daily feed becomes a curated monthly data product. Keep the raw replay contract, curated schema, validation results and owner discoverable. Publishing metadata does not grant data access and cannot prove that the records are complete.",
+        "title": "3. Keep ownership, replay history and quality checks attached",
+        "body": "Suppose a nightly job aggregates noisy JSON drops into clean monthly Parquet partitions. Keep raw replay history intact within retention policy, publish the curated schema owner cleanly, and run automated completeness counts after compaction before telling analysts data is ready.",
         "references": [
           "catalog",
           "biglake"
         ]
       }
     ],
-    "trap": "Do not delete raw replay data merely because a curated table exists.",
+    "trap": "Deleting original raw JSON drops immediately after writing curated Parquet breaks bug-fix replays later.",
     "references": [
       "biglake",
       "spark",
@@ -4088,12 +4088,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A lake is hard to query after millions of tiny daily files accumulate. Should the team change storage class first?",
-      "answer": "First measure listing and scan overhead, reader parallelism and file layout. Consider a controlled compaction and catalog update while preserving replay and retention obligations; storage class addresses a different cost dimension.",
+      "prompt": "Analysts complain queries stall listing 5 million tiny daily files in Cloud Storage. Should the team switch to Coldline class first?",
+      "answer": "No. Coldline changes storage billing without fixing small-file listing overhead and adds retrieval charges on every scan. Measure reader parallelism, compact tiny files into larger Parquet blocks, update catalog partitions and keep raw replay retention clean.",
       "checkpoints": [
-        "Measure with the target reader.",
-        "Separate lifecycle and legal retention.",
-        "Keep ownership and quality evidence."
+        "Avoid both millions of tiny objects and single huge unsplit files.",
+        "Separate archival storage classes from compaction performance.",
+        "Validate record totals after file compaction runs."
       ]
     },
     "reviewed": "2026-11-07",
@@ -4115,9 +4115,9 @@
       "retention"
     ],
     "briefing": {
-      "context": "A query spends too much time opening millions of tiny lake files.",
-      "whyItMatters": "A cheaper storage class does not automatically fix reader overhead or file layout.",
-      "takeaway": "Measure the reader and preserve replay and retention during a layout change.",
+      "context": "Spark and BigQuery jobs stall spending minutes just opening millions of tiny lake files.",
+      "whyItMatters": "Changing storage classes ignores small-file metadata overhead and even adds retrieval fees.",
+      "takeaway": "Compact small objects into query-aligned Parquet partitions while protecting raw replay data.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4203,23 +4203,23 @@
     "objective": "3.4",
     "title": "Give distributed teams shared guardrails",
     "minutes": 18,
-    "lead": "Domain ownership can coexist with organization-wide standards.",
+    "lead": "Combine domain team ownership of data products with centralized organization-wide guardrails.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Federated governance lets domain teams own data products while shared policies define discovery, quality, security and meaning. Catalog entries, lineage and business definitions reduce accidental misuse."
+        "title": "1. Understand data mesh ownership and federated governance",
+        "body": "Federated governance lets marketing, finance and logistics teams build and own their own domain datasets while following centralized rules for security, metadata tags, data quality and catalog discovery. Shared data lineage tracks how upstream streams flow into every downstream table."
       },
       {
-        "title": "Make the decision",
-        "body": "Identify an owner, approved access method, quality rules and a freshness expectation for each product. Use platform capabilities rather than building a separate spreadsheet catalog for each team."
+        "title": "2. Choose clear product contracts over manual team spreadsheets",
+        "body": "Publish a named owner, clean SQL access endpoint, data quality rules and update freshness SLA for every curated dataset inside Knowledge Catalog (formerly Dataplex Universal Catalog) instead of tracking table rules inside disconnected team wikis or spreadsheets."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Marketing and finance each publish curated assets. A shared catalog exposes their meaning and lineage, while storage IAM and table policies continue to control real access."
+        "title": "3. Walk through cross-team marketing and finance governance",
+        "body": "Suppose marketing and finance each publish curated customer metrics across separate Google Cloud projects. Knowledge Catalog lets analysts search business terms and inspect upstream lineage centrally, while dataset IAM and policy tags still enforce real read boundaries underneath."
       },
       {
-        "title": "Define a data product people can use",
-        "body": "A domain-owned asset needs an accountable owner, business definition, schema, access method, update expectation and quality evidence. Federated governance adds shared guardrails without making a central team perform every domain transformation. Publish enough context for consumers to understand what the product does and does not represent.",
+        "title": "4. Define complete data products analysts trust immediately",
+        "body": "A real domain data product lists an accountable team owner, plain business metric definitions, column types, update schedule, BigQuery sharing or table path and automated assertion scores. Discovery alone creates little value if analysts cannot tell whether columns contain net or gross revenue.",
         "references": [
           "catalog",
           "sharing"
@@ -4227,8 +4227,8 @@
         "expansion": true
       },
       {
-        "title": "Use lineage to investigate impact",
-        "body": "Technical lineage connects inputs, transformations and outputs. When a source changes, use it to identify potentially affected consumers; then review actual contracts and tests. A lineage edge alone does not establish that an output is correct, legally usable or fresh. Data quality and authorization remain separate evidence.",
+        "title": "5. Trace upstream lineage before shipping schema updates",
+        "body": "Automated column and table lineage maps which dashboards or machine-learning pipelines read a dataset before you rename columns. Remember lineage paths show structural dependencies rather than certifying whether upstream totals passed quality checks or access audits.",
         "references": [
           "catalog",
           "dataform"
@@ -4236,8 +4236,8 @@
         "expansion": true
       },
       {
-        "title": "Treat product names as time-sensitive",
-        "body": "The exam guide retains Dataplex and Dataplex Catalog terminology while current documentation can use Knowledge Catalog. Older notes may refer to Data Catalog APIs and role names. Preserve the architectural concept, but verify current migration and feature support before applying an old operational recipe.",
+        "title": "6. Connect 2026 Knowledge Catalog names to exam Dataplex terms",
+        "body": "Official PDE exam questions often reference Dataplex, Dataplex Universal Catalog and older Data Catalog tag templates, whereas 2026 Google Cloud console screens say Knowledge Catalog. Focus on how discovery, policy tag taxonomies, quality scans and lake zones enforce governance underneath.",
         "references": [
           "transition",
           "catalog"
@@ -4245,7 +4245,7 @@
         "expansion": true
       }
     ],
-    "trap": "Governance metadata does not grant readers permission to the underlying data.",
+    "trap": "Seeing a dataset listed inside Knowledge Catalog never grants permission to read its underlying rows.",
     "references": [
       "catalog",
       "transition",
@@ -4254,12 +4254,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A new catalog automatically scans all tables. Does that implement federated governance?",
-      "answer": "It provides part of discovery, but ownership, access policy, quality rules, lineage use and consumer contracts still need a deliberate design. Domain accountability and shared standards cannot be inferred from the mere presence of a catalog entry.",
+      "prompt": "Automated catalog crawlers registered all 200 company tables in search. Did the team complete federated governance?",
+      "answer": "No. Automated discovery provides search visibility only. Federated governance still requires domain owners, clear business contracts, data quality assertions, column policy tags and documented SLAs.",
       "checkpoints": [
-        "Describe ownership and consumer expectations.",
-        "Use lineage for a concrete change-impact question.",
-        "Check renamed or retired features against current docs."
+        "Attach owners, metric definitions and freshness SLAs per product.",
+        "Inspect downstream lineage before modifying curated schemas.",
+        "Map Knowledge Catalog features cleanly to exam Dataplex roles."
       ]
     },
     "reviewed": "2026-11-03",
@@ -4269,9 +4269,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Several domain teams publish datasets that the wider organization wants to discover and trust.",
-      "whyItMatters": "A catalog label alone cannot establish data quality or replace underlying permissions.",
-      "takeaway": "Combine shared guardrails with accountable product ownership.",
+      "context": "Multiple domain teams want everyone to find and reuse curated data without creating ungoverned silos.",
+      "whyItMatters": "A searchable catalog without owners, quality checks or clear IAM rules leads analysts to wrong tables.",
+      "takeaway": "Pair domain product ownership with shared Knowledge Catalog contracts, lineage and IAM boundaries.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
