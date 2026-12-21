@@ -1,6 +1,6 @@
 /* Pure helpers for transforming lesson.sections into scannable, domain-varied Mental Model experiences. */
 
-const ABBREVIATIONS = /(?:e\.g|i\.e|etc|vs|approx|min|max)$/i;
+const ABBREVIATIONS = /\b(?:e\.g|i\.e|p\.\s*ej|ej|etc|vs|approx|min|max)$/i;
 
 export function stripLeadingNumber(title) {
   return String(title || '')
@@ -27,6 +27,7 @@ export function splitIntoLeadAndPoints(body) {
     if (ch === '.') {
       const sliceBefore = clean.slice(start, i);
       if (ABBREVIATIONS.test(sliceBefore)) continue;
+      if (/\bp$/i.test(sliceBefore) && /^\s+ej\b/i.test(clean.slice(i + 1))) continue;
       if (/\b[A-Z]$/.test(sliceBefore)) continue;
     }
 
@@ -52,7 +53,7 @@ export function splitIntoLeadAndPoints(body) {
 const GCP_CHIP_RULES = [
   { pattern: /\bBigQuery ML\b|\bML\.[A-Z_]+\b/, label: 'BigQuery ML', icon: 'vertex-ai' },
   { pattern: /\bBigLake\b/i, label: 'BigLake', icon: 'bigquery' },
-  { pattern: /\bBigQuery\b|\bBI Engine\b/i, label: 'BigQuery', icon: 'bigquery' },
+  { pattern: /\bBigQuery\b(?!\s+ML\b)|\bBI Engine\b/i, label: 'BigQuery', icon: 'bigquery' },
   { pattern: /\bCloud Bigtable\b|\bBigtable\b/i, label: 'Bigtable', icon: 'bigtable' },
   { pattern: /\bCloud Storage\b|\bGCS\b/i, label: 'Cloud Storage', icon: 'cloud-storage' },
   { pattern: /\bPub\/Sub\b/i, label: 'Pub/Sub', icon: 'pubsub' },
@@ -96,13 +97,7 @@ export function extractGcpChips(text, max = 4) {
   return chips;
 }
 
-function classifyRole(cleanTitle, idx) {
-  if (/example|walk\s*through|paso a paso|escenario|ejemplo|recorre/i.test(cleanTitle)) {
-    return 'walkthrough';
-  }
-  if (/choose|choice|avoid|elige|evita|separa|decide|audit|revisa|check|compare|compara|plan/i.test(cleanTitle)) {
-    return 'rule';
-  }
+function classifyRole(idx) {
   if (idx === 2) return 'walkthrough';
   if (idx === 1) return 'rule';
   return 'concept';
@@ -114,16 +109,12 @@ function enrichSection(sec, idx, isExpansion) {
   const chips = extractGcpChips(`${cleanTitle} ${sec?.body || ''}`, 4);
   return {
     id: `sec-${idx + 1}`,
-    index: idx,
     numLabel: String(idx + 1).padStart(2, '0'),
-    rawTitle: sec?.title || '',
     cleanTitle,
     lead,
     points,
     chips,
-    role: isExpansion ? 'deep-dive' : classifyRole(cleanTitle, idx),
-    references: Array.isArray(sec?.references) ? sec.references : [],
-    expansion: Boolean(sec?.expansion),
+    role: isExpansion ? 'deep-dive' : classifyRole(idx),
   };
 }
 
@@ -148,9 +139,9 @@ export function mentalModelVariantFor(lesson) {
   return 'guided-stepper';
 }
 
-const TOKEN_PATTERN = /(`[^`]+`|\broles\/[a-zA-Z0-9_.-]+|\bML\.[A-Z0-9_]+|\b(?:PARTITION BY|CLUSTER BY|SELECT|WHERE|GROUP BY|LIMIT)\b|\b(?:Workload Identity Federation|Cloud Composer|Cloud Spanner|Cloud Storage|Cloud Monitoring|Cloud Logging|Cloud SQL|Vertex AI|BigQuery ML|BigQuery|BigLake|Bigtable|Dataflow|Dataproc|Datastream|Dataplex|Dataform|AlloyDB|Looker|Pub\/Sub)\b|\b(?:CMEK|IAM|RPO|RTO|ETL|ELT|CDC|VPC|SQL|SLO|SLA|TTL|DLP|GKE)\b)/g;
+const TOKEN_PATTERN = /(`[^`]+`|\broles\/[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*|\bML\.[A-Z0-9_]+|\b(?:PARTITION BY|CLUSTER BY|SELECT|WHERE|GROUP BY|LIMIT)\b|\b(?:Workload Identity Federation|Cloud Composer|Cloud Spanner|Cloud Storage|Cloud Monitoring|Cloud Logging|Cloud SQL|Vertex AI|BigQuery ML|BigQuery|BigLake|Bigtable|Dataflow|Dataproc|Datastream|Dataplex|Dataform|AlloyDB|Looker|Pub\/Sub)\b|\b(?:CMEK|IAM|RPO|RTO|ETL|ELT|CDC|VPC|SQL|SLO|SLA|TTL|DLP|GKE)\b)/g;
 
-const CODE_TOKEN = /^(`|`[^`]+`|roles\/|ML\.|PARTITION BY$|CLUSTER BY$|SELECT$|WHERE$|GROUP BY$|LIMIT$)/;
+const CODE_TOKEN = /^(?:`|roles\/|ML\.|PARTITION BY$|CLUSTER BY$|SELECT$|WHERE$|GROUP BY$|LIMIT$)/;
 
 export function highlightTechnicalTokens(text) {
   const str = String(text || '');

@@ -51,3 +51,11 @@ Owner instruction after live visual review: remove all manual Play/Pause animati
 ## Amendment 3, 2026-11-26
 
 Owner instruction updating diagram animation rules: remove decorative loops (fake bars, bouncing crates, spinning gears) across all diagrams. Retain only subtle directional `stroke-dashoffset` dashes on data-plane edges (respecting `prefers-reduced-motion: reduce`), `opacity` / border Focus + Dim transitions (`100%` active vs `32%` dimmed) and `Previous / Next / Reset` step-by-step guided controls in `diagram-engine.js`.
+
+## Amendment 4, 2026-12-21
+
+Mental Model Studio step transition in `src/app/components/MentalModelStudio.jsx`:
+
+| Animation | Purpose | Duration | Animates | Stop or pause rule | Reduced motion |
+| --- | --- | --- | --- | --- | --- |
+| Guided stepper tab panel transition | Signal step change when switching between the three core pillars | 160 ms | `opacity` and `transform` (`translateY`) | User-triggered only on tab click or keyboard arrow selection | Instant switch via `<MotionConfig reducedMotion="user">` and CSS media rule |
