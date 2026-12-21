@@ -1,12 +1,10 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
-  Copy,
-  Check,
   BookOpen,
   ExternalLink,
   HelpCircle,
@@ -28,6 +26,7 @@ import {
   StreamingWatermarkPlayground,
   LessonMiniSimulator,
 } from '../components/Playgrounds.jsx';
+import MentalModelStudio from '../components/MentalModelStudio.jsx';
 
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
 
@@ -276,10 +275,6 @@ export default function LessonView({
   const [fullView, setFullView] = useState(false);
   const [quickChoice, setQuickChoice] = useState(null);
   const [showExercise, setShowExercise] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const copyTimer = useRef(null);
-
-  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
 
   const loadLessonAll = () => {
     let alive = true;
@@ -378,15 +373,6 @@ export default function LessonView({
   }
 
   const showStep = idx => fullView || step === idx;
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(lesson.code);
-      setCopied(true);
-      if (copyTimer.current) clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 1800);
-    } catch {}
-  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-20">
@@ -575,41 +561,7 @@ export default function LessonView({
                 <StreamingWatermarkPlayground lang={lang} />
               )}
 
-              <div className="grid gap-4 md:grid-cols-2">
-                {(lesson.sections || []).map((sec, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-700/12 font-mono text-xs font-medium text-blue-800 dark:bg-blue-400/15 dark:text-blue-300">
-                        {idx + 1}
-                      </span>
-                      <h2 className="text-sm font-bold text-[var(--fg)]">{sec.title}</h2>
-                    </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">{sec.body}</p>
-                  </div>
-                ))}
-              </div>
-
-              {lesson.code && (
-                <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-slate-950">
-                  <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-300">
-                    <span className="font-mono font-medium">Reference snippet</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyCode}
-                      className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
-                    >
-                      {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                      {copied ? copy.learn.copied : copy.learn.copyCode}
-                    </button>
-                  </div>
-                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-100">
-                    <code>{lesson.code}</code>
-                  </pre>
-                </div>
-              )}
+              <MentalModelStudio lesson={lesson} copy={copy} fullView={fullView} />
             </section>
           )}
 
