@@ -1,9 +1,9 @@
 # 0001. Motion purposes
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-08
 - Proposed by: Claude Code (improvement plan item 16)
-- Accepted by: owner
+- Accepted by: owner (provisional on 2026-11-26, pending pilot review)
 
 ## Context
 
@@ -33,3 +33,21 @@ Deliberately not animated: page and route transitions, scrolling effects, parall
 ## Consequences
 
 Easier: diagrams explain direction without extra text, and each animation has a stated purpose to review. Harder: the lesson block has a small amount of state (`data-flow`). To undo, delete the "Motion set" block at the end of `styles.css` and the flow code in `lesson-block.js`. Pending: a manual check in a real browser, including reduced motion.
+
+## Amendment, 2026-11-26
+
+Approved by the owner in chat on 2026-11-26 for dynamic visual learning (decision 0009). All additions animate only `transform` and `opacity`, pause cleanly and stop under `prefers-reduced-motion`:
+
+| Animation | Purpose | Duration | Animates | Stop or pause rule | Reduced motion |
+| --- | --- | --- | --- | --- | --- |
+| Cloud Building conveyor, file crates, worker gears and IAM pulses | Show how raw files enter Cloud Storage, pass IAM gates, run through Dataflow workers and land in BigQuery | Continuous loop (2.4 to 4 s cycles) | `transform` and `opacity` | Dedicated "Pause animation" / "Resume animation" toggle button (`aria-pressed`) | All building animations stop in a clear static resting state and the pause button hides |
+| Redesigned lesson diagram packets | Show data traveling across spacious 56+ px paths without overlapping arrowheads | 1.8 s per pass, 3 passes | `transform` and `opacity` | Stops after 3 passes, with Play/Pause button | Dots rest quietly at target gate before arrowhead |
+| Action simulator packets, rogue bolts and IAM shields | Show cause and effect when testing broad Project Owner vs least-privilege or broken routes | 0.9 to 1.4 s per action | `transform` and `opacity` | Triggered only by user action, plus Reset button | Outcome shields and resource states appear immediately without travel |
+
+## Amendment 2, 2026-11-26
+
+Owner instruction after live visual review: remove all manual Play/Pause animation buttons from lesson diagrams, architecture diagrams, missions and the interactive Google Cloud Project blueprint so learners see data flow immediately and continuously without extra controls competing for attention. Exception from the `AGENTS.md` 5-second pause-control rule recorded here: continuous (`infinite`) transform/opacity packet loops run automatically across all visual diagrams with no on-screen pause button, while `@media (prefers-reduced-motion: reduce)` immediately halts every continuous animation. To restore per-diagram pause buttons, revert this amendment and re-enable the toggle button controls in `lesson-block.js` and `visual-stage.js`.
+
+## Amendment 3, 2026-11-26
+
+Owner instruction updating diagram animation rules: remove decorative loops (fake bars, bouncing crates, spinning gears) across all diagrams. Retain only subtle directional `stroke-dashoffset` dashes on data-plane edges (respecting `prefers-reduced-motion: reduce`), `opacity` / border Focus + Dim transitions (`100%` active vs `32%` dimmed) and `Previous / Next / Reset` step-by-step guided controls in `diagram-engine.js`.

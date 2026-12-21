@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Rebuilt the browser client as a modern static Vite + React 19 + Tailwind CSS v4 + Motion + React Flow (`@xyflow/react`) + Lucide interactive studio (`src/app/`, `index.html`, `vite.config.mjs`, decision 0014), replacing the left-sidebar documentation layout with a floating top app bar, live scenario-switchable React Flow hero pipeline, 4-step interactive lessons with inline real exam questions and Manim video clips, a 300-block BigQuery storage pruning matrix, a live streaming watermark simulator, persistent timed exam resume state, `Ctrl+K` search palette, and full Spanish overlays across lessons, diagrams, architectures, workshops, services, comparisons, diagnostic and fast review.
+- Added 13 Spec-First React Flow architecture diagrams (`content/diagrams.json`) covering every remaining lesson in Domains 1 and 2 so all 52 lessons open with an interactive visual diagram.
+- Audited all 349 preserved imported questions against the 2026 Professional Data Engineer exam blueprint via a non-destructive overlay (`content/imported-review.json`, decision 0012): archived 78 retired legacy items by default under an explicit filter, bridged 57 renamed services to 2026 names, fixed 252 lesson mappings (including the `rag` substring bug), flagged 4 near-duplicates, fixed verbatim `<timestamp>`/`<sensorid>` display on `imp-29`, and kept `content/imported.json` and 25 source images byte-identical.
+- Added 23 new 2026-exam-aligned authored scenarios (`lab-138` to `lab-160`, `timed: false`) with 100% Spanish overlays so every lesson has at least 2 aligned authored questions while keeping the 124-question timed pool untouched.
+- Bundled 42 official 2026 Google Cloud product icons, 30 Material Symbols UI icons and self-hosted Plus Jakarta Sans + Roboto Mono WOFF2 subsets from `gcp-pptx-template`, with licenses in `LICENSES/` and credits in `docs/credits.md` and `src/credits.html`.
+- Added spec-first `FieldDiagramEngine` (`content/diagrams.json` + build validator `scripts/diagram-validate.mjs`) separating Data Plane (`1..5`) from parallel Security/Control Planes, replacing manual SVG coordinates across the GCP Project diagram, 39 lesson diagrams, 4 solution architectures, 3 missions and action simulators with Focus + Dim (`100%` / `32%`), action-verb arrowheads, zero decorative loops and guided `Previous / Next / Reset` controls (decision 0010).
+- Applied Google Cloud Console light (`#f1f3f4`/`#ffffff`) and dark (`#202124`/`#292a2d`/`#303134`) surfaces, removed all legacy dark-navy overrides, bundled 16 official Google Cloud architecture SVGs in `assets/icons/gcp/` (credited in `src/credits.html` and `docs/credits.md`), removed the `.study-side` right column across all routes in favor of inline references and full-width cards, removed all play/pause diagram buttons for continuous auto-play, fixed the Project blueprint header collision and replaced `~` approximations with integers.
+- Replaced monochrome tokens with the official Google Cloud semantic palette across Light and Dark themes, fixed `.trap` dark contrast, cleaned `.term` dashed underlines, removed the redundant `.english-card` sidebar block, added interactive animated Cloud Building cutaways, multi-color role-coded SVG diagrams and interactive action simulators, and localized Chapter 1 workshop links.
+- Added an 8-card Google Cloud primer on the learning path and Chapter 1, reordered lesson pages so situation, visual diagram and core explanation appear before the quick check, collapsed advanced topics under "Go deeper for the exam", and moved editorial audit notes to the bottom.
+- Rewrote Chapter 1 (`least-privilege`) and the zero-start session (`pipeline-contract`) in English and Spanish with zero-prerequisite explanations, fixed the Chapter 1 data-flow diagram direction, added 12 foundational terms (173 total) and enabled Spanish and plural glossary highlighting.
+- Updated outdated 124-scenario counts to 137 in the practice bank filter, sources page and credits page, expanded the 5 short explanations in `content/curated.json`, and added saved theme and Spanish translation support to `credits.html`.
+- Resolved standard check errors in `docs/decisions/` (provisional owner acceptance), confirmed `DESIGN.md` dials, added `docs/how-it-works.md`, regenerated `AGENTS.md` and removed em dashes from documentation.
+
 - The link check skips docs.cloud.google.com, which refuses connections from GitHub Actions runners, so the standard check on main no longer fails for network reasons.
 - The Pages workflow pins every action to a commit and no longer keeps the token in the checkout, as the standard's workflow audit asks.
 - The theme, focus mode and language buttons now show a small icon next to their text.
@@ -53,7 +66,7 @@
 - Renamed the five domains and 19 objectives to the official titles of exam guide v4.2. IDs, colors and weights are unchanged, so saved progress is not affected.
 - Added a Credits page with the licenses and terms of everything the site relies on, linked from the footer.
 
-## 2.1.0 — 2026-11-08
+## 2.1.0 (2026-11-08)
 
 - Preserved all 349 owner-supplied imported questions and all 25 original images, with source keys, review labels, explanations, IDs and import/review tools unchanged from the original repository.
 - Kept all prior improvements: 52 lessons, 124 original scenarios, quick challenges, four-step sessions, service comparisons, architecture diagrams, vocabulary and local progress.
@@ -64,7 +77,7 @@
 - Restored bookmarks and attempts from exports made with the earlier delivery; opening the bank catalog does not erase previously loaded choices.
 - Added `AGENTS.md`, a preservation manifest with original hashes and six additional regression tests. No supplied question or image is to be removed without a new explicit user instruction.
 
-## 2.0.0 — 2026-11-07
+## 2.0.0 (2026-11-07)
 
 - Added a context-first home screen, three original two-minute SVG / HTML playgrounds and four-step short sessions for all 52 lessons. Each explains the problem, why it matters and the takeaway. The active short session resumes with its answer and revealed feedback, while full chapters remain separately tracked.
 - Simplified primary navigation to four entries and an accessible disclosure for existing study tools. Focused sessions hide the surrounding navigation and use one main next action, with no countdown. Animations are brief and action-driven, with reduced-motion support.

@@ -1,6 +1,7 @@
 # 0008. Lucide icons next to text, no decorative illustrations
 
-Status: decided by the assistant on the owner's instruction on 2026-11-09 (plan item 19). The owner can reverse it.
+Status: accepted
+Accepted by: owner (superseded on 2026-11-26 by decision 0009 for semantic role icons and interactive scenes)
 
 ## Context
 

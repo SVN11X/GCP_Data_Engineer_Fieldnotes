@@ -23,7 +23,7 @@ An independent, bilingual (English and Spanish) and visual study site that takes
 
 ## Non-goals
 
-- Never remove, hide or delete the 349 owner-supplied imported questions in `content/imported.json` or the 25 source images without a new explicit instruction from the owner.
+- Never remove or delete the 349 owner-supplied imported questions in `content/imported.json` or the 25 source images. On 2026-12-21, the owner explicitly instructed archiving/hiding the retired legacy exam questions (~86 items covering removed case studies and deprecated services) from the active default study flow via a non-destructive review overlay (`content/imported-review.json`, decision 0012), while keeping all 349 records byte-for-byte in `content/imported.json` and inspectable via an explicit archive filter.
 - Never change question IDs, source keys, review labels, image files or saved progress. Keep imported source keys distinct from technically reviewed answers.
 - Do not leave the static GitHub Pages architecture or demand loading. Timed sessions keep the established pool of authored questions unless the owner changes it.
 

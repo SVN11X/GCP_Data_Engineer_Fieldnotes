@@ -1,4 +1,4 @@
-# Supplied question images — preservation and readable alternatives
+# Supplied question images: preservation and readable alternatives
 
 Review: 2026-11-08. Source: the 25 images already committed with the 349 owner-supplied questions at `904616979cded694b99245cc2ea585a650fab861`. The user explicitly requires that both the bank and its images remain available.
 

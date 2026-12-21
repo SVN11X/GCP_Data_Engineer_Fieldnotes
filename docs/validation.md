@@ -1,4 +1,4 @@
-# Validation — release 2.1.0
+# Validation, release 2.1.0
 
 Review date: 2026-11-08. Full-update base: `904616979cded694b99245cc2ea585a650fab861`. Correction base: `2294a70c8f5ad7923e70a7862c5010ef91672bf9`.
 

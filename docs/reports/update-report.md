@@ -1,4 +1,4 @@
-# Informe de actualización V2 — Google Cloud PDE Fieldnotes
+# Informe de actualización V2: Google Cloud PDE Fieldnotes
 
 La página se actualizó sobre `main`, commit `904616979cded694b99245cc2ea585a650fab861`. Se mantuvo la arquitectura estática sin dependencias: JavaScript, CSS, JSON generado y rutas hash compatibles con GitHub Pages. No se ha publicado ni enviado ningún cambio al remoto.
 

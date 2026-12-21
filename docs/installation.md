@@ -1,4 +1,4 @@
-# Instalación — actualización completa V2
+# Instalación, actualización completa V2
 
 Esta entrega conserva las 349 preguntas importadas y sus 25 imágenes originales, además de todas las mejoras. No apliques ambos parches.
 

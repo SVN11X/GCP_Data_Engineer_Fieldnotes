@@ -87,3 +87,16 @@ Format: `- [ ]` pending, `- [x]` done, `- [x] SKIPPED: reason`, `- [ ] BLOCKED: 
 ## Dropped
 
 Iconify and Wikimedia MCP, Wikimedia photos, "see official photo" links, and MCP Toolbox with BigQuery. The owner can bring any of them back.
+
+## Clarity and zero-to-exam rewrite
+
+- [x] 47. G Add 8-card Google Cloud primer, reorder lessons (situation, diagram, core prose, quick check, collapsed deep dive, audit at bottom), fix 137-scenario counts, credits theme/ES sync and 5 short explanations.
+- [x] 48. G Rewrite Chapter 1 (least-privilege) and zero-start lesson (pipeline-contract) in EN and ES for zero prior knowledge, fix diagram flow, add 12 core terms to glossary and support Spanish/plural highlighting.
+- [x] 48b. Y Overhaul visual system with Google Cloud semantic palette (Light/Dark), role-coded animated diagrams, interactive Cloud Building cutaway, action simulators, sidebar cleanup and localized workshop links.
+- [x] 48c. R Apply GCP Console surfaces, bundle 16 official GCP SVGs, remove `.study-side`, make diagram flow continuous without pause buttons, and replace `~` with integers.
+- [x] 48d. Y Introduce spec-first `diagram-engine`, topological validator, plane separation, Focus + Dim and guided controls across lessons, architectures, missions and simulators.
+- [x] 48e. Y Audited 349 imported questions via content/imported-review.json (78 retired archived, 57 renamed bridged, 252 mappings fixed) and added 23 scenarios (lab-138 to lab-160) with Spanish overlays (decision 0012).
+- [x] 48f. Y Migrated UI to static Vite + React + Tailwind v4 + Motion + React Flow (src/app/), added 2026 GCP icons, self-hosted fonts, 13 missing diagrams, ES overlays, Manim clips and exam resume (decision 0014).
+- [ ] BLOCKED: 49. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the other 8 Domain 1 lessons.
+- [ ] BLOCKED: 50. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the other 15 Domain 2 lessons.
+- [ ] BLOCKED: 51. Confirm Chapter 1 pilot (#learn/least-privilege) in Spanish before rewriting the 27 lessons in Domains 3, 4 and 5 and syncing Spanish overlays.

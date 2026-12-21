@@ -1,4 +1,4 @@
-# Context-first learning and attention — design notes
+# Context-first learning and attention: design notes
 
 The intended visitor may arrive without context, with little time or with difficulty sustaining attention. This release makes purpose and the next action explicit. It does not make a clinical claim about attention disorders.
 
@@ -31,9 +31,9 @@ All scenes are original native SVG / HTML / CSS. They work without WebGL, a CDN 
 
 | User-supplied video | Title resolved through YouTube public metadata | Related app / inspection |
 | --- | --- | --- |
-| https://www.youtube.com/watch?v=7vMNteWMkCc | Learn ESP32 — One Circuit at a time | https://learn-esp32.vercel.app/ — primary page and real browser UI inspected, including the lesson rail, focused explanation, schematic and action panel. The browser could not render its WebGL scene. |
-| https://www.youtube.com/watch?v=cu97LOxPna8 | Backcountry 101 — A Website for Learning Basic Survival Skills | https://backcountry-101.vercel.app/ — identified from the maker’s publicly indexed links; a complete live interaction was not verified. |
-| https://www.youtube.com/watch?v=lyhLX-GUrjU | Learn Arduino — One Circuit at a time | https://learn-arduino-red.vercel.app/ — resolved from the original video’s description and primary-page content. |
+| https://www.youtube.com/watch?v=7vMNteWMkCc | Learn ESP32: One Circuit at a time | https://learn-esp32.vercel.app/ (primary page and real browser UI inspected, including the lesson rail, focused explanation, schematic and action panel). The browser could not render its WebGL scene. |
+| https://www.youtube.com/watch?v=cu97LOxPna8 | Backcountry 101: A Website for Learning Basic Survival Skills | https://backcountry-101.vercel.app/ (identified from the maker’s publicly indexed links; a complete live interaction was not verified). |
+| https://www.youtube.com/watch?v=lyhLX-GUrjU | Learn Arduino: One Circuit at a time | https://learn-arduino-red.vercel.app/ (resolved from the original video’s description and primary-page content). |
 
 The transferable pattern is a bounded lesson, a concrete object or problem, an action beside its explanation and visible feedback. The release applies that pattern to data engineering; it does not copy the reference apps’ code, illustrations, videos or course text. The three full videos were not watched end to end. Two direct YouTube watch-page requests returned HTTP 429, so that path was not retried.
 

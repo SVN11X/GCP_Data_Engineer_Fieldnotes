@@ -9,13 +9,13 @@ An independent, bilingual (English and Spanish) and visual study site for the Go
 Start with one of three original two-minute playgrounds, or choose a five-minute guided session. Every chapter explains its situation, why it matters and the idea to keep. Short sessions reveal one step at a time and resume after interruption.
 
 - 52 lessons mapped to all 19 standard-guide objectives; review dates and scope are visible.
-- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 137 original explained scenarios. Collection and review filters remain available.
+- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 160 original explained scenarios (78 legacy retired questions are cleanly archived by default via `content/imported-review.json` and remain inspectable under a filter).
 - Selectable text for ten code/text images and an accessible table alternative; every original image stays available at full size.
-- Foundation / Applied levels, multiple-select answers and weighted timed sessions from the established pool of 124 original questions. The other 13 scenarios stay in the practice bank.
+- Foundation / Applied levels, multiple-select answers and weighted timed sessions from the established pool of 124 original questions. The other 36 scenarios stay in the practice bank and linked lessons.
 - 28 service cards and side-by-side architectural comparisons.
 - Four original interactive solution patterns with accepted / rejected paths and keyboard-accessible node explanations.
 - 12 synthetic workshops and the existing event-time, scan and architecture labs.
-- 161 English terms with Spanish definitions, saved vocabulary, flashcards and browser pronunciation.
+- 173 English terms with Spanish definitions, saved vocabulary, flashcards and browser pronunciation.
 - Local progress, review flags, bookmarks, export / restore and resumed timed deadlines. Short sessions and full chapters are tracked separately.
 - Responsive layouts, system / light / dark themes and downloadable text alternatives.
 - A searchable local index requested only when search is opened.
@@ -24,17 +24,18 @@ Start with one of three original two-minute playgrounds, or choose a five-minute
 
 ## Build and validate
 
-Node.js 22+; no package installation or service credentials are needed.
+Node.js 22+ is required.
 
 ```sh
+npm ci
 npm run build
 npm test
 npm run validate
 ```
 
-`content/` is the editable knowledge source. `scripts/build.mjs` generates the public catalog, content chunks, local index, downloadable notes and inventory. `src/` holds the dependency-free client: the pages (`index.html`, `credits.html`), `scripts/` and `styles/`. `assets/` holds the images, including the 25 unchanged source images. `npm run build` copies them into `dist/`, which is generated, never committed, and is the GitHub Pages output. The Actions workflow builds, tests and validates it before publication. `npm test` builds first.
+`content/` is the editable knowledge source. `scripts/build.mjs` validates all knowledge files, diagrams and Spanish overlays, then writes demand-loaded JSON chunks and `dist/credits.html`. Vite (`vite.config.mjs`) compiles the React 19, Tailwind CSS v4, Motion and React Flow interactive studio (`index.html`, `src/app/`) into static relative-path bundles in `dist/app/` for GitHub Pages. `assets/` holds static icons, fonts, videos and the 25 unchanged source images. `dist/` is generated, never committed, and is the GitHub Pages output. The Actions workflow builds, tests and validates it before publication. `npm test` builds first.
 
-For local review, serve `dist/` over HTTP (for example `python -m http.server 8000 --directory dist`). Demand-loaded JSON does not work by double-clicking a `file://` entry. All assets and requests use relative paths and the application keeps hash routes, including under `/GCP_Data_Engineer_Fieldnotes/`.
+For local review, run `npm run preview` (serves `dist/` over HTTP) or `npm run dev`. Demand-loaded JSON does not work by double-clicking a `file://` entry. All assets and requests use relative paths and the application keeps hash routes, including under `/GCP_Data_Engineer_Fieldnotes/`.
 
 ## Standard
 

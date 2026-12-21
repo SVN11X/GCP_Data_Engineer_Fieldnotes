@@ -1,4 +1,4 @@
-# Knowledge review — 2026-11-07
+# Knowledge review (2026-11-07)
 
 ## Evidence categories
 

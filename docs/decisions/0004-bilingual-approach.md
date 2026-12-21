@@ -1,9 +1,9 @@
 # 0004. Bilingual approach: a translator layer over exact strings
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-08
 - Proposed by: the AI tool, from improvement plan item 37
-- Accepted by: owner
+- Accepted by: owner (provisional on 2026-11-26, pending pilot review)
 
 ## Context
 

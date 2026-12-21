@@ -1,9 +1,9 @@
 # 0002. Verification log
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-08
 - Proposed by: Claude Code (improvement plan item 30)
-- Accepted by: owner
+- Accepted by: owner (provisional on 2026-11-26, pending pilot review)
 
 ## Context
 
