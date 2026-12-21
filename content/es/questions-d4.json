@@ -121,8 +121,8 @@
    "src": "d020783357b1"
   },
   "explanation": {
-   "es": "Un preprocesamiento ajustado y consistente evita el desajuste entre entrenamiento y servicio (training-serving skew).",
-   "src": "dd9f90d63e6d"
+   "es": "Reutilizar exactamente la transformación de preprocesamiento ajustada y los parámetros del entrenamiento mantiene consistentes las entradas de predicción y evita el desajuste entre entrenamiento y servicio (training-serving skew).",
+   "src": "dd4753c9b545"
   }
  },
  "lab-38": {
@@ -711,6 +711,258 @@
   "explanation": {
    "es": "El conjunto de datos vinculado es un puntero, así que las consultas leen los datos publicados sin una copia.",
    "src": "513670e72657"
+  }
+ },
+ "lab-151": {
+  "text": {
+   "es": "La dirección se queja de que tres tableros muestran definiciones distintas de ingresos netos y cargan lento contra una tabla de 50 TB en BigQuery. Necesitas una sola capa semántica gobernada para las métricas y caché inferior al segundo para consultas repetidas de tableros. ¿Qué debes combinar?",
+   "src": "7d9b4f2b51d5"
+  },
+  "choices.0.text": {
+   "es": "Looker (capa semántica LookML) respaldado por BigQuery con BI Engine activado.",
+   "src": "cc06b5c4a9a3"
+  },
+  "choices.0.why": {
+   "es": "Looker aplica una única definición versionada de métricas en LookML, mientras BigQuery BI Engine acelera en memoria las consultas repetidas de inteligencia de negocio.",
+   "src": "9de1cbba5075"
+  },
+  "choices.1.text": {
+   "es": "Exportar archivos CSV diarios a carpetas compartidas para cada departamento.",
+   "src": "7a2ac31226d4"
+  },
+  "choices.1.why": {
+   "es": "Las copias manuales en CSV multiplican fórmulas inconsistentes y quedan obsoletas de inmediato.",
+   "src": "3ba4954de2b9"
+  },
+  "choices.2.text": {
+   "es": "Conectar cada hoja de cálculo directo a tablas crudas con fórmulas propias.",
+   "src": "ebf76b486e76"
+  },
+  "choices.2.why": {
+   "es": "Las fórmulas locales divergen entre equipos y escanean tablas enormes sin agregar.",
+   "src": "a83ed02f6e6b"
+  },
+  "choices.3.text": {
+   "es": "Ejecutar trabajos de flujo continuo en Dataflow cada vez que alguien abre un gráfico.",
+   "src": "2a9980b3c241"
+  },
+  "choices.3.why": {
+   "es": "Dataflow es un motor de canalizaciones, no una capa semántica ni caché interactiva de tableros.",
+   "src": "c2debb6eeed1"
+  },
+  "explanation": {
+   "es": "Combina la capa semántica gobernada de Looker (LookML) para métricas consistentes con BigQuery BI Engine para acelerar tableros interactivos en memoria.",
+   "src": "a454d2cc679e"
+  }
+ },
+ "lab-152": {
+  "text": {
+   "es": "Un tablero sobre BigQuery ejecuta la misma agregación diaria de ingresos cientos de veces por hora sobre una tabla base actualizada de forma continua. Quieres que BigQuery reutilice agregados precalculados de forma automática manteniendo resultados frescos y con mantenimiento mínimo. ¿Qué objeto encaja mejor?",
+   "src": "8d8fc6d8f33c"
+  },
+  "choices.0.text": {
+   "es": "Una vista lógica estándar.",
+   "src": "b007c821327b"
+  },
+  "choices.0.why": {
+   "es": "Una vista lógica vuelve a ejecutar la consulta completa en cada recarga del tablero salvo que acierte caché exacta.",
+   "src": "ddf5ba79f756"
+  },
+  "choices.1.text": {
+   "es": "Una vista materializada de BigQuery sobre la tabla base.",
+   "src": "55e35f3b354a"
+  },
+  "choices.1.why": {
+   "es": "Las vistas materializadas de BigQuery precalculan agregados compatibles, se refrescan de forma incremental y combinan de forma transparente los datos precalculados con los cambios recientes de la tabla base.",
+   "src": "2694d0dc18e3"
+  },
+  "choices.2.text": {
+   "es": "Un script manual nocturno con CREATE OR REPLACE TABLE.",
+   "src": "bb669c2d47a4"
+  },
+  "choices.2.why": {
+   "es": "Las copias nocturnas pueden quedar desactualizadas hasta 24 horas entre ejecuciones.",
+   "src": "a2d3eef6c9ee"
+  },
+  "choices.3.text": {
+   "es": "Una exportación en clase Coldline de Cloud Storage.",
+   "src": "98fe09653350"
+  },
+  "choices.3.why": {
+   "es": "El almacenamiento Coldline sirve para respaldos de acceso poco frecuente, no para tableros rápidos.",
+   "src": "71f560dec46a"
+  },
+  "explanation": {
+   "es": "Las vistas materializadas de BigQuery mantienen agregados precalculados de forma automática y leen cambios recientes de la tabla base para que los tableros sean rápidos y frescos.",
+   "src": "8faa29906411"
+  }
+ },
+ "lab-153": {
+  "text": {
+   "es": "Un equipo analítico centrado en SQL ya tiene 80 millones de filas históricas de pedidos en BigQuery y quiere entrenar y ejecutar rápido un modelo base de fuga de clientes sin exportar datos ni montar infraestructura de entrenamiento en Python. ¿Qué deben usar?",
+   "src": "3048b258104d"
+  },
+  "choices.0.text": {
+   "es": "BigQuery ML usando CREATE MODEL, ML.EVALUATE y ML.PREDICT directamente en SQL.",
+   "src": "cf752dda46bc"
+  },
+  "choices.0.why": {
+   "es": "BigQuery ML entrena, evalúa y ejecuta modelos compatibles directo dentro de BigQuery usando SQL y sin mover datos.",
+   "src": "61166a42b9bc"
+  },
+  "choices.1.text": {
+   "es": "Aprovisionar un clúster manual de GPU en Compute Engine y exportar fragmentos CSV.",
+   "src": "c86495e78c4f"
+  },
+  "choices.1.why": {
+   "es": "Administrar máquinas virtuales con GPU y exportar archivos añade complejidad innecesaria para un modelo base en SQL.",
+   "src": "f50a5841370f"
+  },
+  "choices.2.text": {
+   "es": "Enviar los 80 millones de filas históricas en flujo continuo por Pub/Sub.",
+   "src": "e00bf76aeaaf"
+  },
+  "choices.2.why": {
+   "es": "Pub/Sub es para mensajería de eventos en tiempo real, no para entrenar modelos por lotes sobre historial del almacén.",
+   "src": "3ff7d3915b8a"
+  },
+  "choices.3.text": {
+   "es": "Copiar los datos a Cloud SQL y ejecutar procedimientos almacenados.",
+   "src": "f74de56cec03"
+  },
+  "choices.3.why": {
+   "es": "Cloud SQL no está diseñado para entrenar modelos de aprendizaje automático sobre 80 millones de filas.",
+   "src": "855d35660045"
+  },
+  "explanation": {
+   "es": "BigQuery ML permite a los equipos SQL entrenar, evaluar y predecir directamente sobre tablas de BigQuery sin exportar datos ni administrar clústeres separados.",
+   "src": "b484ce89b5b3"
+  }
+ },
+ "lab-154": {
+  "text": {
+   "es": "Un modelo de detección de fraude se ejecuta sobre un conjunto donde solo el 0.4% de las transacciones son fraudulentas. Un modelo candidato logra 99.6% de exactitud prediciendo todas las transacciones como legítimas. ¿Qué métricas de evaluación debes revisar en lugar de la exactitud?",
+   "src": "768dd6e81d29"
+  },
+  "choices.0.text": {
+   "es": "R-cuadrado y error cuadrático medio.",
+   "src": "42e1cd5be130"
+  },
+  "choices.0.why": {
+   "es": "R-cuadrado y el error cuadrático medio evalúan regresión continua, no clasificación binaria de fraude.",
+   "src": "b95501918312"
+  },
+  "choices.1.text": {
+   "es": "Solo el tiempo total de entrenamiento.",
+   "src": "c84614233d35"
+  },
+  "choices.1.why": {
+   "es": "La velocidad no mide si el modelo realmente detecta transacciones fraudulentas.",
+   "src": "cfea8f6426f2"
+  },
+  "choices.2.text": {
+   "es": "Precisión, sensibilidad (recall), puntaje F1 y PR-AUC (área bajo la curva precisión-sensibilidad).",
+   "src": "9ea4aed9d334"
+  },
+  "choices.2.why": {
+   "es": "Con clases muy desbalanceadas, precisión, sensibilidad, F1 y PR-AUC miden qué tan bien detecta el modelo los casos positivos raros frente a falsas alarmas.",
+   "src": "ad6f2a30939c"
+  },
+  "choices.3.text": {
+   "es": "El número total de filas en la tabla de entrenamiento.",
+   "src": "765c71b12233"
+  },
+  "choices.3.why": {
+   "es": "El tamaño del conjunto de datos por sí solo no evalúa la calidad de la clasificación.",
+   "src": "d1c83665fa2d"
+  },
+  "explanation": {
+   "es": "La exactitud engaña con clases desbalanceadas. Usa precisión, sensibilidad, puntaje F1 y PR-AUC para evaluar clasificadores de eventos raros según el costo real de omitir fraude frente a falsas alertas.",
+   "src": "35915cbde0e1"
+  }
+ },
+ "lab-155": {
+  "text": {
+   "es": "Un equipo generó incrustaciones de texto para 10 millones de artículos de soporte guardados en BigQuery y ahora necesita recuperación rápida de vecinos más cercanos directo en SQL para fundamentar un asistente RAG. ¿Qué deben agregar a la tabla de BigQuery?",
+   "src": "ab5b61b06d7e"
+  },
+  "choices.0.text": {
+   "es": "Un índice vectorial de BigQuery sobre la columna de incrustaciones consultado con VECTOR_SEARCH.",
+   "src": "09d5e70e59ea"
+  },
+  "choices.0.why": {
+   "es": "Crear un índice vectorial y llamar a VECTOR_SEARCH acelera la búsqueda aproximada de vecinos más cercanos sobre millones de incrustaciones dentro de BigQuery.",
+   "src": "c2d0782af46e"
+  },
+  "choices.1.text": {
+   "es": "Un filtro LIKE con comodines sobre la columna de texto crudo.",
+   "src": "83db86a5f7bd"
+  },
+  "choices.1.why": {
+   "es": "Los filtros LIKE buscan caracteres literales, no similitud semántica vectorial.",
+   "src": "cec8adf2cac0"
+  },
+  "choices.2.text": {
+   "es": "Un bloqueo de retención de depósito en Cloud Storage.",
+   "src": "ecbb3a70e5d2"
+  },
+  "choices.2.why": {
+   "es": "Los bloqueos de retención impiden el borrado y no tienen relación con la búsqueda vectorial.",
+   "src": "d2a03e79f8da"
+  },
+  "choices.3.text": {
+   "es": "Una instancia de Cloud SQL de un solo nodo guardando arreglos JSON crudos.",
+   "src": "f7592e4cbe5b"
+  },
+  "choices.3.why": {
+   "es": "Mover 10 millones de incrustaciones a una instancia relacional de un solo nodo genera cuellos de botella en lugar de usar búsqueda vectorial en BigQuery.",
+   "src": "a1780de2ae67"
+  },
+  "explanation": {
+   "es": "Usa un índice vectorial de BigQuery junto con VECTOR_SEARCH para realizar recuperación semántica escalable de vecinos más cercanos directamente en BigQuery para flujos RAG.",
+   "src": "8943401fa34e"
+  }
+ },
+ "lab-156": {
+  "text": {
+   "es": "Tu empresa quiere publicar conjuntos de datos curados de mercado a 30 organizaciones socias externas en Google Cloud sin copiar los datos subyacentes de BigQuery, dejando que cada socio pague el procesamiento de sus propias consultas y permitiéndote revocar acceso de forma centralizada. ¿Qué servicio encaja?",
+   "src": "e6029495fb85"
+  },
+  "choices.0.text": {
+   "es": "Programar 30 trabajos nocturnos de exportación de BigQuery hacia depósitos de Cloud Storage de los socios.",
+   "src": "64b00148a2af"
+  },
+  "choices.0.why": {
+   "es": "Exportar 30 copias duplica almacenamiento, genera instantáneas atrasadas y no permite revocar archivos ya copiados.",
+   "src": "8b68869224f4"
+  },
+  "choices.1.text": {
+   "es": "Dar a los 30 socios el rol BigQuery Admin sobre tu proyecto de producción.",
+   "src": "8ae0f2748b92"
+  },
+  "choices.1.why": {
+   "es": "Dar permisos de administrador expone todo tu proyecto y hace que tu proyecto pague las consultas de los socios.",
+   "src": "5992b9264c1d"
+  },
+  "choices.2.text": {
+   "es": "Publicar el dataset como un listado en BigQuery sharing (antes Analytics Hub).",
+   "src": "00affee92b19"
+  },
+  "choices.2.why": {
+   "es": "BigQuery sharing (antes Analytics Hub) permite publicar listados en vivo sin copias donde cada suscriptor paga su propio cómputo y el publicador controla la revocación.",
+   "src": "d9550f4326be"
+  },
+  "choices.3.text": {
+   "es": "Exponer las tablas de BigQuery mediante un enlace público de descarga CSV.",
+   "src": "32f2af47dbbf"
+  },
+  "choices.3.why": {
+   "es": "Los enlaces públicos carecen de gobierno por socio, actualizaciones vivas y separación de costos de consulta.",
+   "src": "fac40730af60"
+  },
+  "explanation": {
+   "es": "BigQuery sharing (antes Analytics Hub) permite compartir datasets vivos entre organizaciones sin copiar datos, con consultas pagadas por el suscriptor y gobierno centralizado.",
+   "src": "357533bc52c1"
   }
  }
 }

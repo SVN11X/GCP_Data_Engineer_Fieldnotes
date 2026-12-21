@@ -3,25 +3,25 @@
     "id": "least-privilege",
     "domain": 1,
     "objective": "1.1",
-    "title": "Give each identity just enough access",
+    "title": "Give each person or program only the access it needs",
     "minutes": 18,
-    "lead": "Start with who is acting, which resource is involved, and which operation is necessary.",
+    "lead": "Before granting access, name who acts, which single resource it touches and which action it performs.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "IAM binds principals to roles on resources. A service account is an identity for a workload. Separate production from development and assign human permissions through groups so membership changes remain manageable."
+        "title": "1. Understand who asks, what they can do and where",
+        "body": "IAM (Identity and Access Management) is Google Cloud's permission system. Every rule links a principal (who asks for access, such as a person, a group or a service account for a program) to a role (the list of allowed actions) on one resource (such as a Cloud Storage bucket, a BigQuery dataset or a whole project). Keep production separate from development in different projects, and assign human access through groups so team changes stay easy to manage."
       },
       {
-        "title": "Make the decision",
-        "body": "Grant the narrowest useful role at an appropriate resource scope. Prefer attached workload identities or impersonation over downloading long-lived keys. Network restrictions do not replace identity permissions."
+        "title": "2. Choose the smallest scope and avoid downloaded keys",
+        "body": "Broad project roles like Project Owner or Editor open almost everything in the project. Instead, grant the narrowest predefined role on the single bucket or dataset that needs it. When a program runs inside Google Cloud, attach a service account directly or use temporary impersonation instead of downloading long-lived secret key files. Private network rules protect connectivity, not IAM permissions."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A nightly loader reads one bucket and writes one dataset. Give its service account those permissions; the engineer running it does not need to remain Project Owner."
+        "title": "3. Walk through a real example step by step",
+        "body": "Suppose a midnight loader reads daily sales CSV files from one Cloud Storage bucket and saves clean rows into one BigQuery dataset. Give the loader its own service account with Storage Object Viewer on that bucket and BigQuery Data Editor on that dataset. The engineer who set up the job does not need to remain Project Owner."
       },
       {
-        "title": "Separate four identities",
-        "body": "Identify the human or automation submitting a job, the workload identity reading the data, the service agent managing infrastructure, and the downstream consumer. They can require different grants. A service account is not a collection of credentials: it is the principal. A key is only one way to authenticate as that principal.",
+        "title": "4. Separate the four identities in a pipeline",
+        "body": "A real pipeline often involves four distinct identities: the person or automation starting the job, the worker service account reading and writing data, the Google-managed service agent creating virtual machines behind the scenes, and the downstream analyst reading the result. Each identity needs its own role. Remember that a service account is the acting principal itself, while a key is just one risky credential used to authenticate as it.",
         "references": [
           "iam",
           "sa"
@@ -29,8 +29,8 @@
         "expansion": true
       },
       {
-        "title": "Follow the permission through the hierarchy",
-        "body": "A narrowly scoped local grant does not erase a broader inherited grant. Inspect organization, folder and project access before concluding that production is isolated. Granting a group access makes membership easier to manage, but the group itself must still be governed. Audit both role bindings and who can alter membership.",
+        "title": "5. Check permissions inherited from folders and the organization",
+        "body": "Google Cloud checks permissions from the organization down through folders and projects to each resource. A tight permission on a single dataset never cancels a broad Editor role inherited from the project or folder above it. Always audit inherited bindings and check who can add or remove members in trusted groups.",
         "references": [
           "iam",
           "auditlogs"
@@ -38,8 +38,8 @@
         "expansion": true
       },
       {
-        "title": "Prefer short-lived credentials where possible",
-        "body": "For an external CI workload, federation can exchange a trusted external identity for short-lived Google credentials. For a workload already running on Google Cloud, an attached identity is often the simpler starting point. Impersonation permission is itself powerful; granting it broadly can defeat otherwise narrow data permissions.",
+        "title": "6. Prefer short-lived credentials for external systems",
+        "body": "When an external CI tool such as GitHub Actions needs to trigger a Google Cloud job, use Workload Identity Federation to trade its trusted external token for a short-lived Google token instead of storing a downloaded key. For workloads already inside Google Cloud, an attached service account is the simplest default. Keep impersonation permission tight, because letting someone act as a privileged service account grants all of that account's data access.",
         "references": [
           "wif",
           "sa"
@@ -47,7 +47,7 @@
         "expansion": true
       }
     ],
-    "trap": "A project-wide Editor role creates more exposure than a bucket reader and dataset writer need.",
+    "trap": "A project-wide Editor role gives access to every bucket and table in the project, far beyond what a single loader needs.",
     "references": [
       "iam",
       "sa",
@@ -57,12 +57,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A job submitter has permission to start Dataflow, but workers cannot read a bucket. Which permission chain should you inspect?",
-      "answer": "Inspect the worker service account actually attached to the job and its effective bucket permissions. Also verify that the submitter may use that identity. Giving the human more project-wide permissions is not evidence that the worker gained read access.",
+      "prompt": "An engineer has permission to start a Dataflow job, yet the running workers fail with an access denied error when reading a Cloud Storage bucket. Which identity should you inspect first?",
+      "answer": "Inspect the worker service account attached to the Dataflow job and check its effective roles on that Cloud Storage bucket. Also confirm that the engineer has permission to act as (impersonate) that service account when launching the job. Giving the engineer more project-wide access will not help the workers read the bucket.",
       "checkpoints": [
-        "Name the principal that accesses each resource.",
-        "Distinguish inherited access from a local binding.",
-        "Explain why a downloaded key is not an IAM role."
+        "Name the principal that performs each read and write.",
+        "Check inherited permissions from folder and project levels.",
+        "Explain why an attached service account is safer than a downloaded key."
       ]
     },
     "reviewed": "2026-11-03",
@@ -72,9 +72,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A scheduled loader needs one bucket and one dataset. It should not be able to change every resource in the company.",
-      "whyItMatters": "If the job is misused, its permissions determine how much data can be exposed or changed.",
-      "takeaway": "Name the acting identity, its required operation and the narrowest useful resource scope.",
+      "context": "Every night at midnight, an automated script reads daily sales files from one Cloud Storage bucket and loads clean rows into one BigQuery dataset.",
+      "whyItMatters": "If that script has full project access and fails or gets stolen, it can delete or expose every table in the company.",
+      "takeaway": "Give the program its own service account with read access on that one bucket and write access on that one dataset.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -82,48 +82,48 @@
       "minutes": 2,
       "diagram": {
         "title": "Least privilege for a nightly loader",
-        "description": "A nightly loader service account reads one bucket and writes one dataset. It does not hold a project-wide role.",
+        "description": "Data flows from one read-only Cloud Storage bucket through the loader's dedicated service account into one write-only BigQuery dataset.",
         "width": 280,
-        "height": 160,
+        "height": 196,
         "nodes": [
           {
-            "id": "sa",
+            "id": "b",
             "lines": [
-              "Nightly loader",
-              "service account"
+              "1. Raw sales bucket",
+              "(read only)"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 44
+            "h": 42
           },
           {
-            "id": "b",
+            "id": "sa",
             "lines": [
-              "Reads one",
-              "bucket"
+              "2. Nightly loader",
+              "(its own service account)"
             ],
-            "x": 2,
-            "y": 100,
-            "w": 136,
-            "h": 44
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
           },
           {
             "id": "d",
             "lines": [
-              "Writes one",
-              "dataset"
+              "3. Clean sales dataset",
+              "(write only)"
             ],
-            "x": 142,
-            "y": 100,
-            "w": 136,
-            "h": 44
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
           }
         ],
         "edges": [
           {
-            "from": "sa",
-            "to": "b"
+            "from": "b",
+            "to": "sa"
           },
           {
             "from": "sa",
@@ -131,24 +131,24 @@
           }
         ]
       },
-      "keyFact": "Grant the narrowest useful role at an appropriate resource scope.",
+      "keyFact": "Grant the narrowest useful role on the single resource that needs it.",
       "check": {
-        "question": "A nightly loader reads one bucket and writes one dataset. Which grant fits?",
+        "question": "A nightly loader reads one Cloud Storage bucket and writes one BigQuery dataset. Which permission setup fits best?",
         "choices": [
           {
-            "text": "Bucket and dataset permissions for its service account",
+            "text": "Bucket read and dataset write roles for its own service account",
             "correct": true,
-            "why": "The job gets only the permissions it needs, and the engineer running it does not need to remain Project Owner."
+            "why": "The program gets only the two permissions it needs, and unrelated tables stay protected."
           },
           {
-            "text": "Project Owner for the engineer running it",
+            "text": "Project Owner for the engineer who deployed it",
             "correct": false,
-            "why": "The engineer running the job does not need to remain Project Owner."
+            "why": "Giving the engineer Project Owner exposes every resource in the project and does not scope the worker."
           },
           {
-            "text": "A project-wide Editor role",
+            "text": "A project-wide Editor role for the loader",
             "correct": false,
-            "why": "A project-wide Editor role creates more exposure than a bucket reader and dataset writer need."
+            "why": "A project-wide Editor role lets the loader modify almost anything in the project instead of one bucket and one dataset."
           }
         ]
       }
@@ -976,25 +976,25 @@
     "id": "pipeline-contract",
     "domain": 2,
     "objective": "2.1",
-    "title": "Define the source, sink and network path",
+    "title": "Draw the full path of a pipeline before running it",
     "minutes": 18,
-    "lead": "Draw the complete route a record must travel.",
+    "lead": "Every data pipeline needs an origin, a clear transformation step, a destination, a worker identity and a working network route.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "A source emits records, transforms change them, and a sink stores or serves the result. Specify latency, throughput, schema and delivery behavior. Verify that workers can reach both data endpoints and required Google APIs."
+        "title": "1. Understand source, transform and sink",
+        "body": "A pipeline moves data in three stages: a source emits events or files (such as Pub/Sub or Cloud Storage), transforms clean or group those records inside Dataflow workers, and a sink stores the result (such as a BigQuery table). Agree upfront on four promises: how fresh the data must be (latency), how much data arrives per second (throughput), which columns and types are expected (schema) and what happens to damaged or repeated rows."
       },
       {
-        "title": "Make the decision",
-        "body": "Private workers need an appropriate subnet, API access and IAM permissions. In a Shared VPC, distinguish the worker identity, job submitter and Google-managed service agent."
+        "title": "2. Give workers both permissions and a network path",
+        "body": "Dataflow runs your code on virtual machines called workers. Those workers need IAM permissions to read the source and write the sink, plus a subnet and network route to reach both data endpoints and Google Cloud APIs."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Dataflow reads Kafka on premises and writes BigQuery. An existing private connection may let KafkaIO read directly, avoiding an extra message bridge and its latency."
+        "title": "3. Walk through a real online-orders example",
+        "body": "Suppose an online store sends order events to Pub/Sub, Dataflow filters cancelled orders and computes hourly totals, and BigQuery stores the clean table for dashboards. Writing down the schema, the acceptable delay and the worker service account before coding avoids silent data drops."
       },
       {
-        "title": "Write a contract for every boundary",
-        "body": "Describe the source schema, event identity, time semantics, maximum acceptable lag and destination behavior. Include what happens to bad records and who is responsible for fixing them. A pipeline can meet its worker CPU target while failing the business requirement because the final data is stale.",
+        "title": "4. Write a contract for every boundary",
+        "body": "Document the source schema, event ID, time semantics, maximum lag and sink write behavior. Name who handles malformed records and where they are saved. A pipeline can stay below its worker CPU limit and still fail the business goal because final rows arrive late.",
         "references": [
           "beammodel",
           "dataflow"
@@ -1002,8 +1002,8 @@
         "expansion": true
       },
       {
-        "title": "Trace the complete private route",
-        "body": "A worker may need to reach a database, object storage, an API endpoint and an artifact or dependency repository. Check DNS, routes, firewall controls, subnet selection and Google API access for each path. IAM can permit an operation while networking still prevents the connection, and the reverse is also possible.",
+        "title": "5. Trace private networks and external sources",
+        "body": "When Dataflow reads an on-premises Apache Kafka cluster over an existing private connection, KafkaIO can read directly instead of adding an extra message bridge and extra latency. Private workers still need DNS, firewall rules, a valid subnet and Private Google Access for Google APIs. IAM can allow an action while the network blocks it, or the other way around.",
         "references": [
           "network",
           "dfiam"
@@ -1011,8 +1011,8 @@
         "expansion": true
       },
       {
-        "title": "Distinguish control and data planes",
-        "body": "Creating a job is a control-plane action; workers reading and writing records perform data-plane actions. With a Shared VPC, permission to submit a job in the service project does not alone establish subnet access in the host project. Follow the current service-specific identity guidance rather than granting broad administration to an arbitrary account.",
+        "title": "6. Separate control-plane and data-plane permissions",
+        "body": "Submitting a Dataflow job is a control-plane action, while workers reading and writing records perform data-plane actions. In a Shared VPC, permission to launch a job in the service project does not grant subnet access in the host project. Keep worker, job-submitter and Google-managed service agent identities separate.",
         "references": [
           "dfiam",
           "network"
@@ -1020,7 +1020,7 @@
         "expansion": true
       }
     ],
-    "trap": "Granting Dataflow Admin does not by itself grant permission to use another project’s subnet.",
+    "trap": "Granting Dataflow Admin lets someone start jobs, yet it does not grant permission to use another project's subnet.",
     "references": [
       "network",
       "dfiam",
@@ -1030,11 +1030,11 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A Dataflow job starts but cannot reach an on-premises database. What evidence should you collect first?",
-      "answer": "Identify the actual workers, selected subnet, resolved destination, connection route and failure message. Check private connectivity and firewall policy alongside the worker identity’s database and cloud permissions. Starting the job proves control-plane access, not complete data-plane connectivity.",
+      "prompt": "A Dataflow job starts, yet its workers cannot reach an on-premises database. What evidence should you inspect first?",
+      "answer": "Identify the running workers, selected subnet, resolved destination, network route and error message. Check private connectivity and firewall rules alongside the worker service account's database and cloud permissions. Starting the job proves control-plane access, not full data-plane connectivity.",
       "checkpoints": [
-        "Document latency and malformed-data behavior.",
-        "Trace dependencies beyond the source and sink.",
+        "Document acceptable latency and how malformed records are handled.",
+        "Trace network dependencies beyond the source and sink.",
         "Distinguish job creation from worker data access."
       ]
     },
@@ -1045,9 +1045,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A data pipeline moves records from a source, through transformations, into a destination called a sink.",
-      "whyItMatters": "When ownership and expectations are vague, a healthy service can still deliver unusable data.",
-      "takeaway": "Define the source, sink, identity and acceptable output first.",
+      "context": "An online store sends purchase orders from a source, cleans them inside Dataflow workers and saves totals into a BigQuery sink.",
+      "whyItMatters": "If nobody defines what valid rows look like or gives workers a working route, the job can appear healthy while delivering broken reports.",
+      "takeaway": "Write down the source, sink, data contract, worker service account and network path before launching.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -1055,35 +1055,37 @@
       "minutes": 2,
       "diagram": {
         "title": "The route of a record",
-        "description": "A source emits records, transforms change them, and a sink stores or serves the result.",
+        "description": "Data moves from a source through Dataflow workers into a BigQuery sink.",
         "width": 280,
         "height": 176,
         "nodes": [
           {
             "id": "s",
             "lines": [
-              "Source emits records"
+              "1. Source (origin)",
+              "files or events"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 34
+            "h": 40
           },
           {
             "id": "t",
             "lines": [
-              "Transforms change them"
+              "2. Dataflow workers",
+              "clean and transform"
             ],
             "x": 20,
             "y": 66,
             "w": 240,
-            "h": 34
+            "h": 40
           },
           {
             "id": "k",
             "lines": [
-              "Sink stores or",
-              "serves the result"
+              "3. Sink (destination)",
+              "BigQuery table"
             ],
             "x": 20,
             "y": 128,
@@ -1102,24 +1104,24 @@
           }
         ]
       },
-      "keyFact": "Verify that workers can reach both data endpoints and required Google APIs.",
+      "keyFact": "Workers need both IAM permissions and a network route to the source, the sink and Google Cloud APIs.",
       "check": {
-        "question": "Dataflow reads Kafka on premises and writes BigQuery. An existing private connection may let KafkaIO read directly. What does that avoid?",
+        "question": "A Dataflow job starts cleanly, yet workers fail while reading Cloud Storage and writing BigQuery. What must workers always have?",
         "choices": [
           {
-            "text": "The need for IAM permissions",
+            "text": "Only the job submitter's Project Owner role",
             "correct": false,
-            "why": "Private workers still need an appropriate subnet, API access and IAM permissions."
+            "why": "The submitter starts the job, while the worker service account needs permissions on the source and sink."
           },
           {
-            "text": "An extra message bridge and its latency",
+            "text": "IAM roles on source and sink plus a route to Google Cloud APIs",
             "correct": true,
-            "why": "An existing private connection may let KafkaIO read directly, avoiding an extra message bridge and its latency."
+            "why": "Workers run in their own subnet using a worker service account, so they need both permissions and network reachability."
           },
           {
-            "text": "The need to specify the schema",
+            "text": "A new message bridge for every external database",
             "correct": false,
-            "why": "The pipeline contract still specifies latency, throughput, schema and delivery behavior."
+            "why": "Adding an unnecessary bridge increases latency when an existing private connection can reach the source directly."
           }
         ]
       }

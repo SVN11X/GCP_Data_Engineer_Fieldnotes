@@ -1,96 +1,96 @@
 {
  "pipeline-contract": {
   "title": {
-   "es": "Define el origen, el destino y la ruta de red",
-   "src": "d364535b6b8f"
+   "es": "Dibuja la ruta completa de una canalización antes de ejecutarla",
+   "src": "70b5ae481f4e"
   },
   "lead": {
-   "es": "Dibuja la ruta completa que debe recorrer un registro.",
-   "src": "5221ce680b9e"
+   "es": "Toda canalización de datos necesita un origen, una etapa clara de transformación, un destino, una identidad para el worker y una ruta de red que funcione.",
+   "src": "1fcfbe2b56a2"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende origen, transformación y destino",
+   "src": "9a5e75d166d0"
   },
   "sections.0.body": {
-   "es": "Un origen (source) emite registros, las transformaciones (transforms) los cambian y un destino (sink) guarda o sirve el resultado. Define la latencia, el rendimiento (throughput), el esquema y el comportamiento de la entrega. Comprueba que los workers pueden llegar a los dos puntos de datos y a las API de Google que hacen falta.",
-   "src": "14504be6b262"
+   "es": "Una canalización (pipeline) mueve datos en tres etapas: un origen (source) emite eventos o archivos (como Pub/Sub o Cloud Storage), las transformaciones limpian o agrupan esos registros dentro de workers de Dataflow y un destino (sink) guarda el resultado (como una tabla de BigQuery). Acuerda de antemano cuatro promesas: qué tan frescos deben llegar los datos (latencia), cuántos datos llegan por segundo (throughput), qué columnas y tipos se esperan (esquema) y qué pasa con filas dañadas o repetidas.",
+   "src": "2e6c11d4988a"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Da a los workers tanto permisos como ruta de red",
+   "src": "286469efaee8"
   },
   "sections.1.body": {
-   "es": "Los workers privados necesitan una subred adecuada, acceso a las API y permisos de IAM. En una VPC compartida (Shared VPC), distingue la identidad del worker, a quien envía el trabajo y el agente de servicio que administra Google.",
-   "src": "3ea892fb3ef0"
+   "es": "Dataflow ejecuta tu código en máquinas virtuales llamadas workers. Esos workers necesitan permisos de IAM para leer el origen y escribir en el destino, además de una subred y una ruta de red para llegar a los dos puntos de datos y a las API de Google Cloud.",
+   "src": "968b1fab5358"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre un ejemplo real de pedidos en línea",
+   "src": "c60f6e5cbbd1"
   },
   "sections.2.body": {
-   "es": "Dataflow lee Kafka en las instalaciones de la empresa (on premises) y escribe en BigQuery. Una conexión privada que ya existe puede dejar que KafkaIO lea directamente. Así evitas un puente de mensajes extra y su latencia.",
-   "src": "0c235ab6d852"
+   "es": "Imagina que una tienda en línea envía eventos de pedidos a Pub/Sub, Dataflow filtra los pedidos cancelados y calcula totales por hora, y BigQuery guarda la tabla limpia para tableros. Escribir antes de programar el esquema, el retraso aceptable y la cuenta de servicio del worker evita pérdidas silenciosas de datos.",
+   "src": "5207edb64321"
   },
   "sections.3.title": {
-   "es": "Escribe un contrato para cada límite",
-   "src": "4798b5e44a44"
+   "es": "4. Escribe un contrato para cada frontera",
+   "src": "427e663da0c9"
   },
   "sections.3.body": {
-   "es": "Describe el esquema del origen, la identidad del evento, la semántica del tiempo, el retraso máximo aceptable y el comportamiento del destino. Incluye qué pasa con los registros malos y quién es responsable de corregirlos. Una canalización (pipeline) puede cumplir su objetivo de CPU en los workers y aun así fallar el requisito del negocio, porque los datos finales llegan viejos.",
-   "src": "24118aac9d78"
+   "es": "Documenta el esquema del origen, el ID del evento, la semántica del tiempo, el retraso máximo y el comportamiento de escritura en el destino. Define quién atiende los registros mal formados y dónde se guardan. Una canalización puede mantenerse debajo de su límite de CPU en los workers y aun así fallar el objetivo del negocio porque las filas finales llegan tarde.",
+   "src": "1e608116cd12"
   },
   "sections.4.title": {
-   "es": "Sigue la ruta privada completa",
-   "src": "79b53de7ec2d"
+   "es": "5. Sigue las redes privadas y los orígenes externos",
+   "src": "0ab1358ae1fc"
   },
   "sections.4.body": {
-   "es": "Un worker puede necesitar llegar a una base de datos, a almacenamiento de objetos, a un punto de acceso de API y a un repositorio de artefactos o dependencias. Revisa el DNS, las rutas, los controles de firewall, la subred elegida y el acceso a las API de Google en cada camino. IAM puede permitir una operación y la red aun así impedir la conexión. También puede pasar al revés.",
-   "src": "2bb286f50872"
+   "es": "Cuando Dataflow lee un clúster de Apache Kafka en las instalaciones de la empresa por una conexión privada que ya existe, KafkaIO puede leer directo en lugar de agregar un puente de mensajes extra y más latencia. Los workers privados igual necesitan DNS, reglas de firewall, una subred válida y Private Google Access para las API de Google. IAM puede permitir una acción mientras la red la bloquea, o al revés.",
+   "src": "685e6c023ef7"
   },
   "sections.5.title": {
-   "es": "Distingue el plano de control y el plano de datos",
-   "src": "8d37ad1bb66e"
+   "es": "6. Separa los permisos del plano de control y del plano de datos",
+   "src": "0a822aca5d3d"
   },
   "sections.5.body": {
-   "es": "Crear un trabajo es una acción del plano de control (control plane). Cuando los workers leen y escriben registros, hacen acciones del plano de datos (data plane). Con una VPC compartida, el permiso para enviar un trabajo en el proyecto de servicio no basta para tener acceso a la subred del proyecto anfitrión. Sigue la guía actual de identidades de cada servicio. No des administración amplia a una cuenta cualquiera.",
-   "src": "a4127a427b02"
+   "es": "Enviar un trabajo de Dataflow es una acción del plano de control, mientras que los workers leyendo y escribiendo registros hacen acciones del plano de datos. En una Shared VPC, tener permiso para lanzar un trabajo en el proyecto de servicio no da permiso para usar la subred del proyecto anfitrión. Mantén separadas las identidades del worker, de quien envía el trabajo y del agente de servicio administrado por Google.",
+   "src": "8b5ab3b32b12"
   },
   "trap": {
-   "es": "Dar Dataflow Admin no da por sí solo permiso para usar la subred de otro proyecto.",
-   "src": "e86d093576e8"
+   "es": "Dar Dataflow Admin permite iniciar trabajos, pero no da permiso por sí solo para usar la subred de otro proyecto.",
+   "src": "4a4ef5c1d3c3"
   },
   "exercise.prompt": {
-   "es": "Un trabajo de Dataflow arranca, pero no puede llegar a una base de datos on premises. ¿Qué evidencia debes reunir primero?",
-   "src": "195319146166"
+   "es": "Un trabajo de Dataflow arranca, pero sus workers no pueden llegar a una base de datos en las instalaciones de la empresa. ¿Qué evidencia debes revisar primero?",
+   "src": "6557044c9151"
   },
   "exercise.answer": {
-   "es": "Identifica los workers reales, la subred elegida, el destino resuelto, la ruta de conexión y el mensaje de error. Revisa la conectividad privada y la política de firewall junto con los permisos de la identidad del worker sobre la base de datos y sobre la nube. Que el trabajo arranque demuestra el acceso al plano de control, no la conectividad completa del plano de datos.",
-   "src": "bdf0aa5bcf09"
+   "es": "Identifica los workers que están corriendo, la subred elegida, el destino resuelto, la ruta de red y el mensaje de error. Revisa la conectividad privada y las reglas de firewall junto con los permisos de la cuenta de servicio del worker en la base de datos y en la nube. Que el trabajo arranque demuestra acceso al plano de control, no conectividad completa del plano de datos.",
+   "src": "a86c1039ecde"
   },
   "exercise.checkpoints.0": {
-   "es": "Documenta la latencia y qué pasa con los datos mal formados.",
-   "src": "b8a92d96ff31"
+   "es": "Documenta la latencia aceptable y cómo se manejan los registros mal formados.",
+   "src": "375d35850143"
   },
   "exercise.checkpoints.1": {
-   "es": "Sigue las dependencias más allá del origen y el destino.",
-   "src": "b6328e542f64"
+   "es": "Sigue las dependencias de red más allá del origen y el destino.",
+   "src": "a86f543d26e6"
   },
   "exercise.checkpoints.2": {
    "es": "Distingue crear el trabajo del acceso del worker a los datos.",
    "src": "7bee8eb6fc7b"
   },
   "briefing.context": {
-   "es": "Una canalización de datos (data pipeline) mueve registros desde un origen, los pasa por transformaciones y los deja en un destino llamado sink.",
-   "src": "13babf5b7f0e"
+   "es": "Una tienda en línea envía pedidos de compra desde un origen, los limpia dentro de workers de Dataflow y guarda totales en un destino de BigQuery.",
+   "src": "526eed741169"
   },
   "briefing.whyItMatters": {
-   "es": "Cuando la responsabilidad y lo que se espera son vagos, un servicio sano puede entregar datos que no sirven.",
-   "src": "8a412ef8caa8"
+   "es": "Si nadie define cómo lucen las filas válidas ni da a los workers una ruta que funcione, el trabajo puede verse sano mientras entrega reportes rotos.",
+   "src": "1eb12c9deb26"
   },
   "briefing.takeaway": {
-   "es": "Define primero el origen, el destino, la identidad y la salida aceptable.",
-   "src": "786546d7a7eb"
+   "es": "Define el origen, el destino, el contrato de datos, la cuenta de servicio del worker y la ruta de red antes de lanzar.",
+   "src": "db278a3396ba"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -101,56 +101,64 @@
    "src": "04e462b00856"
   },
   "block.diagram.description": {
-   "es": "Un origen emite registros, las transformaciones los cambian y un destino guarda o sirve el resultado.",
-   "src": "b9d83f9b1ce6"
+   "es": "Los datos viajan desde un origen, pasan por workers de Dataflow y llegan a un destino de BigQuery.",
+   "src": "ed8834c99945"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "El origen emite registros",
-   "src": "b6ad67fff860"
+   "es": "1. Origen (entrada)",
+   "src": "4fca948bf304"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "archivos o eventos",
+   "src": "f6fed003571c"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Las transformaciones los cambian",
-   "src": "19a355623c91"
+   "es": "2. Workers de Dataflow",
+   "src": "8c077cbf2d8f"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "limpian y transforman",
+   "src": "06381479256a"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "El destino guarda o",
-   "src": "7d72a5a26ffa"
+   "es": "3. Destino (salida)",
+   "src": "98a7e2d7d64e"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "sirve el resultado",
-   "src": "2666369991a8"
+   "es": "tabla en BigQuery",
+   "src": "e6ff778fb637"
   },
   "block.keyFact": {
-   "es": "Comprueba que los workers pueden llegar a los dos puntos de datos y a las API de Google que hacen falta.",
-   "src": "409e6d17dd39"
+   "es": "Los workers necesitan tanto permisos de IAM como una ruta de red al origen, al destino y a las API de Google Cloud.",
+   "src": "6db14d263c26"
   },
   "block.check.question": {
-   "es": "Dataflow lee Kafka on premises y escribe en BigQuery. Una conexión privada que ya existe puede dejar que KafkaIO lea directamente. ¿Qué evita eso?",
-   "src": "37d11244edad"
+   "es": "Un trabajo de Dataflow arranca sin errores, pero los workers fallan al leer Cloud Storage y escribir en BigQuery. ¿Qué deben tener siempre los workers?",
+   "src": "faa1c771d6e3"
   },
   "block.check.choices.0.text": {
-   "es": "La necesidad de permisos de IAM",
-   "src": "1e05e990363e"
+   "es": "Solo el rol Project Owner de quien envió el trabajo",
+   "src": "b2c86c9ca468"
   },
   "block.check.choices.0.why": {
-   "es": "Los workers privados siguen necesitando una subred adecuada, acceso a las API y permisos de IAM.",
-   "src": "2dbf46c263c5"
+   "es": "Quien envía el trabajo lo inicia, mientras que la cuenta de servicio del worker necesita permisos sobre el origen y el destino.",
+   "src": "8bc439b92100"
   },
   "block.check.choices.1.text": {
-   "es": "Un puente de mensajes extra y su latencia",
-   "src": "6fcd27814dcc"
+   "es": "Roles de IAM en origen y destino, más una ruta hacia las API de Google Cloud",
+   "src": "4bbbade06d4c"
   },
   "block.check.choices.1.why": {
-   "es": "Una conexión privada que ya existe puede dejar que KafkaIO lea directamente. Así se evita un puente de mensajes extra y su latencia.",
-   "src": "e1f78eb4cf70"
+   "es": "Los workers corren en su propia subred usando su cuenta de servicio, así que necesitan permisos y alcance de red.",
+   "src": "80112a5bf3b1"
   },
   "block.check.choices.2.text": {
-   "es": "La necesidad de definir el esquema",
-   "src": "24720443c430"
+   "es": "Un puente nuevo de mensajes para cada base de datos externa",
+   "src": "15c48b0c5d0c"
   },
   "block.check.choices.2.why": {
-   "es": "El contrato de la canalización sigue definiendo la latencia, el rendimiento, el esquema y el comportamiento de la entrega.",
-   "src": "8c0ee106d436"
+   "es": "Agregar un puente innecesario aumenta la latencia cuando una conexión privada existente ya puede llegar directo al origen.",
+   "src": "a7d57a11cc17"
   },
   "verification.note": {
    "es": "Se comprobó que Shared VPC necesita la subred compartida con la cuenta de servicio de Dataflow más Compute Network User, que los roles del worker y de quien envía el trabajo son distintos y que los workers necesitan una ruta de red hasta Kafka. No se comprobaron el DNS privado ni las rutas.",

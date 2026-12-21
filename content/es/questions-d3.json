@@ -1216,5 +1216,215 @@
    "es": "El linaje registra de dónde vienen los datos y adónde se mueven, así que las dependencias posteriores quedan visibles.",
    "src": "f2d1797edf1b"
   }
+ },
+ "lab-146": {
+  "text": {
+   "es": "Una empresa ejecuta una aplicación transaccional exigente en PostgreSQL y quiere analítica operacional en tiempo real sobre la misma base sin degradar el rendimiento OLTP, conservando compatibilidad total con PostgreSQL. ¿Qué base de datos de Google Cloud está diseñada específicamente para esta carga?",
+   "src": "1773cc8a5854"
+  },
+  "choices.0.text": {
+   "es": "Bigtable.",
+   "src": "71e146de0931"
+  },
+  "choices.0.why": {
+   "es": "Bigtable es un almacén NoSQL de columnas anchas y no ofrece transacciones relacionales PostgreSQL.",
+   "src": "c6295a310ca1"
+  },
+  "choices.1.text": {
+   "es": "Firestore.",
+   "src": "e87df1716fa5"
+  },
+  "choices.1.why": {
+   "es": "Firestore es una base de documentos NoSQL, no un motor relacional PostgreSQL.",
+   "src": "9d2bfb677b46"
+  },
+  "choices.2.text": {
+   "es": "AlloyDB for PostgreSQL con su motor columnar integrado.",
+   "src": "3a4347a7196c"
+  },
+  "choices.2.why": {
+   "es": "AlloyDB ofrece compatibilidad con PostgreSQL de alto rendimiento y un motor columnar integrado para acelerar consultas híbridas transaccionales y analíticas (HTAP).",
+   "src": "a7eaf8f490fa"
+  },
+  "choices.3.text": {
+   "es": "Cloud Storage con archivos Parquet.",
+   "src": "c1bcba9703d4"
+  },
+  "choices.3.why": {
+   "es": "El almacenamiento de objetos no puede atender transacciones OLTP de baja latencia en PostgreSQL.",
+   "src": "483167a5c22e"
+  },
+  "explanation": {
+   "es": "Elige AlloyDB for PostgreSQL cuando una carga exigente en PostgreSQL necesita tanto alto rendimiento transaccional como analítica operacional rápida con su motor columnar.",
+   "src": "fce28dd8c3c1"
+  }
+ },
+ "lab-147": {
+  "text": {
+   "es": "Un lago de datos en Cloud Storage organiza archivos Parquet diarios bajo rutas como gs://lake/sales/dt=2026-11-01/region=cl/. Los analistas consultan estos archivos de forma externa desde BigQuery y quieren evitar escanear carpetas no relacionadas al filtrar por dt y region. ¿Qué práctica de organización lo habilita?",
+   "src": "8ea142450bd9"
+  },
+  "choices.0.text": {
+   "es": "Configurar particionamiento Hive en la tabla externa para que BigQuery descarte prefijos por dt y region.",
+   "src": "bd0ae547dd5f"
+  },
+  "choices.0.why": {
+   "es": "Los prefijos de directorio estilo Hive permiten a BigQuery descartar rutas irrelevantes de Cloud Storage antes de leer archivos.",
+   "src": "cfda0f447a47"
+  },
+  "choices.1.text": {
+   "es": "Convertir todos los archivos Parquet a CSV sin comprimir.",
+   "src": "d21881d4a9ad"
+  },
+  "choices.1.why": {
+   "es": "CSV sin comprimir aumenta los bytes escaneados y elimina la ventaja columnar.",
+   "src": "22899078d1d7"
+  },
+  "choices.2.text": {
+   "es": "Mover el depósito a la clase de almacenamiento Archive.",
+   "src": "edf4058874ca"
+  },
+  "choices.2.why": {
+   "es": "La clase Archive agrega costos de recuperación y no descarta carpetas.",
+   "src": "781cab7224c4"
+  },
+  "choices.3.text": {
+   "es": "Desactivar el acceso uniforme a nivel de depósito.",
+   "src": "337fa274773b"
+  },
+  "choices.3.why": {
+   "es": "El modo de permisos del depósito no tiene efecto sobre el descarte de particiones.",
+   "src": "a4e796ec4295"
+  },
+  "explanation": {
+   "es": "Los prefijos de carpeta estilo Hive junto con el particionamiento Hive en BigQuery permiten descartar particiones directamente sobre archivos de un lago de datos en Cloud Storage.",
+   "src": "dc81c2f2e3a9"
+  }
+ },
+ "lab-148": {
+  "text": {
+   "es": "Los analistas deben consultar archivos Parquet guardados en Cloud Storage usando BigQuery, aplicando seguridad a nivel de fila y de columna por usuario. Seguridad prohíbe otorgar a los analistas permisos directos de lectura sobre el depósito de Cloud Storage. ¿Qué arquitectura cumple ambas reglas?",
+   "src": "e1023c9f6ced"
+  },
+  "choices.0.text": {
+   "es": "Una tabla externa estándar donde cada analista recibe Storage Object Viewer sobre el depósito.",
+   "src": "ad956e08ba9d"
+  },
+  "choices.0.why": {
+   "es": "Las tablas externas estándar exigen que quien consulta tenga permisos directos en Cloud Storage, rompiendo la regla de seguridad.",
+   "src": "b70d1dd6f3c5"
+  },
+  "choices.1.text": {
+   "es": "Una tabla BigLake con una conexión de recurso en la nube cuya cuenta de servicio lee Cloud Storage mientras BigQuery aplica seguridad de filas y columnas.",
+   "src": "5a92a67bdee0"
+  },
+  "choices.1.why": {
+   "es": "BigLake delega la lectura del almacenamiento a la cuenta de servicio de la conexión para que los analistas nunca necesiten acceso directo al depósito, manteniendo políticas finas de filas y columnas.",
+   "src": "0538a614e21d"
+  },
+  "choices.2.text": {
+   "es": "URL firmadas enviadas cada día por correo a los analistas.",
+   "src": "bbb8520c6474"
+  },
+  "choices.2.why": {
+   "es": "Las URL firmadas eluden el gobierno fino de filas y columnas en BigQuery.",
+   "src": "3b9ea577f0ba"
+  },
+  "choices.3.text": {
+   "es": "Un depósito público de solo lectura combinado con una vista autorizada.",
+   "src": "514e247d10e6"
+  },
+  "choices.3.why": {
+   "es": "Hacer público un depósito sensible viola la seguridad y expone los objetos crudos directamente.",
+   "src": "66712022c5e4"
+  },
+  "explanation": {
+   "es": "BigLake desacopla los permisos del almacenamiento del acceso de consulta mediante una conexión de recurso en la nube, habilitando seguridad por fila y columna sobre archivos en Cloud Storage sin dar acceso directo al depósito.",
+   "src": "4d2a46864a90"
+  }
+ },
+ "lab-149": {
+  "text": {
+   "es": "Un equipo de plataforma quiere guardar tablas analíticas en formato abierto Apache Iceberg dentro de depósitos de Cloud Storage propios mientras ejecuta sentencias ACID MERGE, UPDATE y DELETE directo desde BigQuery sin administrar trabajos manuales de compactación. ¿Qué deben elegir?",
+   "src": "b1bbe2797167"
+  },
+  "choices.0.text": {
+   "es": "Tablas externas BigLake de solo lectura sobre archivos CSV crudos.",
+   "src": "190d8f10371d"
+  },
+  "choices.0.why": {
+   "es": "Las tablas externas BigLake sobre CSV no ofrecen mutaciones ACID de Iceberg ni compactación automática.",
+   "src": "6e40fc11646c"
+  },
+  "choices.1.text": {
+   "es": "Réplicas de lectura de Cloud SQL exportadas a JSON.",
+   "src": "3d000f3b1d7a"
+  },
+  "choices.1.why": {
+   "es": "Las exportaciones de Cloud SQL no crean tablas Apache Iceberg con soporte ACID en Cloud Storage.",
+   "src": "4b223af9307b"
+  },
+  "choices.2.text": {
+   "es": "Tablas BigLake para Apache Iceberg en BigQuery (tablas Iceberg administradas).",
+   "src": "a51b43bd53a6"
+  },
+  "choices.2.why": {
+   "es": "Las tablas BigLake para Apache Iceberg guardan datos abiertos en Parquet y metadatos Iceberg en tu depósito de Cloud Storage mientras BigQuery ejecuta mutaciones ACID y optimización automática.",
+   "src": "223b02d42870"
+  },
+  "choices.3.text": {
+   "es": "Tablas de Bigtable respaldadas por SSD.",
+   "src": "98b8a32bae85"
+  },
+  "choices.3.why": {
+   "es": "Bigtable es un almacén clave-valor NoSQL y no guarda tablas lakehouse en Apache Iceberg.",
+   "src": "ee7fa4871810"
+  },
+  "explanation": {
+   "es": "Las tablas BigLake para Apache Iceberg combinan datos en formato abierto dentro de tu depósito de Cloud Storage con mutaciones DML ACID de BigQuery y mantenimiento administrado.",
+   "src": "8a89fae4aab6"
+  }
+ },
+ "lab-150": {
+  "text": {
+   "es": "Cinco equipos de producto autónomos son dueños de conjuntos de datos separados en BigQuery y depósitos de Cloud Storage en una malla de datos. La dirección necesita descubrimiento centralizado de metadatos, linaje de datos de extremo a extremo y escaneos automáticos de calidad sin forzarlos a un solo proyecto monolítico. ¿Qué servicio resuelve esto?",
+   "src": "5a03db10ee12"
+  },
+  "choices.0.text": {
+   "es": "Unir a los cinco equipos en un solo proyecto y dar a todos el rol Project Editor.",
+   "src": "6ed8384438a8"
+  },
+  "choices.0.why": {
+   "es": "Mezclar proyectos bajo Project Editor destruye los límites de dominio y viola el mínimo privilegio.",
+   "src": "e44d0873f485"
+  },
+  "choices.1.text": {
+   "es": "Comprobaciones de disponibilidad de Cloud Monitoring.",
+   "src": "60dcdd90567f"
+  },
+  "choices.1.why": {
+   "es": "Las comprobaciones de disponibilidad vigilan puntos de enlace HTTP, no descubrimiento de datos, linaje ni reglas de calidad.",
+   "src": "274f1c9ec59e"
+  },
+  "choices.2.text": {
+   "es": "Políticas de seguridad de Cloud Armor.",
+   "src": "82fb31150fa1"
+  },
+  "choices.2.why": {
+   "es": "Cloud Armor protege balanceadores web contra ataques, no el gobierno analítico.",
+   "src": "83bbc3b091b7"
+  },
+  "choices.3.text": {
+   "es": "Knowledge Catalog (antes Dataplex Universal Catalog) con escaneos automáticos de calidad de datos y Data Lineage.",
+   "src": "3bf79f3fa8ab"
+  },
+  "choices.3.why": {
+   "es": "Knowledge Catalog (API: dataplex) ofrece descubrimiento federado, validaciones automáticas de calidad y linaje de extremo a extremo entre proyectos distribuidos.",
+   "src": "cd1614756e28"
+  },
+  "explanation": {
+   "es": "Knowledge Catalog (antes Dataplex Universal Catalog) es la capa unificada de gobierno para mallas de datos en Google Cloud, con descubrimiento, controles automáticos de calidad y linaje entre proyectos.",
+   "src": "c046e73d25f0"
+  }
  }
 }

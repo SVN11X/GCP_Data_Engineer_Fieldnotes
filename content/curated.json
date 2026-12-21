@@ -1159,7 +1159,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dead-letter forwarding and delivery-attempt tracking are approximate.",
+    "explanation": "Dead-letter forwarding and delivery-attempt tracking in Pub/Sub are best-effort estimates rather than exact global counters, so monitor the dead-letter topic directly.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1960,7 +1960,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Consistent fitted preprocessing avoids training-serving skew.",
+    "explanation": "Reusing the exact fitted preprocessing transformation and parameters from training keeps serving inputs consistent and prevents training-serving skew.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5878,7 +5878,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Runtime, connector and identity assumptions require validation.",
+    "explanation": "Keeping existing Spark code unchanged does not guarantee that runtime versions, external connectors and IAM permissions match, so test the target environment.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5987,7 +5987,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Model reuse and implementation verification are complementary.",
+    "explanation": "Reusing a portable Beam model still requires verifying how the target runner executes transforms and how each sink handles writes and failures.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6042,7 +6042,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The data contract must define missing-value semantics.",
+    "explanation": "Before filling missing discount fields with zero, confirm in the data contract whether null means no discount, unknown value or not applicable.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7510,5 +7510,1273 @@
     "reviewNote": "Original learning scenario. The editorial answer is supported by the linked documentation; this is not an official exam item.",
     "difficulty": "Applied",
     "timed": false
+  },
+  {
+    "id": "lab-138",
+    "number": 138,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "A healthcare pipeline ingests patient records into Cloud Storage before loading BigQuery. Compliance requires replacing national IDs with format-preserving tokens before analysts can query the table, while keeping the ability to re-identify rows for authorized auditors. What should you use?",
+    "html": "A healthcare pipeline ingests patient records into Cloud Storage before loading BigQuery. Compliance requires replacing national IDs with format-preserving tokens before analysts can query the table, while keeping the ability to re-identify rows for authorized auditors. What should you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud KMS customer-managed encryption keys (CMEK) on the BigQuery dataset.",
+        "html": "Cloud KMS customer-managed encryption keys (CMEK) on the BigQuery dataset.",
+        "why": "CMEK encrypts storage at rest, but any analyst with BigQuery read permissions still sees the plaintext national IDs."
+      },
+      {
+        "letter": "B",
+        "text": "Sensitive Data Protection (formerly Cloud DLP) de-identification with cryptographic tokenization before writing to BigQuery.",
+        "html": "Sensitive Data Protection (formerly Cloud DLP) de-identification with cryptographic tokenization before writing to BigQuery.",
+        "why": "Sensitive Data Protection inspects and tokenizes PII fields with format-preserving encryption so analysts see tokens while authorized auditors can re-identify them."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Storage Object Versioning with a bucket retention policy.",
+        "html": "Cloud Storage Object Versioning with a bucket retention policy.",
+        "why": "Retention and versioning protect objects from deletion, not from exposing sensitive column values."
+      },
+      {
+        "letter": "D",
+        "text": "Standard BigQuery column descriptions tagging the column as sensitive.",
+        "html": "Standard BigQuery column descriptions tagging the column as sensitive.",
+        "why": "Descriptions document metadata only and do not mask or tokenize field values."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use Sensitive Data Protection (formerly Cloud DLP) cryptographic tokenization when you need to mask PII before analytical access while retaining reversible re-identification for authorized workflows.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dlp",
+      "mask"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-139",
+    "number": 139,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "identity-boundaries",
+    "text": "A financial team already enforces least-privilege IAM roles on its BigQuery project. Security now requires preventing a compromised credential from exporting BigQuery tables to an external Cloud Storage bucket outside the company perimeter. Which control directly addresses this risk?",
+    "html": "A financial team already enforces least-privilege IAM roles on its BigQuery project. Security now requires preventing a compromised credential from exporting BigQuery tables to an external Cloud Storage bucket outside the company perimeter. Which control directly addresses this risk?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Configure a VPC Service Controls perimeter around the sensitive projects and restrict BigQuery and Cloud Storage APIs.",
+        "html": "Configure a VPC Service Controls perimeter around the sensitive projects and restrict BigQuery and Cloud Storage APIs.",
+        "why": "VPC Service Controls creates a service perimeter that blocks unauthorized data exfiltration across project boundaries even when a caller holds valid IAM permissions."
+      },
+      {
+        "letter": "B",
+        "text": "Create a stricter VPC firewall egress rule on Compute Engine VMs.",
+        "html": "Create a stricter VPC firewall egress rule on Compute Engine VMs.",
+        "why": "VM firewall rules only govern traffic from VMs and do not stop an external API call using a stolen credential."
+      },
+      {
+        "letter": "C",
+        "text": "Switch the BigQuery dataset from on-demand pricing to BigQuery Editions.",
+        "html": "Switch the BigQuery dataset from on-demand pricing to BigQuery Editions.",
+        "why": "Pricing editions change compute billing, not data exfiltration boundaries."
+      },
+      {
+        "letter": "D",
+        "text": "Enable Uniform bucket-level access on all buckets in the project.",
+        "html": "Enable Uniform bucket-level access on all buckets in the project.",
+        "why": "Uniform bucket-level access simplifies bucket IAM but does not block copying data to an attacker project."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "VPC Service Controls mitigates data exfiltration by enforcing a service perimeter around Google Cloud APIs like BigQuery and Cloud Storage, complementing IAM.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "vpcsc",
+      "iam"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-140",
+    "number": 140,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "region-recovery-design",
+    "text": "Regulation requires all customer files to stay strictly inside two named European regions while surviving the complete outage of one region with automatic replication. Which Cloud Storage location type fits?",
+    "html": "Regulation requires all customer files to stay strictly inside two named European regions while surviving the complete outage of one region with automatic replication. Which Cloud Storage location type fits?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A single regional bucket with Object Versioning.",
+        "html": "A single regional bucket with Object Versioning.",
+        "why": "A single region does not survive a full regional outage."
+      },
+      {
+        "letter": "B",
+        "text": "A multi-region bucket in the EU.",
+        "html": "A multi-region bucket in the EU.",
+        "why": "A multi-region can store replicas in any region within the broader geographic area rather than strictly two named regions."
+      },
+      {
+        "letter": "C",
+        "text": "A dual-region bucket configured with the two specific European regions.",
+        "html": "A dual-region bucket configured with the two specific European regions.",
+        "why": "Dual-region buckets keep data strictly inside the two selected regions while providing geo-redundancy across them."
+      },
+      {
+        "letter": "D",
+        "text": "Two separate single-region buckets synced weekly with a cron script.",
+        "html": "Two separate single-region buckets synced weekly with a cron script.",
+        "why": "Manual weekly sync increases operational overhead and risks data loss during a regional outage."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use a dual-region Cloud Storage bucket when you need strict residency in two named regions plus automatic geo-redundancy.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "locations",
+      "classes"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-141",
+    "number": 141,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "cdc-cutover",
+    "text": "You need to migrate an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime, and also continuously replicate order changes to BigQuery for real-time reporting. Which pair of Google Cloud services best matches each requirement?",
+    "html": "You need to migrate an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime, and also continuously replicate order changes to BigQuery for real-time reporting. Which pair of Google Cloud services best matches each requirement?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Storage Transfer Service for Cloud SQL migration and Transfer Appliance for BigQuery.",
+        "html": "Storage Transfer Service for Cloud SQL migration and Transfer Appliance for BigQuery.",
+        "why": "Storage Transfer Service and Transfer Appliance move object files to Cloud Storage, not live database transactions."
+      },
+      {
+        "letter": "B",
+        "text": "BigQuery Data Transfer Service for both tasks.",
+        "html": "BigQuery Data Transfer Service for both tasks.",
+        "why": "BigQuery Data Transfer Service schedules batch loads into BigQuery and does not migrate operational databases to Cloud SQL."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Composer running pg_dump nightly for both targets.",
+        "html": "Cloud Composer running pg_dump nightly for both targets.",
+        "why": "Nightly dumps cause high downtime for migration and cannot deliver continuous low-latency replication."
+      },
+      {
+        "letter": "D",
+        "text": "Database Migration Service (DMS) for the Cloud SQL migration and Datastream for continuous CDC replication to BigQuery.",
+        "html": "Database Migration Service (DMS) for the Cloud SQL migration and Datastream for continuous CDC replication to BigQuery.",
+        "why": "DMS performs minimal-downtime operational database migrations to Cloud SQL or AlloyDB, while Datastream provides serverless CDC directly to BigQuery."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use Database Migration Service (DMS) to migrate operational databases with minimal cutover downtime, and Datastream for serverless continuous change data capture (CDC) into BigQuery.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dms",
+      "replication"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-142",
+    "number": 142,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.1",
+    "lesson": "managed-kafka",
+    "text": "A team migrating from an older messaging setup that used Pub/Sub Lite wants to move to a supported Google Cloud service. Existing producers rely on Kafka partition semantics and consumer-group offset management with minimal code rewrites. What should they choose?",
+    "html": "A team migrating from an older messaging setup that used Pub/Sub Lite wants to move to a supported Google Cloud service. Existing producers rely on Kafka partition semantics and consumer-group offset management with minimal code rewrites. What should they choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Managed Service for Apache Kafka on Google Cloud.",
+        "html": "Managed Service for Apache Kafka on Google Cloud.",
+        "why": "Managed Service for Apache Kafka preserves Kafka client APIs, partitions and consumer-group offsets on a fully managed Google Cloud service."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud Scheduler polling Cloud Storage buckets.",
+        "html": "Cloud Scheduler polling Cloud Storage buckets.",
+        "why": "Cloud Scheduler triggers periodic jobs and is not a streaming message broker."
+      },
+      {
+        "letter": "C",
+        "text": "Keep deploying new workloads on Pub/Sub Lite.",
+        "html": "Keep deploying new workloads on Pub/Sub Lite.",
+        "why": "Pub/Sub Lite is deprecated for new deployments and should be replaced by standard Pub/Sub or Managed Service for Apache Kafka."
+      },
+      {
+        "letter": "D",
+        "text": "BigQuery scheduled queries reading raw JSON files.",
+        "html": "BigQuery scheduled queries reading raw JSON files.",
+        "why": "Scheduled queries handle batch SQL analytics, not streaming partition offsets."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "When workloads need native Kafka partition semantics and consumer-group offsets on Google Cloud, choose Managed Service for Apache Kafka; otherwise use standard Pub/Sub for serverless messaging.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "kafka",
+      "psdocs"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-143",
+    "number": 143,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "beam-triggers",
+    "text": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want speculative totals emitted every 5 minutes before the hour closes, and each update should include the running total from the start of the window rather than only the delta. Which trigger configuration fits?",
+    "html": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want speculative totals emitted every 5 minutes before the hour closes, and each update should include the running total from the start of the window rather than only the delta. Which trigger configuration fits?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Default watermark trigger with discarding fired panes.",
+        "html": "Default watermark trigger with discarding fired panes.",
+        "why": "The default trigger waits until the watermark passes the window end, so no speculative 5-minute updates appear."
+      },
+      {
+        "letter": "B",
+        "text": "AfterWatermark with early processing-time firings every 5 minutes and accumulating fired panes.",
+        "html": "AfterWatermark with early processing-time firings every 5 minutes and accumulating fired panes.",
+        "why": "Early firings emit speculative results every 5 minutes, and accumulating mode includes all elements observed in that window so far."
+      },
+      {
+        "letter": "C",
+        "text": "Global window without any trigger.",
+        "html": "Global window without any trigger.",
+        "why": "A global window without a trigger never emits results in an unbounded stream."
+      },
+      {
+        "letter": "D",
+        "text": "AfterWatermark with early firings every 5 minutes and discarding fired panes.",
+        "html": "AfterWatermark with early firings every 5 minutes and discarding fired panes.",
+        "why": "Discarding mode emits only the new delta since the last firing instead of the running window total."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Combine AfterWatermark early processing-time firings with accumulating fired panes when downstream consumers expect running cumulative totals before window closure.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "windowapi",
+      "beam"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-144",
+    "number": 144,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "ai-enrichment",
+    "text": "A retail team stores customer support tickets in a BigQuery table and wants to classify ticket sentiment using Gemini on Vertex AI directly from SQL without exporting the table or managing custom Python workers. What is the most direct Google Cloud pattern?",
+    "html": "A retail team stores customer support tickets in a BigQuery table and wants to classify ticket sentiment using Gemini on Vertex AI directly from SQL without exporting the table or managing custom Python workers. What is the most direct Google Cloud pattern?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Export the table to CSV on Compute Engine and call the model from a bash loop.",
+        "html": "Export the table to CSV on Compute Engine and call the model from a bash loop.",
+        "why": "Exporting data and running manual VM loops adds heavy operational overhead and latency."
+      },
+      {
+        "letter": "B",
+        "text": "Load all tickets into Memorystore and run SQL joins in Redis.",
+        "html": "Load all tickets into Memorystore and run SQL joins in Redis.",
+        "why": "Memorystore is an in-memory cache and cannot invoke Vertex AI models from SQL."
+      },
+      {
+        "letter": "C",
+        "text": "Create a BigQuery remote model connected to a Vertex AI Gemini endpoint and call ML.GENERATE_TEXT in SQL.",
+        "html": "Create a BigQuery remote model connected to a Vertex AI Gemini endpoint and call ML.GENERATE_TEXT in SQL.",
+        "why": "BigQuery remote models invoke Vertex AI Gemini models directly inside SQL via a Cloud resource connection without moving the warehouse data."
+      },
+      {
+        "letter": "D",
+        "text": "Replicate the table to Cloud SQL and install a local LLM plugin.",
+        "html": "Replicate the table to Cloud SQL and install a local LLM plugin.",
+        "why": "Cloud SQL is a transactional database and is not designed for large-scale LLM batch enrichment."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery remote models let analysts and engineers enrich warehouse rows with Vertex AI Gemini models directly in SQL using ML.GENERATE_TEXT (or AI.GENERATE_TEXT) over a governed Cloud resource connection.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "generate",
+      "ai"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-145",
+    "number": 145,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "dataform-quality",
+    "text": "Analytics engineers manage 40 interconnected SQL transformations inside BigQuery. They need Git version control, automatic dependency ordering, incremental table builds, and automated assertions that halt downstream publication when primary keys are duplicated. Which service fits best?",
+    "html": "Analytics engineers manage 40 interconnected SQL transformations inside BigQuery. They need Git version control, automatic dependency ordering, incremental table builds, and automated assertions that halt downstream publication when primary keys are duplicated. Which service fits best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Dataform using SQLX definitions, dependencies and built-in assertions.",
+        "html": "Dataform using SQLX definitions, dependencies and built-in assertions.",
+        "why": "Dataform provides Git-backed SQLX workflows, automatic DAG dependency resolution, incremental tables and assertions inside BigQuery."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud Storage lifecycle rules.",
+        "html": "Cloud Storage lifecycle rules.",
+        "why": "Lifecycle rules manage object storage classes and deletion, not SQL transformation graphs."
+      },
+      {
+        "letter": "C",
+        "text": "Datastream continuous replication.",
+        "html": "Datastream continuous replication.",
+        "why": "Datastream replicates operational database changes and does not orchestrate BigQuery SQL transformations."
+      },
+      {
+        "letter": "D",
+        "text": "Forty independent BigQuery scheduled queries staggered by 10 minutes each.",
+        "html": "Forty independent BigQuery scheduled queries staggered by 10 minutes each.",
+        "why": "Time-staggered scheduled queries lack dependency tracking, Git review and assertion gates."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Dataform is the native analytics engineering tool for version-controlled SQLX transformations, dependency graphs, incremental builds and quality assertions inside BigQuery.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dataform",
+      "dependencies"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-146",
+    "number": 146,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "An enterprise runs a demanding PostgreSQL transactional application and wants real-time operational analytics on the same database without degrading OLTP throughput, while preserving full PostgreSQL compatibility. Which Google Cloud database is designed specifically for this workload?",
+    "html": "An enterprise runs a demanding PostgreSQL transactional application and wants real-time operational analytics on the same database without degrading OLTP throughput, while preserving full PostgreSQL compatibility. Which Google Cloud database is designed specifically for this workload?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Bigtable.",
+        "html": "Bigtable.",
+        "why": "Bigtable is a wide-column NoSQL store and does not provide PostgreSQL relational transactions."
+      },
+      {
+        "letter": "B",
+        "text": "Firestore.",
+        "html": "Firestore.",
+        "why": "Firestore is a NoSQL document database, not a PostgreSQL relational engine."
+      },
+      {
+        "letter": "C",
+        "text": "AlloyDB for PostgreSQL with its integrated columnar engine.",
+        "html": "AlloyDB for PostgreSQL with its integrated columnar engine.",
+        "why": "AlloyDB delivers high-throughput PostgreSQL compatibility with an integrated columnar engine built to accelerate hybrid transactional and analytical (HTAP) queries."
+      },
+      {
+        "letter": "D",
+        "text": "Cloud Storage with Parquet files.",
+        "html": "Cloud Storage with Parquet files.",
+        "why": "Object storage cannot serve low-latency PostgreSQL OLTP transactions."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose AlloyDB for PostgreSQL when a demanding PostgreSQL workload needs both high transactional performance and fast operational analytics via its columnar engine.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "alloydb",
+      "cloudsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-147",
+    "number": 147,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.3",
+    "lesson": "lake",
+    "text": "A data lake on Cloud Storage organizes daily Parquet files under paths like gs://lake/sales/dt=2026-11-01/region=cl/. Analysts query these files externally from BigQuery and want queries filtering by dt and region to avoid scanning unrelated folders. What layout practice enables this?",
+    "html": "A data lake on Cloud Storage organizes daily Parquet files under paths like gs://lake/sales/dt=2026-11-01/region=cl/. Analysts query these files externally from BigQuery and want queries filtering by dt and region to avoid scanning unrelated folders. What layout practice enables this?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Configure Hive partitioning on the external table so BigQuery prunes prefixes by dt and region.",
+        "html": "Configure Hive partitioning on the external table so BigQuery prunes prefixes by dt and region.",
+        "why": "Hive-partitioned directory prefixes let BigQuery prune irrelevant Cloud Storage paths before reading files."
+      },
+      {
+        "letter": "B",
+        "text": "Convert all Parquet files to uncompressed CSV.",
+        "html": "Convert all Parquet files to uncompressed CSV.",
+        "why": "Uncompressed CSV increases bytes scanned and removes columnar pruning benefits."
+      },
+      {
+        "letter": "C",
+        "text": "Move the bucket to Archive storage class.",
+        "html": "Move the bucket to Archive storage class.",
+        "why": "Archive class adds retrieval fees and does not prune folder paths."
+      },
+      {
+        "letter": "D",
+        "text": "Disable Uniform bucket-level access.",
+        "html": "Disable Uniform bucket-level access.",
+        "why": "Bucket ACL mode has no effect on partition pruning."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Hive-style folder prefixes (`key=value/`) combined with Hive partitioning in BigQuery allow partition pruning directly over Cloud Storage data lake files.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "biglake",
+      "storage-perf"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Foundation"
+  },
+  {
+    "id": "lab-148",
+    "number": 148,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.3",
+    "lesson": "biglake-access",
+    "text": "Analysts must query Parquet files stored in Cloud Storage using BigQuery, with row-level and column-level security enforced per user. Security forbids granting analysts direct Cloud Storage bucket read permissions. Which architecture satisfies both rules?",
+    "html": "Analysts must query Parquet files stored in Cloud Storage using BigQuery, with row-level and column-level security enforced per user. Security forbids granting analysts direct Cloud Storage bucket read permissions. Which architecture satisfies both rules?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A standard external table where each analyst is granted Storage Object Viewer on the bucket.",
+        "html": "A standard external table where each analyst is granted Storage Object Viewer on the bucket.",
+        "why": "Standard external tables require callers to have direct Cloud Storage permissions, violating the security rule."
+      },
+      {
+        "letter": "B",
+        "text": "A BigLake table using a Cloud resource connection whose service account reads Cloud Storage while BigQuery enforces row and column security.",
+        "html": "A BigLake table using a Cloud resource connection whose service account reads Cloud Storage while BigQuery enforces row and column security.",
+        "why": "BigLake delegates storage reads to the connection service account so analysts never need direct bucket access, while enforcing fine-grained row and column policies."
+      },
+      {
+        "letter": "C",
+        "text": "Signed URLs emailed daily to analysts.",
+        "html": "Signed URLs emailed daily to analysts.",
+        "why": "Signed URLs bypass fine-grained BigQuery row and column governance."
+      },
+      {
+        "letter": "D",
+        "text": "Publicly readable bucket with an authorized view.",
+        "html": "Publicly readable bucket with an authorized view.",
+        "why": "Making a sensitive bucket public violates data security and exposes raw objects directly."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigLake decouples storage permissions from query access via a Cloud resource connection, enabling row-level and column-level security over Cloud Storage files without granting users bucket access.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "biglake",
+      "row",
+      "column"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-149",
+    "number": 149,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.3",
+    "lesson": "iceberg-contracts",
+    "text": "A platform team wants to store analytical tables in open Apache Iceberg format inside customer-owned Cloud Storage buckets while running ACID MERGE, UPDATE and DELETE statements directly from BigQuery without managing separate compaction jobs. What should they choose?",
+    "html": "A platform team wants to store analytical tables in open Apache Iceberg format inside customer-owned Cloud Storage buckets while running ACID MERGE, UPDATE and DELETE statements directly from BigQuery without managing separate compaction jobs. What should they choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Read-only external BigLake tables over raw CSV files.",
+        "html": "Read-only external BigLake tables over raw CSV files.",
+        "why": "Standard external BigLake tables over CSV do not provide managed Iceberg ACID mutations or automatic compaction."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud SQL read replicas exported to JSON.",
+        "html": "Cloud SQL read replicas exported to JSON.",
+        "why": "Cloud SQL exports do not create ACID Apache Iceberg tables in Cloud Storage."
+      },
+      {
+        "letter": "C",
+        "text": "BigLake tables for Apache Iceberg in BigQuery (managed Iceberg tables).",
+        "html": "BigLake tables for Apache Iceberg in BigQuery (managed Iceberg tables).",
+        "why": "BigLake tables for Apache Iceberg store open Parquet/Iceberg metadata in your Cloud Storage bucket while letting BigQuery run ACID mutations and automatic storage optimization."
+      },
+      {
+        "letter": "D",
+        "text": "Bigtable tables backed by SSD.",
+        "html": "Bigtable tables backed by SSD.",
+        "why": "Bigtable is a NoSQL key-value store and does not store Apache Iceberg lakehouse tables."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigLake tables for Apache Iceberg combine open-format data in your Cloud Storage bucket with BigQuery ACID DML mutations and managed storage maintenance.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "iceberg-managed",
+      "biglake"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-150",
+    "number": 150,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.4",
+    "lesson": "governance",
+    "text": "Five autonomous product teams own separate BigQuery datasets and Cloud Storage buckets in a data mesh. Leadership needs centralized metadata discovery, end-to-end data lineage, and automated data quality scans across all teams without forcing them into one monolithic project. Which service solves this?",
+    "html": "Five autonomous product teams own separate BigQuery datasets and Cloud Storage buckets in a data mesh. Leadership needs centralized metadata discovery, end-to-end data lineage, and automated data quality scans across all teams without forcing them into one monolithic project. Which service solves this?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Merge all five teams into one project and grant everyone Project Editor.",
+        "html": "Merge all five teams into one project and grant everyone Project Editor.",
+        "why": "Combining projects under Project Editor destroys domain boundaries and violates least privilege."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud Monitoring uptime checks.",
+        "html": "Cloud Monitoring uptime checks.",
+        "why": "Uptime checks monitor HTTP endpoints, not dataset discovery, lineage or data quality rules."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Armor security policies.",
+        "html": "Cloud Armor security policies.",
+        "why": "Cloud Armor protects web load balancers from DDoS and web attacks, not analytical governance."
+      },
+      {
+        "letter": "D",
+        "text": "Knowledge Catalog (formerly Dataplex Universal Catalog) with automated data quality scans and Data Lineage.",
+        "html": "Knowledge Catalog (formerly Dataplex Universal Catalog) with automated data quality scans and Data Lineage.",
+        "why": "Knowledge Catalog (API: dataplex) provides federated discovery, automated data quality checks and end-to-end lineage across distributed projects."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Knowledge Catalog (formerly Dataplex Universal Catalog) is the unified governance layer for data meshes on Google Cloud, delivering discovery, automated data quality checks and lineage across distributed projects.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "catalog",
+      "iam"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-151",
+    "number": 151,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "analytics",
+    "text": "Executives complain that three different dashboards show conflicting definitions of Net Revenue and load slowly against a 50 TB BigQuery table. You need a single governed semantic layer for metric definitions plus sub-second caching for repeated dashboard queries. What should you combine?",
+    "html": "Executives complain that three different dashboards show conflicting definitions of Net Revenue and load slowly against a 50 TB BigQuery table. You need a single governed semantic layer for metric definitions plus sub-second caching for repeated dashboard queries. What should you combine?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Looker (LookML semantic layer) backed by BigQuery with BI Engine enabled.",
+        "html": "Looker (LookML semantic layer) backed by BigQuery with BI Engine enabled.",
+        "why": "Looker enforces one version-controlled metric definition in LookML, while BigQuery BI Engine accelerates repeated BI queries in memory."
+      },
+      {
+        "letter": "B",
+        "text": "Export daily CSV files to shared folders for each department.",
+        "html": "Export daily CSV files to shared folders for each department.",
+        "why": "Manual CSV copies multiply inconsistent metric formulas and become stale immediately."
+      },
+      {
+        "letter": "C",
+        "text": "Point each spreadsheet directly at raw staging tables with custom formulas.",
+        "html": "Point each spreadsheet directly at raw staging tables with custom formulas.",
+        "why": "Spreadsheet formulas diverge across teams and scan large unaggregated tables."
+      },
+      {
+        "letter": "D",
+        "text": "Run Dataflow streaming jobs every time a user opens a chart.",
+        "html": "Run Dataflow streaming jobs every time a user opens a chart.",
+        "why": "Dataflow is a pipeline engine, not a BI semantic layer or interactive chart cache."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Combine Looker’s governed semantic layer (LookML) for consistent business metrics with BigQuery BI Engine for fast, in-memory interactive dashboard acceleration.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bi",
+      "mv"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-152",
+    "number": 152,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "materialized-freshness",
+    "text": "A BigQuery dashboard runs the same daily revenue aggregation hundreds of times per hour over a continuously updated base table. You want BigQuery to reuse precomputed aggregates automatically while still returning fresh results with minimal manual maintenance. Which object fits best?",
+    "html": "A BigQuery dashboard runs the same daily revenue aggregation hundreds of times per hour over a continuously updated base table. You want BigQuery to reuse precomputed aggregates automatically while still returning fresh results with minimal manual maintenance. Which object fits best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A standard logical view.",
+        "html": "A standard logical view.",
+        "why": "A logical view re-runs the full underlying query on every dashboard refresh unless cached."
+      },
+      {
+        "letter": "B",
+        "text": "A BigQuery materialized view over the base table.",
+        "html": "A BigQuery materialized view over the base table.",
+        "why": "BigQuery materialized views precompute supported aggregates, refresh incrementally in the background, and transparently combine precomputed data with recent base-table deltas for fresh results."
+      },
+      {
+        "letter": "C",
+        "text": "A manual nightly CREATE OR REPLACE TABLE script.",
+        "html": "A manual nightly CREATE OR REPLACE TABLE script.",
+        "why": "Nightly snapshots become up to 24 hours stale between runs."
+      },
+      {
+        "letter": "D",
+        "text": "A Cloud Storage Coldline export.",
+        "html": "A Cloud Storage Coldline export.",
+        "why": "Coldline object storage is meant for infrequent access backups, not low-latency dashboard queries."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery materialized views automatically maintain precomputed aggregates and transparently read recent deltas from the base table so dashboards stay both fast and fresh.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "mv",
+      "views"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-153",
+    "number": 153,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "features",
+    "text": "A SQL-focused analytics team has 80 million historical order rows already in BigQuery and wants to train and run a customer churn baseline model quickly without exporting data or setting up Python training infrastructure. What should they use?",
+    "html": "A SQL-focused analytics team has 80 million historical order rows already in BigQuery and wants to train and run a customer churn baseline model quickly without exporting data or setting up Python training infrastructure. What should they use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "BigQuery ML using CREATE MODEL, ML.EVALUATE and ML.PREDICT directly in SQL.",
+        "html": "BigQuery ML using CREATE MODEL, ML.EVALUATE and ML.PREDICT directly in SQL.",
+        "why": "BigQuery ML trains, evaluates and runs supported ML models directly inside BigQuery using SQL with zero data movement."
+      },
+      {
+        "letter": "B",
+        "text": "Provision a manual cluster of Compute Engine GPUs and export CSV shards.",
+        "html": "Provision a manual cluster of Compute Engine GPUs and export CSV shards.",
+        "why": "Managing GPU VMs and data exports adds unnecessary complexity for a SQL baseline model."
+      },
+      {
+        "letter": "C",
+        "text": "Stream all 80 million historical rows through Pub/Sub.",
+        "html": "Stream all 80 million historical rows through Pub/Sub.",
+        "why": "Pub/Sub is for real-time event messaging, not training batch ML models on warehouse history."
+      },
+      {
+        "letter": "D",
+        "text": "Copy the data into Cloud SQL and run stored procedures.",
+        "html": "Copy the data into Cloud SQL and run stored procedures.",
+        "why": "Cloud SQL is not built for analytical ML training over 80 million rows."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery ML lets SQL teams train, evaluate and predict directly on BigQuery tables without exporting data or managing separate ML clusters.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "ai",
+      "evaluation"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-154",
+    "number": 154,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "ml-evaluation",
+    "text": "A fraud detection model runs on a dataset where only 0.4% of transactions are fraudulent. A candidate model achieves 99.6% accuracy by predicting every transaction as legitimate. Which evaluation metrics should you inspect instead of accuracy?",
+    "html": "A fraud detection model runs on a dataset where only 0.4% of transactions are fraudulent. A candidate model achieves 99.6% accuracy by predicting every transaction as legitimate. Which evaluation metrics should you inspect instead of accuracy?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "R-squared and Mean Squared Error.",
+        "html": "R-squared and Mean Squared Error.",
+        "why": "R-squared and MSE evaluate continuous regression predictions, not binary fraud classification."
+      },
+      {
+        "letter": "B",
+        "text": "Training wall-clock time only.",
+        "html": "Training wall-clock time only.",
+        "why": "Speed does not measure whether the model detects fraudulent transactions."
+      },
+      {
+        "letter": "C",
+        "text": "Precision, recall, F1 score and PR-AUC (precision-recall area under the curve).",
+        "html": "Precision, recall, F1 score and PR-AUC (precision-recall area under the curve).",
+        "why": "On heavily imbalanced classes, precision, recall, F1 and PR-AUC measure how well the model catches rare positives versus false alarms."
+      },
+      {
+        "letter": "D",
+        "text": "Total number of rows in the training table.",
+        "html": "Total number of rows in the training table.",
+        "why": "Dataset size alone does not evaluate classification quality."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Accuracy is misleading on imbalanced datasets. Use precision, recall, F1 score and PR-AUC to evaluate rare-event classifiers against the real cost of missed fraud versus false alerts.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "evaluation"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-155",
+    "number": 155,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "embeddings",
+    "text": "A team generated text embeddings for 10 million support articles stored in BigQuery and now needs fast nearest-neighbor retrieval directly in SQL to ground a RAG assistant. What should they add to the BigQuery table?",
+    "html": "A team generated text embeddings for 10 million support articles stored in BigQuery and now needs fast nearest-neighbor retrieval directly in SQL to ground a RAG assistant. What should they add to the BigQuery table?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A BigQuery vector index on the embedding column queried with VECTOR_SEARCH.",
+        "html": "A BigQuery vector index on the embedding column queried with VECTOR_SEARCH.",
+        "why": "Creating a vector index and calling VECTOR_SEARCH accelerates approximate nearest-neighbor retrieval over millions of embeddings inside BigQuery."
+      },
+      {
+        "letter": "B",
+        "text": "A LIKE wildcard filter over the raw text column.",
+        "html": "A LIKE wildcard filter over the raw text column.",
+        "why": "Substring LIKE filters match literal characters, not semantic vector similarity."
+      },
+      {
+        "letter": "C",
+        "text": "A bucket retention lock on Cloud Storage.",
+        "html": "A bucket retention lock on Cloud Storage.",
+        "why": "Retention locks prevent deletion and have nothing to do with vector retrieval."
+      },
+      {
+        "letter": "D",
+        "text": "A single-node Cloud SQL instance storing raw JSON arrays.",
+        "html": "A single-node Cloud SQL instance storing raw JSON arrays.",
+        "why": "Moving 10 million embeddings to a single-node relational instance creates scaling bottlenecks instead of using BigQuery vector search."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use a BigQuery vector index together with VECTOR_SEARCH to perform scalable semantic nearest-neighbor retrieval directly inside BigQuery for RAG workflows.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "vectorindex",
+      "vectors"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-156",
+    "number": 156,
+    "origin": "authored",
+    "timed": false,
+    "domain": 4,
+    "objective": "4.3",
+    "lesson": "share",
+    "text": "Your company wants to publish curated market datasets to 30 external partner organizations in Google Cloud without copying the underlying BigQuery data, while letting each partner pay for its own query compute and allowing you to revoke access centrally. Which service fits?",
+    "html": "Your company wants to publish curated market datasets to 30 external partner organizations in Google Cloud without copying the underlying BigQuery data, while letting each partner pay for its own query compute and allowing you to revoke access centrally. Which service fits?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Schedule 30 nightly BigQuery export jobs to partner Cloud Storage buckets.",
+        "html": "Schedule 30 nightly BigQuery export jobs to partner Cloud Storage buckets.",
+        "why": "Exporting 30 copies duplicates storage, creates stale snapshots and cannot revoke already-copied files."
+      },
+      {
+        "letter": "B",
+        "text": "Grant all 30 partners BigQuery Admin on your production project.",
+        "html": "Grant all 30 partners BigQuery Admin on your production project.",
+        "why": "Granting Admin exposes your entire project and makes your project pay for partner queries."
+      },
+      {
+        "letter": "C",
+        "text": "Publish the dataset as a listing in BigQuery sharing (formerly Analytics Hub).",
+        "html": "Publish the dataset as a listing in BigQuery sharing (formerly Analytics Hub).",
+        "why": "BigQuery sharing (formerly Analytics Hub) enables zero-copy live dataset listings where subscribers pay their own query compute and publishers retain revocation control."
+      },
+      {
+        "letter": "D",
+        "text": "Expose the BigQuery tables through a public CSV download link.",
+        "html": "Expose the BigQuery tables through a public CSV download link.",
+        "why": "Public links lack partner governance, live updates and query-cost separation."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery sharing (formerly Analytics Hub) lets publishers share live datasets across organizational boundaries with zero copying, subscriber-billed queries and centralized governance.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sharing"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-157",
+    "number": 157,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.1",
+    "lesson": "warehouse-economics",
+    "text": "A company’s BigQuery workload has steady baseline traffic during business hours with unpredictable month-end reporting spikes. They want predictable capacity pricing with automatic slot scaling during spikes rather than paying per terabyte scanned. Which pricing model fits the current BigQuery platform?",
+    "html": "A company’s BigQuery workload has steady baseline traffic during business hours with unpredictable month-end reporting spikes. They want predictable capacity pricing with automatic slot scaling during spikes rather than paying per terabyte scanned. Which pricing model fits the current BigQuery platform?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "BigQuery Editions with autoscaling slot reservations (Enterprise or Standard edition).",
+        "html": "BigQuery Editions with autoscaling slot reservations (Enterprise or Standard edition).",
+        "why": "BigQuery Editions provide capacity-based slot reservations with automatic autoscaling during spikes and optional commitments for baseline demand."
+      },
+      {
+        "letter": "B",
+        "text": "Legacy BigQuery flat-rate monthly pricing.",
+        "html": "Legacy BigQuery flat-rate monthly pricing.",
+        "why": "Legacy flat-rate reservations were replaced by BigQuery Editions."
+      },
+      {
+        "letter": "C",
+        "text": "On-demand pricing with no maximum bytes billed limit.",
+        "html": "On-demand pricing with no maximum bytes billed limit.",
+        "why": "On-demand bills per terabyte scanned rather than predictable capacity slots."
+      },
+      {
+        "letter": "D",
+        "text": "Move all analytical tables into Cloud Storage Archive.",
+        "html": "Move all analytical tables into Cloud Storage Archive.",
+        "why": "Cloud Storage Archive cannot run interactive BigQuery SQL workloads."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery Editions replaced legacy flat-rate pricing, offering capacity-based reservations with autoscaling slots for bursty workloads plus optional commitments for steady baselines.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "slots",
+      "reservations",
+      "bqcost"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-158",
+    "number": 158,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.2",
+    "lesson": "composer-retries",
+    "text": "A daily Cloud Composer (managed Apache Airflow) DAG runs a BigQuery load task that sometimes times out on the first attempt and succeeds on retry. After a retry, the target partition contains duplicate rows. How should you fix the DAG task?",
+    "html": "A daily Cloud Composer (managed Apache Airflow) DAG runs a BigQuery load task that sometimes times out on the first attempt and succeeds on retry. After a retry, the target partition contains duplicate rows. How should you fix the DAG task?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Set task retries to 0 so the DAG fails permanently on any transient error.",
+        "html": "Set task retries to 0 so the DAG fails permanently on any transient error.",
+        "why": "Disabling retries breaks resilience against transient network or API glitches."
+      },
+      {
+        "letter": "B",
+        "text": "Make the task idempotent by targeting the logical date partition (for example table$YYYYMMDD) with WRITE_TRUNCATE.",
+        "html": "Make the task idempotent by targeting the logical date partition (for example table$YYYYMMDD) with WRITE_TRUNCATE.",
+        "why": "Overwriting the specific logical-date partition makes retries and backfills idempotent so repeated runs produce the exact same rows without duplicates."
+      },
+      {
+        "letter": "C",
+        "text": "Increase the Cloud Composer environment worker memory to 64 GB.",
+        "html": "Increase the Cloud Composer environment worker memory to 64 GB.",
+        "why": "More Airflow worker RAM does not prevent duplicate rows appended by a non-idempotent BigQuery load."
+      },
+      {
+        "letter": "D",
+        "text": "Switch the BigQuery task from WRITE_APPEND to manual email alerts.",
+        "html": "Switch the BigQuery task from WRITE_APPEND to manual email alerts.",
+        "why": "Removing automation increases manual toil instead of fixing idempotency."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "In Cloud Composer, make every load or transformation task idempotent for its logical interval, such as writing to a specific date partition with WRITE_TRUNCATE or deterministic MERGE.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "composer",
+      "airflow-practices",
+      "bqload"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-159",
+    "number": 159,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "A production Dataflow streaming job reading from Pub/Sub falls behind during evening traffic, and security also asks who ran a specific BigQuery export yesterday. Which Google Cloud Observability tools answer each question?",
+    "html": "A production Dataflow streaming job reading from Pub/Sub falls behind during evening traffic, and security also asks who ran a specific BigQuery export yesterday. Which Google Cloud Observability tools answer each question?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud Monitoring metrics and alerting policies for Pub/Sub backlog and Dataflow lag, plus Cloud Audit Logs (Data Access logs) for BigQuery export history.",
+        "html": "Cloud Monitoring metrics and alerting policies for Pub/Sub backlog and Dataflow lag, plus Cloud Audit Logs (Data Access logs) for BigQuery export history.",
+        "why": "Cloud Monitoring tracks Pub/Sub oldest unacknowledged message age and Dataflow system lag, while Cloud Audit Logs records who initiated BigQuery jobs and exports."
+      },
+      {
+        "letter": "B",
+        "text": "BigQuery BI Engine for both lag metrics and security audits.",
+        "html": "BigQuery BI Engine for both lag metrics and security audits.",
+        "why": "BI Engine caches analytical queries and does not track Dataflow lag or IAM audit trails."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Storage Object Versioning for both pipeline lag and user audits.",
+        "html": "Cloud Storage Object Versioning for both pipeline lag and user audits.",
+        "why": "Object versioning tracks file revisions, not streaming metrics or BigQuery caller identities."
+      },
+      {
+        "letter": "D",
+        "text": "VPC Firewall Logs for BigQuery SQL audit history.",
+        "html": "VPC Firewall Logs for BigQuery SQL audit history.",
+        "why": "VPC firewall logs record network packets, not BigQuery API caller identities or SQL export jobs."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use Cloud Monitoring for streaming health metrics (such as Pub/Sub backlog age and Dataflow system lag) and Cloud Audit Logs (part of Cloud Logging, formerly Stackdriver) to audit who accessed or exported BigQuery data.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "alerts",
+      "auditlogs",
+      "dfmetrics",
+      "psmetrics"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-160",
+    "number": 160,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "query-diagnosis",
+    "text": "A BigQuery SQL job that normally finishes in 40 seconds suddenly takes 18 minutes. Before buying more slots, you want to verify whether the slowdown comes from slot contention or a single skewed join stage spilling to disk. Where should you look first?",
+    "html": "A BigQuery SQL job that normally finishes in 40 seconds suddenly takes 18 minutes. Before buying more slots, you want to verify whether the slowdown comes from slot contention or a single skewed join stage spilling to disk. Where should you look first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud Billing PDF invoices from last month.",
+        "html": "Cloud Billing PDF invoices from last month.",
+        "why": "Monthly billing invoices do not show per-stage execution skew or live slot wait times."
+      },
+      {
+        "letter": "B",
+        "text": "BigQuery Execution Details (execution graph) and INFORMATION_SCHEMA.JOBS_BY_PROJECT.",
+        "html": "BigQuery Execution Details (execution graph) and INFORMATION_SCHEMA.JOBS_BY_PROJECT.",
+        "why": "The execution graph and INFORMATION_SCHEMA.JOBS expose per-stage wait, read, compute, shuffle spill and max-versus-avg worker skew."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Storage bucket lifecycle rules.",
+        "html": "Cloud Storage bucket lifecycle rules.",
+        "why": "Bucket lifecycle rules have no visibility into BigQuery SQL execution stages."
+      },
+      {
+        "letter": "D",
+        "text": "Pub/Sub dead-letter topic metrics.",
+        "html": "Pub/Sub dead-letter topic metrics.",
+        "why": "Pub/Sub dead-letter metrics monitor failed messages, not BigQuery SQL query plans."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Inspect BigQuery Execution Details and INFORMATION_SCHEMA.JOBS first to distinguish slot wait contention from worker skew or shuffle spill before resizing capacity.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "jobs",
+      "slots"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
+    "difficulty": "Applied"
   }
 ]

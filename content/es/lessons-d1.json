@@ -1,96 +1,96 @@
 {
  "least-privilege": {
   "title": {
-   "es": "Da a cada identidad solo el acceso que necesita",
-   "src": "73b74ec4effa"
+   "es": "Da a cada persona o programa solo el acceso que necesita",
+   "src": "3d5fffa7ce67"
   },
   "lead": {
-   "es": "Empieza por saber quién actúa, qué recurso interviene y qué operación hace falta.",
-   "src": "2a83b1e2de1d"
+   "es": "Antes de dar permiso, identifica quién actúa, qué recurso exacto toca y qué acción realiza.",
+   "src": "98d6adfd6eeb"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende quién pide permiso, qué puede hacer y dónde",
+   "src": "6dbc13c88069"
   },
   "sections.0.body": {
-   "es": "IAM asigna roles a los principales (principals) sobre los recursos. Una cuenta de servicio (service account) es la identidad de una carga de trabajo (workload). Separa producción de desarrollo y da los permisos de las personas a través de grupos. Así es más fácil gestionar los cambios de miembros.",
-   "src": "67a78df2962d"
+   "es": "IAM (Identity and Access Management) es el sistema de permisos de Google Cloud. Cada regla une un principal (quién pide acceso, como una persona, un grupo o una cuenta de servicio para un programa) con un rol (la lista de acciones permitidas) sobre un recurso (un bucket de Cloud Storage, un dataset de BigQuery o todo un proyecto). Separa producción de desarrollo en proyectos distintos y da los permisos a las personas mediante grupos para gestionar más fácil los cambios de equipo.",
+   "src": "93d846e85429"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige el alcance más pequeño y evita descargar claves",
+   "src": "d0d1cef9de52"
   },
   "sections.1.body": {
-   "es": "Da el rol más estrecho que sea útil, en el alcance de recurso adecuado. Prefiere las identidades asociadas a la carga de trabajo o la suplantación (impersonation) antes que descargar claves de larga duración. Las restricciones de red no sustituyen los permisos de identidad.",
-   "src": "9ef1af02750a"
+   "es": "Los roles amplios de proyecto como Project Owner o Editor abren casi todo el proyecto. En su lugar, da el rol predefinido más estrecho solo sobre el bucket o el dataset que hace falta. Cuando un programa corre dentro de Google Cloud, asóciale una cuenta de servicio directa o usa suplantación temporal (impersonation) en vez de descargar archivos de clave secretos. Las reglas de red privada protegen la conexión, no sustituyen los permisos de IAM.",
+   "src": "f8e17ba2a967"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre un ejemplo real paso a paso",
+   "src": "7d0ec74d60cc"
   },
   "sections.2.body": {
-   "es": "Un proceso de carga nocturno lee un bucket y escribe en un dataset. Da esos permisos a su cuenta de servicio. La persona que lo ejecuta no necesita seguir como Project Owner.",
-   "src": "a7a3d5c439a9"
+   "es": "Imagina un proceso nocturno que lee archivos CSV de ventas diarias desde un bucket de Cloud Storage y guarda filas limpias en un dataset de BigQuery. Dale al proceso su propia cuenta de servicio con el rol Storage Object Viewer sobre ese bucket y BigQuery Data Editor sobre ese dataset. La persona que configuró el trabajo no necesita seguir como Project Owner.",
+   "src": "b617c0f597cc"
   },
   "sections.3.title": {
-   "es": "Separa cuatro identidades",
-   "src": "a7a296f43dc1"
+   "es": "4. Separa las cuatro identidades en una canalización",
+   "src": "3ec3012e5dfb"
   },
   "sections.3.body": {
-   "es": "Identifica a la persona o la automatización que envía el trabajo, la identidad de la carga de trabajo que lee los datos, el agente de servicio (service agent) que gestiona la infraestructura y el consumidor final. Pueden necesitar permisos distintos. Una cuenta de servicio no es un conjunto de credenciales. Es el principal. Una clave es solo una forma de autenticarse como ese principal.",
-   "src": "c40e33eb051b"
+   "es": "Una canalización real suele tener cuatro identidades distintas: la persona o automatización que inicia el trabajo, la cuenta de servicio del worker que lee y escribe datos, el agente de servicio (service agent) administrado por Google que crea máquinas virtuales por detrás y el analista que consulta el resultado. Cada identidad necesita su propio rol. Recuerda que una cuenta de servicio es el principal que actúa, mientras que una clave es solo una credencial riesgosa para autenticarse como ella.",
+   "src": "8fc8e139e6af"
   },
   "sections.4.title": {
-   "es": "Sigue el permiso a través de la jerarquía",
-   "src": "e64cac2bf0f3"
+   "es": "5. Revisa los permisos heredados de carpetas y de la organización",
+   "src": "32106daee1f8"
   },
   "sections.4.body": {
-   "es": "Un permiso local y estrecho no anula un permiso heredado más amplio. Revisa el acceso de la organización, de las carpetas y del proyecto antes de concluir que producción está aislada. Dar acceso a un grupo facilita gestionar a los miembros, pero el propio grupo también debe estar controlado. Audita tanto las asignaciones de roles como quién puede cambiar los miembros.",
-   "src": "c08944c24a9f"
+   "es": "Google Cloud evalúa los permisos desde la organización, bajando por carpetas y proyectos hasta cada recurso. Un permiso ajustado en un solo dataset nunca anula un rol amplio de Editor heredado del proyecto o carpeta superior. Revisa siempre las asignaciones heredadas y quién puede añadir o quitar miembros en los grupos de confianza.",
+   "src": "01a4196411ef"
   },
   "sections.5.title": {
-   "es": "Prefiere credenciales de corta duración cuando sea posible",
-   "src": "2b3fb3bb8cb5"
+   "es": "6. Prefiere credenciales de corta duración para sistemas externos",
+   "src": "b8b91645c647"
   },
   "sections.5.body": {
-   "es": "Para una carga de trabajo externa de CI, la federación (federation) puede cambiar una identidad externa de confianza por credenciales de Google de corta duración. Para una carga que ya se ejecuta en Google Cloud, una identidad asociada suele ser un punto de partida más simple. El permiso de suplantación es muy poderoso. Si lo das de forma amplia, puede anular permisos de datos que por lo demás son estrechos.",
-   "src": "6c1d6620b5f1"
+   "es": "Cuando una herramienta externa de CI como GitHub Actions necesita lanzar un trabajo en Google Cloud, usa Workload Identity Federation para cambiar su token externo de confianza por un token de Google de corta duración en lugar de guardar una clave descargada. Para cargas que ya corren dentro de Google Cloud, una cuenta de servicio asociada es la opción más simple. Mantén restringido el permiso de suplantación, porque dejar que alguien actúe como una cuenta de servicio privilegiada le da todo el acceso de datos de esa cuenta.",
+   "src": "53f78644db32"
   },
   "trap": {
-   "es": "Un rol Editor en todo el proyecto expone más de lo que necesitan un lector de bucket y un escritor de dataset.",
-   "src": "8a1ec7295d89"
+   "es": "Un rol Editor en todo el proyecto da acceso a todos los buckets y tablas del proyecto, mucho más de lo que necesita un solo proceso de carga.",
+   "src": "bcd78d25f24b"
   },
   "exercise.prompt": {
-   "es": "Quien envía un trabajo tiene permiso para iniciar Dataflow, pero los workers no pueden leer un bucket. ¿Qué cadena de permisos debes revisar?",
-   "src": "1a259b6bff44"
+   "es": "Una persona ingeniera tiene permiso para iniciar un trabajo de Dataflow, pero los workers fallan con error de acceso denegado al leer un bucket de Cloud Storage. ¿Qué identidad debes revisar primero?",
+   "src": "4fc4d78e3950"
   },
   "exercise.answer": {
-   "es": "Revisa la cuenta de servicio del worker que de verdad está asociada al trabajo y sus permisos efectivos sobre el bucket. Comprueba también que quien envía el trabajo puede usar esa identidad. Dar más permisos de proyecto a la persona no demuestra que el worker haya ganado acceso de lectura.",
-   "src": "3eec4b3b6c6e"
+   "es": "Revisa la cuenta de servicio del worker asociada al trabajo de Dataflow y comprueba sus roles efectivos sobre ese bucket de Cloud Storage. Confirma también que la persona tiene permiso para actuar como (suplantar) esa cuenta de servicio al lanzar el trabajo. Darle más permisos de proyecto a la persona no hará que los workers puedan leer el bucket.",
+   "src": "951c758a5448"
   },
   "exercise.checkpoints.0": {
-   "es": "Nombra el principal que accede a cada recurso.",
-   "src": "0ca36af60476"
+   "es": "Nombra el principal que ejecuta cada lectura y cada escritura.",
+   "src": "7cf6988fa5a6"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue el acceso heredado de una asignación local (binding).",
-   "src": "14690a1b6be9"
+   "es": "Revisa los permisos heredados desde carpetas y nivel de proyecto.",
+   "src": "32d0f17d2049"
   },
   "exercise.checkpoints.2": {
-   "es": "Explica por qué una clave descargada no es un rol de IAM.",
-   "src": "b3f69ebcef17"
+   "es": "Explica por qué una cuenta de servicio asociada es más segura que una clave descargada.",
+   "src": "c30ef0e008d1"
   },
   "briefing.context": {
-   "es": "Un proceso de carga programado necesita un bucket y un dataset. No debería poder cambiar todos los recursos de la empresa.",
-   "src": "2e76b4c1e04e"
+   "es": "Cada medianoche, un programa automático lee archivos de ventas diarias desde un bucket de Cloud Storage y guarda filas limpias en un dataset de BigQuery.",
+   "src": "af40b82cbced"
   },
   "briefing.whyItMatters": {
-   "es": "Si se usa mal el trabajo, sus permisos determinan cuántos datos se pueden exponer o cambiar.",
-   "src": "154858de28a9"
+   "es": "Si ese programa tiene permiso sobre todo el proyecto y falla o alguien lo roba, puede borrar o filtrar todas las tablas de la empresa.",
+   "src": "81bf3b83fd55"
   },
   "briefing.takeaway": {
-   "es": "Nombra la identidad que actúa, la operación que necesita y el alcance de recurso más estrecho que sea útil.",
-   "src": "d6125cf97db5"
+   "es": "Crea una cuenta de servicio propia para el programa con lectura solo en ese bucket y escritura solo en ese dataset.",
+   "src": "12ecf6c2ed7c"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -101,64 +101,64 @@
    "src": "aa17b30324b1"
   },
   "block.diagram.description": {
-   "es": "La cuenta de servicio de un proceso de carga nocturno lee un bucket y escribe en un dataset. No tiene ningún rol para todo el proyecto.",
-   "src": "9b1a26b0cee3"
+   "es": "Los datos pasan desde un bucket de Cloud Storage de solo lectura, a través de la cuenta de servicio dedicada del proceso, hacia un dataset de BigQuery de solo escritura.",
+   "src": "6a338529bf50"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Proceso de carga",
-   "src": "135eeeb4b1a8"
+   "es": "1. Bucket de ventas",
+   "src": "1f174f342719"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "cuenta de servicio",
-   "src": "d7da08389824"
+   "es": "(solo lectura)",
+   "src": "6b8377ce992b"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Lee un",
-   "src": "73df924ab902"
+   "es": "2. Proceso nocturno",
+   "src": "0702a567d8e9"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "bucket",
-   "src": "c5879b8d250c"
+   "es": "(su cuenta de servicio)",
+   "src": "c2f42e5a9210"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Escribe en un",
-   "src": "9dceb40208e3"
+   "es": "3. Dataset limpio",
+   "src": "c146ef71f40e"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "dataset",
-   "src": "b277fd623676"
+   "es": "(solo escritura)",
+   "src": "a3b07285d6e2"
   },
   "block.keyFact": {
-   "es": "Da el rol más estrecho que sea útil, en el alcance de recurso adecuado.",
-   "src": "f7d7e671c338"
+   "es": "Da el rol más estrecho que sirva sobre el único recurso que hace falta.",
+   "src": "1e64e13f79d7"
   },
   "block.check.question": {
-   "es": "Un proceso de carga nocturno lee un bucket y escribe en un dataset. ¿Qué permiso encaja?",
-   "src": "d739e08b8f70"
+   "es": "Un proceso nocturno lee un bucket de Cloud Storage y escribe en un dataset de BigQuery. ¿Qué configuración de permisos encaja mejor?",
+   "src": "99c877d9381e"
   },
   "block.check.choices.0.text": {
-   "es": "Permisos sobre el bucket y el dataset para su cuenta de servicio",
-   "src": "4164350c66c9"
+   "es": "Roles de lectura en el bucket y escritura en el dataset para su propia cuenta de servicio",
+   "src": "5f0e00a279c4"
   },
   "block.check.choices.0.why": {
-   "es": "El trabajo recibe solo los permisos que necesita. La persona que lo ejecuta no necesita seguir como Project Owner.",
-   "src": "869cd2a9630a"
+   "es": "El programa recibe solo los dos permisos que necesita y las demás tablas quedan protegidas.",
+   "src": "331895e8bd82"
   },
   "block.check.choices.1.text": {
-   "es": "Project Owner para la persona que lo ejecuta",
-   "src": "8c4127e16e5b"
+   "es": "Project Owner para la persona que lo desplegó",
+   "src": "447c3b15fabc"
   },
   "block.check.choices.1.why": {
-   "es": "La persona que ejecuta el trabajo no necesita seguir como Project Owner.",
-   "src": "d99b06c88c38"
+   "es": "Dar Project Owner a la persona expone todos los recursos del proyecto y no limita los permisos del worker.",
+   "src": "97148e562d62"
   },
   "block.check.choices.2.text": {
-   "es": "Un rol Editor en todo el proyecto",
-   "src": "48f382bb6f57"
+   "es": "Un rol Editor en todo el proyecto para el proceso",
+   "src": "a1285a6eadb1"
   },
   "block.check.choices.2.why": {
-   "es": "Un rol Editor en todo el proyecto expone más de lo que necesitan un lector de bucket y un escritor de dataset.",
-   "src": "8a1ec7295d89"
+   "es": "Un rol Editor en todo el proyecto permite modificar casi cualquier cosa del proyecto en vez de solo un bucket y un dataset.",
+   "src": "64310ef94f77"
   },
   "verification.note": {
    "es": "Se comprobó que la suplantación (impersonation) y las identidades asociadas dan credenciales de corta duración y menos riesgo que las claves, y que la federación cambia credenciales externas por tokens de Google de corta duración.",

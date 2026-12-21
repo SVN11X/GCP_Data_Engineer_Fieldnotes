@@ -457,8 +457,8 @@
    "src": "042454d8fa08"
   },
   "explanation": {
-   "es": "El reenvío a dead-letter y el seguimiento de los intentos de entrega son aproximados.",
-   "src": "e9b5367a558a"
+   "es": "El reenvío a dead-letter y el conteo de intentos de entrega en Pub/Sub son estimaciones de mejor esfuerzo y no contadores globales exactos, así que debes monitorear el tema dead-letter directamente.",
+   "src": "fa2a60bcdff3"
   }
  },
  "lab-23": {
@@ -1339,8 +1339,8 @@
    "src": "30caf898f465"
   },
   "explanation": {
-   "es": "Los supuestos de runtime, de conectores y de identidad requieren validación.",
-   "src": "46417d93d974"
+   "es": "Mantener el código de Spark sin cambios no garantiza que las versiones de runtime, los conectores externos y los permisos de IAM coincidan, así que prueba el entorno de destino.",
+   "src": "c9147f730a84"
   }
  },
  "lab-109": {
@@ -1423,8 +1423,8 @@
    "src": "b5c0c65f9073"
   },
   "explanation": {
-   "es": "Reutilizar el modelo y verificar la implementación se complementan.",
-   "src": "c3873a7262f7"
+   "es": "Reutilizar un modelo portable de Beam igual requiere verificar cómo ejecuta las transformaciones el runner de destino y cómo maneja las escrituras y los fallos cada sink.",
+   "src": "eb7f94aebc4b"
   }
  },
  "lab-111": {
@@ -1465,8 +1465,8 @@
    "src": "846f7d8af424"
   },
   "explanation": {
-   "es": "El contrato de datos debe definir la semántica de los valores faltantes.",
-   "src": "adf4d9931b1b"
+   "es": "Antes de rellenar con cero los campos de descuento faltantes, confirma en el contrato de datos si nulo significa sin descuento, valor desconocido o no aplicable.",
+   "src": "56c3f358b9ed"
   }
  },
  "lab-112": {
@@ -1593,6 +1593,174 @@
   "explanation": {
    "es": "Drain deja de leer datos nuevos y termina los datos en búfer y en tránsito antes de que el trabajo acabe.",
    "src": "21b298e8a488"
+  }
+ },
+ "lab-142": {
+  "text": {
+   "es": "Un equipo que migra desde una configuración antigua con Pub/Sub Lite quiere pasar a un servicio vigente de Google Cloud. Los productores actuales dependen de la semántica de particiones de Kafka y del manejo de desplazamientos de grupos de consumidores con mínimos cambios de código. ¿Qué deben elegir?",
+   "src": "e14caf3a5341"
+  },
+  "choices.0.text": {
+   "es": "Managed Service for Apache Kafka en Google Cloud.",
+   "src": "7055262156f3"
+  },
+  "choices.0.why": {
+   "es": "Managed Service for Apache Kafka conserva las API cliente de Kafka, las particiones y los desplazamientos de grupos de consumidores en un servicio totalmente administrado de Google Cloud.",
+   "src": "60082c04f191"
+  },
+  "choices.1.text": {
+   "es": "Cloud Scheduler consultando periódicamente depósitos de Cloud Storage.",
+   "src": "785529888578"
+  },
+  "choices.1.why": {
+   "es": "Cloud Scheduler dispara tareas periódicas y no es un bus de mensajería en flujo continuo.",
+   "src": "d3cc4235d35f"
+  },
+  "choices.2.text": {
+   "es": "Seguir desplegando cargas nuevas sobre Pub/Sub Lite.",
+   "src": "4d5026d3e75f"
+  },
+  "choices.2.why": {
+   "es": "Pub/Sub Lite está obsoleto para nuevos despliegues y debe reemplazarse por Pub/Sub estándar o Managed Service for Apache Kafka.",
+   "src": "0a9d3d0d9706"
+  },
+  "choices.3.text": {
+   "es": "Consultas programadas de BigQuery leyendo archivos JSON crudos.",
+   "src": "caed2f27b401"
+  },
+  "choices.3.why": {
+   "es": "Las consultas programadas cubren analítica SQL por lotes, no desplazamientos de particiones en tiempo real.",
+   "src": "b2a227a7720b"
+  },
+  "explanation": {
+   "es": "Cuando las cargas necesitan semántica nativa de particiones Kafka y desplazamientos de consumidores en Google Cloud, elige Managed Service for Apache Kafka, o usa Pub/Sub estándar para mensajería sin servidor.",
+   "src": "af1c69ad9688"
+  }
+ },
+ "lab-143": {
+  "text": {
+   "es": "Una canalización de flujo continuo en Dataflow agrega ventanas de tiempo de evento de 1 hora. Los usuarios quieren totales preliminares cada 5 minutos antes de que cierre la hora, y cada actualización debe incluir el total acumulado desde el inicio de la ventana y no solo la diferencia. ¿Qué configuración de disparador encaja?",
+   "src": "9c610a3a538e"
+  },
+  "choices.0.text": {
+   "es": "Disparador predeterminado por marca de agua con paneles descartados.",
+   "src": "689eca355050"
+  },
+  "choices.0.why": {
+   "es": "El disparador predeterminado espera hasta que la marca de agua pase el fin de la ventana, así que no emite avances cada 5 minutos.",
+   "src": "57818e07f8d9"
+  },
+  "choices.1.text": {
+   "es": "AfterWatermark con disparos tempranos en tiempo de procesamiento cada 5 minutos y paneles acumulados.",
+   "src": "f0fbcaa7dc4b"
+  },
+  "choices.1.why": {
+   "es": "Los disparos tempranos emiten resultados preliminares cada 5 minutos, y el modo acumulado incluye todos los elementos observados en la ventana hasta ese momento.",
+   "src": "2e9793973551"
+  },
+  "choices.2.text": {
+   "es": "Ventana global sin ningún disparador.",
+   "src": "70655aea7bce"
+  },
+  "choices.2.why": {
+   "es": "Una ventana global sin disparador nunca emite resultados en un flujo sin fin.",
+   "src": "abb29c550f0e"
+  },
+  "choices.3.text": {
+   "es": "AfterWatermark con disparos tempranos cada 5 minutos y paneles descartados.",
+   "src": "a561041001df"
+  },
+  "choices.3.why": {
+   "es": "El modo de descarte emite solo la diferencia nueva desde el último disparo en lugar del total acumulado de la ventana.",
+   "src": "e162726715ff"
+  },
+  "explanation": {
+   "es": "Combina disparos tempranos en tiempo de procesamiento en AfterWatermark con paneles acumulados cuando los consumidores esperan totales acumulados antes del cierre de la ventana.",
+   "src": "cf3fc579927b"
+  }
+ },
+ "lab-144": {
+  "text": {
+   "es": "Un equipo minorista guarda tickets de soporte en una tabla de BigQuery y quiere clasificar el sentimiento con Gemini en Vertex AI directamente desde SQL sin exportar la tabla ni administrar trabajadores propios en Python. ¿Cuál es el patrón más directo en Google Cloud?",
+   "src": "dd60fc88bc68"
+  },
+  "choices.0.text": {
+   "es": "Exportar la tabla a CSV en Compute Engine y llamar al modelo desde un ciclo en bash.",
+   "src": "801e6624d48b"
+  },
+  "choices.0.why": {
+   "es": "Exportar datos y ejecutar ciclos manuales en máquinas virtuales agrega mucho esfuerzo operativo y demora.",
+   "src": "687c05cbd26d"
+  },
+  "choices.1.text": {
+   "es": "Cargar todos los tickets en Memorystore y ejecutar uniones SQL en Redis.",
+   "src": "327cef0c4dc7"
+  },
+  "choices.1.why": {
+   "es": "Memorystore es una caché en memoria y no puede invocar modelos de Vertex AI desde SQL.",
+   "src": "4432f6a23338"
+  },
+  "choices.2.text": {
+   "es": "Crear un modelo remoto de BigQuery conectado a un punto de enlace Gemini de Vertex AI y llamar a ML.GENERATE_TEXT en SQL.",
+   "src": "ad1764a8e46e"
+  },
+  "choices.2.why": {
+   "es": "Los modelos remotos de BigQuery invocan modelos Gemini de Vertex AI directamente desde SQL mediante una conexión de recurso en la nube sin mover los datos del almacén.",
+   "src": "1752ad08b77a"
+  },
+  "choices.3.text": {
+   "es": "Replicar la tabla a Cloud SQL e instalar un complemento local de modelo de lenguaje.",
+   "src": "868889cd0029"
+  },
+  "choices.3.why": {
+   "es": "Cloud SQL es una base transaccional y no está pensada para enriquecimiento masivo con modelos generativos.",
+   "src": "ec73a29bb1c2"
+  },
+  "explanation": {
+   "es": "Los modelos remotos de BigQuery permiten enriquecer filas del almacén con modelos Gemini de Vertex AI directo desde SQL usando ML.GENERATE_TEXT (o AI.GENERATE_TEXT) mediante una conexión gobernada de Cloud resource.",
+   "src": "fe37ae215eea"
+  }
+ },
+ "lab-145": {
+  "text": {
+   "es": "Los ingenieros de analítica administran 40 transformaciones SQL conectadas dentro de BigQuery. Necesitan control de versiones en Git, orden automático de dependencias, cargas incrementales y aserciones automáticas que detengan la publicación aguas abajo si hay claves primarias duplicadas. ¿Qué servicio encaja mejor?",
+   "src": "0f27f1330660"
+  },
+  "choices.0.text": {
+   "es": "Dataform usando definiciones SQLX, dependencias y aserciones integradas.",
+   "src": "3da28c627d94"
+  },
+  "choices.0.why": {
+   "es": "Dataform ofrece flujos SQLX versionados en Git, resolución automática del grafo de dependencias, tablas incrementales y aserciones dentro de BigQuery.",
+   "src": "aaf0080eb397"
+  },
+  "choices.1.text": {
+   "es": "Reglas de ciclo de vida de Cloud Storage.",
+   "src": "0dd711e821f5"
+  },
+  "choices.1.why": {
+   "es": "Las reglas de ciclo de vida administran clases de almacenamiento y borrado de objetos, no grafos SQL.",
+   "src": "905fe1b9e0f6"
+  },
+  "choices.2.text": {
+   "es": "Replicación continua con Datastream.",
+   "src": "8a35aaa800cb"
+  },
+  "choices.2.why": {
+   "es": "Datastream replica cambios de bases operacionales y no orquesta transformaciones SQL en BigQuery.",
+   "src": "4b895ca713f7"
+  },
+  "choices.3.text": {
+   "es": "Cuarenta consultas programadas independientes en BigQuery espaciadas cada 10 minutos.",
+   "src": "2a0615834d5e"
+  },
+  "choices.3.why": {
+   "es": "Las consultas escalonadas por horario carecen de dependencias, revisión en Git y compuertas de aserciones.",
+   "src": "069c306fb639"
+  },
+  "explanation": {
+   "es": "Dataform es la herramienta nativa de ingeniería analítica para transformaciones SQLX versionadas en Git, grafos de dependencias, cargas incrementales y aserciones de calidad en BigQuery.",
+   "src": "acd005713784"
   }
  }
 }
