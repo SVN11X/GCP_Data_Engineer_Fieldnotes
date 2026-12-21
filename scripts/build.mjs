@@ -24,6 +24,7 @@ for (const l of data.lessons) if(codeExamples[l.id])l.code=codeExamples[l.id];
 
 const output=path.join(root,'dist');
 const dataDir=path.join(output,'data');
+fs.rmSync(path.join(output,'app'),{recursive:true,force:true});
 fs.mkdirSync(path.join(dataDir,'lessons'),{recursive:true});
 fs.mkdirSync(path.join(dataDir,'questions'),{recursive:true});
 fs.mkdirSync(path.join(dataDir,'imported'),{recursive:true});
@@ -49,12 +50,13 @@ for(const [d,overlay] of esQuestions){const errors=validateQuestionOverlay(overl
 // Spanish overlays for the imported questions (content/es/imported-d<N>.json): same rules plus html structure checks. A stale entry fails the build.
 const esImportedDomains=importedDomains(),esImported=new Map(esImportedDomains.map(d=>[d,readImportedOverlay(d)]));
 for(const [d,overlay] of esImported){const errors=validateImportedOverlay(overlay,englishImported(d));if(errors.length)throw new Error('Invalid content/es/imported-d'+d+'.json:'+String.fromCharCode(10)+errors.join(String.fromCharCode(10)));}
-const uiFiles=[...fs.readdirSync(path.join(root,'src/scripts')).sort().map(f=>path.join(root,'src/scripts',f)),...fs.readdirSync(path.join(root,'src/styles')).sort().map(f=>path.join(root,'src/styles',f)),path.join(root,'src/index.html'),path.join(root,'src/credits.html'),path.join(root,'content/i18n-es.json'),path.join(root,'content/diagrams.json'),path.join(root,'content/imported-review.json')];
+const walk=dir=>fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(d=>d.isDirectory()?walk(path.join(dir,d.name)):[path.join(dir,d.name)]):[];
+const uiFiles=[...walk(path.join(root,'src/app')),...fs.readdirSync(path.join(root,'src/scripts')).sort().map(f=>path.join(root,'src/scripts',f)),...fs.readdirSync(path.join(root,'src/styles')).sort().map(f=>path.join(root,'src/styles',f)),path.join(root,'index.html'),path.join(root,'src/index.html'),path.join(root,'src/credits.html'),path.join(root,'content/i18n-es.json'),path.join(root,'content/diagrams.json'),path.join(root,'content/es/diagrams.json'),path.join(root,'content/imported-review.json')];
 const hasher=crypto.createHash('sha256').update(JSON.stringify(data)).update(JSON.stringify([...esOverlays])).update(JSON.stringify([...esContent])).update(JSON.stringify([...esQuestions])).update(JSON.stringify([...esImported]));
 for(const f of uiFiles)if(fs.statSync(f).isFile())hasher.update(fs.readFileSync(f));
 const release=hasher.digest('hex').slice(0,16);
 data.release=release;
-for(const page of ['index.html','credits.html']){
+for(const page of ['credits.html']){
  const pageHtml=fs.readFileSync(path.join(root,'src',page),'utf8').replace(/((?:src|href)="assets\/[^"?#]+\.(?:js|css))"/g,'$1?v='+release+'"');
  fs.writeFileSync(path.join(output,page),pageHtml);
 }
@@ -82,6 +84,8 @@ write('comparisons',comparisons);
 const diagrams=read('diagrams'),diagramErrors=validateDiagramCatalog(diagrams,path.join(root,'assets/icons/gcp'));
 if(diagramErrors.length)throw new Error('Invalid content/diagrams.json:\n'+diagramErrors.join('\n'));
 write('diagrams',diagrams);
+const diagramsEs=JSON.parse(fs.readFileSync(path.join(root,'content/es/diagrams.json'),'utf8'));
+write('es/diagrams',diagramsEs);
 // Spanish interface dictionary: validated, then served as a demand-loaded file that only Spanish visitors request.
 await import('../src/scripts/i18n.js');
 const i18nRaw=fs.readFileSync(path.join(root,'content','i18n-es.json'),'utf8'),i18nDict=JSON.parse(i18nRaw);

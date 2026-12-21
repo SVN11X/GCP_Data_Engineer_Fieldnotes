@@ -45,30 +45,30 @@
 
 :root {
   color-scheme: light;
-  --bg: #f8f9fc;
+  --bg: #faf9f5;
   --surface: #ffffff;
-  --surface-2: #f1f4f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --accent: #2563eb;
+  --surface-2: #f3f1ea;
+  --border: #e3dfd4;
+  --border-strong: #c8c2b4;
+  --fg: #141413;
+  --fg-muted: #55524b;
+  --accent: #1d4ed8;
   --accent-soft: #eff6ff;
-  --accent-2: #7c3aed;
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #dc2626;
+  --accent-2: #6d28d9;
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #b91c1c;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #090b10;
-  --surface: #111520;
-  --surface-2: #171d2c;
-  --border: #232c40;
-  --border-strong: #33415e;
-  --fg: #f1f5f9;
-  --fg-muted: #94a3b8;
+  --bg: #111214;
+  --surface: #191b1f;
+  --surface-2: #22252b;
+  --border: #2e333d;
+  --border-strong: #434a59;
+  --fg: #f3f4f6;
+  --fg-muted: #a6adbb;
   --accent: #60a5fa;
   --accent-soft: #172554;
   --accent-2: #a78bfa;
@@ -83,27 +83,38 @@ html, body {
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-/* Subtle architectural mesh backdrop for hero studio */
-.studio-mesh {
-  background-image:
-    radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
-    radial-gradient(at 85% 20%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
-    radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.06) 0px, transparent 45%);
+/* Prevent faux-bold on Roboto Mono (weights 400 and 500 are bundled) */
+.font-mono {
+  font-synthesis-weight: none;
 }
 
-[data-theme="dark"] .studio-mesh {
-  background-image:
-    radial-gradient(at 15% 15%, rgba(59, 130, 246, 0.16) 0px, transparent 50%),
-    radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.16) 0px, transparent 50%),
-    radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.10) 0px, transparent 45%);
+/* WCAG 2.2 AA visible focus indicator everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.react-flow__node:focus-visible > div {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.react-flow__edge:focus-visible path.react-flow__edge-path {
+  stroke: var(--accent) !important;
+  stroke-width: 3.5 !important;
+}
+
+/* Clean flat studio backdrop (no unapproved gradients or glass blur) */
+.studio-surface {
+  background-color: var(--surface);
 }
 
 /* React Flow polish */
 .react-flow__controls {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
   overflow: hidden;
@@ -132,7 +143,16 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .edge-flow-active path.react-flow__edge-path {
+  .edge-flow-active path.react-flow__edge-path,
+  .react-flow__edge.animated path,
+  .react-flow__edge-path {
     animation: none !important;
+    stroke-dasharray: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

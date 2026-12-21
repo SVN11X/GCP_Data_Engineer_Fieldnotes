@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { m } from 'motion/react';
 import {
   ArrowRight,
@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
-import { DOMAIN_ICONS, savePath } from '../store.js';
+import { DOMAIN_ICONS, DOMAIN_BADGE_COLORS, loadPath, savePath } from '../store.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
 
 const HomeHeroFlow = lazy(() => import('../components/HomeHeroFlow.jsx'));
@@ -44,6 +44,7 @@ function ProgressRing({ pct, color }) {
 
 export default function HomeView({ catalog, progress, lang, copy, onNavigate }) {
   const isEs = lang === 'es';
+  const [savedEntry, setSavedEntry] = useState(() => loadPath());
   const completedSet = new Set(progress.completed || []);
   const activeQuestions = catalog.questions.filter(q => q.examRelevance !== 'retired');
   const nextLesson = catalog.lessons.find(l => !completedSet.has(l.id)) || catalog.lessons[0];
@@ -56,6 +57,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
     const esMeta = DOMAIN_NAMES_ES[d.id];
     return {
       ...d,
+      badgeColor: DOMAIN_BADGE_COLORS[d.id] || '#1d4ed8',
       title: isEs && esMeta ? esMeta.name : d.name,
       sub: isEs && esMeta ? esMeta.subtitle : d.subtitle,
       lessonsCount: lessons.length,
@@ -70,7 +72,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
     {
       href: '#lab',
       Icon: FlaskConical,
-      tone: 'text-violet-600 dark:text-violet-400 bg-violet-500/12',
+      tone: 'text-violet-700 dark:text-violet-400 bg-violet-500/12',
       title: isEs ? 'Laboratorio de simuladores' : 'Interactive Engineering Lab',
       desc: isEs
         ? '4 arquitecturas React Flow con inyección de fallos, matriz de bloques BigQuery y watermarks.'
@@ -79,16 +81,16 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
     {
       href: '#practice',
       Icon: HelpCircle,
-      tone: 'text-blue-600 dark:text-blue-400 bg-blue-500/12',
+      tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Banco examen 2026 (${activeQuestions.length} vigentes)` : `2026 Question Bank (${activeQuestions.length} active)`,
       desc: isEs
-        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026 y 78 heredadas archivadas.'
-        : '160 original scenarios + current bank with 2026 name bridges and 78 retired items cleanly archived.',
+        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 78 archivadas.'
+        : '160 original scenarios + current bank with 2026 name bridges, spaced review, and 78 archived.',
     },
     {
       href: '#exam',
       Icon: Timer,
-      tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/12',
+      tone: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/12',
       title: isEs ? 'Simulacro cronometrado' : 'Timed Mock Exam',
       desc: isEs
         ? 'Grupo oficial de 124 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
@@ -97,7 +99,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
     {
       href: '#english',
       Icon: Languages,
-      tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/12',
+      tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
       title: isEs ? 'Estudio de inglés técnico (173)' : 'Technical English Studio (173)',
       desc: isEs
         ? 'Tarjetas interactivas con pronunciación y contexto real del examen en inglés.'
@@ -108,20 +110,20 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
   return (
     <div className="space-y-12 pb-16">
       {/* App-First Hero with Live Interactive React Flow Pipeline */}
-      <section className="studio-mesh relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-7 shadow-sm sm:px-8 sm:py-9">
+      <section className="studio-surface relative overflow-hidden rounded-3xl border border-[var(--border)] px-5 py-7 shadow-xs sm:px-8 sm:py-9">
         <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.25fr]">
           <m.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.3 }}
             className="space-y-5"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-600/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-800 dark:text-blue-300">
               <Sparkles className="h-3.5 w-3.5" />
               {copy.home.badge}
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.08]">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[var(--fg)] sm:text-4xl lg:text-[2.6rem] lg:leading-[1.08]">
               {copy.home.title}
             </h1>
 
@@ -129,15 +131,17 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
               {copy.home.subtitle}
             </p>
 
-            {/* Primary Entry Paths */}
+            {/* Primary Entry Paths with saved state indicator */}
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => {
                   savePath('new');
+                  setSavedEntry('new');
                   onNavigate(nextLesson ? `#learn/${nextLesson.id}` : '#learn');
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+                aria-pressed={savedEntry === 'new'}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
               >
                 <Compass className="h-4 w-4" />
                 {copy.home.ctaNew}
@@ -148,18 +152,24 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                 type="button"
                 onClick={() => {
                   savePath('know');
+                  setSavedEntry('know');
                   onNavigate('#review');
                 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--fg)] transition hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400"
+                aria-pressed={savedEntry === 'know'}
+                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                  savedEntry === 'know'
+                    ? 'border-blue-700 bg-blue-700/10 text-blue-800 dark:text-blue-300'
+                    : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-blue-600'
+                }`}
               >
-                <Zap className="h-4 w-4 text-amber-500" />
+                <Zap className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                 {copy.home.ctaFast}
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('#diagnostic')}
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--fg-muted)] transition hover:text-[var(--fg)]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
               >
                 {copy.home.ctaDiagnostic}
               </button>
@@ -168,7 +178,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
             {/* Compact live status strip */}
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-muted)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                 {completedSet.size}/{catalog.lessons.length} {copy.learn.completed}
               </span>
               <span>·</span>
@@ -180,9 +190,9 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
 
           {/* Right column: Living React Flow Canvas */}
           <m.div
-            initial={{ opacity: 0, scale: 0.98 }}
+            initial={{ opacity: 0, scale: 0.99 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            transition={{ duration: 0.3 }}
           >
             <Suspense
               fallback={
@@ -207,7 +217,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
           <button
             type="button"
             onClick={() => onNavigate('#learn')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
           >
             {isEs ? 'Ver las 52 lecciones' : 'View all 52 lessons'}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -223,7 +233,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, delay: idx * 0.04 }}
               onClick={() => onNavigate(`#learn?domain=${d.id}`)}
-              className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-500/50 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-blue-600/50 hover:shadow-md"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -236,20 +246,20 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                       className="h-6 w-6 object-contain"
                     />
                   </div>
-                  <ProgressRing pct={d.pct} color={d.color} />
+                  <ProgressRing pct={d.pct} color={d.badgeColor} />
                 </div>
 
                 <div className="mt-3 flex items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold text-[var(--fg-muted)]">D{d.id}</span>
+                  <span className="font-mono text-[11px] font-medium text-[var(--fg-muted)]">D{d.id}</span>
                   <span
-                    className="rounded-full px-2 py-0.5 font-mono text-[10px] font-bold text-white"
-                    style={{ backgroundColor: d.color }}
+                    className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium text-white"
+                    style={{ backgroundColor: d.badgeColor }}
                   >
                     {d.weight}%
                   </span>
                 </div>
 
-                <h3 className="mt-1.5 text-sm font-bold leading-snug text-[var(--fg)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                <h3 className="mt-1.5 text-sm font-bold leading-snug text-[var(--fg)] group-hover:text-blue-700 dark:group-hover:text-blue-400">
                   {d.title}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">{d.sub}</p>
@@ -277,18 +287,18 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
               key={href}
               type="button"
               onClick={() => onNavigate(href)}
-              className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-500/50 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-blue-600/50 hover:shadow-md"
             >
               <div>
                 <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${tone}`}>
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="mt-3.5 text-sm font-bold text-[var(--fg)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                <h3 className="mt-3.5 text-sm font-bold text-[var(--fg)] group-hover:text-blue-700 dark:group-hover:text-blue-400">
                   {title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-muted)]">{desc}</p>
               </div>
-              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400">
+              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
                 {isEs ? 'Abrir' : 'Open'} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
               </div>
             </button>

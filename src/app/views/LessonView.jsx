@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
@@ -12,12 +12,16 @@ import {
   HelpCircle,
   Sparkles,
   Layers,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   fetchData,
   localizeLesson,
   localizeQuestion,
+  localizeDiagram,
   equalAnswers,
+  extractHtmlImages,
+  DOMAIN_BADGE_COLORS,
 } from '../store.js';
 import {
   BigQueryBlockPlayground,
@@ -28,17 +32,11 @@ import {
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
 
 /* Inline aligned exam practice widget inside Step 4 of every lesson */
-function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavigate }) {
+function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt, onNavigate }) {
   const isEs = lang === 'es';
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState([]);
   const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    setIdx(0);
-    setSelected([]);
-    setChecked(false);
-  }, [questions.length]);
 
   if (!questions.length) {
     return (
@@ -47,7 +45,7 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
         <button
           type="button"
           onClick={() => onNavigate('#practice')}
-          className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
+          className="mt-3 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white"
         >
           {copy.learn.openInPractice}
         </button>
@@ -57,6 +55,14 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
 
   const q = questions[Math.min(idx, questions.length - 1)];
   const multi = (q.required || 1) > 1;
+  const isGradable = q.gradable !== false;
+  const stemImgs = extractHtmlImages(q.html);
+  const sourceDiffers =
+    q.origin === 'imported' &&
+    Array.isArray(q.sourceAnswer) &&
+    q.sourceAnswer.length > 0 &&
+    !equalAnswers(q.sourceAnswer, q.answer);
+
   const toggleChoice = letter => {
     if (checked) return;
     if (multi) {
@@ -65,26 +71,26 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
       setSelected([letter]);
     }
   };
-  const isRight = checked && equalAnswers(selected, q.answer);
+  const isRight = checked && isGradable && equalAnswers(selected, q.answer);
 
   const checkNow = () => {
-    if (!selected.length) return;
+    if (isGradable && !selected.length) return;
     setChecked(true);
-    onRecordAttempt(q, selected, equalAnswers(selected, q.answer));
+    if (isGradable) onRecordAttempt(q, selected, equalAnswers(selected, q.answer));
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="rounded-md bg-blue-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-md bg-blue-700 px-2 py-0.5 font-mono text-[11px] font-medium text-white">
             {idx + 1} / {questions.length}
           </span>
           <span className="rounded-md bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold text-[var(--fg-muted)]">
             {q.origin === 'authored' ? copy.practice.authoredLabel : `${copy.practice.sourceKeyLabel} #${q.number}`}
           </span>
           {q.modernEquivalent && (
-            <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+            <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
               {q.modernEquivalent}
             </span>
           )}
@@ -92,17 +98,36 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
         <button
           type="button"
           onClick={() => onNavigate(`#practice/${q.id}`)}
-          className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+          className="text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
         >
           {copy.learn.openInPractice} →
         </button>
       </div>
 
-      <p className="text-sm font-semibold leading-relaxed text-[var(--fg)]">{q.text}</p>
+      <p className="whitespace-pre-line text-sm font-semibold leading-relaxed text-[var(--fg)]">{q.text}</p>
       {multi && (
-        <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+        <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
           {copy.practice.selectN} {q.required} {copy.practice.optionsWord}
         </p>
+      )}
+
+      {stemImgs.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {stemImgs.map((file, i) => {
+            const meta = assets?.[file];
+            if (meta && meta.width <= 20 && meta.height <= 20) return null;
+            return (
+              <img
+                key={file}
+                src={`./assets/images/${file}`}
+                alt={isEs ? `Diagrama del enunciado ${i + 1}` : `Question diagram ${i + 1}`}
+                width={meta?.width || 720}
+                height={meta?.height || 400}
+                className="max-h-52 w-auto rounded-lg border border-[var(--border)] object-contain"
+              />
+            );
+          })}
+        </div>
       )}
 
       <div className="space-y-2">
@@ -110,12 +135,13 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
           const picked = selected.includes(c.letter);
           const rightChoice = q.answer.includes(c.letter);
           const displayText = q.displayChoices?.[c.letter] || c.text;
-          let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-500/50';
+          const choiceImgs = extractHtmlImages(c.html);
+          let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-600/50';
           if (checked) {
-            if (rightChoice) cls = 'border-emerald-600 bg-emerald-500/12';
-            else if (picked) cls = 'border-rose-600 bg-rose-500/12';
+            if (rightChoice) cls = 'border-emerald-700 bg-emerald-500/12';
+            else if (picked) cls = 'border-rose-700 bg-rose-500/12';
           } else if (picked) {
-            cls = 'border-blue-600 bg-blue-600/10 ring-2 ring-blue-500/20';
+            cls = 'border-blue-700 bg-blue-700/10 ring-2 ring-blue-600/20';
           }
           return (
             <button
@@ -124,11 +150,24 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
               onClick={() => toggleChoice(c.letter)}
               className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-xs transition ${cls}`}
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-[11px] font-bold">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-[11px] font-medium">
                 {c.letter}
               </span>
-              <div className="flex-1 space-y-1">
-                <div className="leading-relaxed text-[var(--fg)]">{displayText}</div>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                {displayText && <div className="leading-relaxed text-[var(--fg)]">{displayText}</div>}
+                {choiceImgs.map(file => {
+                  const meta = assets?.[file];
+                  return (
+                    <img
+                      key={file}
+                      src={`./assets/images/${file}`}
+                      alt={isEs ? `Opción ${c.letter}` : `Option ${c.letter}`}
+                      width={meta?.width || 600}
+                      height={meta?.height || 300}
+                      className="max-h-40 w-auto rounded-lg border border-[var(--border)] object-contain"
+                    />
+                  );
+                })}
                 {checked && c.why && (
                   <div className="text-[11px] leading-relaxed text-[var(--fg-muted)]">{c.why}</div>
                 )}
@@ -140,16 +179,28 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
 
       {checked && (
         <div
-          className={`rounded-xl border p-4 text-xs leading-relaxed ${
-            isRight
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100'
-              : 'border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100'
+          className={`space-y-1.5 rounded-xl border p-4 text-xs leading-relaxed ${
+            !isGradable
+              ? 'border-violet-600/40 bg-violet-500/10 text-violet-950 dark:text-violet-100'
+              : isRight
+                ? 'border-emerald-700/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100'
+                : 'border-amber-700/40 bg-amber-500/10 text-amber-950 dark:text-amber-100'
           }`}
         >
           <div className="font-bold">
-            {isRight ? copy.practice.correct : `${copy.practice.incorrect} · ${q.answer.join(', ')}`}
+            {!isGradable
+              ? (isEs ? `Referencia técnica: ${q.answer.join(', ')}` : `Reviewed reference: ${q.answer.join(', ')}`)
+              : isRight
+                ? copy.practice.correct
+                : `${copy.practice.incorrect} · ${q.answer.join(', ')}`}
           </div>
-          <p className="mt-1">{q.explanation || q.sourceExplanation}</p>
+          {sourceDiffers && (
+            <div className="text-[11px]">
+              <strong>{isEs ? 'Clave fuente:' : 'Source key:'}</strong> {q.sourceAnswer.join(', ')} ·{' '}
+              <strong>{isEs ? 'Revisada:' : 'Reviewed:'}</strong> {q.answer.join(', ')}
+            </div>
+          )}
+          <p className="whitespace-pre-line">{q.explanation || q.sourceExplanation}</p>
         </div>
       )}
 
@@ -159,7 +210,7 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
             type="button"
             disabled={idx === 0}
             onClick={() => { setIdx(i => i - 1); setSelected([]); setChecked(false); }}
-            className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
+            className="min-h-[34px] rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             ← {copy.practice.prevQ}
           </button>
@@ -167,7 +218,7 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
             type="button"
             disabled={idx + 1 >= questions.length}
             onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); }}
-            className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
+            className="min-h-[34px] rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             {copy.practice.nextQ} →
           </button>
@@ -175,18 +226,18 @@ function InlineLessonQuestions({ questions, lang, copy, onRecordAttempt, onNavig
         {!checked ? (
           <button
             type="button"
-            disabled={!selected.length}
+            disabled={isGradable && !selected.length}
             onClick={checkNow}
-            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-40"
+            className="min-h-[36px] rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-40"
           >
-            {copy.practice.checkAnswer}
+            {isGradable ? copy.practice.checkAnswer : (isEs ? 'Ver revisión' : 'Show review')}
           </button>
         ) : (
           idx + 1 < questions.length && (
             <button
               type="button"
               onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); }}
-              className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+              className="min-h-[36px] rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               {isEs ? 'Siguiente pregunta' : 'Next question'} →
             </button>
@@ -216,17 +267,24 @@ export default function LessonView({
   const [lesson, setLesson] = useState(null);
   const [flowAdapters, setFlowAdapters] = useState(null);
   const [diagrams, setDiagrams] = useState([]);
+  const [diagramsEs, setDiagramsEs] = useState(null);
+  const [verificationEntry, setVerificationEntry] = useState(null);
   const [alignedQuestions, setAlignedQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState(0); // 0..3
+  const [loadError, setLoadError] = useState('');
+  const [step, setStep] = useState(0);
   const [fullView, setFullView] = useState(false);
   const [quickChoice, setQuickChoice] = useState(null);
   const [showExercise, setShowExercise] = useState(false);
   const [copied, setCopied] = useState(false);
+  const copyTimer = useRef(null);
 
-  useEffect(() => {
-    let active = true;
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
+
+  const loadLessonAll = () => {
+    let alive = true;
     setLoading(true);
+    setLoadError('');
     setStep(0);
     setQuickChoice(null);
     setShowExercise(false);
@@ -235,23 +293,29 @@ export default function LessonView({
       fetchData(`lessons/domain-${meta.domain}.json`),
       isEs ? fetchData(`es/lessons/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       fetchData('diagrams.json').catch(() => []),
+      isEs ? fetchData('es/diagrams.json').catch(() => null) : Promise.resolve(null),
       fetchData(`questions/domain-${meta.domain}.json`).catch(() => []),
       fetchData(`imported/domain-${meta.domain}.json`).catch(() => []),
       fetchData('imported-review.json').catch(() => ({ items: {} })),
+      fetchData('verification-log.json').catch(() => []),
       isEs ? fetchData(`es/questions/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       isEs ? fetchData(`es/imported/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       import('../components/FlowCanvas.jsx'),
     ])
-      .then(([domainLessons, esOverlay, dgs, authoredQs, importedQs, impRev, esAuthQs, esImpQs, flowMod]) => {
-        if (!active) return;
+      .then(([domainLessons, esOverlay, dgs, esDgs, authoredQs, importedQs, impRev, vlog, esAuthQs, esImpQs, flowMod]) => {
+        if (!alive) return;
         const found = domainLessons.find(l => l.id === meta.id) || meta;
         const localized = isEs ? localizeLesson(found, esOverlay) : found;
         setLesson(localized);
         setDiagrams(dgs || []);
+        setDiagramsEs(esDgs);
         setFlowAdapters({
           diagramSpecToFlow: flowMod.diagramSpecToFlow,
           lessonDiagramToFlow: flowMod.lessonDiagramToFlow,
         });
+
+        const matchingLogs = (vlog || []).filter(v => v.kind === 'lesson' && v.topic === meta.id);
+        setVerificationEntry(matchingLogs.length ? matchingLogs[matchingLogs.length - 1] : null);
 
         const revMap = impRev?.items || {};
         const matchedAuthored = (authoredQs || [])
@@ -268,23 +332,42 @@ export default function LessonView({
 
         setAlignedQuestions([...matchedAuthored, ...matchedImported]);
       })
+      .catch(err => {
+        if (alive) setLoadError(err.message || 'Load error');
+      })
       .finally(() => {
-        if (active) setLoading(false);
+        if (alive) setLoading(false);
       });
 
-    return () => { active = false; };
-  }, [meta.id, meta.domain, isEs]);
+    return () => { alive = false; };
+  };
+
+  useEffect(() => loadLessonAll(), [meta.id, meta.domain, isEs]);
 
   const flowData = useMemo(() => {
     if (!lesson || !flowAdapters) return null;
     const directSpec = diagrams.find(d => d.id === lesson.id || d.id === `lesson-${lesson.id}`);
-    if (directSpec) return flowAdapters.diagramSpecToFlow(directSpec);
+    if (directSpec) {
+      const locSpec = isEs ? localizeDiagram(directSpec, diagramsEs) : directSpec;
+      return flowAdapters.diagramSpecToFlow(locSpec);
+    }
     if (lesson.block?.diagram) return flowAdapters.lessonDiagramToFlow(lesson.block.diagram);
     return null;
-  }, [lesson, diagrams, flowAdapters]);
+  }, [lesson, diagrams, diagramsEs, isEs, flowAdapters]);
 
   const completed = (progress.completed || []).includes(meta.id);
-  const domainInfo = catalog.domains.find(d => d.id === meta.domain);
+  const badgeColor = DOMAIN_BADGE_COLORS[meta.domain] || '#1d4ed8';
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-rose-600/40 bg-rose-500/10 p-8 text-center">
+        <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">{copy.errorLoad} ({loadError})</p>
+        <button type="button" onClick={loadLessonAll} className="mt-3 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white">
+          {copy.retry}
+        </button>
+      </div>
+    );
+  }
 
   if (loading || !lesson) {
     return (
@@ -296,6 +379,15 @@ export default function LessonView({
 
   const showStep = idx => fullView || step === idx;
 
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(lesson.code);
+      setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {}
+  };
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-20">
       {/* Top Breadcrumb + Mode & Completion Controls */}
@@ -303,7 +395,7 @@ export default function LessonView({
         <button
           type="button"
           onClick={() => onNavigate(`#learn?domain=${meta.domain}`)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-muted)] transition hover:text-[var(--fg)]"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)]"
         >
           <ArrowLeft className="h-4 w-4" />
           D{meta.domain} · {meta.objective}
@@ -313,7 +405,7 @@ export default function LessonView({
           <button
             type="button"
             onClick={() => setFullView(v => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-500/50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
           >
             <Layers className="h-3.5 w-3.5" />
             {fullView ? copy.learn.stepMode : copy.learn.fullMode}
@@ -322,10 +414,10 @@ export default function LessonView({
             type="button"
             onClick={() => onToggleComplete(meta.id)}
             aria-pressed={completed}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
               completed
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-emerald-500'
+                ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                : 'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-emerald-700'
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -335,11 +427,11 @@ export default function LessonView({
       </div>
 
       {/* Lesson Hero Header */}
-      <header className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
+      <header className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="rounded-md px-2.5 py-0.5 font-mono text-xs font-bold text-white"
-            style={{ backgroundColor: domainInfo?.color || '#2563eb' }}
+            className="rounded-md px-2.5 py-0.5 font-mono text-xs font-medium text-white"
+            style={{ backgroundColor: badgeColor }}
           >
             {lesson.objective}
           </span>
@@ -352,7 +444,7 @@ export default function LessonView({
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">{lesson.lead}</p>
 
-        {/* Brilliant-style 4-Step Studio Bar */}
+        {/* 4-Step Studio Bar */}
         {!fullView && (
           <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-1.5 sm:grid-cols-4">
             {copy.learn.steps.map((label, idx) => {
@@ -362,7 +454,7 @@ export default function LessonView({
                   key={label}
                   type="button"
                   onClick={() => setStep(idx)}
-                  className={`relative rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  className={`relative min-h-[36px] rounded-xl px-3 py-2 text-xs font-semibold transition ${
                     active ? 'text-white' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                   }`}
                 >
@@ -370,7 +462,7 @@ export default function LessonView({
                     <m.span
                       layoutId="lesson-step-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-blue-600"
+                      className="absolute inset-0 rounded-xl bg-blue-700"
                     />
                   )}
                   <span className="relative z-10">{label}</span>
@@ -390,7 +482,7 @@ export default function LessonView({
           transition={{ duration: 0.2 }}
           className="space-y-6"
         >
-          {/* STEP 1: Live Interactive Architecture Canvas */}
+          {/* STEP 1: Live Interactive Architecture Canvas + Manim Video */}
           {showStep(0) && (
             <section className="space-y-4">
               {flowData && flowData.nodes.length > 0 && (
@@ -407,14 +499,15 @@ export default function LessonView({
                     steps={flowData.steps}
                     height={340}
                     copy={copy}
+                    resetKey={`${meta.id}-${lang}`}
                     footerText={flowData.description}
                   />
                 </Suspense>
               )}
 
               {lesson.block?.video && (
-                <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-                  <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[var(--fg)]">{lesson.block.video.title}</span>
                     <span className="font-mono text-[11px] text-[var(--fg-muted)]">
                       {isEs ? 'Clip visual · subtítulos EN/ES' : 'Visual clip · EN/ES captions'}
@@ -430,24 +523,27 @@ export default function LessonView({
                     className="w-full max-w-2xl rounded-xl border border-[var(--border)] bg-slate-950"
                   >
                     <source src={`./${lesson.block.video.src}`} type="video/webm" />
-                    {(lesson.block.video.tracks || []).map(tr => (
-                      <track
-                        key={tr.srclang}
-                        kind="captions"
-                        src={`./${tr.src}`}
-                        srcLang={tr.srclang}
-                        label={tr.label}
-                        default={tr.srclang === lang}
-                      />
-                    ))}
+                    {(lesson.block.video.tracks || []).map(tr => {
+                      const trackLang = tr.lang || tr.srclang || 'en';
+                      return (
+                        <track
+                          key={trackLang}
+                          kind="captions"
+                          src={`./${tr.src}`}
+                          srcLang={trackLang}
+                          label={tr.label}
+                          default={trackLang === lang}
+                        />
+                      );
+                    })}
                   </video>
                   <p className="mt-2 text-xs text-[var(--fg-muted)]">{lesson.block.video.description}</p>
                 </div>
               )}
 
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-blue-500/30 bg-blue-500/[0.06] p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-300">
+                <div className="rounded-2xl border border-blue-600/30 bg-blue-500/[0.06] p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-blue-800 uppercase dark:text-blue-300">
                     <Sparkles className="h-4 w-4" />
                     {copy.learn.keyFact}
                   </div>
@@ -471,9 +567,8 @@ export default function LessonView({
           {/* STEP 2: Core Mental Model, Interactive Simulator & Code */}
           {showStep(1) && (
             <section className="space-y-5">
-              {/* Contextual embedded interactive simulators */}
-              <LessonMiniSimulator lessonId={lesson.id} lang={lang} />
-              {(lesson.id === 'warehouse-model' || lesson.id === 'bigquery-editions' || lesson.id === 'materialized-views') && (
+              <LessonMiniSimulator key={meta.id} lessonId={lesson.id} lang={lang} />
+              {(lesson.id === 'warehouse-model' || lesson.id === 'warehouse-economics' || lesson.id === 'materialized-freshness') && (
                 <BigQueryBlockPlayground lang={lang} />
               )}
               {(lesson.id === 'event-time' || lesson.id === 'streaming-semantics' || lesson.id === 'pubsub-contracts') && (
@@ -484,10 +579,10 @@ export default function LessonView({
                 {(lesson.sections || []).map((sec, idx) => (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm"
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600/12 font-mono text-xs font-bold text-blue-700 dark:text-blue-300">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-700/12 font-mono text-xs font-medium text-blue-800 dark:bg-blue-400/15 dark:text-blue-300">
                         {idx + 1}
                       </span>
                       <h2 className="text-sm font-bold text-[var(--fg)]">{sec.title}</h2>
@@ -500,15 +595,11 @@ export default function LessonView({
               {lesson.code && (
                 <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-slate-950">
                   <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2 text-xs text-slate-300">
-                    <span className="font-mono font-semibold">Reference snippet</span>
+                    <span className="font-mono font-medium">Reference snippet</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(lesson.code);
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 1800);
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
+                      onClick={handleCopyCode}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-100 hover:bg-slate-700"
                     >
                       {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                       {copied ? copy.learn.copied : copy.learn.copyCode}
@@ -525,8 +616,8 @@ export default function LessonView({
           {/* STEP 3: Exam Trap, Quick Check & Applied Reasoning */}
           {showStep(2) && (
             <section className="space-y-5">
-              <div className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.08] p-5">
-                <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-amber-800 uppercase dark:text-amber-300">
+              <div className="rounded-2xl border border-amber-700/40 bg-amber-500/[0.08] p-5">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
                   <AlertTriangle className="h-4 w-4" />
                   {copy.learn.examTrap}
                 </div>
@@ -534,8 +625,8 @@ export default function LessonView({
               </div>
 
               {lesson.block?.check && (
-                <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-                  <div className="text-xs font-bold tracking-wide text-blue-600 uppercase dark:text-blue-400">
+                <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+                  <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
                     {copy.learn.quickCheck}
                   </div>
                   <p className="text-sm font-semibold text-[var(--fg)]">{lesson.block.check.question}</p>
@@ -543,10 +634,10 @@ export default function LessonView({
                     {lesson.block.check.choices.map((ch, idx) => {
                       const picked = quickChoice === idx;
                       const revealed = quickChoice !== null;
-                      let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-500/50';
+                      let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-600/50';
                       if (revealed) {
-                        if (ch.correct) cls = 'border-emerald-600 bg-emerald-500/12';
-                        else if (picked) cls = 'border-rose-600 bg-rose-500/12';
+                        if (ch.correct) cls = 'border-emerald-700 bg-emerald-500/12';
+                        else if (picked) cls = 'border-rose-700 bg-rose-500/12';
                       }
                       return (
                         <button
@@ -567,7 +658,7 @@ export default function LessonView({
               )}
 
               {lesson.exercise && (
-                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
                   <div className="text-xs font-bold tracking-wide text-[var(--fg-muted)] uppercase">
                     {copy.learn.exercise}
                   </div>
@@ -577,7 +668,7 @@ export default function LessonView({
                   <button
                     type="button"
                     onClick={() => setShowExercise(v => !v)}
-                    className="mt-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-500"
+                    className="mt-3 min-h-[36px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600"
                   >
                     {showExercise ? copy.learn.hideAnswer : copy.learn.revealAnswer}
                   </button>
@@ -601,13 +692,15 @@ export default function LessonView({
             <section className="space-y-4">
               <div>
                 <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--fg)]">
-                  <HelpCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <HelpCircle className="h-5 w-5 text-blue-700 dark:text-blue-400" />
                   {copy.learn.alignedTitle} ({alignedQuestions.length})
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">{copy.learn.alignedSub}</p>
               </div>
               <InlineLessonQuestions
+                key={meta.id}
                 questions={alignedQuestions}
+                assets={catalog.assets}
                 lang={lang}
                 copy={copy}
                 onRecordAttempt={onRecordAttempt}
@@ -625,7 +718,7 @@ export default function LessonView({
             type="button"
             disabled={step === 0}
             onClick={() => setStep(s => Math.max(0, s - 1))}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {copy.canvas.prev}
@@ -635,7 +728,7 @@ export default function LessonView({
             <button
               type="button"
               onClick={() => setStep(s => Math.min(3, s + 1))}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               {copy.learn.steps[step + 1]}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -647,7 +740,7 @@ export default function LessonView({
                 if (!completed) onToggleComplete(meta.id);
                 if (nextMeta) onNavigate(`#learn/${nextMeta.id}`);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
               <CheckCircle2 className="h-4 w-4" />
               {nextMeta ? `${copy.learn.nextLesson}: ${nextMeta.objective}` : copy.learn.doneLabel}
@@ -656,14 +749,24 @@ export default function LessonView({
         </div>
       )}
 
-      {/* Official References + Previous/Next Lesson */}
+      {/* Official References + Verification Log Date + Previous/Next Lesson */}
       <footer className="space-y-4 border-t border-[var(--border)] pt-6">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--fg-muted)]">
-            <BookOpen className="h-3.5 w-3.5" />
-            {copy.learn.references}
+        <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--fg-muted)]">
+              <BookOpen className="h-3.5 w-3.5" />
+              {copy.learn.references}
+            </div>
+            {verificationEntry && (
+              <div className="inline-flex items-center gap-1 text-[11px] text-emerald-800 dark:text-emerald-300">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {isEs
+                  ? `Verificado el ${verificationEntry.checkedOn} (${verificationEntry.result})`
+                  : `Checked ${verificationEntry.checkedOn} (${verificationEntry.result})`}
+              </div>
+            )}
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {(lesson.references || []).map(refId => {
               const src = catalog.sources[refId];
               if (!src) return null;
@@ -673,7 +776,7 @@ export default function LessonView({
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-blue-600 hover:border-blue-500 dark:text-blue-400"
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-blue-700 hover:border-blue-600 dark:text-blue-400"
                 >
                   {src.title}
                   <ExternalLink className="h-3 w-3" />
@@ -688,7 +791,7 @@ export default function LessonView({
             <button
               type="button"
               onClick={() => onNavigate(`#learn/${prevMeta.id}`)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-500/50"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {prevMeta.objective} · {prevMeta.title}
@@ -699,7 +802,7 @@ export default function LessonView({
             <button
               type="button"
               onClick={() => onNavigate(`#learn/${nextMeta.id}`)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-500/50"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
             >
               {nextMeta.objective} · {nextMeta.title}
               <ArrowRight className="h-3.5 w-3.5" />

@@ -103,6 +103,12 @@ assert.ok(fs.existsSync(path.join(dist,'assets/verification.js')));assert.ok(!ht
 const metrics=JSON.parse(fs.readFileSync(path.join(dist,'data/build-metrics.json'),'utf8'));
 assert.ok(metrics.bootBytes<240000,'Catalog payload budget');
 assert.ok(fs.existsSync(path.join(dist,'data/boot-catalog.json')),'Missing boot-catalog.json');
+const bootCat=JSON.parse(fs.readFileSync(path.join(dist,'data/boot-catalog.json'),'utf8'));
+assert.equal(bootCat.lessons.length,52,'boot-catalog lessons');
+assert.equal(bootCat.questions.length,509,'boot-catalog questions');
+assert.ok(bootCat.questions.every(q=>!q.answer&&q.choices.length===0),'boot-catalog must not leak answers');
+assert.ok(fs.existsSync(path.join(dist,'data/es/diagrams.json')),'Missing es/diagrams.json');
+assert.ok(fs.readdirSync(path.join(dist,'app')).length<=32,'Stale files accumulated in dist/app/');
 const initialAssets=[...html.matchAll(/(?:src|href)="((?:\.\/)?(?:app|assets)\/[^"#?]+)(?:\?[^"#]*)?"/g)].map(m=>m[1]);
 const gz=buf=>zlib.gzipSync(buf,{level:9}).length;
 const initialBytes=Buffer.byteLength(html)+initialAssets.reduce((n,file)=>n+fs.statSync(path.join(dist,file)).size,0);

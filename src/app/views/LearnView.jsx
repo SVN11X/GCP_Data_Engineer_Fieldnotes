@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { m } from 'motion/react';
 import { CheckCircle2, Clock, HelpCircle, Search, ArrowRight } from 'lucide-react';
-import { fetchData, gcpIconFor } from '../store.js';
+import { fetchData, gcpIconFor, DOMAIN_BADGE_COLORS } from '../store.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
 
 export default function LearnView({ catalog, progress, lang, copy, initialDomain, onNavigate }) {
@@ -42,11 +42,6 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
     });
   }, [catalog.lessons, domain, query, isEs, esTitles]);
 
-  const domainMap = useMemo(
-    () => Object.fromEntries(catalog.domains.map(d => [d.id, d])),
-    [catalog.domains],
-  );
-
   return (
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -57,12 +52,12 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
           <p className="mt-1.5 max-w-2xl text-sm text-[var(--fg-muted)]">{copy.learn.subtitle}</p>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)]">
-          <span className="text-emerald-600 dark:text-emerald-400">{completedSet.size}</span> / {catalog.lessons.length}{' '}
+          <span className="text-emerald-700 dark:text-emerald-400">{completedSet.size}</span> / {catalog.lessons.length}{' '}
           {copy.learn.completed}
         </div>
       </div>
 
-      {/* Domain filter pills with Motion layoutId + instant filter */}
+      {/* Domain filter pills with Motion layoutId + accessible filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5">
           {[
@@ -80,7 +75,7 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
                 type="button"
                 title={tab.title || tab.label}
                 onClick={() => setDomain(tab.id)}
-                className={`relative rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`relative min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active ? 'text-white' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -88,7 +83,7 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
                   <m.span
                     layoutId="learn-domain-pill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-blue-600"
+                    className="absolute inset-0 rounded-xl bg-blue-700"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
@@ -101,10 +96,11 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]" />
           <input
             type="text"
+            aria-label={copy.learn.filterPlaceholder}
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={copy.learn.filterPlaceholder}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pr-3 pl-9 text-xs text-[var(--fg)] outline-none focus:border-blue-500"
+            className="min-h-[38px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pr-3 pl-9 text-xs text-[var(--fg)]"
           />
         </div>
       </div>
@@ -118,7 +114,7 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
           <button
             type="button"
             onClick={() => { setDomain(0); setQuery(''); }}
-            className="mt-3 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white"
+            className="mt-3 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white"
           >
             {copy.practice.resetFilters}
           </button>
@@ -129,14 +125,14 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
             const done = completedSet.has(lesson.id);
             const title = (isEs && esTitles?.[lesson.id]?.title?.es) || lesson.title;
             const lead = (isEs && esTitles?.[lesson.id]?.lead?.es) || lesson.lead;
-            const dInfo = domainMap[lesson.domain];
+            const badgeColor = DOMAIN_BADGE_COLORS[lesson.domain] || '#1d4ed8';
             const qCount = activeCountByLesson[lesson.id] || 0;
             return (
               <button
                 key={lesson.id}
                 type="button"
                 onClick={() => onNavigate(`#learn/${lesson.id}`)}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-500/50 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-blue-600/50 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -151,16 +147,16 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
                         />
                       </div>
                       <span
-                        className="rounded-md px-2 py-0.5 font-mono text-[11px] font-bold text-white"
-                        style={{ backgroundColor: dInfo?.color || '#2563eb' }}
+                        className="rounded-md px-2 py-0.5 font-mono text-[11px] font-medium text-white"
+                        style={{ backgroundColor: badgeColor }}
                       >
                         {lesson.objective}
                       </span>
                     </div>
-                    {done && <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />}
+                    {done && <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />}
                   </div>
 
-                  <h2 className="mt-3 text-sm font-bold leading-snug text-[var(--fg)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  <h2 className="mt-3 text-sm font-bold leading-snug text-[var(--fg)] group-hover:text-blue-700 dark:group-hover:text-blue-400">
                     {title}
                   </h2>
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--fg-muted)]">{lead}</p>
@@ -172,7 +168,7 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
                       <Clock className="h-3.5 w-3.5" />
                       {lesson.minutes} min
                     </span>
-                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                    <span className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-400">
                       <HelpCircle className="h-3.5 w-3.5" />
                       {qCount} Qs
                     </span>

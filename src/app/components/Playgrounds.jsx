@@ -1,10 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Play,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Database,
   Clock,
   ArrowLeftRight,
   Zap,
@@ -13,13 +12,13 @@ import {
 } from 'lucide-react';
 import { gcpIconFor } from '../store.js';
 
-/* 1. Visual 300-block BigQuery Partition & Cluster Storage Matrix */
+/* 1. Visual 300-block BigQuery Partition & Cluster Storage Matrix (360px safe) */
 export function BigQueryBlockPlayground({ lang }) {
   const [days, setDays] = useState(3);
-  const [clusterMode, setClusterMode] = useState('one'); // all | three | one
+  const [clusterMode, setClusterMode] = useState('one');
   const isEs = lang === 'es';
 
-  const totalBlocks = 300; // 30 days x 10 country clusters
+  const totalBlocks = 300;
   const activeClusters = clusterMode === 'all' ? 10 : clusterMode === 'three' ? 3 : 1;
   const scannedBlocks = days * activeClusters;
   const fullGb = 1200;
@@ -43,57 +42,70 @@ GROUP BY country;`;
     <div className="space-y-5">
       <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
         {/* Interactive 30x10 Storage Block Matrix */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-[var(--fg)]">
-                {isEs ? 'Matriz de bloques de almacenamiento BigQuery (30 días × 10 países)' : 'BigQuery Storage Block Matrix (30 days × 10 countries)'}
-              </h3>
+        <div className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-[var(--fg)]">
+                {isEs ? 'Matriz de bloques BigQuery (30 días × 10 países)' : 'BigQuery Storage Block Matrix (30 days × 10 countries)'}
+              </h2>
               <p className="text-xs text-[var(--fg-muted)]">
                 {isEs
                   ? 'Cada cuadro es un bloque de 4 GB. Solo los bloques iluminados se leen y cobran.'
                   : 'Each tile is a 4 GB storage block. Only highlighted blocks are scanned and billed.'}
               </p>
             </div>
-            <span className="rounded-full bg-emerald-500/12 px-3 py-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-              {savedPct}% {isEs ? 'podado' : 'pruned'}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="rounded-full bg-emerald-700/12 px-2.5 py-1 font-mono text-xs font-medium text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
+                {savedPct}% {isEs ? 'podado' : 'pruned'}
+              </span>
+              <button
+                type="button"
+                onClick={() => { setDays(3); setClusterMode('one'); }}
+                aria-label={isEs ? 'Reiniciar matriz BigQuery' : 'Reset BigQuery matrix'}
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {isEs ? 'Reiniciar' : 'Reset'}
+              </button>
+            </div>
           </div>
 
-          <div
-            className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3"
-            style={{ gridTemplateColumns: 'repeat(30, minmax(0, 1fr))' }}
-            role="img"
-            aria-label={`Storage matrix scanning ${scannedBlocks} of ${totalBlocks} blocks`}
-          >
-            {Array.from({ length: 10 }).map((_, row) =>
-              Array.from({ length: 30 }).map((__, col) => {
-                const inDay = col >= 30 - days;
-                const inCluster = row < activeClusters;
-                const scanned = inDay && inCluster;
-                return (
-                  <div
-                    key={`${row}-${col}`}
-                    className={`aspect-square rounded-[3px] transition-all duration-200 ${
-                      scanned
-                        ? 'bg-blue-600 shadow-xs dark:bg-blue-400 scale-105'
-                        : inDay
-                          ? 'bg-violet-500/20 dark:bg-violet-400/20'
-                          : 'bg-slate-300/50 dark:bg-slate-700/45'
-                    }`}
-                  />
-                );
-              }),
-            )}
+          <div className="w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2 sm:p-3">
+            <div
+              className="grid min-w-[260px] gap-[2px] sm:gap-1"
+              style={{ gridTemplateColumns: 'repeat(30, minmax(0, 1fr))' }}
+              role="img"
+              aria-label={`Storage matrix scanning ${scannedBlocks} of ${totalBlocks} blocks`}
+            >
+              {Array.from({ length: 10 }).map((_, row) =>
+                Array.from({ length: 30 }).map((__, col) => {
+                  const inDay = col >= 30 - days;
+                  const inCluster = row < activeClusters;
+                  const scanned = inDay && inCluster;
+                  return (
+                    <div
+                      key={`${row}-${col}`}
+                      className={`aspect-square rounded-[2px] sm:rounded-[3px] ${
+                        scanned
+                          ? 'bg-blue-700 dark:bg-blue-400'
+                          : inDay
+                            ? 'bg-violet-500/25 dark:bg-violet-400/25'
+                            : 'bg-slate-300/60 dark:bg-slate-700/50'
+                      }`}
+                    />
+                  );
+                }),
+              )}
+            </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-[var(--fg-muted)]">
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[var(--fg-muted)] sm:gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-blue-600 dark:bg-blue-400" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-blue-700 dark:bg-blue-400" />
               {isEs ? 'Escaneado (paga)' : 'Scanned (billed)'}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-violet-500/30" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-violet-500/35" />
               {isEs ? 'Saltado por Clustering' : 'Skipped by Clustering'}
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -104,14 +116,14 @@ GROUP BY country;`;
         </div>
 
         {/* Live controls + cost readout */}
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+        <div className="min-w-0 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
           <div className="space-y-4">
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
                 <label htmlFor="bq-days-range" className="text-[var(--fg)]">
                   {isEs ? 'Filtro de partición (últimos días)' : 'Partition filter (last N days)'}
                 </label>
-                <span className="font-mono text-blue-600 dark:text-blue-400">{days} / 30</span>
+                <span className="font-mono font-medium text-blue-700 dark:text-blue-400">{days} / 30</span>
               </div>
               <input
                 id="bq-days-range"
@@ -120,7 +132,7 @@ GROUP BY country;`;
                 max="30"
                 value={days}
                 onChange={e => setDays(Number(e.target.value))}
-                className="w-full accent-blue-600"
+                className="h-7 w-full accent-blue-700"
               />
             </div>
 
@@ -128,7 +140,7 @@ GROUP BY country;`;
               <div className="mb-1.5 text-xs font-semibold text-[var(--fg)]">
                 {isEs ? 'Filtro de clustering (country)' : 'Clustering filter (country)'}
               </div>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={isEs ? 'Filtro de clustering' : 'Clustering filter'}>
                 {[
                   { id: 'all', label: isEs ? 'Todos (10)' : 'All (10)' },
                   { id: 'three', label: isEs ? '3 países' : '3 countries' },
@@ -139,10 +151,10 @@ GROUP BY country;`;
                     type="button"
                     onClick={() => setClusterMode(opt.id)}
                     aria-pressed={clusterMode === opt.id}
-                    className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                    className={`min-h-[36px] rounded-lg border px-2 py-2 text-xs font-semibold transition ${
                       clusterMode === opt.id
-                        ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] hover:border-blue-500/50'
+                        ? 'border-blue-700 bg-blue-700 text-white'
+                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] hover:border-blue-600/50'
                     }`}
                   >
                     {opt.label}
@@ -156,7 +168,7 @@ GROUP BY country;`;
                 <div className="text-[11px] font-medium text-[var(--fg-muted)]">
                   {isEs ? 'Datos escaneados' : 'Bytes scanned'}
                 </div>
-                <div className="mt-1 font-mono text-xl font-bold text-[var(--fg)]">{scannedGb} GB</div>
+                <div className="mt-1 font-mono text-xl font-medium text-[var(--fg)]">{scannedGb} GB</div>
                 <div className="text-[11px] text-[var(--fg-muted)]">
                   {isEs ? `de ${fullGb} GB totales` : `of ${fullGb} GB full table`}
                 </div>
@@ -165,7 +177,7 @@ GROUP BY country;`;
                 <div className="text-[11px] font-medium text-[var(--fg-muted)]">
                   {isEs ? 'Costo on-demand ($6.25/TiB)' : 'On-demand est. ($6.25/TiB)'}
                 </div>
-                <div className="mt-1 font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="mt-1 font-mono text-xl font-medium text-emerald-700 dark:text-emerald-400">
                   ${costPruned.toFixed(2)}
                 </div>
                 <div className="text-[11px] text-[var(--fg-muted)] line-through">
@@ -226,30 +238,34 @@ export function StreamingWatermarkPlayground({ lang }) {
   }, [visibleEvents, allowedLateness]);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-[var(--fg)]">
+          <h2 className="text-sm font-bold text-[var(--fg)]">
             {isEs ? 'Simulador de Event-Time, Watermark y Allowed Lateness (Dataflow / Beam)' : 'Event-Time, Watermark & Allowed Lateness Simulator (Dataflow / Beam)'}
-          </h3>
+          </h2>
           <p className="text-xs text-[var(--fg-muted)]">
             {isEs
-              ? 'Cambia Allowed Lateness y observa cómo el evento móvil tardío (4 min) y el IoT offline (11 min) actualizan la ventana o pasan a Side Output.'
-              : 'Adjust Allowed Lateness to watch the 4-min late mobile retry and 11-min offline IoT event either update their window or route to Side Output.'}
+              ? 'Cambia la tolerancia a retraso (Allowed Lateness) y observa cómo los eventos tardíos actualizan su ventana o pasan a Side Output.'
+              : 'Adjust Allowed Lateness to watch late events either update their window or route to Side Output.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1">
+          <div
+            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
+            role="group"
+            aria-label={isEs ? 'Tolerancia a datos tardíos (Allowed Lateness)' : 'Allowed Lateness'}
+          >
             {[0, 5, 12].map(mins => (
               <button
                 key={mins}
                 type="button"
                 onClick={() => setAllowedLateness(mins)}
                 aria-pressed={allowedLateness === mins}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                className={`min-h-[30px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   allowedLateness === mins
-                    ? 'bg-violet-600 text-white'
+                    ? 'bg-violet-700 text-white'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -260,7 +276,7 @@ export function StreamingWatermarkPlayground({ lang }) {
           <button
             type="button"
             onClick={() => setStep(s => (s >= STREAM_BATCHES.length ? 1 : s + 1))}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <Play className="h-3.5 w-3.5" />
             {step >= STREAM_BATCHES.length
@@ -270,28 +286,36 @@ export function StreamingWatermarkPlayground({ lang }) {
           <button
             type="button"
             onClick={() => setStep(STREAM_BATCHES.length)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-500/50"
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
           >
-            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
             {isEs ? 'Todos' : 'Emit all'}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setAllowedLateness(5); setStep(4); }}
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--fg-muted)] hover:text-[var(--fg)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            {isEs ? 'Reiniciar' : 'Reset'}
           </button>
         </div>
       </div>
 
-      {/* Watermark bar */}
+      {/* Watermark bar (flat solid bar, no unapproved gradient) */}
       <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">
-            <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-            {isEs ? 'Watermark actual' : 'Current Watermark'}: <strong className="font-mono">t = {watermark}m</strong>
+            <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+            {isEs ? 'Watermark actual' : 'Current Watermark'}: <strong className="font-mono font-medium">t = {watermark}m</strong>
           </span>
           <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-            Allowed Lateness = {allowedLateness}m
+            {isEs ? 'Tolerancia tardía' : 'Allowed Lateness'} = {allowedLateness}m
           </span>
         </div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-600 transition-all duration-300"
+            className="h-full rounded-full bg-blue-700 transition-all duration-300 dark:bg-blue-400"
             style={{ width: `${Math.min(100, (watermark / 16) * 100)}%` }}
           />
         </div>
@@ -304,19 +328,19 @@ export function StreamingWatermarkPlayground({ lang }) {
           return (
             <div
               key={win.id}
-              className={`rounded-xl border p-3.5 transition ${
+              className={`rounded-xl border p-3.5 ${
                 closed
                   ? 'border-[var(--border)] bg-[var(--bg)]/60'
-                  : 'border-blue-500/35 bg-blue-500/[0.03]'
+                  : 'border-blue-600/35 bg-blue-500/[0.03]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-[var(--fg)]">{win.label}</span>
+                <span className="font-mono text-xs font-medium text-[var(--fg)]">{win.label}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     closed
-                      ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
+                      : 'bg-emerald-700/15 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300'
                   }`}
                 >
                   {closed ? (isEs ? 'Cerrada' : 'Closed') : (isEs ? 'Abierta' : 'Open')}
@@ -331,12 +355,12 @@ export function StreamingWatermarkPlayground({ lang }) {
                       key={ev.id}
                       className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium ${
                         ev.status === 'late-updated'
-                          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                          : 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                          ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200'
+                          : 'bg-emerald-500/12 text-emerald-900 dark:text-emerald-200'
                       }`}
                     >
                       {ev.label}
-                      {ev.status === 'late-updated' ? (isEs ? ' · Pane tardío' : ' · Late pane') : ''}
+                      {ev.status === 'late-updated' ? (isEs ? ' · Panel tardío' : ' · Late pane') : ''}
                     </div>
                   ))
                 )}
@@ -345,12 +369,12 @@ export function StreamingWatermarkPlayground({ lang }) {
           );
         })}
 
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/[0.04] p-3.5">
+        <div className="rounded-xl border border-rose-600/40 bg-rose-500/[0.04] p-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+            <span className="text-xs font-bold text-rose-800 dark:text-rose-300">
               {isEs ? 'Descartados / Side Output' : 'Dropped / Side Output'}
             </span>
-            <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+            <span className="font-mono text-xs font-medium text-rose-700 dark:text-rose-300">
               {classified.dropped.length}
             </span>
           </div>
@@ -361,7 +385,7 @@ export function StreamingWatermarkPlayground({ lang }) {
               </div>
             ) : (
               classified.dropped.map(ev => (
-                <div key={ev.id} className="rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-medium text-rose-800 dark:text-rose-200">
+                <div key={ev.id} className="rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-medium text-rose-900 dark:text-rose-200">
                   {ev.label}
                 </div>
               ))
@@ -373,33 +397,38 @@ export function StreamingWatermarkPlayground({ lang }) {
   );
 }
 
-/* 3. Interactive Least-Privilege & Pipeline Contract Mini-Simulators (for Lessons & Lab) */
+/* 3. Interactive Least-Privilege & Pipeline Contract Mini-Simulators */
 export function LessonMiniSimulator({ lessonId, lang }) {
   const isEs = lang === 'es';
   const [mode, setMode] = useState(lessonId === 'least-privilege' ? 'broad' : 'full');
   const [ran, setRan] = useState(false);
 
+  useEffect(() => {
+    setMode(lessonId === 'least-privilege' ? 'broad' : 'full');
+    setRan(false);
+  }, [lessonId]);
+
   if (lessonId === 'least-privilege') {
     const safe = mode === 'narrow';
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold tracking-wide text-blue-600 uppercase dark:text-blue-400">
+            <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
               {isEs ? 'Simulador interactivo de IAM' : 'Interactive IAM Blast-Radius Simulator'}
             </div>
-            <h4 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
+            <h3 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
               {isEs ? '¿Qué pasa si se filtra la credencial del loader nocturno?' : 'What happens if the nightly loader credential leaks?'}
-            </h4>
+            </h3>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => { setMode('broad'); setRan(false); }}
               aria-pressed={mode === 'broad'}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-[34px] rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                 mode === 'broad'
-                  ? 'border-rose-600 bg-rose-600 text-white'
+                  ? 'border-rose-700 bg-rose-700 text-white'
                   : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
               }`}
             >
@@ -409,9 +438,9 @@ export function LessonMiniSimulator({ lessonId, lang }) {
               type="button"
               onClick={() => { setMode('narrow'); setRan(false); }}
               aria-pressed={mode === 'narrow'}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-[34px] rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                 mode === 'narrow'
-                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  ? 'border-emerald-700 bg-emerald-700 text-white'
                   : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
               }`}
             >
@@ -424,7 +453,7 @@ export function LessonMiniSimulator({ lessonId, lang }) {
           <button
             type="button"
             onClick={() => setRan(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <ShieldAlert className="h-4 w-4" />
             {isEs ? 'Simular intento de borrar tabla de nómina' : 'Simulate attack on payroll dataset'}
@@ -433,10 +462,10 @@ export function LessonMiniSimulator({ lessonId, lang }) {
             <button
               type="button"
               onClick={() => setRan(false)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--fg-muted)]"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--fg-muted)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset
+              {isEs ? 'Reiniciar' : 'Reset'}
             </button>
           )}
         </div>
@@ -445,8 +474,8 @@ export function LessonMiniSimulator({ lessonId, lang }) {
           <div
             className={`mt-4 flex items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed ${
               safe
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                : 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+                ? 'border-emerald-700/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200'
+                : 'border-rose-700/40 bg-rose-500/10 text-rose-950 dark:text-rose-200'
             }`}
           >
             {safe ? <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
@@ -475,15 +504,15 @@ export function LessonMiniSimulator({ lessonId, lang }) {
   if (lessonId === 'pipeline-contract') {
     const ok = mode === 'full';
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold tracking-wide text-blue-600 uppercase dark:text-blue-400">
+            <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
               {isEs ? 'Simulador de contrato de pipeline' : 'Interactive Pipeline Contract Check'}
             </div>
-            <h4 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
+            <h3 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
               {isEs ? 'Prueba el impacto de quitar controles del contrato' : 'Test what breaks when you drop a pipeline guard'}
-            </h4>
+            </h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {[
@@ -496,9 +525,9 @@ export function LessonMiniSimulator({ lessonId, lang }) {
                 type="button"
                 onClick={() => { setMode(o.id); setRan(true); }}
                 aria-pressed={mode === o.id}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-[34px] rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
                   mode === o.id
-                    ? 'border-blue-600 bg-blue-600 text-white'
+                    ? 'border-blue-700 bg-blue-700 text-white'
                     : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
                 }`}
               >
@@ -509,7 +538,7 @@ export function LessonMiniSimulator({ lessonId, lang }) {
         </div>
         {ran && (
           <div className={`mt-4 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
-            ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200' : 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+            ok ? 'border-emerald-700/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200' : 'border-rose-700/40 bg-rose-500/10 text-rose-950 dark:text-rose-200'
           }`}>
             {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
             <span>
@@ -528,32 +557,29 @@ export function LessonMiniSimulator({ lessonId, lang }) {
   return null;
 }
 
-/* 4. Interactive GCP Service Comparator */
-const PRESETS = [
-  { label: 'Pub/Sub vs Kafka', a: 'pubsub', b: 'dataproc' },
-  { label: 'Dataflow vs Dataproc', a: 'dataflow', b: 'dataproc' },
-  { label: 'BigQuery vs Bigtable', a: 'bigquery', b: 'bigtable' },
-  { label: 'Cloud SQL vs Spanner', a: 'cloudsql', b: 'spanner' },
-  { label: 'Composer vs Workflows', a: 'composer', b: 'workflows' },
-  { label: 'Datastream vs Storage Transfer', a: 'datastream', b: 'transfer' },
+/* 4. Interactive GCP Service Comparator with explicit content/services.json IDs */
+export const SERVICE_COMPARATOR_PRESETS = [
+  { label: 'Pub/Sub vs Kafka', a: 'service-11', b: 'service-23' },
+  { label: 'Dataflow vs Spark', a: 'service-10', b: 'service-12' },
+  { label: 'BigQuery vs Bigtable', a: 'service-1', b: 'service-2' },
+  { label: 'Cloud SQL vs Spanner', a: 'service-3', b: 'service-4' },
+  { label: 'Airflow vs Workflows', a: 'service-15', b: 'service-16' },
+  { label: 'Datastream vs Transfer', a: 'service-17', b: 'service-18' },
 ];
 
-export function ServiceComparator({ services, comparisons, lang }) {
+export function ServiceComparator({ services, comparisons, lang, initialServiceId }) {
   const isEs = lang === 'es';
-  const [leftId, setLeftId] = useState(services[0]?.id || '');
+  const [leftId, setLeftId] = useState(initialServiceId && services.some(s => s.id === initialServiceId) ? initialServiceId : (services[0]?.id || ''));
   const [rightId, setRightId] = useState(services[1]?.id || '');
+
+  useEffect(() => {
+    if (initialServiceId && services.some(s => s.id === initialServiceId)) {
+      setLeftId(initialServiceId);
+    }
+  }, [initialServiceId, services]);
 
   const left = services.find(s => s.id === leftId) || services[0];
   const right = services.find(s => s.id === rightId) || services[1];
-
-  const applyPreset = p => {
-    const findMatch = key =>
-      services.find(s => s.id.toLowerCase().includes(key) || s.name.toLowerCase().includes(key))?.id;
-    const a = findMatch(p.a);
-    const b = findMatch(p.b);
-    if (a) setLeftId(a);
-    if (b) setRightId(b);
-  };
 
   return (
     <div className="space-y-6">
@@ -561,12 +587,15 @@ export function ServiceComparator({ services, comparisons, lang }) {
         <span className="text-xs font-semibold text-[var(--fg-muted)]">
           {isEs ? 'Comparaciones típicas del examen:' : 'High-yield exam pairings:'}
         </span>
-        {PRESETS.map(p => (
+        {SERVICE_COMPARATOR_PRESETS.map(p => (
           <button
             key={p.label}
             type="button"
-            onClick={() => applyPreset(p)}
-            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--fg)] transition hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400"
+            onClick={() => {
+              if (services.some(s => s.id === p.a)) setLeftId(p.a);
+              if (services.some(s => s.id === p.b)) setRightId(p.b);
+            }}
+            className="min-h-[32px] rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50 hover:text-blue-700 dark:hover:text-blue-400"
           >
             {p.label}
           </button>
@@ -578,7 +607,7 @@ export function ServiceComparator({ services, comparisons, lang }) {
           { svc: left, val: leftId, set: setLeftId, side: 'A' },
           { svc: right, val: rightId, set: setRightId, side: 'B' },
         ].map(({ svc, val, set, side }) => (
-          <div key={side} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+          <div key={side} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
                 <img
@@ -590,10 +619,10 @@ export function ServiceComparator({ services, comparisons, lang }) {
                 />
               </div>
               <select
-                aria-label={`Select service ${side}`}
+                aria-label={isEs ? `Seleccionar servicio ${side}` : `Select service ${side}`}
                 value={val}
                 onChange={e => set(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-bold text-[var(--fg)]"
+                className="min-h-[40px] w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-bold text-[var(--fg)]"
               >
                 {services.map(s => (
                   <option key={s.id} value={s.id}>
@@ -605,19 +634,19 @@ export function ServiceComparator({ services, comparisons, lang }) {
             {svc && (
               <div className="space-y-3 text-sm">
                 <div className="rounded-xl bg-emerald-500/10 p-3">
-                  <div className="text-[11px] font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
+                  <div className="text-[11px] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
                     {isEs ? 'Cuándo elegirlo' : 'Best fit'}
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.fit}</p>
                 </div>
                 <div className="rounded-xl bg-blue-500/10 p-3">
-                  <div className="text-[11px] font-bold tracking-wide text-blue-700 uppercase dark:text-blue-300">
+                  <div className="text-[11px] font-bold tracking-wide text-blue-800 uppercase dark:text-blue-300">
                     {isEs ? 'Señal en la pregunta' : 'Exam signal'}
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.signal}</p>
                 </div>
                 <div className="rounded-xl bg-amber-500/10 p-3">
-                  <div className="text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                  <div className="text-[11px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
                     {isEs ? 'Cuidado / trampa' : 'Watch out'}
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.caution}</p>
@@ -630,14 +659,14 @@ export function ServiceComparator({ services, comparisons, lang }) {
 
       {Array.isArray(comparisons) && comparisons.length > 0 && (
         <div className="space-y-3">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--fg)]">
-            <ArrowLeftRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--fg)]">
+            <ArrowLeftRight className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             {isEs ? 'Matrices de decisión verificadas' : 'Verified Exam Decision Matrices'}
-          </h3>
+          </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {comparisons.map(c => (
-              <div key={c.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-                <div className="text-sm font-bold text-[var(--fg)]">{c.title}</div>
+              <div key={c.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+                <h3 className="text-sm font-bold text-[var(--fg)]">{c.title}</h3>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">{c.question || c.summary}</p>
                 {c.quickRule && (
                   <p className="mt-2 rounded-lg bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-900 dark:text-blue-200">
@@ -653,7 +682,7 @@ export function ServiceComparator({ services, comparisons, lang }) {
                           <div className="mt-0.5 text-[var(--fg-muted)]">{opt.chooseWhen || opt.when || opt.choose}</div>
                         )}
                         {opt.beCarefulWhen && (
-                          <div className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                          <div className="mt-1 text-[11px] text-amber-900 dark:text-amber-300">
                             {isEs ? 'Cuidado:' : 'Watch out:'} {opt.beCarefulWhen}
                           </div>
                         )}
