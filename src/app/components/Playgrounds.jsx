@@ -1,0 +1,671 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Database,
+  Clock,
+  ArrowLeftRight,
+  Zap,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
+import { gcpIconFor } from '../store.js';
+
+/* 1. Visual 300-block BigQuery Partition & Cluster Storage Matrix */
+export function BigQueryBlockPlayground({ lang }) {
+  const [days, setDays] = useState(3);
+  const [clusterMode, setClusterMode] = useState('one'); // all | three | one
+  const isEs = lang === 'es';
+
+  const totalBlocks = 300; // 30 days x 10 country clusters
+  const activeClusters = clusterMode === 'all' ? 10 : clusterMode === 'three' ? 3 : 1;
+  const scannedBlocks = days * activeClusters;
+  const fullGb = 1200;
+  const scannedGb = Math.round((scannedBlocks / totalBlocks) * fullGb);
+  const savedPct = Math.round(((totalBlocks - scannedBlocks) / totalBlocks) * 100);
+  const costFull = (fullGb / 1024) * 6.25;
+  const costPruned = (scannedGb / 1024) * 6.25;
+
+  const sql = `SELECT country, COUNT(*) AS orders, SUM(amount_usd) AS revenue
+FROM \`analytics.orders_partitioned\`
+WHERE order_date >= DATE_SUB(CURRENT_DATE(), INTERVAL ${days} DAY)${
+    clusterMode === 'one'
+      ? "\n  AND country = 'CL'"
+      : clusterMode === 'three'
+        ? "\n  AND country IN ('CL', 'US', 'MX')"
+        : ''
+  }
+GROUP BY country;`;
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+        {/* Interactive 30x10 Storage Block Matrix */}
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--fg)]">
+                {isEs ? 'Matriz de bloques de almacenamiento BigQuery (30 días × 10 países)' : 'BigQuery Storage Block Matrix (30 days × 10 countries)'}
+              </h3>
+              <p className="text-xs text-[var(--fg-muted)]">
+                {isEs
+                  ? 'Cada cuadro es un bloque de 4 GB. Solo los bloques iluminados se leen y cobran.'
+                  : 'Each tile is a 4 GB storage block. Only highlighted blocks are scanned and billed.'}
+              </p>
+            </div>
+            <span className="rounded-full bg-emerald-500/12 px-3 py-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+              {savedPct}% {isEs ? 'podado' : 'pruned'}
+            </span>
+          </div>
+
+          <div
+            className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3"
+            style={{ gridTemplateColumns: 'repeat(30, minmax(0, 1fr))' }}
+            role="img"
+            aria-label={`Storage matrix scanning ${scannedBlocks} of ${totalBlocks} blocks`}
+          >
+            {Array.from({ length: 10 }).map((_, row) =>
+              Array.from({ length: 30 }).map((__, col) => {
+                const inDay = col >= 30 - days;
+                const inCluster = row < activeClusters;
+                const scanned = inDay && inCluster;
+                return (
+                  <div
+                    key={`${row}-${col}`}
+                    className={`aspect-square rounded-[3px] transition-all duration-200 ${
+                      scanned
+                        ? 'bg-blue-600 shadow-xs dark:bg-blue-400 scale-105'
+                        : inDay
+                          ? 'bg-violet-500/20 dark:bg-violet-400/20'
+                          : 'bg-slate-300/50 dark:bg-slate-700/45'
+                    }`}
+                  />
+                );
+              }),
+            )}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-[var(--fg-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-blue-600 dark:bg-blue-400" />
+              {isEs ? 'Escaneado (paga)' : 'Scanned (billed)'}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-violet-500/30" />
+              {isEs ? 'Saltado por Clustering' : 'Skipped by Clustering'}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-700" />
+              {isEs ? 'Podado por Partitioning' : 'Pruned by Partitioning'}
+            </span>
+          </div>
+        </div>
+
+        {/* Live controls + cost readout */}
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+          <div className="space-y-4">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
+                <label htmlFor="bq-days-range" className="text-[var(--fg)]">
+                  {isEs ? 'Filtro de partición (últimos días)' : 'Partition filter (last N days)'}
+                </label>
+                <span className="font-mono text-blue-600 dark:text-blue-400">{days} / 30</span>
+              </div>
+              <input
+                id="bq-days-range"
+                type="range"
+                min="1"
+                max="30"
+                value={days}
+                onChange={e => setDays(Number(e.target.value))}
+                className="w-full accent-blue-600"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-xs font-semibold text-[var(--fg)]">
+                {isEs ? 'Filtro de clustering (country)' : 'Clustering filter (country)'}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: 'all', label: isEs ? 'Todos (10)' : 'All (10)' },
+                  { id: 'three', label: isEs ? '3 países' : '3 countries' },
+                  { id: 'one', label: isEs ? '1 país' : '1 country' },
+                ].map(opt => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setClusterMode(opt.id)}
+                    aria-pressed={clusterMode === opt.id}
+                    className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                      clusterMode === opt.id
+                        ? 'border-blue-600 bg-blue-600 text-white'
+                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] hover:border-blue-500/50'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+                <div className="text-[11px] font-medium text-[var(--fg-muted)]">
+                  {isEs ? 'Datos escaneados' : 'Bytes scanned'}
+                </div>
+                <div className="mt-1 font-mono text-xl font-bold text-[var(--fg)]">{scannedGb} GB</div>
+                <div className="text-[11px] text-[var(--fg-muted)]">
+                  {isEs ? `de ${fullGb} GB totales` : `of ${fullGb} GB full table`}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+                <div className="text-[11px] font-medium text-[var(--fg-muted)]">
+                  {isEs ? 'Costo on-demand ($6.25/TiB)' : 'On-demand est. ($6.25/TiB)'}
+                </div>
+                <div className="mt-1 font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400">
+                  ${costPruned.toFixed(2)}
+                </div>
+                <div className="text-[11px] text-[var(--fg-muted)] line-through">
+                  ${costFull.toFixed(2)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <pre className="overflow-x-auto rounded-xl border border-[var(--border)] bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-100">
+            <code>{sql}</code>
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 2. Live Streaming Event-Time, Watermark & Allowed Lateness Simulator */
+const STREAM_BATCHES = [
+  { id: 'ev-1', eventMin: 2, arriveMin: 3, label: 'Order #101 (t=02m)' },
+  { id: 'ev-2', eventMin: 4, arriveMin: 5, label: 'Order #102 (t=04m)' },
+  { id: 'ev-3', eventMin: 7, arriveMin: 8, label: 'Order #103 (t=07m)' },
+  { id: 'ev-4', eventMin: 3, arriveMin: 9, label: 'Mobile retry #104 (t=03m, late 4m)', late: true },
+  { id: 'ev-5', eventMin: 11, arriveMin: 12, label: 'Order #105 (t=11m)' },
+  { id: 'ev-6', eventMin: 1, arriveMin: 16, label: 'Offline IoT #106 (t=01m, late 11m)', late: true },
+];
+
+export function StreamingWatermarkPlayground({ lang }) {
+  const isEs = lang === 'es';
+  const [allowedLateness, setAllowedLateness] = useState(5);
+  const [step, setStep] = useState(4);
+
+  const visibleEvents = STREAM_BATCHES.slice(0, step);
+  const watermark = visibleEvents.length ? Math.max(...visibleEvents.map(e => e.arriveMin)) - 1 : 0;
+
+  const classified = useMemo(() => {
+    const windows = [
+      { id: 'w0', label: '[00m, 05m)', start: 0, end: 5, items: [] },
+      { id: 'w1', label: '[05m, 10m)', start: 5, end: 10, items: [] },
+      { id: 'w2', label: '[10m, 15m)', start: 10, end: 15, items: [] },
+    ];
+    const dropped = [];
+
+    for (const ev of visibleEvents) {
+      const win = windows.find(w => ev.eventMin >= w.start && ev.eventMin < w.end);
+      if (!win) continue;
+      const lateness = Math.max(0, ev.arriveMin - win.end);
+      if (lateness === 0) {
+        win.items.push({ ...ev, status: 'on-time' });
+      } else if (lateness <= allowedLateness) {
+        win.items.push({ ...ev, status: 'late-updated', lateness });
+      } else {
+        dropped.push({ ...ev, status: 'side-output', lateness, windowLabel: win.label });
+      }
+    }
+    return { windows, dropped };
+  }, [visibleEvents, allowedLateness]);
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-bold text-[var(--fg)]">
+            {isEs ? 'Simulador de Event-Time, Watermark y Allowed Lateness (Dataflow / Beam)' : 'Event-Time, Watermark & Allowed Lateness Simulator (Dataflow / Beam)'}
+          </h3>
+          <p className="text-xs text-[var(--fg-muted)]">
+            {isEs
+              ? 'Cambia Allowed Lateness y observa cómo el evento móvil tardío (4 min) y el IoT offline (11 min) actualizan la ventana o pasan a Side Output.'
+              : 'Adjust Allowed Lateness to watch the 4-min late mobile retry and 11-min offline IoT event either update their window or route to Side Output.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1">
+            {[0, 5, 12].map(mins => (
+              <button
+                key={mins}
+                type="button"
+                onClick={() => setAllowedLateness(mins)}
+                aria-pressed={allowedLateness === mins}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  allowedLateness === mins
+                    ? 'bg-violet-600 text-white'
+                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                }`}
+              >
+                {mins === 0 ? '0 min' : `${mins} min`}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setStep(s => (s >= STREAM_BATCHES.length ? 1 : s + 1))}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {step >= STREAM_BATCHES.length
+              ? (isEs ? 'Reiniciar flujo' : 'Restart stream')
+              : (isEs ? `Emitir evento (${step}/${STREAM_BATCHES.length})` : `Emit next (${step}/${STREAM_BATCHES.length})`)}
+          </button>
+          <button
+            type="button"
+            onClick={() => setStep(STREAM_BATCHES.length)}
+            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-500/50"
+          >
+            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            {isEs ? 'Todos' : 'Emit all'}
+          </button>
+        </div>
+      </div>
+
+      {/* Watermark bar */}
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+        <div className="mb-1.5 flex items-center justify-between text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">
+            <Clock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+            {isEs ? 'Watermark actual' : 'Current Watermark'}: <strong className="font-mono">t = {watermark}m</strong>
+          </span>
+          <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+            Allowed Lateness = {allowedLateness}m
+          </span>
+        </div>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-violet-600 transition-all duration-300"
+            style={{ width: `${Math.min(100, (watermark / 16) * 100)}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Fixed 5-min windows + Side Output */}
+      <div className="grid gap-3 md:grid-cols-4">
+        {classified.windows.map(win => {
+          const closed = watermark >= win.end + allowedLateness;
+          return (
+            <div
+              key={win.id}
+              className={`rounded-xl border p-3.5 transition ${
+                closed
+                  ? 'border-[var(--border)] bg-[var(--bg)]/60'
+                  : 'border-blue-500/35 bg-blue-500/[0.03]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-[var(--fg)]">{win.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    closed
+                      ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {closed ? (isEs ? 'Cerrada' : 'Closed') : (isEs ? 'Abierta' : 'Open')}
+                </span>
+              </div>
+              <div className="mt-2.5 space-y-1.5">
+                {win.items.length === 0 ? (
+                  <div className="text-[11px] text-[var(--fg-muted)]">{isEs ? 'Sin eventos aún' : 'No events yet'}</div>
+                ) : (
+                  win.items.map(ev => (
+                    <div
+                      key={ev.id}
+                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-medium ${
+                        ev.status === 'late-updated'
+                          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          : 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
+                      }`}
+                    >
+                      {ev.label}
+                      {ev.status === 'late-updated' ? (isEs ? ' · Pane tardío' : ' · Late pane') : ''}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/[0.04] p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-rose-700 dark:text-rose-300">
+              {isEs ? 'Descartados / Side Output' : 'Dropped / Side Output'}
+            </span>
+            <span className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
+              {classified.dropped.length}
+            </span>
+          </div>
+          <div className="mt-2.5 space-y-1.5">
+            {classified.dropped.length === 0 ? (
+              <div className="text-[11px] text-[var(--fg-muted)]">
+                {isEs ? 'Todos los eventos tardíos entraron dentro de Allowed Lateness.' : 'All late events fell inside Allowed Lateness.'}
+              </div>
+            ) : (
+              classified.dropped.map(ev => (
+                <div key={ev.id} className="rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-medium text-rose-800 dark:text-rose-200">
+                  {ev.label}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 3. Interactive Least-Privilege & Pipeline Contract Mini-Simulators (for Lessons & Lab) */
+export function LessonMiniSimulator({ lessonId, lang }) {
+  const isEs = lang === 'es';
+  const [mode, setMode] = useState(lessonId === 'least-privilege' ? 'broad' : 'full');
+  const [ran, setRan] = useState(false);
+
+  if (lessonId === 'least-privilege') {
+    const safe = mode === 'narrow';
+    return (
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold tracking-wide text-blue-600 uppercase dark:text-blue-400">
+              {isEs ? 'Simulador interactivo de IAM' : 'Interactive IAM Blast-Radius Simulator'}
+            </div>
+            <h4 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
+              {isEs ? '¿Qué pasa si se filtra la credencial del loader nocturno?' : 'What happens if the nightly loader credential leaks?'}
+            </h4>
+          </div>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => { setMode('broad'); setRan(false); }}
+              aria-pressed={mode === 'broad'}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                mode === 'broad'
+                  ? 'border-rose-600 bg-rose-600 text-white'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
+              }`}
+            >
+              {isEs ? 'Rol amplio (roles/editor)' : 'Broad role (roles/editor)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('narrow'); setRan(false); }}
+              aria-pressed={mode === 'narrow'}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                mode === 'narrow'
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
+              }`}
+            >
+              {isEs ? 'Privilegio mínimo (Viewer + DataEditor)' : 'Least privilege (Viewer + DataEditor)'}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setRan(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+          >
+            <ShieldAlert className="h-4 w-4" />
+            {isEs ? 'Simular intento de borrar tabla de nómina' : 'Simulate attack on payroll dataset'}
+          </button>
+          {ran && (
+            <button
+              type="button"
+              onClick={() => setRan(false)}
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--fg-muted)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          )}
+        </div>
+
+        {ran && (
+          <div
+            className={`mt-4 flex items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed ${
+              safe
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                : 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+            }`}
+          >
+            {safe ? <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0" />}
+            <div>
+              <div className="font-bold">
+                {safe
+                  ? (isEs ? 'IAM 403 Permission Denied · Incidente contenido' : 'IAM 403 Permission Denied · Blast radius contained')
+                  : (isEs ? '200 OK · Nómina eliminada por permiso excesivo' : '200 OK · Payroll deleted due to project-wide Editor role')}
+              </div>
+              <p className="mt-1">
+                {safe
+                  ? (isEs
+                      ? 'La cuenta de servicio solo tiene roles/storage.objectViewer en el bucket de ventas y roles/bigquery.dataEditor en el dataset de destino.'
+                      : 'The service account only holds roles/storage.objectViewer on the sales bucket and roles/bigquery.dataEditor on the target dataset.')
+                  : (isEs
+                      ? 'Asignar un rol básico de proyecto (Editor) permitió borrar datasets no relacionados. En el examen, elige siempre roles predefinidos acotados al recurso.'
+                      : 'Assigning a basic project-level role (Editor) allowed deleting unrelated datasets. On the exam, always bind narrow predefined roles at the resource level.')}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (lessonId === 'pipeline-contract') {
+    const ok = mode === 'full';
+    return (
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold tracking-wide text-blue-600 uppercase dark:text-blue-400">
+              {isEs ? 'Simulador de contrato de pipeline' : 'Interactive Pipeline Contract Check'}
+            </div>
+            <h4 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
+              {isEs ? 'Prueba el impacto de quitar controles del contrato' : 'Test what breaks when you drop a pipeline guard'}
+            </h4>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'full', label: isEs ? 'Contrato completo' : 'Full contract' },
+              { id: 'no-iam', label: isEs ? 'Sin rol de escritura' : 'Missing writer IAM' },
+              { id: 'no-quarantine', label: isEs ? 'Sin cuarentena' : 'No quarantine sink' },
+            ].map(o => (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => { setMode(o.id); setRan(true); }}
+                aria-pressed={mode === o.id}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  mode === o.id
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {ran && (
+          <div className={`mt-4 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
+            ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200' : 'border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+          }`}>
+            {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
+            <span>
+              {mode === 'full'
+                ? (isEs ? 'Válidos llegan a BigQuery; registros dañados se aíslan en Cuarentena con motivo e ID.' : 'Valid rows commit to BigQuery; malformed records land in Quarantine with ID and error reason.')
+                : mode === 'no-iam'
+                  ? (isEs ? 'Fallo 403 en el destino: el worker transforma los datos pero no puede escribir en la tabla curada.' : '403 failure at sink: workers finish transforms but cannot append to the curated BigQuery table.')
+                  : (isEs ? 'Un solo evento malformado provoca reintentos infinitos o descarte silencioso sin auditoría.' : 'A single malformed record causes poison-pill retries or silent data loss with zero audit trail.')}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/* 4. Interactive GCP Service Comparator */
+const PRESETS = [
+  { label: 'Pub/Sub vs Kafka', a: 'pubsub', b: 'dataproc' },
+  { label: 'Dataflow vs Dataproc', a: 'dataflow', b: 'dataproc' },
+  { label: 'BigQuery vs Bigtable', a: 'bigquery', b: 'bigtable' },
+  { label: 'Cloud SQL vs Spanner', a: 'cloudsql', b: 'spanner' },
+  { label: 'Composer vs Workflows', a: 'composer', b: 'workflows' },
+  { label: 'Datastream vs Storage Transfer', a: 'datastream', b: 'transfer' },
+];
+
+export function ServiceComparator({ services, comparisons, lang }) {
+  const isEs = lang === 'es';
+  const [leftId, setLeftId] = useState(services[0]?.id || '');
+  const [rightId, setRightId] = useState(services[1]?.id || '');
+
+  const left = services.find(s => s.id === leftId) || services[0];
+  const right = services.find(s => s.id === rightId) || services[1];
+
+  const applyPreset = p => {
+    const findMatch = key =>
+      services.find(s => s.id.toLowerCase().includes(key) || s.name.toLowerCase().includes(key))?.id;
+    const a = findMatch(p.a);
+    const b = findMatch(p.b);
+    if (a) setLeftId(a);
+    if (b) setRightId(b);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-[var(--fg-muted)]">
+          {isEs ? 'Comparaciones típicas del examen:' : 'High-yield exam pairings:'}
+        </span>
+        {PRESETS.map(p => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => applyPreset(p)}
+            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--fg)] transition hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {[
+          { svc: left, val: leftId, set: setLeftId, side: 'A' },
+          { svc: right, val: rightId, set: setRightId, side: 'B' },
+        ].map(({ svc, val, set, side }) => (
+          <div key={side} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
+                <img
+                  src={`./assets/icons/gcp/${gcpIconFor(svc?.name || '')}.svg`}
+                  alt=""
+                  width="28"
+                  height="28"
+                  className="h-7 w-7 object-contain"
+                />
+              </div>
+              <select
+                aria-label={`Select service ${side}`}
+                value={val}
+                onChange={e => set(e.target.value)}
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm font-bold text-[var(--fg)]"
+              >
+                {services.map(s => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · {s.category}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {svc && (
+              <div className="space-y-3 text-sm">
+                <div className="rounded-xl bg-emerald-500/10 p-3">
+                  <div className="text-[11px] font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
+                    {isEs ? 'Cuándo elegirlo' : 'Best fit'}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.fit}</p>
+                </div>
+                <div className="rounded-xl bg-blue-500/10 p-3">
+                  <div className="text-[11px] font-bold tracking-wide text-blue-700 uppercase dark:text-blue-300">
+                    {isEs ? 'Señal en la pregunta' : 'Exam signal'}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.signal}</p>
+                </div>
+                <div className="rounded-xl bg-amber-500/10 p-3">
+                  <div className="text-[11px] font-bold tracking-wide text-amber-700 uppercase dark:text-amber-300">
+                    {isEs ? 'Cuidado / trampa' : 'Watch out'}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.caution}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {Array.isArray(comparisons) && comparisons.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--fg)]">
+            <ArrowLeftRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            {isEs ? 'Matrices de decisión verificadas' : 'Verified Exam Decision Matrices'}
+          </h3>
+          <div className="grid gap-3 md:grid-cols-2">
+            {comparisons.map(c => (
+              <div key={c.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+                <div className="text-sm font-bold text-[var(--fg)]">{c.title}</div>
+                <p className="mt-1 text-xs text-[var(--fg-muted)]">{c.question || c.summary}</p>
+                {c.quickRule && (
+                  <p className="mt-2 rounded-lg bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-900 dark:text-blue-200">
+                    {c.quickRule}
+                  </p>
+                )}
+                {Array.isArray(c.options) && (
+                  <div className="mt-3 space-y-2">
+                    {c.options.map((opt, idx) => (
+                      <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 text-xs">
+                        <div className="font-bold text-[var(--fg)]">{opt.name}</div>
+                        {(opt.chooseWhen || opt.when || opt.choose) && (
+                          <div className="mt-0.5 text-[var(--fg-muted)]">{opt.chooseWhen || opt.when || opt.choose}</div>
+                        )}
+                        {opt.beCarefulWhen && (
+                          <div className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                            {isEs ? 'Cuidado:' : 'Watch out:'} {opt.beCarefulWhen}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

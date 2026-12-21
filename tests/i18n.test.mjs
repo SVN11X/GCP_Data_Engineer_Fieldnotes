@@ -88,8 +88,8 @@ test('the validator catches the mistakes it exists for',()=>{
  assert.deepEqual(I.duplicateKeys('{"strings":{"A":"x","B":"y","A":"z"}}'),['A']);
 });
 test('every English string in the dictionary exists in the client source or the domain data',()=>{
- const files=['src/index.html',...fs.readdirSync(new URL('../src/scripts/',import.meta.url)).filter(f=>f.endsWith('.js')&&f!=='i18n.js').map(f=>'src/scripts/'+f)];
- const source=files.map(read).join('\n')+['domains','lessons','services','workshops','sources','glossary','knowledge-audit'].map(f=>read('content/'+f+'.json')).join('\n'),clean=s=>s.replace(/&amp;/g,'&');
+ const files=['src/index.html','src/credits.html',...fs.readdirSync(new URL('../src/scripts/',import.meta.url)).filter(f=>f.endsWith('.js')&&f!=='i18n.js').map(f=>'src/scripts/'+f)];
+ const source=files.map(read).join('\n')+['domains','lessons','services','workshops','sources','glossary','knowledge-audit','diagrams'].map(f=>read('content/'+f+'.json')).join('\n'),clean=s=>s.replace(/&amp;/g,'&');
  const text=clean(source),strip=x=>x.replace(/^[←→:·\s]+|[←→:·\s]+$/g,''),missing=[];
  // Arrows and some labels are joined with a variable in the source, so edges are trimmed. Pattern pieces may also be split across several literals.
  // image-text.js builds these four from 'Selectable ' + kind + ' from the original image' and 'Copy ' + kind.
@@ -116,7 +116,7 @@ test('the language switch is a named, pressed-state button',()=>{
  const html=read('src/index.html'),button=html.match(/<button id="lang-toggle"[^>]*>/)[0];
  assert.match(button,/aria-pressed="false"/);
  assert.match(button,/aria-label="[^"]+"/);
- assert.ok(Object.hasOwn(dict.strings,'Spanish interface'));
+ assert.ok(Object.hasOwn(dict.strings,'ES / EN language switch'));
  assert.match(read('src/styles/styles.css'),/\.lang-toggle\{[^}]*min-height:44px/);
  assert.match(read('src/styles/styles.css'),/\.lang-toggle:focus-visible\{outline/);
 });
@@ -139,16 +139,15 @@ test('a title with no entry, a partial entry or another shape stays as it was',(
 test('lesson and practice chrome patterns fill their numbers and keep free text',()=>{
  const t=x=>I.translate(x,c),dot=' '+String.fromCharCode(183)+' ';
  assert.equal(t('Objective 1.2'+dot+'Core'+dot+'8 min'),'Objetivo 1.2'+dot+'Base'+dot+'8 min');
- assert.equal(t('~25% of the exam'+dot+'Security, reliability, portability and migration'),'~25% del examen'+dot+'Seguridad, confiabilidad, portabilidad y migración');
+ assert.equal(t('25% of the exam'+dot+'Security, reliability, portability and migration'),'25% del examen'+dot+'Seguridad, confiabilidad, portabilidad y migración');
  assert.equal(t('DOMAIN 01'+dot+'OBJECTIVE 1.1'),'DOMINIO 01'+dot+'OBJETIVO 1.1');
  assert.equal(t('8 minute lesson'),'Lección de 8 minutos');
- assert.equal(t('Quick lesson, about 5 minutes'),'Lección rápida, de unos 5 minutos');
+ assert.equal(t('Quick lesson, 5 minutes'),'Lección rápida, 5 minutos');
  assert.equal(t('Correct. Event time is the clock of the source.'),'Correcto. Event time is the clock of the source.');
  assert.equal(t('Not quite. Try again.'),'No del todo. Try again.');
  assert.equal(t('Checked 2026-11-08 against an official Google source'),'Revisado el 2026-11-08 con una fuente oficial de Google');
  assert.equal(t('What was checked: Pub/Sub ordering keys.'),'Qué se comprobó: Pub/Sub ordering keys.');
  assert.equal(t('Not yet verified against Google documentation.'),'Aún no se verificó con la documentación de Google.');
- for(const [en,es] of [['Play data flow','Reproducir el flujo de datos'],['Pause data flow','Pausar el flujo de datos'],['Resume data flow','Reanudar el flujo de datos']])assert.equal(t(en),es);
  assert.equal(t('Practice 07'),'Práctica 07');
  assert.equal(t('Imported #243'),'Importada #243');
  assert.equal(t('Applied'+dot+'evidence-linked'),'Aplicado'+dot+'con evidencia enlazada');

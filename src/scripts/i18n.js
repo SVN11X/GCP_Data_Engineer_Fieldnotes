@@ -22,8 +22,8 @@ const SOFT=[
 ];
 const SKIP=HARD.map(r=>r[1]).join(',');
 /* Interface pieces that sit inside skipped content, such as the image buttons or the quick check label. They are translated. */
-const ALLOW='.lb-feedback,.lb-question>strong,.image-transcription figcaption,.image-transcription caption,.image-transcription>button,.image-transcription summary,.image-caption,.asset-warning,.asset-warning a,.choice-result,.mission-scene text,.mission-scene title,.mission-scene desc';
-const ALLOW_ATTR=ALLOW+',.image-open,.term';
+const ALLOW='.lb-feedback,.lb-question>strong,.image-transcription figcaption,.image-transcription caption,.image-transcription>button,.image-transcription summary,.image-caption,.asset-warning,.asset-warning a,.choice-result,.mission-scene text,.mission-scene title,.mission-scene desc,.vs-svg text,.vs-svg title,.vs-svg desc,.de-svg text,.de-svg title,.de-svg desc';
+const ALLOW_ATTR=ALLOW+',.image-open,.term,.vs-svg .vs-zone';
 const SITE=' '+String.fromCharCode(183)+' Data Engineer Fieldnotes';
 const NUMERIC=/^(n|a|b|c|total|count|min|minutes|days|best|done|pct|weight|earned|step|size|hours)\d*$/;
 const PLACEHOLDER=/\{(\w+)\}/g;

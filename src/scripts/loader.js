@@ -16,7 +16,7 @@
       pending.set(file,task);return task;
     }
     function questions(domain){return load(data.manifest.questions+domain+'.json',v=>merge(data.questions,v));}
-    function importedQuestions(domain){return load(data.manifest.imported+domain+'.json',v=>merge(data.questions,v));}
+    function importedQuestions(domain){return load(data.manifest.imported+domain+'.json',v=>{const keep=new Map(data.questions.filter(q=>q.origin==='imported'&&q.domain===domain).map(q=>[q.id,{lesson:q.lesson,examRelevance:q.examRelevance,retiredReason:q.retiredReason,modernEquivalent:q.modernEquivalent,duplicateOf:q.duplicateOf,displayChoices:q.displayChoices}]));merge(data.questions,v);for(const [id,meta] of keep){const q=data.questions.find(x=>x.id===id);if(q)for(const [k,val] of Object.entries(meta))if(val!==undefined)q[k]=val;}});}
     function importedCatalog(){return load(data.manifest.importedCatalog,v=>merge(data.questions,v));}
     function lessons(domain){return load(data.manifest.lessons+domain+'.json',v=>merge(data.lessons,v));}
     /* Spanish lesson text: only for Spanish visitors and only for the domain being opened. Any failure leaves the English text. */
@@ -90,6 +90,8 @@
     }
     const add=(t,f)=>new Promise((ok,no)=>{const el=document.createElement(t);if(t==='link'){el.rel='stylesheet';el.href='assets/'+f+'?v='+data.release;}else el.src='assets/'+f+'?v='+data.release;el.onload=ok;el.onerror=no;document.head.append(el);});
     const entry=()=>pending.get('e')||pending.set('e',Promise.all([add('link','entry.css'),add('script','entry-core.js')]).then(()=>add('script','entry.js')).catch(x=>{pending.delete('e');throw x;})).get('e');
+    const diagramEngine=()=>pending.get('de')||pending.set('de',Promise.all([add('link','diagram-engine.css'),add('script','diagram-engine.js'),load('data/diagrams.json',v=>{data.diagrams=v;}).catch(()=>{})]).catch(x=>{pending.delete('de');throw x;})).get('de');
+    const visualStage=()=>pending.get('vs')||pending.set('vs',diagramEngine().catch(()=>{}).then(()=>Promise.all([add('link','visual-stage.css'),add('script','visual-stage.js')])).catch(x=>{pending.delete('vs');throw x;})).get('vs');
     async function ensure(route,id){await ensureRoute(route,id);await localizeTitles();}
     async function ensureRoute(route,id){
       if(['home','orientation','diagnostic','review'].includes(route)){const p=entry();await(route==='home'?p.catch(()=>{}):p);}
@@ -97,7 +99,7 @@
         const lesson=data.lessons.find(l=>l.id===(id||'pipeline-contract'))||data.lessons.find(l=>l.id==='pipeline-contract');
         if(lesson){await Promise.all([lessons(lesson.domain),questions(lesson.domain)]);await localize(lesson.domain);await localizeQuestions([lesson.domain]);}
       }
-      if(route==='learn'&&id){pending.get('v')||pending.set('v',add('script','verification.js').catch(()=>{}));const lesson=data.lessons.find(l=>l.id===id);if(lesson){await lessons(lesson.domain);await localize(lesson.domain);}}
+      if(route==='learn'&&id){pending.get('v')||pending.set('v',add('script','verification.js').catch(()=>{}));const lesson=data.lessons.find(l=>l.id===id);if(lesson){await lessons(lesson.domain);await localize(lesson.domain);await localizeContent('workshops',data.workshops);}}
       if(route==='practice'&&id){const question=data.questions.find(q=>q.id===id);if(question){await(question.origin==='imported'?importedQuestions(question.domain):questions(question.domain));if(question.origin==='authored')await localizeQuestions([question.domain]);else await localizeImported([question.domain]);}}
       if((route==='practice'&&!id)||route==='progress'){await importedCatalog();await localizeQuestions(data.domains.map(d=>d.id));await localizeImported(data.domains.map(d=>d.id),false);}
       if(['diagnostic','exam','review'].includes(route)){await Promise.all(data.domains.map(d=>route==='review'?lessons(d.id):questions(d.id)));if(route!=='review')await localizeQuestions(data.domains.map(d=>d.id));}
@@ -114,7 +116,7 @@
         data.searchIndex=v.documents;
       });
     }
-    return {ensure,content:localizeContent};
+    return {ensure,content:localizeContent,diagramEngine,visualStage};
   }
   root.FieldLoader={create};
 })(globalThis);

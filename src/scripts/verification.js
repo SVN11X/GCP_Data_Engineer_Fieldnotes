@@ -38,7 +38,7 @@ const src=document.currentScript?.src||'';
 let log;
 const load=()=>log||(log=fetch('data/verification-log.json'+(src.includes('?')?'?'+src.split('?')[1]:''),{credentials:'omit'}).then(r=>{if(!r.ok)throw new Error('status '+r.status);return r.json();}).then(latestByTopic));
 async function show(){
- const parts=location.hash.slice(1).split('/'),host=document.querySelector('.lesson-body .meta');
+ const parts=location.hash.slice(1).split('/'),host=document.querySelector('.lesson-provenance .meta')||document.querySelector('.lesson-body .meta');
  if(parts[0]!=='learn'||!parts[1]||!host||host.parentNode.querySelector('.verify-line'))return;
  let map;try{map=await load();}catch{log=null;return;}
  if(host.parentNode.querySelector('.verify-line')||!host.isConnected)return;

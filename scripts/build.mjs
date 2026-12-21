@@ -4,13 +4,14 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {validateLog,warnings,assertNoGaps,comparisonIds} from './verification-log.mjs';
 import {validateComparisons} from './comparisons.mjs';
+import {validateDiagramCatalog} from './diagram-validate.mjs';
 import {validateOverlay,overlayDomains,readOverlay,esTitles} from './lesson-es.mjs';
 import {validateOverlay as validateQuestionOverlay,overlayDomains as questionDomains,readOverlay as readQuestionOverlay,englishQuestions} from './question-es.mjs';
 import {validateOverlay as validateImportedOverlay,overlayDomains as importedDomains,readOverlay as readImportedOverlay,englishImported} from './imported-es.mjs';
 import {validateContentOverlay,overlayKinds,readOverlay as readContentOverlay,englishItems} from './content-es.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=n=>JSON.parse(fs.readFileSync(path.join(root,'content',n+'.json'),'utf8'));
-const imported=read('imported'),imageText=read('image-text'),preservation=read('imported-preservation');
+const imported=read('imported'),importedReview=read('imported-review'),imageText=read('image-text'),preservation=read('imported-preservation');
 const data={version:2,updated:'2026-11-08',domains:read('domains'),lessons:read('lessons'),glossary:read('glossary'),sources:read('sources'),questions:[...read('curated'),...imported.questions],services:read('services'),workshops:read('workshops'),resources:read('resources'),sourceAudit:read('source-audit'),knowledgeAudit:read('knowledge-audit'),verification:read('verification'),architectures:read('architectures'),importAudit:{...imported.audit,scoredMockPool:'Timed sessions use the 124 authored questions; all 349 supplied questions remain available in the searchable practice bank.'},importProvenance:{sourceName:imported.sourceName,sha256:imported.sha256,reviewedOn:imported.reviewedOn,permissionBasis:preservation.permissionBasis},preservation,assets:Object.fromEntries(Object.entries(imported.assetAudit).map(([file,meta])=>[file,{...meta,...(imageText[file]?{transcription:imageText[file]}:{})}]))};
 const codeExamples={
  'warehouse-model':"-- Illustrative GoogleSQL: use your own project and schema.\nCREATE TABLE `project.analytics.orders`\nPARTITION BY DATE(order_time)\nCLUSTER BY customer_id AS\nSELECT * FROM `project.staging.validated_orders`;",
@@ -29,10 +30,9 @@ fs.mkdirSync(path.join(dataDir,'imported'),{recursive:true});
 // Build the deployable site: pages from src/, scripts and styles into dist/assets/, media from assets/.
 const keep=file=>path.basename(file)!=='README.md';
 fs.mkdirSync(path.join(output,'assets'),{recursive:true});
-for(const page of ['index.html','credits.html'])fs.copyFileSync(path.join(root,'src',page),path.join(output,page));
 fs.cpSync(path.join(root,'src/scripts'),path.join(output,'assets'),{recursive:true,filter:keep});
 fs.copyFileSync(path.join(root,'src/styles/styles.css'),path.join(output,'assets/styles.css'));
-for(const css of ['entry','review','compare'])fs.copyFileSync(path.join(root,'src/styles/'+css+'.css'),path.join(output,'assets/'+css+'.css'));
+for(const css of ['entry','review','compare','visual-stage','diagram-engine'])fs.copyFileSync(path.join(root,'src/styles/'+css+'.css'),path.join(output,'assets/'+css+'.css'));
 fs.cpSync(path.join(root,'assets'),path.join(output,'assets'),{recursive:true,filter:keep});
 fs.cpSync(path.join(root,'content/captions'),path.join(output,'assets/video'),{recursive:true,filter:keep});
 const write=(name,value)=>fs.writeFileSync(path.join(dataDir,name+'.json'),JSON.stringify(value)+'\n');
@@ -49,8 +49,15 @@ for(const [d,overlay] of esQuestions){const errors=validateQuestionOverlay(overl
 // Spanish overlays for the imported questions (content/es/imported-d<N>.json): same rules plus html structure checks. A stale entry fails the build.
 const esImportedDomains=importedDomains(),esImported=new Map(esImportedDomains.map(d=>[d,readImportedOverlay(d)]));
 for(const [d,overlay] of esImported){const errors=validateImportedOverlay(overlay,englishImported(d));if(errors.length)throw new Error('Invalid content/es/imported-d'+d+'.json:'+String.fromCharCode(10)+errors.join(String.fromCharCode(10)));}
-const release=crypto.createHash('sha256').update(JSON.stringify(data)).update(JSON.stringify([...esOverlays])).update(JSON.stringify([...esContent])).update(JSON.stringify([...esQuestions])).update(JSON.stringify([...esImported])).digest('hex').slice(0,16);
+const uiFiles=[...fs.readdirSync(path.join(root,'src/scripts')).sort().map(f=>path.join(root,'src/scripts',f)),...fs.readdirSync(path.join(root,'src/styles')).sort().map(f=>path.join(root,'src/styles',f)),path.join(root,'src/index.html'),path.join(root,'src/credits.html'),path.join(root,'content/i18n-es.json'),path.join(root,'content/diagrams.json'),path.join(root,'content/imported-review.json')];
+const hasher=crypto.createHash('sha256').update(JSON.stringify(data)).update(JSON.stringify([...esOverlays])).update(JSON.stringify([...esContent])).update(JSON.stringify([...esQuestions])).update(JSON.stringify([...esImported]));
+for(const f of uiFiles)if(fs.statSync(f).isFile())hasher.update(fs.readFileSync(f));
+const release=hasher.digest('hex').slice(0,16);
 data.release=release;
+for(const page of ['index.html','credits.html']){
+ const pageHtml=fs.readFileSync(path.join(root,'src',page),'utf8').replace(/((?:src|href)="assets\/[^"?#]+\.(?:js|css))"/g,'$1?v='+release+'"');
+ fs.writeFileSync(path.join(output,page),pageHtml);
+}
 for(const d of data.domains){write('lessons/domain-'+d.id,data.lessons.filter(l=>l.domain===d.id));write('questions/domain-'+d.id,data.questions.filter(q=>q.domain===d.id&&q.origin==='authored'));write('imported/domain-'+d.id,data.questions.filter(q=>q.domain===d.id&&q.origin==='imported'));}
 for(const key of ['workshops','architectures','knowledgeAudit','verification'])write(key,data[key]);
 fs.mkdirSync(path.join(dataDir,'es','lessons'),{recursive:true});
@@ -72,6 +79,9 @@ write('verification-log',verificationLog);
 const comparisons=read('comparisons'),comparisonErrors=validateComparisons(comparisons,verificationLog,logIds.lesson);
 if(comparisonErrors.length)throw new Error('Invalid content/comparisons.json:\n'+comparisonErrors.join('\n'));
 write('comparisons',comparisons);
+const diagrams=read('diagrams'),diagramErrors=validateDiagramCatalog(diagrams,path.join(root,'assets/icons/gcp'));
+if(diagramErrors.length)throw new Error('Invalid content/diagrams.json:\n'+diagramErrors.join('\n'));
+write('diagrams',diagrams);
 // Spanish interface dictionary: validated, then served as a demand-loaded file that only Spanish visitors request.
 await import('../src/scripts/i18n.js');
 const i18nRaw=fs.readFileSync(path.join(root,'content','i18n-es.json'),'utf8'),i18nDict=JSON.parse(i18nRaw);
@@ -92,12 +102,28 @@ for(const w of data.workshops)add('Workshop',w.id,w.title,w.goal,'#workshops/'+w
 for(const a of data.architectures)add('Architecture',a.id,a.title,a.goal,'#architectures/'+a.id,a.domain,[a.title,a.goal,...a.nodes.map(n=>n.label+' '+n.detail)].join(' '));
 for(const r of data.resources.items)add('Resource',r.id,r.title,r.use,'#resources',0,r.title+' '+r.use);
 write('search-index',{release,documents:search});
+const reviewMap=importedReview.items||{};
+const lessonIdSet=new Set(data.lessons.map(l=>l.id));
+for(const q of imported.questions){
+ const rv=reviewMap[q.id];
+ if(!rv)throw new Error('Missing content/imported-review.json entry for '+q.id);
+ if(!lessonIdSet.has(rv.lesson))throw new Error('Unknown lesson '+rv.lesson+' in imported-review.json for '+q.id);
+ if(!['current','renamed','retired'].includes(rv.examRelevance))throw new Error('Invalid examRelevance '+rv.examRelevance+' for '+q.id);
+}
+write('imported-review',importedReview);
+const relCode=r=>r==='retired'?2:r==='renamed'?1:0;
 const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj[k]!==undefined).map(k=>[k,obj[k]]));
-const questionKeys=['id','number','origin','domain','objective','lesson','text','required','difficulty','gradable','status','references','hasImages'];
-write('imported/catalog',imported.questions.map(q=>({...pick(q,questionKeys),choices:[],search:normalize(q.text+' '+q.choices.map(c=>c.transcription||c.text).join(' ')+' '+imageSearch(q))})));
-const boot={...data,preservation:undefined,importedQuestionMeta:imported.questions.map(q=>[q.number,q.domain,q.lesson,q.required,q.status,q.gradable,q.hasImages]),lessons:data.lessons.map(l=>pick(l,['id','domain','objective','title','minutes','lead','level','reviewed','review','references','keywords'])),questions:data.questions.filter(q=>q.origin==='authored').map(q=>({...pick(q,questionKeys),choices:[],search:normalize(q.choices.map(c=>c.text).join(' '))})),workshops:data.workshops.map(w=>pick(w,['id','title','domain','lessons','goal','minutes','mode','steps','references'])),sourceAudit:{...data.sourceAudit,results:data.sourceAudit.results.map(r=>pick(r,['id','available','status']))},architectures:[],knowledgeAudit:null,verification:null,manifest:{release,lessons:'data/lessons/domain-',lessonsEs:'data/es/lessons/domain-',esTitles:'data/es/titles.json',esDomains,esContent:esKinds,esQuestions:esQuestionDomains,questionsEs:'data/es/questions/domain-',esImported:esImportedDomains,importedEs:'data/es/imported/domain-',questions:'data/questions/domain-',imported:'data/imported/domain-',importedCatalog:'data/imported/catalog.json',workshops:'data/workshops.json',architectures:'data/architectures.json',knowledgeAudit:'data/knowledgeAudit.json',verification:'data/verification.json',search:'data/search-index.json'}};
+const questionKeys=['id','number','origin','domain','objective','lesson','text','required','difficulty','gradable','status','references','hasImages','timed'];
+const catalogItems=[
+ ...imported.questions.map(q=>{const rv=reviewMap[q.id];return {...pick(q,questionKeys),lesson:rv.lesson,examRelevance:rv.examRelevance,...(rv.retiredReason?{retiredReason:rv.retiredReason}:{}),...(rv.modernEquivalent?{modernEquivalent:rv.modernEquivalent}:{}),...(rv.duplicateOf?{duplicateOf:rv.duplicateOf}:{}),...(rv.displayChoices?{displayChoices:rv.displayChoices}:{}),choices:[],search:normalize(q.text+' '+q.choices.map(c=>c.transcription||c.text).join(' ')+' '+imageSearch(q)+' '+(rv.modernEquivalent||''))};}),
+ ...data.questions.filter(q=>q.origin==='authored').map(q=>({id:q.id,search:normalize(q.choices.map(c=>c.text).join(' '))}))
+];
+write('imported/catalog',catalogItems);
+const boot={...data,preservation:undefined,importedQuestionMeta:imported.questions.map(q=>{const rv=reviewMap[q.id];return [q.number,q.domain,rv.lesson,q.required,q.status,q.gradable,q.hasImages,relCode(rv.examRelevance),rv.duplicateOf||''];}),lessons:data.lessons.map(l=>pick(l,['id','domain','objective','title','minutes','lead','level','reviewed','review','references','keywords'])),questions:data.questions.filter(q=>q.origin==='authored').map(q=>({...pick(q,questionKeys),choices:[],search:''})),workshops:data.workshops.map(w=>pick(w,['id','title','domain','lessons','goal','minutes','mode','steps','references'])),sourceAudit:{...data.sourceAudit,results:data.sourceAudit.results.map(r=>pick(r,['id','available','status']))},architectures:[],knowledgeAudit:null,verification:null,manifest:{release,lessons:'data/lessons/domain-',lessonsEs:'data/es/lessons/domain-',esTitles:'data/es/titles.json',esDomains,esContent:esKinds,esQuestions:esQuestionDomains,questionsEs:'data/es/questions/domain-',esImported:esImportedDomains,importedEs:'data/es/imported/domain-',questions:'data/questions/domain-',imported:'data/imported/domain-',importedCatalog:'data/imported/catalog.json',importedReview:'data/imported-review.json',workshops:'data/workshops.json',architectures:'data/architectures.json',knowledgeAudit:'data/knowledgeAudit.json',verification:'data/verification.json',search:'data/search-index.json'}};
+const bootCatalog={...boot,importedQuestionMeta:undefined,questions:[...boot.questions,...imported.questions.map(q=>{const rv=reviewMap[q.id];return {id:q.id,number:q.number,origin:'imported',domain:q.domain,lesson:rv.lesson,required:q.required,status:q.status,gradable:q.gradable,hasImages:q.hasImages,examRelevance:rv.examRelevance,duplicateOf:rv.duplicateOf||'',modernEquivalent:rv.modernEquivalent||'',retiredReason:rv.retiredReason||'',text:'',choices:[],references:[]};})]};
+write('boot-catalog',bootCatalog);
 const encoded=JSON.stringify(boot).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
-const seed='\nfor(const [number,domain,lesson,required,status,gradable,hasImages] of FIELDNOTES_DATA.importedQuestionMeta)FIELDNOTES_DATA.questions.push({id: "imp-"+number,number,domain,lesson,required,status,gradable,hasImages,origin:"imported",text:"",search:"",choices:[],references:[]});\ndelete FIELDNOTES_DATA.importedQuestionMeta;\n';
+const seed='\nconst _REL=["current","renamed","retired"];\nfor(const [number,domain,lesson,required,status,gradable,hasImages,rel,dup] of FIELDNOTES_DATA.importedQuestionMeta)FIELDNOTES_DATA.questions.push({id: "imp-"+number,number,domain,lesson,required,status,gradable,hasImages,examRelevance:_REL[rel]||"current",duplicateOf:dup||"",origin:"imported",text:"",search:"",choices:[],references:[]});\ndelete FIELDNOTES_DATA.importedQuestionMeta;\n';
 fs.writeFileSync(path.join(output,'assets/data.js'),'/* Generated catalog; full content is loaded by route. */\nglobalThis.FIELDNOTES_DATA = '+encoded+';'+seed);
 write('study-pack',data);
 const sourceLines=ids=>[...new Set(ids)].map(id=>'- '+data.sources[id].title+': '+data.sources[id].url);
@@ -106,7 +132,7 @@ fs.writeFileSync(path.join(dataDir,'study-notes.md'),markdown+'\n\n## Architectu
 const guide=['# Data Engineer decision field guide','Reviewed: '+data.updated,...data.services.flatMap(s=>['\n## '+s.name+' · '+s.category,'Good fit: '+s.fit,'Signal: '+s.signal,'Check: '+s.caution,...sourceLines([s.reference])]),'\n## Review scope',data.verification.method].join('\n');
 fs.writeFileSync(path.join(dataDir,'field-guide.md'),guide+'\n');
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
-const inventory=['# Content inventory','Generated by npm run build. Original learning notes, cases and diagrams plus the 349 owner-supplied imported questions and 25 unchanged source images. The imported collection remains separately labelled.','## Lessons','| Objective | Lesson | Review | Primary references |','| --- | --- | --- | --- |',...data.lessons.map(l=>`| ${l.objective} | ${l.title} (${l.id}) | ${l.review.status}, ${l.review.checked} | ${l.references.map(id=>`[${id}](${data.sources[id].url})`).join(', ')} |`),'## Practice',`${data.questions.length} questions: 124 authored (100 retained and 24 new) plus all 349 supplied imports. Original source keys, review status and associated images are preserved. The private Path 16 provider quiz resources are a separate research input and are not reconstructed.`,'## Supplied image presentation',`${Object.keys(imageText).length} checked readable alternatives: 10 text/code images and one structured table. All 25 original image files remain byte-for-byte available, including diagrams and existing tiny placeholders.`, '## Other content',`52 original context / purpose briefings, four-step short sessions and 3 original native SVG / HTML playgrounds; ${data.glossary.length} English terms with Spanish support; ${data.services.length} service cards; ${data.workshops.length} retained synthetic workshops; ${data.architectures.length} original interactive architectures. All 19 objectives have at least one lesson.`,'## Private research input',`Archive SHA-256: ${data.knowledgeAudit.sha256}. ${data.knowledgeAudit.counts.records} chunks; ${data.knowledgeAudit.counts.exactDuplicateTextChunks} exact repetitions. The public audit contains metadata and chunk IDs only. A document overlap does not certify the lesson claim.`,'## Sources',...Object.values(data.sources).map(s=>`- [${s.title}](${s.url}) — ${s.publisher}; ${s.kind}; editorial date ${s.checked}.`)];
+const inventory=['# Content inventory','Generated by npm run build. Original learning notes, cases and diagrams plus the 349 owner-supplied imported questions and 25 unchanged source images. The imported collection remains separately labelled.','## Lessons','| Objective | Lesson | Review | Primary references |','| --- | --- | --- | --- |',...data.lessons.map(l=>`| ${l.objective} | ${l.title} (${l.id}) | ${l.review.status}, ${l.review.checked} | ${l.references.map(id=>`[${id}](${data.sources[id].url})`).join(', ')} |`),'## Practice',`${data.questions.length} questions: 160 authored (124 in the timed pool and 36 untimed scenarios) plus all 349 supplied imports. Original source keys, review status and associated images are preserved. The private Path 16 provider quiz resources are a separate research input and are not reconstructed.`,'## Supplied image presentation',`${Object.keys(imageText).length} checked readable alternatives: 10 text/code images and one structured table. All 25 original image files remain byte-for-byte available, including diagrams and existing tiny placeholders.`, '## Other content',`52 original context / purpose briefings, four-step short sessions and 3 original native SVG / HTML playgrounds; ${data.glossary.length} English terms with Spanish support; ${data.services.length} service cards; ${data.workshops.length} retained synthetic workshops; ${data.architectures.length} original interactive architectures. All 19 objectives have at least one lesson.`,'## Private research input',`Archive SHA-256: ${data.knowledgeAudit.sha256}. ${data.knowledgeAudit.counts.records} chunks; ${data.knowledgeAudit.counts.exactDuplicateTextChunks} exact repetitions. The public audit contains metadata and chunk IDs only. A document overlap does not certify the lesson claim.`,'## Sources',...Object.values(data.sources).map(s=>`- [${s.title.replace(/\s*\u2014\s*/g,', ')}](${s.url}), ${s.publisher}, ${s.kind}, editorial date ${s.checked}.`)];
 fs.mkdirSync(path.join(root,'docs/reports'),{recursive:true});
 fs.writeFileSync(path.join(root,'docs/reports/content-inventory.md'),inventory.join('\n')+'\n');
 const metrics={release,bootBytes:fs.statSync(path.join(output,'assets/data.js')).size,searchBytes:fs.statSync(path.join(dataDir,'search-index.json')).size,fullPackBytes:fs.statSync(path.join(dataDir,'study-pack.json')).size,lessons:data.lessons.length,questions:data.questions.length,terms:data.glossary.length,services:data.services.length,architectures:data.architectures.length};

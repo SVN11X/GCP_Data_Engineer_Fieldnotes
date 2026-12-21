@@ -4,13 +4,15 @@ import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import {validateLog,comparisonIds} from './verification-log.mjs';
 import {validateComparisons} from './comparisons.mjs';
+import {validateDiagramCatalog} from './diagram-validate.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dist=path.join(root,'dist');
 const pack=JSON.parse(fs.readFileSync(path.join(dist,'data/study-pack.json'),'utf8'));
-assert.equal(pack.version,2);assert.equal(pack.lessons.length,52);assert.equal(pack.questions.length,486);
-assert.equal(pack.questions.filter(q=>q.origin==='authored').length,137);assert.equal(pack.questions.filter(q=>q.origin==='authored'&&q.timed!==false).length,124,'the timed pool keeps its 124 questions');
-assert.equal(pack.glossary.length,161);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
+assert.equal(pack.version,2);assert.equal(pack.lessons.length,52);assert.equal(pack.questions.length,509);
+assert.equal(pack.questions.filter(q=>q.origin==='authored').length,160);assert.equal(pack.questions.filter(q=>q.origin==='authored'&&q.timed!==false).length,124,'the timed pool keeps its 124 questions');
+assert.equal(pack.glossary.length,173);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
 for(const key of ['lessons','questions','glossary','services','architectures','workshops'])assert.equal(new Set(pack[key].map(x=>x.id)).size,pack[key].length,'Duplicate '+key+' identity');
 assert.equal(pack.domains.reduce((n,d)=>n+d.weight,0),100);
 const objectives=pack.domains.flatMap(d=>Object.keys(d.objectives));assert.equal(objectives.length,19);
@@ -72,9 +74,9 @@ for(const a of preserved.assets){
 assert.equal(Object.values(pack.assets).filter(a=>a.transcription?.kind==='text').length,10);
 assert.equal(Object.values(pack.assets).filter(a=>a.transcription?.kind==='table').length,1);
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
-for(const m of html.matchAll(/(?:src|href)="([^"#]+)"/g)){if(m[1].startsWith('http'))continue;assert.ok(fs.existsSync(path.join(dist,m[1])),'Missing asset '+m[1]);assert.ok(!m[1].startsWith('/'),'Absolute Pages asset path');}
+for(const m of html.matchAll(/(?:src|href)="([^"#?]+)(?:\?[^"#]*)?"/g)){if(m[1].startsWith('http'))continue;assert.ok(fs.existsSync(path.join(dist,m[1])),'Missing asset '+m[1]);assert.ok(!m[1].startsWith('/'),'Absolute Pages asset path');}
 assert.ok(html.includes("connect-src 'self'"));assert.ok(!html.includes('unsafe-eval'));
-for(const file of ['app','core','data','knowledge','loader','study-ui','attention','image-text','entry','entry-core','review','review-core','compare'])new vm.Script(fs.readFileSync(path.join(dist,'assets/'+file+'.js'),'utf8'),{filename:file});
+for(const file of ['app','core','data','knowledge','loader','study-ui','attention','image-text','entry','entry-core','review','review-core','compare','visual-stage','diagram-engine','credits'])new vm.Script(fs.readFileSync(path.join(dist,'assets/'+file+'.js'),'utf8'),{filename:file});
 const context={};vm.runInNewContext(fs.readFileSync(path.join(dist,'assets/data.js'),'utf8'),context);const boot=context.FIELDNOTES_DATA;
 assert.ok(boot.lessons.every(l=>!l.sections),'Lesson bodies must load on demand');
 assert.ok(boot.questions.every(q=>!q.answer&&q.choices.length===0),'Answer bodies must load on demand');
@@ -91,11 +93,19 @@ const vlog=JSON.parse(fs.readFileSync(path.join(dist,'data/verification-log.json
 assert.deepEqual(validateLog(vlog,{lesson:pack.lessons.map(l=>l.id),service:pack.services.map(x=>x.id),comparison:comparisonIds(path.join(root,'content'))}),[],'Verification log');
 const cmp=JSON.parse(fs.readFileSync(path.join(dist,'data/comparisons.json'),'utf8'));
 assert.deepEqual(validateComparisons(cmp,vlog,pack.lessons.map(l=>l.id)),[],'Comparisons');
+const dgs=JSON.parse(fs.readFileSync(path.join(dist,'data/diagrams.json'),'utf8'));
+assert.deepEqual(validateDiagramCatalog(dgs,path.join(dist,'assets/icons/gcp')),[],'Diagrams');
+const impRev=JSON.parse(fs.readFileSync(path.join(dist,'data/imported-review.json'),'utf8'));
+assert.equal(Object.keys(impRev.items).length,349,'Imported review overlay must cover all 349 items');
+for(const [qid,rv] of Object.entries(impRev.items)){assert.ok(pack.lessons.some(l=>l.id===rv.lesson),'Unknown review lesson '+rv.lesson+' on '+qid);assert.ok(['current','renamed','retired'].includes(rv.examRelevance),'Invalid examRelevance on '+qid);}
 assert.ok(fs.existsSync(path.join(dist,'assets/compare.js'))&&fs.existsSync(path.join(dist,'assets/compare.css')));assert.ok(!html.includes('compare.js')&&!html.includes('compare.css'),'compare assets must stay lazy');
 assert.ok(fs.existsSync(path.join(dist,'assets/verification.js')));assert.ok(!html.includes('verification.js'),'verification.js must stay lazy');
 const metrics=JSON.parse(fs.readFileSync(path.join(dist,'data/build-metrics.json'),'utf8'));
 assert.ok(metrics.bootBytes<240000,'Catalog payload budget');
-const initialAssets=[...html.matchAll(/(?:src|href)="(assets\/[^"#]+)"/g)].map(m=>m[1]);
+assert.ok(fs.existsSync(path.join(dist,'data/boot-catalog.json')),'Missing boot-catalog.json');
+const initialAssets=[...html.matchAll(/(?:src|href)="((?:\.\/)?(?:app|assets)\/[^"#?]+)(?:\?[^"#]*)?"/g)].map(m=>m[1]);
+const gz=buf=>zlib.gzipSync(buf,{level:9}).length;
 const initialBytes=Buffer.byteLength(html)+initialAssets.reduce((n,file)=>n+fs.statSync(path.join(dist,file)).size,0);
-assert.ok(initialBytes<500000,'Initial static payload budget');
-console.log(`Validated: 52 lessons / 19 objectives, 486 questions (349 imported + 137 original), 25 unchanged images, 11 readable image alternatives, 161 terms, 28 services, 12 workshops, 4 architectures, 115 source mappings. Catalog ${metrics.bootBytes} B; initial HTML and assets ${initialBytes} B; no full lessons, question answers or search index at startup.`);
+const initialGzipBytes=gz(Buffer.from(html))+initialAssets.reduce((n,file)=>n+gz(fs.readFileSync(path.join(dist,file))),0);
+assert.ok(initialGzipBytes<174080,`Initial gzipped critical path ${initialGzipBytes} B exceeds 170 KB budget`);
+console.log(`Validated: 52 lessons / 19 objectives, 509 questions (349 imported + 160 original), 25 unchanged images, 11 readable image alternatives, 173 terms, 28 services, 12 workshops, 4 architectures, 115 source mappings. Catalog ${metrics.bootBytes} B; initial critical path ${initialGzipBytes} B gzipped (${initialBytes} B raw); no full lessons, question answers or search index at startup.`);
