@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rewrote the 10 Domain 5 lessons (`content/lessons.json` and `content/es/lessons-d5.json`, completing item 51) for zero prior knowledge in English and Spanish covering cost optimization, warehouse economics, Managed Service for Apache Airflow retries, BigQuery reservations, execution graph diagnosis, SLO monitoring and RPO/RTO recovery runbooks.
 - Rewrote the 7 Domain 4 lessons (`content/lessons.json` and `content/es/lessons-d4.json`, part of item 51) for zero prior knowledge in English and Spanish covering BI Engine, materialized freshness, BigQuery ML `TRANSFORM`, validation splits, RAG chunking and retrieval evaluation and BigQuery sharing.
 - Rewrote the 10 Domain 3 lessons (`content/lessons.json` and `content/es/lessons-d3.json`, part of item 51) for zero prior knowledge in English and Spanish covering storage choices, Cloud Storage lifecycle vs locks, BigQuery nested schemas and grain, BigLake external vs Iceberg managed tables and Knowledge Catalog governance.
 - Rewrote the 15 remaining Domain 2 lessons (`content/lessons.json` and `content/es/lessons-d2.json`, item 50) for zero prior knowledge in English and Spanish covering Pub/Sub, Managed Service for Apache Kafka, Dataflow, watermarks, triggers, dead-letter queues, Storage Write API, Dataform assertions and AI enrichment.

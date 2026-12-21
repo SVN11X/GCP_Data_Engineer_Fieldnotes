@@ -5402,23 +5402,23 @@
     "objective": "5.1",
     "title": "Pay for the work you actually need",
     "minutes": 18,
-    "lead": "Tie optimization to a business requirement and a measured bottleneck.",
+    "lead": "Match persistent versus ephemeral compute to job schedules and verify cost per completed run.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Persistent clusters may fit steady workloads; job-based compute may fit intermittent processing. Query scan reduction matters for on-demand analysis, while capacity-based execution requires attention to slots and utilization."
+        "title": "1. Understand serverless, ephemeral and query-scan cost drivers",
+        "body": "Always-on Dataproc clusters fit steady 24/7 pipelines, whereas ephemeral clusters or Managed Service for Apache Spark run once and shut down cleanly to eliminate idle billing. In BigQuery on-demand billing, reducing bytes scanned lowers bills directly, while capacity reservations shift focus to slot utilization and concurrency."
       },
       {
-        "title": "Make the decision",
-        "body": "Reuse supported aggregates, stop idle compute, and compare storage, processing and network effects. A cheaper worker can cost more overall if it repeatedly fails or extends the job."
+        "title": "2. Choose lifecycle and compute sizes by total run cost",
+        "body": "Turn off idle clusters and notebooks, cache repeated queries in materialized views when appropriate, and price storage, network egress and compute together. Picking undersized VMs can actually increase total spend when slow retries fail repeatedly or miss morning deadlines."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A weekly Spark job runs for thirty minutes. Keep durable input in object storage and compare an ephemeral cluster or serverless execution against a cluster left running all week."
+        "title": "3. Walk through a 30-minute weekly Spark job step by step",
+        "body": "Suppose a weekly PySpark billing cleanup runs for 30 minutes every Sunday over Cloud Storage files. Keep files durable in Cloud Storage and execute via Managed Service for Apache Spark (or ephemeral Dataproc workflow clusters) instead of paying 168 weekly hours for an idle cluster."
       },
       {
-        "title": "Measure total work and idle time",
-        "body": "Compare steady workloads with intermittent jobs. Keep input data durable while evaluating temporary compute. Account for storage, networking, processing, failed attempts and operating effort; a cheaper instance is not necessarily cheaper per successful business run. Use a representative completion target for every comparison.",
+        "title": "4. Measure total runtime work, retries and idle hours together",
+        "body": "Always calculate end-to-end cost per successful business output including Cloud Storage reads, cross-region egress, failed Spot VM retries and operator time. Using Spot VMs cuts compute rates nicely on fault-tolerant tasks, yet fails if driver nodes vanish mid-run.",
         "references": [
           "spark",
           "classes",
@@ -5427,8 +5427,8 @@
         "expansion": true
       },
       {
-        "title": "Distinguish price models from optimization",
-        "body": "On-demand analytical charges emphasize data processed; capacity models emphasize provisioned or consumed compute behavior. Reducing scanned bytes is still useful work reduction, but it does not guarantee an identical percentage reduction in a capacity bill. Review the actual model before interpreting a tuning result.",
+        "title": "5. Align tuning levers strictly to your pricing model",
+        "body": "Cutting scanned gigabytes by 90 percent saves 90 percent under BigQuery on-demand pricing, yet does not drop a flat capacity reservation invoice automatically unless freed slots eliminate the need for upgrades or extra reservations. Match optimization advice strictly to on-demand versus slot reservations.",
         "references": [
           "bqcost",
           "reservations"
@@ -5436,8 +5436,8 @@
         "expansion": true
       },
       {
-        "title": "Use feedback to protect the business objective",
-        "body": "Measure run duration, freshness, failures and resource utilization before and after a change. A cost optimization that violates the required completion time is not a complete solution. Keep the comparison’s input volume and business logic fixed, and identify any changed reliability or operational assumptions.",
+        "title": "6. Validate deadlines alongside lower compute spend",
+        "body": "Compare job completion times, data freshness SLAs, failure rates and slot occupancy before and after any cost change on identical sample workloads. A cheaper configuration that pushes daily reports past executive deadlines fails operational reliability.",
         "references": [
           "jobs",
           "dfautoscale"
@@ -5445,7 +5445,7 @@
         "expansion": true
       }
     ],
-    "trap": "Reducing machine size is not an optimization if it violates the completion deadline.",
+    "trap": "Shrinking machine sizes creates fake savings if slow retries break completion deadlines.",
     "references": [
       "spark",
       "compute",
@@ -5457,12 +5457,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A team reduces scan volume by 90% and promises a 90% reduction in its capacity-based bill. Is that conclusion supported?",
-      "answer": "Not by scan volume alone. It shows less logical read work under the measured query, but the bill depends on the capacity configuration, utilization and other charges. Compare actual usage under the billing model while checking that the output and deadline remain correct.",
+      "prompt": "An engineering team trims scanned BigQuery bytes by 90% and claims their fixed slot reservation bill will also drop by 90%. Is that valid?",
+      "answer": "No. While cutting scanned bytes frees slots for other queries, fixed slot reservation charges depend on reserved baseline slots and autoscaling usage rather than per-terabyte scan pricing. Compare billing invoices under the actual reservation model.",
       "checkpoints": [
-        "Compare cost per successful business result.",
-        "Distinguish on-demand and capacity considerations.",
-        "Keep the workload fixed during a tuning comparison."
+        "Compute total cost per successful job including retries and egress.",
+        "Separate BigQuery on-demand scan savings from slot reservation billing.",
+        "Hold workload inputs fixed and verify SLAs when benchmarking changes."
       ]
     },
     "reviewed": "2026-11-03",
@@ -5472,9 +5472,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A Spark job runs once a week while its cluster can remain allocated all week.",
-      "whyItMatters": "Idle resources can consume budget without improving the required business outcome.",
-      "takeaway": "Compare resource lifetime with the work that actually needs it.",
+      "context": "A 30-minute weekly Apache Spark cleanup runs on a cluster left running all 7 days.",
+      "whyItMatters": "Idle clusters burn budget around the clock while wrong optimizations slow deadlines.",
+      "takeaway": "Keep storage durable in Cloud Storage and spin compute only when jobs actually run.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -5560,34 +5560,34 @@
     "objective": "5.1",
     "title": "Control query cost with the correct pricing model",
     "minutes": 14,
-    "lead": "Bytes scanned, slot capacity and result row count answer different questions.",
+    "lead": "Manage BigQuery on-demand scan budgets, edition slots and query costs cleanly without breaking alerts.",
     "sections": [
       {
-        "title": "Choose the cost signal",
-        "body": "For on-demand BigQuery queries, use a dry run as an estimate and configure maximum bytes billed where appropriate. A LIMIT on a non-clustered table does not reduce the bytes read. Selecting fewer required columns and filtering partitions address the scan rather than just truncating the result.",
+        "title": "1. Read cost signals: dry run, maximum bytes billed and LIMIT",
+        "body": "In BigQuery on-demand pricing, costs scale per terabyte scanned rather than row count displayed. Check estimated bytes with a dry run before launching queries and set maximum_bytes_billed caps to reject runaway scans. Remember LIMIT 100 never reduces bytes scanned on non-clustered tables because full selected columns still read.",
         "references": [
           "bqcost",
           "partition"
         ]
       },
       {
-        "title": "Separate capacity from scans",
-        "body": "Capacity-based workloads use slot capacity and reservations. Reduce wasted work, but also inspect concurrency, queuing and slot contention. A faster query and a smaller bill are related only through the applicable pricing and capacity contract.",
+        "title": "2. Separate slot capacity queues from per-byte scan spend",
+        "body": "BigQuery Editions reserve compute slots inside pools supporting baseline capacity and autoscaling caps. Tune heavy SQL queries anyway so wasteful cross-joins do not exhaust shared slots or force other analysts into slow job queues.",
         "references": [
           "slots",
           "reservations"
         ]
       },
       {
-        "title": "Compare an original workload",
-        "body": "A report scans the same historical columns for many consumers. Test a narrower projection, partition pruning and a suitable reusable result. Compare bytes, runtime, freshness and concurrent behavior before adopting the change. Keep illustrative scan models separate from a real invoice estimate.",
+        "title": "3. Compare query tuning under fixed baseline assumptions",
+        "body": "Suppose dozens of dashboards query wide historical logs daily. Select only required columns instead of SELECT *, add partition date filters and test materialized views cleanly, comparing scanned bytes, run latency and concurrency before rolling changes out.",
         "references": [
           "compute",
           "mv"
         ]
       }
     ],
-    "trap": "LIMIT 10 is a result-size control, not a universal query-cost ceiling.",
+    "trap": "Adding LIMIT 10 caps rows shown on screen while still billing full column scans on unclustered tables.",
     "references": [
       "bqcost",
       "partition",
@@ -5599,12 +5599,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A dashboard adds LIMIT 100 to SELECT * on a non-clustered table. What should the engineer inspect next?",
-      "answer": "Inspect projected columns, partition filters and estimated bytes, then the execution evidence. Set an appropriate query guardrail for on-demand use and evaluate capacity behavior separately.",
+      "prompt": "An analyst adds LIMIT 100 to SELECT * on an unclustered BigQuery table expecting an instant drop in monthly spend. What must be inspected?",
+      "answer": "Check explicit column selection instead of SELECT *, add partition date filters, inspect dry-run scanned bytes and execution plans, apply maximum_bytes_billed guards for on-demand users, and inspect slot usage separately if running on reservations.",
       "checkpoints": [
-        "Identify the pricing model.",
-        "Separate result rows from scanned bytes.",
-        "Measure freshness as well as runtime."
+        "Pick cost controls matching on-demand byte billing versus edition slot pools.",
+        "Avoid confusing result row count limits with scanned column bytes.",
+        "Validate dashboard freshness alongside scan reductions."
       ]
     },
     "reviewed": "2026-11-07",
@@ -5626,9 +5626,9 @@
       "partition pruning"
     ],
     "briefing": {
-      "context": "A dashboard adds LIMIT 10 and expects a much smaller query bill.",
-      "whyItMatters": "On a non-clustered BigQuery table, fewer returned rows do not mean fewer bytes read.",
-      "takeaway": "Separate result size, scan work and the applicable pricing model.",
+      "context": "An analyst adds LIMIT 10 to SELECT * expecting BigQuery on-demand costs to drop overnight.",
+      "whyItMatters": "On unclustered BigQuery tables, returning fewer screen rows does not trim bytes read or scanned bills.",
+      "takeaway": "Separate displayed row limits from scanned columns, partition pruning and slot reservation billing.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -5714,23 +5714,23 @@
     "objective": "5.2",
     "title": "Make every retry intentional",
     "minutes": 18,
-    "lead": "A directed acyclic graph makes task dependencies visible.",
+    "lead": "Build directed acyclic graphs (DAGs) with clear task boundaries, logical dates and idempotent retries.",
     "sections": [
       {
-        "title": "Understand the idea",
+        "title": "1. Understand DAG tasks, logical dates and orchestration",
         "body": "Managed Service for Apache Airflow (formerly Cloud Composer, the name in the exam guide) uses Airflow DAGs for scheduled workflows with task dependencies. Workflows coordinates service calls without managing an Airflow environment. An idempotent task supports safer retries and partial reruns."
       },
       {
-        "title": "Make the decision",
-        "body": "Use separate tasks when separate failure recovery matters. Pass a stable run identifier, make writes repeatable, and define completion and failure alerts."
+        "title": "2. Choose separate tasks so failed steps retry independently",
+        "body": "Break multi-step workflows into distinct operators whenever partial failures need separate recovery instead of hiding an entire pipeline inside one bash script. Pass deterministic logical partition dates, write idempotently and send failure alerts early."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A daily process fetches files, decrypts them and runs SQL. Separate DAG tasks allow rerunning only the failed stage while preserving evidence of successful earlier stages."
+        "title": "3. Walk through a daily SFTP decrypt and SQL load step by step",
+        "body": "Suppose a nightly pipeline pulls partner files, decrypts them into Cloud Storage, runs Dataform or BigQuery SQL transforms and emails stakeholders. Putting fetch, decrypt and SQL load in separate Cloud Composer DAG tasks lets engineers retry failed decryption cleanly without repeating earlier steps."
       },
       {
-        "title": "Make run identity explicit",
-        "body": "A task should know the logical input interval or batch it is processing. A retry, delayed execution or historical backfill should not silently switch to whatever the wall clock calls today. Use that logical interval to choose inputs and output keys, and record the code or configuration version used.",
+        "title": "4. Anchor every run to its logical interval rather than today's clock",
+        "body": "Airflow passes each DAG task a logical data interval (such as yesterday's business date) so delayed retries or historical backfills process identical partitions safely. Never rely on wall-clock CURRENT_DATE inside SQL when rerunning last month's missing load.",
         "references": [
           "composer",
           "dependencies"
@@ -5738,8 +5738,8 @@
         "expansion": true
       },
       {
-        "title": "Choose boundaries that support recovery",
-        "body": "Separate fetch, decryption, staging, transformation and validation when they need independent retries. Make each task’s effects repeatable or transactional where possible. A task should succeed only after its expected output is usable; catching every error and reporting success defeats downstream dependency logic.",
+        "title": "5. Set task boundaries around idempotent write checkpoints",
+        "body": "Separate SFTP extract, decrypt, staging write, SQL transform and quality assertions into clean retryable units writing idempotently per date partition. Make tasks fail loudly on missing output rather than swallowing exceptions silently and tricking downstream steps.",
         "references": [
           "composer",
           "bqmerge"
@@ -5747,8 +5747,8 @@
         "expansion": true
       },
       {
-        "title": "A quality check must gate the consumer",
-        "body": "An assertion existing in a repository does not automatically mean every downstream action waits for it. Declare and test the appropriate assertion dependencies. Run a known failing input and verify that the curated consumer is blocked, rather than checking only that the assertion produced a red status somewhere.",
+        "title": "6. Block publication automatically when data assertions fail",
+        "body": "Ensure final reporting tables declare upstream quality checks as explicit DAG dependencies rather than detached parallel alerts. Test negative fixtures deliberately to prove bad upstream inputs halt publication instead of publishing unverified rows.",
         "references": [
           "dataform",
           "dependencies"
@@ -5756,7 +5756,7 @@
         "expansion": true
       }
     ],
-    "trap": "Putting the entire process inside one operator hides the recovery boundaries.",
+    "trap": "Packing an entire pipeline inside a single Python or Bash operator destroys granular task recovery.",
     "references": [
       "composer",
       "workflows",
@@ -5767,12 +5767,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A backfill for last month queries CURRENT_DATE and appends into today’s target. What should change?",
-      "answer": "Parameterize the logical interval and define a repeatable write strategy for that interval. Use stable keys or replacement boundaries and gate publication on quality checks. Test the same interval twice and confirm that the resulting business total does not double.",
+      "prompt": "A historical backfill task for last month runs SQL calling CURRENT_DATE() and appends rows into today's partition. What must change?",
+      "answer": "Parameterize queries with the Airflow logical interval date instead of CURRENT_DATE(), write idempotently via partition replacement or MERGE, gate publication on quality checks, and verify twice that reruns produce identical totals.",
       "checkpoints": [
-        "Use logical intervals for retries and backfills.",
-        "Make task effects repeatable.",
-        "Prove that failed quality checks block publication."
+        "Bind every retry and backfill to logical interval parameters.",
+        "Make task writes overwrite partitions or merge idempotently.",
+        "Prove failing quality checks block downstream publication."
       ]
     },
     "reviewed": "2026-11-03",
@@ -5782,9 +5782,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "An orchestrated workflow fails after one task has already written durable output.",
-      "whyItMatters": "Retrying every step blindly can append duplicates or publish mixed intervals.",
-      "takeaway": "Make repeated execution produce the intended state.",
+      "context": "A nightly batch pipeline crashes right after loading files into BigQuery and needs safe recovery.",
+      "whyItMatters": "Re-running coarse pipelines using today's clock duplicates rows or overwrites wrong business dates.",
+      "takeaway": "Split DAG steps by recovery boundary, pin logical dates and make writes idempotent.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -5870,33 +5870,33 @@
     "objective": "5.2",
     "title": "Make orchestration safe to retry",
     "minutes": 14,
-    "lead": "A schedule coordinates tasks; deterministic inputs and controlled side effects make retries safe.",
+    "lead": "Build idempotent Managed Service for Apache Airflow (Cloud Composer) DAGs that survive partial failures.",
     "sections": [
       {
-        "title": "Separate orchestration and execution",
-        "body": "Cloud Composer terminology appears in the exam guide; current documentation uses Managed Airflow. DAGs describe tasks and their dependencies. Let specialized services perform the large transformation while the orchestration layer starts, observes and coordinates the work.",
+        "title": "1. Understand Managed Service for Apache Airflow versus processing engines",
+        "body": "Exam questions say Cloud Composer while 2026 Google Cloud docs also name Managed Service for Apache Airflow. Airflow orchestrates DAG workflows without doing heavy row math itself. Trigger Dataflow, Dataproc or BigQuery SQL through dedicated Airflow operators while keeping Airflow tasks lightweight.",
         "references": [
           "composer3",
           "workflows"
         ]
       },
       {
-        "title": "Pin the logical input",
-        "body": "Airflow recommends repeatable task effects and reading a specific data partition. A retry that reads latest data can see different inputs. Use the intended interval and stable outputs, then make publication depend on validation. Avoid passing required durable data through a worker-local file.",
+        "title": "2. Pin logical execution intervals for every task retry",
+        "body": "Airflow tasks must stay deterministic: read one explicit data interval path or table partition rather than querying unsorted latest files, so retries run identically hours later. Never store durable state solely on temporary Airflow worker pod disks between steps.",
         "references": [
           "airflow-practices"
         ]
       },
       {
-        "title": "Rehearse a partial failure",
-        "body": "Original scenario: a daily load succeeds but its notification task fails. Re-running should not append the same business rows again. Record the interval and operation identity, use an appropriate idempotent write pattern and test the failure after each durable side effect.",
+        "title": "3. Walk through a failed notification step after BigQuery load",
+        "body": "Suppose a daily DAG loads curated BigQuery sales cleanly yet fails sending an external webhook alert, triggering automatic task retries. Because the BigQuery step used overwrite partition mode (`WRITE_TRUNCATE`) or deterministic MERGE per interval date, rerunning upstream steps safely yields exact totals.",
         "references": [
           "airflow-practices",
           "bqmerge"
         ]
       }
     ],
-    "trap": "A green DAG does not prove the produced data satisfies the business contract.",
+    "trap": "A green Airflow DAG status shows tasks returned exit code zero, never proving business totals match source.",
     "references": [
       "composer3",
       "airflow-practices",
@@ -5907,12 +5907,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A retried task uses the current clock to choose its input folder. What changes?",
-      "answer": "A later retry can read a different interval. Pin the logical input and output and verify idempotent effects, including downstream publication.",
+      "prompt": "A retried Airflow task uses current wall-clock time to pick its latest Cloud Storage input file. What breaks on next-day retries?",
+      "answer": "A delayed retry after midnight reads tomorrow's file or misses yesterday's partition completely. Bind input paths and BigQuery write targets strictly to the DAG logical execution interval, and enforce quality gates before downstream publication.",
       "checkpoints": [
-        "Pin the data interval.",
-        "Identify every durable side effect.",
-        "Block publication on quality."
+        "Bind every DAG operator cleanly to its Airflow logical data interval.",
+        "Make BigQuery, Dataflow and storage outputs idempotent per run.",
+        "Ensure quality checks block executive publication tasks."
       ]
     },
     "reviewed": "2026-11-07",
@@ -5935,9 +5935,9 @@
       "retry"
     ],
     "briefing": {
-      "context": "A daily load succeeds, then its notification fails and the workflow retries.",
-      "whyItMatters": "Using the current clock or blindly appending can change the input or duplicate the output.",
-      "takeaway": "Pin the logical interval and make durable side effects safe to repeat.",
+      "context": "A Cloud Composer task succeeds loading BigQuery, then a downstream Slack notification fails and retries.",
+      "whyItMatters": "Clock-based folder lookups and non-idempotent appends corrupt yesterday's partition during delayed retries.",
+      "takeaway": "Keep Cloud Composer workers light, pin logical intervals and make every sink write repeatable.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6023,23 +6023,23 @@
     "objective": "5.3",
     "title": "Keep competing workloads from interfering",
     "minutes": 18,
-    "lead": "Priority and capacity allocation are different controls.",
+    "lead": "Isolate interactive BI dashboards from heavy ETL queries using separate BigQuery reservations.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "BigQuery reservations assign compute capacity to workloads. Baseline capacity and autoscaling affect resource availability and spend. Separate reservations can isolate dashboard work from heavy transformation jobs."
+        "title": "1. Understand BigQuery reservations, baselines and autoscaling",
+        "body": "BigQuery Editions allocate slot pools via reservations with an optional guaranteed baseline capacity plus autoscaling ceiling up to a maximum slot count. Assigning separate reservations to analytics projects and ETL batch projects keeps heavy night transformations from starving executive dashboards."
       },
       {
-        "title": "Make the decision",
-        "body": "Measure usage before sizing capacity. Choose interactive or batch execution according to latency tolerance, and use reservation assignments for the intended projects or workloads."
+        "title": "2. Choose reservation pools alongside interactive versus batch priority",
+        "body": "Set interactive priority for live dashboards and batch priority for background jobs, yet never rely on priority labels alone to protect performance. Assign distinct reservation pools per project based on observed slot consumption charts rather than guessing capacity."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Dashboards slow down during ETL. Assign them a deliberate capacity pool and place cost-sensitive ETL in another allocation rather than assuming an interactive label reserves resources."
+        "title": "3. Walk through isolating BI dashboards from ETL step by step",
+        "body": "Suppose morning ETL backfills run long and stall analyst Looker dashboards sharing the same project pool. Move analysts into an interactive reservation with baseline plus autoscaling slots, and isolate ETL into its own separate reservation or on-demand project cleanly."
       },
       {
-        "title": "Separate resource isolation from job priority",
-        "body": "Interactive and batch priority describe execution behavior; reservation assignments allocate workload capacity. A latency-sensitive team can still compete for a shared pool if it has no deliberate resource boundary. Use measurements to choose assignments and capacity rather than assuming a priority label guarantees a dedicated allocation.",
+        "title": "4. Separate workload capacity isolation from query job priority",
+        "body": "Interactive versus batch job priority only sets queuing order inside one shared slot pool. Without separate reservations assigned cleanly per project, sudden massive ETL bursts still grab shared resources away from user dashboards.",
         "references": [
           "reservations",
           "slots"
@@ -6047,16 +6047,16 @@
         "expansion": true
       },
       {
-        "title": "Reason about baseline and elasticity",
-        "body": "Baseline capacity supplies a configured starting allocation. Autoscaling can add capacity according to the supported configuration and workload. The maximum is a capacity setting, not a complete fixed-spend guarantee across storage and other services. Inspect edition, assignment, idle sharing and usage behavior under the chosen configuration.",
+        "title": "5. Interpret baseline slots, autoscaling caps and billing accurately",
+        "body": "Baseline slots provide steady guaranteed compute anytime, whereas autoscaling adds temporary 50-slot increments when queues grow and scales back down cleanly. Notice maximum reservation size caps slot compute spend only, never storage or Cloud KMS charges.",
         "references": [
           "reservations"
         ],
         "expansion": true
       },
       {
-        "title": "Read billing controls literally",
-        "body": "A budget alert reports spend or triggers notification handling; it is not inherently a hard cap. Query-specific controls and resource quotas solve narrower problems. Protect business-critical execution while designing cost controls, and avoid shutting down essential processing as an unexamined side effect of a generic spending rule.",
+        "title": "6. Know what billing budgets do versus hard spending caps",
+        "body": "Cloud Billing budget alerts send email or Pub/Sub notices when spend crosses percentages, rather than acting as automatic hard kill-switches. Avoid attaching aggressive auto-shutdown scripts to budgets without protecting critical production data pipelines first.",
         "references": [
           "budget",
           "bqcost"
@@ -6064,7 +6064,7 @@
         "expansion": true
       }
     ],
-    "trap": "A budget alert reports spend; it is not a guaranteed automatic spending cap.",
+    "trap": "A Cloud Billing budget alert triggers notifications rather than automatically stopping runaway BigQuery jobs.",
     "references": [
       "reservations",
       "slots",
@@ -6074,12 +6074,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "Dashboards have an interactive priority label but still slow down during ETL. What design dimension has probably not been isolated?",
-      "answer": "Inspect the capacity pool and reservation assignments. Job priority alone does not establish separate compute for dashboards. Use actual slot usage and contention evidence to decide whether isolation or a query-level optimization is required.",
+      "prompt": "Analysts tag their Looker queries as interactive priority yet dashboards still freeze whenever ETL runs. What control is missing?",
+      "answer": "Dedicated BigQuery slot reservation isolation between dashboard projects and ETL projects is missing. Priority labels share the same slot pool, so assign separate reservations or put heavy ETL on demand after inspecting slot utilization.",
       "checkpoints": [
-        "Distinguish capacity assignments from priority.",
-        "Explain baseline and autoscaling without a fixed-bill promise.",
-        "State what a budget alert does."
+        "Isolate noisy ETL slots from executive dashboards using separate reservations.",
+        "Size baselines and autoscaling limits from INFORMATION_SCHEMA charts.",
+        "Avoid treating billing budget alerts as safe hard kill switches."
       ]
     },
     "reviewed": "2026-11-03",
@@ -6089,9 +6089,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Scheduled reports and interactive analysts compete for analytical resources.",
-      "whyItMatters": "A workload can miss its deadline because it waits for shared capacity, even with valid SQL.",
-      "takeaway": "Inspect concurrency and allocate capacity against business priorities.",
+      "context": "Scheduled ETL backfills slow down morning executive Looker dashboards inside the same BigQuery project.",
+      "whyItMatters": "Interactive priority alone cannot protect analysts when heavy jobs exhaust shared slot capacity.",
+      "takeaway": "Separate noisy ETL workloads from BI queries using dedicated BigQuery slot reservations.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6177,23 +6177,23 @@
     "objective": "5.4",
     "title": "Diagnose the failure before scaling",
     "minutes": 18,
-    "lead": "The exact error and execution stage matter more than a generic label.",
+    "lead": "Read execution graphs, backlog metrics and audit logs to find root causes before scaling compute.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Observe freshness, lag, failed rows, task retries and resource utilization. BigQuery execution details and job metadata help distinguish slow scans, slot pressure, shuffle problems and memory-heavy operations."
+        "title": "1. Understand execution graphs, data freshness and job telemetry",
+        "body": "Monitor business-level data freshness, completeness and dead-letter queues alongside CPU, memory and slot utilization. BigQuery query execution graphs and INFORMATION_SCHEMA job views reveal whether delays come from oversized reads, skewed shuffle joins, sorting spills or waiting in slot queues."
       },
       {
-        "title": "Make the decision",
-        "body": "Inspect the query plan and the full error message before changing capacity. Separate API request quotas from execution memory and compute availability."
+        "title": "2. Inspect full error context before requesting larger quotas",
+        "body": "Always inspect execution plans and full log messages before requesting extra quotas or slots. Separate API calls-per-minute limits from SQL runtime memory exhaustion (`Resources exceeded`) so fixes solve the real failure mechanism."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A query fails during a large sort. Check the execution graph and memory pressure; reduce the sorted intermediate data or restructure the query rather than raising an unrelated API quota."
+        "title": "3. Walk through a failing BigQuery global ORDER BY sort step by step",
+        "body": "Suppose a daily query fails with Resources exceeded on a massive final sort stage. Open the BigQuery execution graph to inspect intermediate row shuffle sizes and prune unneeded rows or columns before sorting, instead of asking support to bump an unrelated API request quota."
       },
       {
-        "title": "Observe the business and the engine",
-        "body": "Track data freshness, completeness and rejected-record backlog alongside CPU, memory and job status. A pipeline can be technically running while the expected data never reaches its consumer. Define an actionable threshold, an owner and a runbook for the failure condition you intend to detect.",
+        "title": "4. Monitor data quality and business delivery beside CPU charts",
+        "body": "Keep tracking freshness lag, row completeness and quarantine counts right alongside Dataflow CPU charts. A job running at healthy 40 percent CPU can still output zero clean rows if upstream schema drift rejected every event into dead-letter storage.",
         "references": [
           "alerts",
           "auditlogs"
@@ -6201,8 +6201,8 @@
         "expansion": true
       },
       {
-        "title": "Use the right evidence for the question",
-        "body": "Audit logs answer who performed relevant operations. Job metadata and execution details help explain query work and failure. Resource metrics describe saturation or backlog. Correlate these signals with a run identifier and logical interval instead of treating an isolated chart as proof of a root cause.",
+        "title": "5. Pick the exact diagnostic log or metric per incident question",
+        "body": "Cloud Audit Logs answer who dropped a table or modified IAM grants. BigQuery INFORMATION_SCHEMA and execution graphs explain slow SQL operators and scanned bytes. Cloud Monitoring alerts track Pub/Sub backlog age and Dataflow system latency cleanly using run IDs.",
         "references": [
           "auditlogs",
           "jobs"
@@ -6210,8 +6210,8 @@
         "expansion": true
       },
       {
-        "title": "Prefer a causal test over a generic fix",
-        "body": "If a stage is serial because of a hot key, adding workers may leave that stage unchanged. If a query creates a large intermediate join, increasing an unrelated API quota will not repair its grain. Form a specific hypothesis, make a controlled change and compare outputs and resource behavior under the same input.",
+        "title": "6. Verify fixes with controlled causal tests instead of guessing",
+        "body": "When one hot key stalls a single worker stage, adding 20 extra Dataflow workers leaves that serial stage just as slow. Form an explicit root-cause hypothesis, change one variable against fixed test inputs, and confirm output accuracy alongside speed gains.",
         "references": [
           "dftrouble",
           "bqcost"
@@ -6219,7 +6219,7 @@
         "expansion": true
       }
     ],
-    "trap": "More slots do not guarantee that every Resources exceeded error disappears.",
+    "trap": "Buying extra BigQuery slots never automatically fixes broken SQL joins creating billion-row shuffles.",
     "references": [
       "errors",
       "compute",
@@ -6229,12 +6229,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "Worker CPU is moderate but event lag keeps rising and one key dominates a stage. What would you investigate?",
-      "answer": "Inspect key distribution, per-stage parallelism and any serial work or downstream limit. More workers may not split work for a single key. Verify the hypothesis with stage-level evidence and a correctness-preserving redesign rather than scaling blindly.",
+      "prompt": "Worker CPU sits near 35% while streaming lag climbs steadily and one key dominates stage telemetry. How do you diagnose it?",
+      "answer": "Inspect key skew distribution, stage fusion boundaries and sink throttling errors first rather than scaling worker ceilings blindly. Confirm the hot key or slow destination via stage telemetry before redesigning partial aggregation.",
       "checkpoints": [
-        "Include freshness and data quality in monitoring.",
-        "Choose logs versus job metadata for a concrete question.",
-        "Test a specific bottleneck hypothesis."
+        "Track data freshness, completeness and error queues with system CPU metrics.",
+        "Use Cloud Audit Logs for who-changed questions and execution graphs for slow SQL.",
+        "Test one bottleneck fix at a time against fixed baseline datasets."
       ]
     },
     "reviewed": "2026-11-03",
@@ -6244,9 +6244,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A data job is late and the team sees several symptoms at once.",
-      "whyItMatters": "Treating the most visible metric as the cause can waste time and money.",
-      "takeaway": "Use source, stage and sink evidence to test a specific diagnosis.",
+      "context": "A daily pipeline runs late while dashboards display rising lag, moderate CPU and intermittent errors.",
+      "whyItMatters": "Chasing the loudest chart wastes time adding workers when permissions or hot keys block progress.",
+      "takeaway": "Correlate stage execution plans, backlog metrics and audit logs to test a concrete cause first.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6333,33 +6333,33 @@
     "title": "Diagnose a query from its execution evidence",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A failure message is the beginning of a causal investigation.",
+    "lead": "Read BigQuery execution graphs and INFORMATION_SCHEMA carefully to isolate scans, skew and shuffles.",
     "sections": [
       {
-        "title": "Separate queueing from expensive computation",
-        "body": "A query may wait for resources, scan excessive data, create a large join intermediate, sort too many rows or spend time handling skew. Job metadata and the execution graph help identify which stage matters. Compare the same input and query semantics when testing an improvement.",
+        "title": "1. Separate slot wait queues from heavy SQL work",
+        "body": "Slow queries stem from distinct bottlenecks: waiting in slot queues during peak concurrency, reading unpruned columns, exploding join rows, shuffling skewed keys onto one slot or spilling massive sorts. Inspect stage timing bars in the BigQuery execution graph to tell waiting from active work.",
         "references": [
           "jobs",
           "errors"
         ]
       },
       {
-        "title": "Inspect the reason behind the error",
-        "body": "Resources exceeded can indicate different memory, shuffle or planning problems. API request rate quotas are a different constraint from execution memory. A capacity reservation can be appropriate for some workload issues, but is not a universal repair for every failing operator or excessively complex query plan.",
+        "title": "2. Interpret Resources exceeded errors accurately",
+        "body": "A Resources exceeded error points to execution memory limits inside massive sorts, cross joins or wide ungrouped analytic windows, rather than API request-per-second rate quotas. Moving to slot reservations adds capacity headroom on heavy scans, yet poorly structured SQL plans still require query rewrites.",
         "references": [
           "errors"
         ]
       },
       {
-        "title": "Use billing evidence correctly",
-        "body": "A dry run can estimate relevant processed bytes for supported queries. Actual clustered block pruning and runtime compute behavior have additional considerations. Query limits, job controls and budgets solve different problems. Record the billing model and the measured unit before translating a performance result into a cost claim.",
+        "title": "3. Check dry-run estimates and billing metrics with precision",
+        "body": "A dry run estimates bytes read before clustering pruning occurs, while runtime job metadata reports exact slot milliseconds and actual billed bytes. Separate per-query byte caps, project slot reservations and billing alert emails so you diagnose performance cleanly under the active billing tier.",
         "references": [
           "bqcost",
           "jobs"
         ]
       }
     ],
-    "trap": "The first visible red chart is not necessarily the root cause.",
+    "trap": "Assuming the first red dashboard metric explains slow SQL hides queuing versus skew root causes.",
     "references": [
       "jobs",
       "errors",
@@ -6368,12 +6368,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A query fails in a large global sort. What evidence would distinguish a SQL redesign from buying more capacity?",
-      "answer": "Inspect the error details and execution stage, including intermediate size and memory pressure. Test reducing the sort input or using an appropriate query structure under the same business result. Capacity information helps, but the failing operation still needs a specific diagnosis.",
+      "prompt": "A daily BigQuery job fails partway through a massive global ORDER BY sort. How do you test SQL fixes versus buying more slots?",
+      "answer": "Inspect execution graph stage spill bytes, memory pressure and input row counts. Prune columns, filter earlier before sorting or aggregate before ranking, comparing runtime and totals on identical inputs before expanding slot capacity.",
       "checkpoints": [
-        "Separate queue time from computation.",
-        "Map an error to the right resource.",
-        "Interpret bytes and slots under the chosen billing model."
+        "Separate slot queue wait time from active compute stage duration.",
+        "Distinguish API rate quotas from Resources exceeded SQL shuffle limits.",
+        "Track slot-milliseconds and actual scanned bytes under the active pricing model."
       ]
     },
     "review": {
@@ -6382,9 +6382,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "An analytical query becomes slow after the dataset or workload changes.",
-      "whyItMatters": "Changing SQL at random can hide the bottleneck without fixing it.",
-      "takeaway": "Use execution evidence to distinguish scan, join and resource contention problems.",
+      "context": "A daily BigQuery report slows down steadily or crashes with Resources exceeded after data grows.",
+      "whyItMatters": "Random SQL tweaks or blind slot hikes leave hidden join explosions and skew bugs unfixed.",
+      "takeaway": "Read BigQuery execution graphs to separate slot waits, shuffle skew and sort memory pressure.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6470,19 +6470,19 @@
     "objective": "5.4",
     "title": "Diagnose freshness across a streaming pipeline",
     "minutes": 14,
-    "lead": "Trace where data waits before adding compute or suppressing an alert.",
+    "lead": "Correlate Pub/Sub queue age, Dataflow system latency and sink write errors to protect stream SLOs.",
     "sections": [
       {
-        "title": "Distinguish the observations",
-        "body": "Dataflow exposes freshness, system latency, throughput and backlog metrics. System latency measures time an element spends processing or waiting, subject to source visibility. Pub/Sub oldest unacknowledged age describes waiting subscription messages. These observations are related but not interchangeable.",
+        "title": "1. Separate system latency, data freshness and subscription backlog age",
+        "body": "In Dataflow, system latency tracks maximum time items spend processing or buffered between fused steps, while data freshness reflects event-time lag behind real wall time. In Pub/Sub, oldest unacked message age flags stuck unread messages. Inspect all three together because each illuminates a different failure.",
         "references": [
           "dfmetrics",
           "psmetrics"
         ]
       },
       {
-        "title": "Follow the bottleneck",
-        "body": "Original incident: input traffic is steady, destination writes start failing, and upstream backlog grows while worker CPU stays modest. Inspect write errors, permissions, quota and destination capacity. Adding workers cannot repair a denied sink. Correlate stage evidence rather than diagnosing from CPU alone.",
+        "title": "2. Trace low CPU plus rising backlog straight to sink errors",
+        "body": "Suppose incoming Pub/Sub traffic stays flat, Dataflow worker CPU sits low around 20 percent, and subscription backlog spikes cleanly while BigQuery write permission or quota errors flood logs. Scaling extra Dataflow workers fails here because workers are blocked waiting on failed sink writes.",
         "references": [
           "dfmetrics",
           "dftrouble",
@@ -6490,15 +6490,15 @@
         ]
       },
       {
-        "title": "Define an actionable outcome",
-        "body": "Illustrative SLO: curated orders should be queryable within five minutes for the agreed population. Specify the timestamp, denominator, observation point and late-event policy. Couple an alert to an owner, a bounded recovery action and a check that reconciles missing records after recovery.",
+        "title": "3. Define actionable SLOs with owners, alerts and recovery checks",
+        "body": "Define measurable SLOs (Service Level Objectives) such as 99 percent of valid checkout events queryable in BigQuery within 5 minutes of source timestamp. Bind alerts to clear on-call runbooks, fix sink permissions or dead-letter clogs, and verify missing backlog messages reconciled completely.",
         "references": [
           "alerts",
           "dfmetrics"
         ]
       }
     ],
-    "trap": "A healthy transport graph does not prove that the business dataset is complete.",
+    "trap": "A streaming DAG showing running green status never proves business tables are fresh or complete.",
     "references": [
       "dfmetrics",
       "psmetrics",
@@ -6509,12 +6509,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "Backlog rises while sink writes fail with permission errors. Is increasing worker count a sufficient fix?",
-      "answer": "No. Repair the identity or permission path, then observe whether the backlog drains and reconcile delayed or failed outputs. Verify the diagnosis from logs and metrics.",
+      "prompt": "Pub/Sub backlog rises past 10 minutes while BigQuery sink writes fail with IAM denied errors. Does raising max Dataflow workers fix it?",
+      "answer": "No. Adding workers fails because destination IAM rejects every write. Grant the worker service account BigQuery Data Editor on the target dataset, watch subscription backlog drain, and reconcile delayed records.",
       "checkpoints": [
-        "Name the observation point and unit.",
-        "Correlate source, stage and sink evidence.",
-        "Reconcile data after recovery."
+        "Correlate Pub/Sub unacked age with Dataflow system latency and freshness.",
+        "Inspect sink logs when worker CPU drops while backlog grows.",
+        "Attach SLO alerts directly to recovery owners and post-incident reconciliations."
       ]
     },
     "reviewed": "2026-11-07",
@@ -6537,9 +6537,9 @@
       "runbook"
     ],
     "briefing": {
-      "context": "Orders arrive on time, but the analytical dataset is late while sink writes fail.",
-      "whyItMatters": "More workers cannot repair a denied write, and a CPU chart does not establish data freshness.",
-      "takeaway": "Correlate source, stage and sink evidence before changing capacity.",
+      "context": "Checkout events arrive smoothly in Pub/Sub yet BigQuery analytical freshness falls 15 minutes behind.",
+      "whyItMatters": "Adding compute workers when sink IAM writes fail burns money while backlog keeps piling up.",
+      "takeaway": "Correlate Pub/Sub backlog, Dataflow freshness and sink write logs to protect pipeline SLOs.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6625,23 +6625,23 @@
     "objective": "5.5",
     "title": "Design recovery against explicit objectives",
     "minutes": 18,
-    "lead": "State how much data may be lost and how quickly service must return.",
+    "lead": "Match backup schedules, time travel, snapshots and cross-region replication to exact RPO and RTO.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "RPO limits tolerable data loss; RTO limits recovery time. BigQuery time travel, snapshots and cross-region replication address different failure and retention needs. A multi-region label alone is not a complete disaster recovery plan."
+        "title": "1. Understand RPO, RTO, time travel and cross-region replication",
+        "body": "RPO (Recovery Point Objective) bounds maximum tolerable lost data age, while RTO (Recovery Time Objective) caps downtime until service resumes. BigQuery time travel recovers accidental drops within 7 days inside the region, snapshots pin table history longer, and cross-region dataset replication protects against entire regional outages."
       },
       {
-        "title": "Make the decision",
-        "body": "Match backup frequency and replication behavior to the objectives, then rehearse a restore. Check retention, permissions and the region of the recovery copy."
+        "title": "2. Choose backup intervals with margin below your RPO target",
+        "body": "Match backup frequency and regional copies strictly against worst-case loss and recovery deadlines, testing restores regularly. Always check decryption KMS key regions, destination IAM permissions and whether backups sit outside the failing region."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A daily export can leave nearly a day of changes unavailable, plus scheduling or export delays. A strict target below twenty-four hours needs an appropriate safety margin or a different replication approach."
+        "title": "3. Walk through a daily export versus sub-24h RPO calculation",
+        "body": "Suppose an organization runs one export job daily at midnight yet promises an RPO strictly under 24 hours. Including 24 hours between runs plus job export time leaves almost 25 hours at risk before the outage, demanding more frequent incremental copies or dataset replication."
       },
       {
-        "title": "Specify the failure you are recovering from",
-        "body": "Accidental deletion, corrupted data, a zonal outage and regional unavailability are different events. A high-availability replica can preserve service during some infrastructure failures while also replicating a bad write. A backup retained in the same failed region may not satisfy regional recovery requirements.",
+        "title": "4. Separate bad-write corruption from infrastructure outages",
+        "body": "Synchronous regional high availability keeps Cloud SQL running during a zone crash, yet replicates buggy DELETE SQL straight to standbys immediately. Always separate continuous infrastructure high availability from point-in-time historical restores and out-of-region backups.",
         "references": [
           "bqreliability",
           "sqlha"
@@ -6649,8 +6649,8 @@
         "expansion": true
       },
       {
-        "title": "Measure the age of recoverable state",
-        "body": "RPO concerns the data state you can recover, not merely when a backup task started or finished. Include snapshot intervals, completion delays, replication lag and missed jobs in the loss model. RTO also includes detection, permissions, restoration, validation and consumer redirection. A table copy existing is not a rehearsed recovery procedure.",
+        "title": "5. Compute worst-case RPO from last completed backup state",
+        "body": "Measure potential data loss strictly from the timestamp of the latest completed backup rather than when an unfinished job started. Count detection lag, key activation, data restore, row verification and DNS or application cutover inside realistic RTO budgets.",
         "references": [
           "replication",
           "snapshot"
@@ -6658,7 +6658,7 @@
         "expansion": true
       },
       {
-        "title": "Choose historical retention and disaster recovery separately",
+        "title": "6. Separate multi-year archive retention from disaster recovery",
         "body": "Time travel can retrieve supported historical table states within its configured window. A retained snapshot can preserve a chosen state longer. Cross-region replication addresses a different failure domain and has its own supported capabilities, but on its own it is not intended as a plan for a total-region outage. BigQuery managed disaster recovery (Enterprise Plus edition) adds failover. Verify locations, permissions and recovery operations against the actual incident requirement.",
         "references": [
           "time",
@@ -6668,7 +6668,7 @@
         "expansion": true
       }
     ],
-    "trap": "Thirty-day backup retention and a thirty-day RPO describe different requirements.",
+    "trap": "Storing daily backups for 30 days sets retention duration rather than guaranteeing a 30-day RPO or fast RTO.",
     "references": [
       "time",
       "snapshot",
@@ -6679,12 +6679,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A snapshot captured at 10:00 completes at 10:04. A failure at 10:03 leaves only the 09:30 snapshot complete. Which state is known recoverable?",
-      "answer": "Under those stated assumptions, the latest completed recovery copy captures 09:30, so the potential data-loss interval at 10:03 is 33 minutes. Do not use the incomplete 10:00 copy or confuse completion delay with the age of recoverable data.",
+      "prompt": "A backup captured at 10:00 finishes writing at 10:04. If storage crashes at 10:03 leaving only the 09:30 copy intact, what data-loss window occurred?",
+      "answer": "The latest complete recoverable snapshot comes from 09:30, leaving 33 minutes of committed changes between 09:30 and 10:03 at risk. Never count an incomplete in-flight snapshot or treat finish clock time as data state time.",
       "checkpoints": [
-        "State the incident failure domain.",
-        "Compute data-loss age from recoverable state.",
-        "Separate historical retention, availability and regional recovery."
+        "Distinguish accidental drops, bad deletes and full regional loss.",
+        "Calculate RPO from the last completed backup mark.",
+        "Keep disaster recovery separate from multi-year archival retention."
       ]
     },
     "reviewed": "2026-11-03",
@@ -6694,9 +6694,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A dataset is corrupted or becomes unavailable during business hours.",
-      "whyItMatters": "A backup exists only as a useful recovery option if it can meet the required data-loss and time objectives.",
-      "takeaway": "State the failure, recovery point and recovery time you need to prove.",
+      "context": "A production dataset gets dropped or a Google Cloud region becomes temporarily unreachable.",
+      "whyItMatters": "An unverified backup plan leaves gaps exceeding RPO or misses recovery deadlines under panic.",
+      "takeaway": "Name the exact failure mode, measure RPO from completed backups and rehearse regional failover.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -6783,34 +6783,34 @@
     "title": "Prove the recovery plan with a runbook",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A protected copy is useful only when the service can actually be restored.",
+    "lead": "Turn backup files into tested recovery runbooks covering permissions, keys and consumer validation.",
     "sections": [
       {
-        "title": "Write a failure-specific sequence",
-        "body": "State the incident scope, detection signal, person or automation making the decision, recovery source, required permissions and target. Include restoration, validation, connection or consumer redirection and the condition for declaring success. Do not count a backup filename as a tested runbook.",
+        "title": "1. Write explicit step-by-step commands per failure scenario",
+        "body": "Every recovery runbook must specify exact detection triggers, decision owners, Cloud Storage or replication backup paths, IAM roles, Cloud KMS keys, restore commands, data reconciliation queries and consumer redirection cutover criteria. A filename inside a bucket never counts as a working plan.",
         "references": [
           "bqreliability",
           "replication"
         ]
       },
       {
-        "title": "Measure loss and restoration separately",
-        "body": "The age of the latest recoverable data state determines the potential RPO exposure under a given failure. RTO includes the time to detect and execute recovery, validate data and resume the business path. A fast copy operation does not prove a short end-to-end restoration objective.",
+        "title": "2. Measure recoverable data age and end-to-end restore time cleanly",
+        "body": "Track RPO strictly from the last confirmed snapshot timestamp, and track total RTO across incident alert detection, IAM restoration, table rebuild, revenue reconciliation and application traffic cutover. Fast storage copies alone mislead if analysts wait hours for broken service accounts.",
         "references": [
           "snapshot",
           "sqlha"
         ]
       },
       {
-        "title": "Rehearse with representative constraints",
-        "body": "A test should demonstrate the intended failure domain without corrupting production. Validate data totals, access, key availability and downstream behavior in the recovery environment. Record which assumptions were simulated, which were observed and what remains untested.",
+        "title": "3. Rehearse restore drills cleanly without touching production",
+        "body": "Run scheduled sandbox drills simulating exact zone or regional outages to test backup readability, KMS key access, worker quotas and downstream BI links safely. Log every simulated assumption versus verified observation after each drill.",
         "references": [
           "cmek",
           "replication"
         ]
       }
     ],
-    "trap": "Replication can reproduce a bad application write; availability does not replace historical recovery.",
+    "trap": "Continuous standby replication immediately mirrors accidental DROP TABLE or DELETE bugs across regions.",
     "references": [
       "bqreliability",
       "replication",
@@ -6821,12 +6821,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "The backup restores successfully but the application account cannot read it. Has RTO been met?",
-      "answer": "No, if the business service has not resumed. Access and consumer validation belong in the measured recovery procedure. Review the required roles, key permissions and redirection steps before declaring restoration complete.",
+      "prompt": "A backup dataset restores cleanly in staging within 20 minutes, yet customer dashboards stay blocked by IAM errors for 2 hours. Was RTO met?",
+      "answer": "No. Business RTO measures total time until verified data serves live users again. Update the runbook explicitly to automate or pre-provision consumer IAM bindings, KMS decryption grants and endpoint cutover checks.",
       "checkpoints": [
-        "Define the incident scope.",
-        "Measure recoverable-state age.",
-        "Include consumers and permissions in recovery evidence."
+        "Name detection signals, owners, IAM keys and target queries per failure type.",
+        "Separate storage copy time from verified end-to-end consumer RTO.",
+        "Document pass/fail observations after live recovery drills."
       ]
     },
     "review": {
@@ -6835,9 +6835,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "During an incident, a team must choose a recovery path under pressure.",
-      "whyItMatters": "An untested sequence can restore the wrong state or leave readers using incomplete data.",
-      "takeaway": "Rehearse the restore and validate the recovered dataset before reopening it.",
+      "context": "During a real production outage, engineers scramble to locate keys, permissions and restore commands.",
+      "whyItMatters": "Untested backup files stall restorations for hours when missing permissions or broken scripts appear.",
+      "takeaway": "Maintain rehearsed step-by-step runbooks verifying KMS keys, IAM access and final query checks.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
