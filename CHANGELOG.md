@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rewrote the 15 remaining Domain 2 lessons (`content/lessons.json` and `content/es/lessons-d2.json`, item 50) for zero prior knowledge in English and Spanish covering Pub/Sub, Managed Service for Apache Kafka, Dataflow, watermarks, triggers, dead-letter queues, Storage Write API, Dataform assertions and AI enrichment.
 - Rewrote the 8 remaining Domain 1 lessons (`content/lessons.json` and `content/es/lessons-d1.json`, item 49) for zero prior knowledge in English and Spanish with numbered steps, plain explanations of IAM, Shared VPC, CMEK, CDC and table grain, and verified hash alignment.
 - Added 2026 study summaries and concrete per-choice feedback (`Correct.` / `Incorrect.` and hash-verified Spanish `Correcta.` / `Incorrecta.`) for all 269 active imported questions via demand-loaded overlays (`content/imported-explain-d1..d5.json`, `content/es/imported-explain-d1..d5.json`, decision 0015), preserving `content/imported.json` byte-for-byte while filling the 22 items that previously lacked explanations.
 - Eliminated test-wiseness bias across all 160 authored scenarios (`content/curated.json` and `content/es/questions-d1..d5.json`): rebalanced A/B/C/D answer positions uniformly (`36/36/36/35`), rewrote 114 terse distractors across 38 items into exam-realistic options matching key specificity so `learning_check.py content/curated.json` passes with 0 errors and 0 findings, and refined `content/imported-review.json` (`imp-305` BigQuery Omni bridge, `imp-11` and `imp-155` archived for missing 9x6 placeholder diagrams).

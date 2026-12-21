@@ -171,68 +171,68 @@
    "src": "f54fc1d83ec6"
   },
   "lead": {
-   "es": "Una garantía de mensajería debe ir unida a la suscripción y a la región que la admiten.",
-   "src": "efec650cd4d6"
+   "es": "Asocia cada garantía de mensajería al tipo exacto de suscripción Pub/Sub, región y clave de negocio.",
+   "src": "200af8fe70e3"
   },
   "sections.0.title": {
-   "es": "La entrega no es un evento de negocio único",
-   "src": "175b995167d8"
+   "es": "1. Separa entrega de mensajes y deduplicación de negocio",
+   "src": "d06b127616e7"
   },
   "sections.0.body": {
-   "es": "Un reintento del publicador puede enviar el mismo pedido lógico como mensajes distintos. Una suscripción pull con exactly-once (entrega exactamente una vez) admitida cubre el contrato de entrega que está documentado. No reconoce de forma automática que dos IDs de mensaje distintos son el mismo pedido de negocio. Conserva un ID de negocio estable y protege los efectos externos.",
-   "src": "6a6460381ebd"
+   "es": "Un reintento del productor puede publicar el mismo pedido dos veces con distintos IDs de mensaje en Pub/Sub. Activar entrega exactly-once en una suscripción pull solo evita que Pub/Sub reentregue el mismo ID de mensaje dentro de una región. Incluye siempre un ID de pedido estable y escribe de forma idempotente en destino.",
+   "src": "904e43aced37"
   },
   "sections.1.title": {
-   "es": "El orden tiene una clave y un alcance",
-   "src": "c52a3ec27f19"
+   "es": "2. Acota bien el alcance de las ordering keys",
+   "src": "8caaa4796996"
   },
   "sections.1.body": {
-   "es": "El orden que se admite conserva el orden de publicación de los mensajes relacionados, según los requisitos de la clave de orden (ordering key) y de la región. No impone un único orden por tiempo del evento entre todas las claves. Tampoco demuestra qué evento de negocio ocurrió primero en un sistema distribuido por todo el mundo. Piensa en el efecto que tiene el trabajo lento de una clave sobre los mensajes posteriores relacionados.",
-   "src": "5ed92f345f56"
+   "es": "Las ordering keys de Pub/Sub conservan el orden de publicación por clave dentro de una sola región. Nunca imponen orden global de tiempo entre claves distintas ni demuestran qué usuario global actuó primero. Vigila que un mensaje lento bloquea todos los siguientes con la misma clave.",
+   "src": "9ed42f79e5db"
   },
   "sections.2.title": {
-   "es": "La reproducción depende del historial retenido",
-   "src": "8acc619867c3"
+   "es": "3. Configura retención antes de necesitar reprocesar",
+   "src": "68eaffd66a9a"
   },
   "sections.2.body": {
-   "es": "Una operación seek puede reproducir la entrada retenida. Pero si activas la retención después de que se descartaron datos viejos, no recuperas ese historial perdido. Una instantánea (snapshot) guarda el estado de las confirmaciones (acknowledgements) durante el tiempo de vida que está documentado. Antes de desplegar cambios riesgosos en el suscriptor, decide qué historial retenido y qué contrato de salida seguro hacen útil una reversión.",
-   "src": "1f4a5885729d"
+   "es": "Pub/Sub Seek retrocede una suscripción por fecha para reenviar eventos pasados, siempre que hayas activado retención con antelación. Una instantánea (snapshot) guarda qué mensajes siguen pendientes de confirmación para restaurarlos luego. Antes de desplegar código arriesgado, comprueba retención y recuperación con Seek.",
+   "src": "9db937797c6c"
   },
   "trap": {
-   "es": "La entrega exactly-once no es una garantía automática de transacción de pago de extremo a extremo.",
-   "src": "d1aedb0d8484"
+   "es": "La entrega exactly-once en Pub/Sub nunca protege un webhook de pagos externo frente a duplicados del productor.",
+   "src": "db5c82ba8472"
   },
   "exercise.prompt": {
-   "es": "Dos publicadores envían el mismo pedido de negocio con IDs de mensaje de Pub/Sub distintos. ¿Basta con exactly-once en la suscripción?",
-   "src": "5e9f292f161c"
+   "es": "Dos servidores publican por reintento el mismo pedido bajo dos IDs distintos en Pub/Sub. ¿La suscripción exactly-once descarta el duplicado?",
+   "src": "db49a8375dcb"
   },
   "exercise.answer": {
-   "es": "No. Cubre el contrato de entrega de mensajes que se admite, no cualquier duplicado de negocio que venga del publicador. El destino o la operación de negocio necesita un contrato de idempotencia (idempotency) con un ID de pedido de negocio estable.",
-   "src": "6d3d9639bdf1"
+   "es": "No. La entrega exactly-once de Pub/Sub solo evita reentregas del mismo ID de mensaje. Tu canalización o tabla destino debe conservar un ID de pedido estable y escribir de forma idempotente por esa clave de negocio.",
+   "src": "7b5fe0f52eb2"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue el ID del mensaje del ID del evento de negocio.",
-   "src": "dd441ab1965c"
+   "es": "Distingue el ID de mensaje del transporte frente al ID de negocio.",
+   "src": "51be0331d07b"
   },
   "exercise.checkpoints.1": {
-   "es": "Indica el alcance del orden.",
-   "src": "4c3246235889"
+   "es": "Explica el alcance regional y el bloqueo por orden.",
+   "src": "6af92aded3d0"
   },
   "exercise.checkpoints.2": {
-   "es": "Planea la retención antes de depender de seek.",
-   "src": "70a55ffccd0b"
+   "es": "Activa la retención antes de depender de Seek.",
+   "src": "28e80c2b27d0"
   },
   "briefing.context": {
-   "es": "Un productor publica eventos y un consumidor los procesa más tarde a través de una suscripción.",
-   "src": "f7860220a791"
+   "es": "Los productores reintentan envíos por red antes de que los suscriptores consuman los eventos en Pub/Sub.",
+   "src": "c1b5a200e7e6"
   },
   "briefing.whyItMatters": {
-   "es": "Los reintentos de entrega, el orden y la reproducción afectan lo que el consumidor debe poder repetir sin riesgo.",
-   "src": "0ef16bbc2817"
+   "es": "Confundir la entrega única del transporte con la unicidad de negocio duplica pedidos en finanzas.",
+   "src": "0379d1f1e69e"
   },
   "briefing.takeaway": {
-   "es": "Describe la entrega, la identidad del evento y la reproducción como contratos separados.",
-   "src": "90593f679283"
+   "es": "Separa entrega de transporte, alcance de orden y reproducción por retención de la idempotencia.",
+   "src": "574e54b84d0f"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -301,68 +301,68 @@
    "src": "1e5283ef73a5"
   },
   "lead": {
-   "es": "Empieza por los clientes que ya existen, los requisitos de reproducción y quién es dueño del contrato de eventos.",
-   "src": "2ca0a5371b61"
+   "es": "Elige entre Managed Service for Apache Kafka y Pub/Sub según compatibilidad de clientes y contratos de eventos.",
+   "src": "a5bf3c6cf8e3"
   },
   "sections.0.title": {
-   "es": "Conserva un ecosistema a propósito",
-   "src": "f7fbe7677fe8"
+   "es": "1. Conserva Kafka solo cuando tus clientes lo exigen",
+   "src": "1afd3048f38d"
   },
   "sections.0.body": {
-   "es": "Managed Service for Apache Kafka ejecuta clústeres de Kafka administrados. Google aprovisiona los brokers a partir de los recursos de cómputo que configuras, y el equipo sigue eligiendo la retención de los topics. Es una opción cuando los clientes de Kafka, las particiones (partitions) y los grupos de consumidores (consumer groups) son parte del contrato de la aplicación.",
-   "src": "68e1c3e443ed"
+   "es": "Managed Service for Apache Kafka ejecuta brokers Kafka administrados para que productores, grupos de consumidores y particiones existentes sigan funcionando sin reescritura. Tú dimensionas el cómputo del clúster y la retención por tema. Úsalo al migrar aplicaciones ligadas al protocolo Kafka.",
+   "src": "d553fc2614c2"
   },
   "sections.1.title": {
-   "es": "Compara el contrato",
-   "src": "1a32cea5bd13"
+   "es": "2. Compara consumer groups de Kafka con suscripciones Pub/Sub",
+   "src": "3a0c95a9ca23"
   },
   "sections.1.body": {
-   "es": "Pub/Sub ofrece topics y suscripciones que desacoplan a los publicadores de los consumidores. Una suscripción de Pub/Sub no es un grupo de consumidores de Kafka con el mismo comportamiento. Antes de elegir un camino de migración, compara el alcance del orden, el comportamiento de las confirmaciones, la reproducción y la autenticación.",
-   "src": "6b8c785e29e6"
+   "es": "Pub/Sub desacopla publicadores y suscriptores sin que administres particiones ni brokers. Una suscripción de Pub/Sub gestiona confirmaciones y escalado distinto a un grupo de consumidores de Kafka con offsets por partición. Compara orden, retención, IAM y red privada antes de migrar.",
+   "src": "651f3e66761f"
   },
   "sections.2.title": {
-   "es": "Resuelve una decisión original",
-   "src": "0e8b1c875c89"
+   "es": "3. Recorre una decisión real de migración paso a paso",
+   "src": "c9513b3664ae"
   },
   "sections.2.body": {
-   "es": "Un equipo ya opera una aplicación de Kafka y debe conservar la integración de sus clientes durante una migración. Evalúa el servicio de Kafka administrado y después prueba el acceso de red y la recuperación de los consumidores. Una aplicación nueva sin ese requisito de compatibilidad puede evaluar Pub/Sub sin suponer la semántica de los brokers. Ninguna de las dos opciones elimina la necesidad de IDs de evento de negocio duraderos.",
-   "src": "55fb3cb17b25"
+   "es": "Imagina microservicios heredados atados a bibliotecas Apache Kafka sin margen para reescribirlos durante el traslado. Despliega Managed Service for Apache Kafka y valida el enlace VPC privado y el reinicio de consumidores. Para servicios nuevos sin dependencias de Kafka, evalúa Pub/Sub sin servidor manteniendo IDs de evento únicos.",
+   "src": "09949870022e"
   },
   "trap": {
-   "es": "La infraestructura administrada no hace desaparecer todos los eventos de negocio duplicados.",
-   "src": "b6d5d94f9a40"
+   "es": "Un clúster de Managed Kafka o Pub/Sub no elimina eventos duplicados enviados dos veces desde origen.",
+   "src": "1f1892736083"
   },
   "exercise.prompt": {
-   "es": "Un equipo propone Pub/Sub solo porque los dos productos usan la palabra topic. ¿Qué evidencia falta?",
-   "src": "74c28741ee14"
+   "es": "Alguien propone cambiar Kafka por Pub/Sub solo porque ambos usan la palabra topic. ¿Qué análisis técnico falta?",
+   "src": "d3788d2d4195"
   },
   "exercise.answer": {
-   "es": "La propuesta debe comparar la compatibilidad de los clientes, los supuestos sobre particiones o sobre el orden, el comportamiento de la reproducción, la identidad, la red y la recuperación. Que los nombres se parezcan no garantiza que sean interoperables.",
-   "src": "c4b94fa69ec9"
+   "es": "Falta comparar compatibilidad de clientes, modelo de particiones y offsets, reglas de orden, reproducción histórica, permisos IAM y conectividad privada en la VPC. Compartir el nombre topic no garantiza comportamiento equivalente.",
+   "src": "b2ebdda280b0"
   },
   "exercise.checkpoints.0": {
-   "es": "Identifica el requisito de compatibilidad.",
-   "src": "b6c94866147d"
+   "es": "Confirma si debes mantener las APIs de cliente Kafka intactas.",
+   "src": "b868a8164812"
   },
   "exercise.checkpoints.1": {
-   "es": "Separa la entrega por el transporte de la deduplicación de negocio.",
-   "src": "ba4b18cec9ed"
+   "es": "Distingue entrega del transporte frente a unicidad de negocio.",
+   "src": "e819912c22ee"
   },
   "exercise.checkpoints.2": {
-   "es": "Prueba la reproducción y la recuperación.",
-   "src": "e2b0c42a8a2d"
+   "es": "Prueba reproducción de eventos y acceso de red VPC antes.",
+   "src": "80d992b7b5d9"
   },
   "briefing.context": {
-   "es": "Un equipo tiene clientes y grupos de consumidores de Kafka que deben seguir funcionando después de una migración.",
-   "src": "57b904f86ce7"
+   "es": "Un equipo mantiene microservicios con clientes y grupos de consumidores Kafka que deben seguir operativos.",
+   "src": "f7fc4fe7b70f"
   },
   "briefing.whyItMatters": {
-   "es": "Que dos servicios tengan topics no hace que sus protocolos y su comportamiento de entrega sean intercambiables.",
-   "src": "d832cc13fd31"
+   "es": "Suponer que Kafka y Pub/Sub son idénticos por compartir el término topic rompe integraciones en producción.",
+   "src": "73d1d17f1379"
   },
   "briefing.takeaway": {
-   "es": "Compara la compatibilidad del ecosistema y los contratos de eventos antes que el nombre del servicio.",
-   "src": "25990d244c9d"
+   "es": "Decide por compatibilidad de protocolo cliente, manejo de offsets y modelo operativo.",
+   "src": "3f609046615c"
   },
   "review.scope": {
    "es": "Las afirmaciones específicas sobre servicios en esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -391,92 +391,92 @@
    "src": "4dda85c8dc67"
   },
   "lead": {
-   "es": "Reduce al mínimo los cambios de código necesarios y después piensa en el esfuerzo de operación.",
-   "src": "b0212feba6b7"
+   "es": "Elige el motor de procesamiento que exija menos reescrituras y cubra requisitos de lotes, flujo y SQL.",
+   "src": "c03905e017fe"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende Dataflow, Dataproc, Data Fusion y Dataform",
+   "src": "5c63b2fd15cb"
   },
   "sections.0.body": {
-   "es": "Dataflow ejecuta canalizaciones de Apache Beam para datos acotados (bounded) o no acotados (unbounded). Dataproc admite los ecosistemas de Spark y Hadoop que ya existen. Data Fusion ofrece integración visual. Dataform administra transformaciones de SQL y sus dependencias en BigQuery.",
-   "src": "31d7ebb12d5f"
+   "es": "Dataflow ejecuta canalizaciones unificadas de lotes y streaming con Apache Beam sin administrar servidores. Dataproc y Managed Service for Apache Spark conservan cargas existentes de Apache Spark y Hive. Cloud Data Fusion ofrece ETL visual sin código, mientras Dataform gestiona transformaciones SQL ELT versionadas en BigQuery.",
+   "src": "47e610fd8012"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige entre ETL y ELT según las restricciones",
+   "src": "9035cd0ffccd"
   },
   "sections.1.body": {
-   "es": "Usa la compatibilidad con la carga de trabajo que ya existe como una restricción. Una transformación de SQL nocturna no necesita de forma automática un motor de streaming. Una aplicación de Hive que ya existe puede inclinarse por herramientas administradas de Spark o Hadoop.",
-   "src": "9735b2150d58"
+   "es": "Mantén el código Spark o Hadoop en Dataproc o Managed Service for Apache Spark ante plazos cortos sin reescribir todo. Elige Dataform para ELT en el almacén cuando SQL baste, salvo que normas de privacidad prohíban que datos crudos sensibles entren a BigQuery antes de enmascararlos en ETL.",
+   "src": "301a2453b223"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre una migración de varios trabajos Spark paso a paso",
+   "src": "b1e59cfee496"
   },
   "sections.2.body": {
-   "es": "Un equipo tiene cientos de trabajos de Spark y una fecha límite corta para migrar. Mueve las entradas duraderas a Cloud Storage y conserva el modelo de ejecución de Spark antes de planear una reescritura posterior a SQL.",
-   "src": "fdc7c80e6932"
+   "es": "Imagina mover 300 trabajos PySpark en ocho semanas antes de cerrar un centro de datos. Sube las entradas a Cloud Storage, ejecuta el código Spark intacto en Dataproc o Managed Service for Apache Spark al inicio, y evalúa después qué lógicas pasan a SQL en BigQuery Dataform.",
+   "src": "8281cbc3b89d"
   },
   "sections.3.title": {
-   "es": "Empieza por el modelo de ejecución que ya existe",
-   "src": "eb4091496a23"
+   "es": "4. Compara el modelo de ejecución antes que etiquetas",
+   "src": "ba3cc5ffe6ae"
   },
   "sections.3.body": {
-   "es": "Beam y Dataflow encajan con una canalización descrita como transformaciones sobre colecciones acotadas o continuas. La compatibilidad con Spark y Hadoop puede favorecer a Dataproc o a Spark administrado. Dataform encaja con los grafos de SQL del almacén de datos (warehouse). Data Fusion ofrece integración visual. Workflows y Composer coordinan la ejecución. No reemplazan al motor que hace cada transformación pesada.",
-   "src": "b13aafa399f8"
+   "es": "Usa Dataflow para ventanas de tiempo de evento y streaming continuo desde Pub/Sub, o Spark cuando ya existan bibliotecas DataFrame y conectores Hadoop. Emplea Cloud Composer (Managed Service for Apache Airflow) o Cloud Workflows para orquestar tareas, no para transformar millones de filas.",
+   "src": "484600c8212b"
   },
   "sections.4.title": {
-   "es": "Decide entre ETL y ELT a partir de la restricción",
-   "src": "ab4c7baeb015"
+   "es": "5. Evalúa límites de privacidad entre ETL y ELT",
+   "src": "0163a75094dc"
   },
   "sections.4.body": {
-   "es": "ETL transforma los datos antes de la carga analítica. ELT carga una representación intermedia (staging) y transforma dentro del almacén. ELT puede simplificar un sistema centrado en SQL, pero no es adecuado si los valores sensibles sin proteger nunca deben llegar a ese lugar intermedio. Elige según el manejo de los datos, las transformaciones necesarias, la escala y quién es dueño.",
-   "src": "b117ab9ff2ab"
+   "es": "ETL limpia y enmascara datos sensibles en Dataflow o Cloud Data Fusion antes de escribir en BigQuery. ELT carga crudo en tablas staging de BigQuery y transforma con SQL después, reduciendo piezas externas solo si se permite almacenar temporalmente datos sin filtrar en BigQuery.",
+   "src": "e30a3b281309"
   },
   "sections.5.title": {
-   "es": "Evita elegir por un solo adjetivo",
-   "src": "24ce2ec685cd"
+   "es": "6. Mira más allá de serverless o tiempo real",
+   "src": "3609bbb75f00"
   },
   "sections.5.body": {
-   "es": "Serverless, administrado y en tiempo real no son arquitecturas completas. Un servicio puede reducir el trabajo de infraestructura y aun así exigir diseño de esquemas, configuración de identidades, control de dependencias y monitoreo. Compara la compatibilidad, lo que puedes expresar en las transformaciones, el retraso esperado y el costo de operación con la misma carga de trabajo.",
-   "src": "4df345617e57"
+   "es": "Que un motor sea serverless evita administrar máquinas virtuales, pero sigue exigiendo esquemas, permisos IAM, red VPC y control de consumo. Un cálculo diario rara vez necesita streaming continuo. Evalúa esfuerzo de código, latencia esperada y costo operativo mensual sobre el mismo caso real.",
+   "src": "cafe149929bb"
   },
   "trap": {
-   "es": "Que un producto sea serverless no significa que su procesamiento, su almacenamiento y su uso de red sean gratis.",
-   "src": "1ff8531057e8"
+   "es": "Un servicio serverless elimina parches de sistema operativo, pero no vuelve gratis cómputo, shuffle ni red.",
+   "src": "33a9f7e748c4"
   },
   "exercise.prompt": {
-   "es": "Deben correr una agregación diaria de SQL en BigQuery y un trabajo de ML en Spark que ya existe. ¿Tienen que compartir el mismo motor?",
-   "src": "6a41dd1b2592"
+   "es": "Una empresa ejecuta un agregado diario en BigQuery y un cálculo existente de atributos en Spark ML. ¿Deben usar el mismo motor?",
+   "src": "52283b853018"
   },
   "exercise.answer": {
-   "es": "No. Deja la transformación de SQL en un flujo de trabajo de almacén adecuado y conserva el modelo de ejecución de Spark donde encaje con la aplicación. Coordina sus dependencias y valida el contrato de los datos compartidos. Usar un solo motor para todo no es un requisito, salvo que el negocio lo imponga de forma explícita.",
-   "src": "8fa1e765fec9"
+   "es": "No. Mantén el agregado SQL en BigQuery Dataform y conserva el código Spark existente en Dataproc o Managed Service for Apache Spark. Orquesta ambos con Cloud Composer validando el contrato compartido en Cloud Storage o BigQuery.",
+   "src": "654a997b201b"
   },
   "exercise.checkpoints.0": {
-   "es": "Separa la orquestación (orchestration) de la transformación.",
-   "src": "ea81158fc1ee"
+   "es": "Separa orquestación de tareas de motores de cómputo.",
+   "src": "bcee3a28997b"
   },
   "exercise.checkpoints.1": {
-   "es": "Explica una restricción de privacidad válida para usar ETL.",
-   "src": "06bfb1123c8e"
+   "es": "Explica cuándo la privacidad exige ETL previo a cargar.",
+   "src": "813077cf353d"
   },
   "exercise.checkpoints.2": {
-   "es": "Compara los motores con los mismos requisitos.",
-   "src": "77fbc49ec7ce"
+   "es": "Compara motores por código previo, latencia y operación.",
+   "src": "1cedf3840769"
   },
   "briefing.context": {
-   "es": "El equipo tiene datos que transformar, pero varios servicios parecen hacer un trabajo parecido.",
-   "src": "b0c616aa7b8f"
+   "es": "Un equipo combina archivos diarios, eventos en vivo y modelos SQL y duda entre cuatro motores distintos.",
+   "src": "24323baea962"
   },
   "briefing.whyItMatters": {
-   "es": "Elegir por el nombre del producto puede añadir reescrituras innecesarias o administración continua.",
-   "src": "fa412e33714a"
+   "es": "Elegir el motor equivocado obliga a reescrituras lentas o deja clústeres ociosos encareciendo la plataforma.",
+   "src": "08ceabd6bede"
   },
   "briefing.takeaway": {
-   "es": "Haz coincidir el código que ya existe, las transformaciones y la forma de la carga de trabajo con el motor de ejecución.",
-   "src": "fe35009fd7c3"
+   "es": "Ajusta el código existente, el patrón SQL o de flujo y las reglas de privacidad al motor adecuado.",
+   "src": "7372a6f2d9dd"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -557,68 +557,68 @@
    "src": "a6ceea5b3e3a"
   },
   "lead": {
-   "es": "Usa evidencia por etapa para distinguir la capacidad del paralelismo.",
-   "src": "aea24414a620"
+   "es": "Diagnostica límites de origen, claves calientes, fusión de etapas o memoria antes de añadir workers en Dataflow.",
+   "src": "f8ba27983dae"
   },
   "sections.0.title": {
-   "es": "Cada cuello de botella necesita un cambio distinto",
-   "src": "57f7684414d8"
+   "es": "1. Identifica qué etapa del pipeline está frenada",
+   "src": "34e2e686130b"
   },
   "sections.0.body": {
-   "es": "Un origen o un destino puede limitar la canalización. Una clave caliente (hot key) puede concentrar la agregación. Una etapa fusionada (fused stage) puede limitar la redistribución. El código del worker puede agotar la memoria. Subir el máximo de workers no garantiza que desaparezca ninguna de estas restricciones. Revisa juntos el comportamiento de las etapas y la acumulación de trabajo pendiente (backlog).",
-   "src": "8666c80532aa"
+   "es": "Un backlog alto en Pub/Sub con baja CPU en workers de Dataflow apunta a llamadas externas lentas, saturación del destino o etapas sin paralelismo más que falta de cómputo. Una clave caliente concentra millones de filas en un solo worker durante GroupByKey, mientras errores de memoria reinician paquetes sin parar. Subir el límite de workers no destraba un destino lento.",
+   "src": "c2e99f95a167"
   },
   "sections.1.title": {
-   "es": "Entiende por qué el trabajo se puede dividir o no",
-   "src": "5ac978849c73"
+   "es": "2. Distingue claves calientes de etapas fusionadas",
+   "src": "6f204d4920e0"
   },
   "sections.1.body": {
-   "es": "Los elementos se pueden procesar en paralelo, pero una agrupación concreta o una clave con estado puede crear un límite serial. Una redistribución explícita puede ayudar en algunos casos de fusión, pero añade materialización y costo de red. Si rediseñas una clave caliente, debes conservar la semántica de la agregación. Añadir sal (salting) al azar no explica por sí solo cómo se vuelven a combinar los resultados.",
-   "src": "88c9ae2e0d63"
+   "es": "Dataflow fusiona pasos compatibles automáticamente para evitar serializaciones, pero si un paso pequeño genera millones de salidas todo queda atrapado en una máquina. Insertar un Reshuffle reparte la carga pesada siguiente entre más workers. Para claves calientes, aplica combinación parcial con Combine o reparto de clave (salting) con reagregación posterior.",
+   "src": "ce59ac62269a"
   },
   "sections.2.title": {
-   "es": "Evalúa el autoescalado con el contrato completo",
-   "src": "d3bd9905759e"
+   "es": "3. Mide autoescalado, cuotas y rendimiento en conjunto",
+   "src": "c825a4a9b7a4"
   },
   "sections.2.body": {
-   "es": "Revisa los límites configurados, la cuota disponible, las opciones del trabajo, el trabajo pendiente de procesamiento y el comportamiento del origen y del destino. Compara una ejecución representativa antes y después de un cambio. Sigue la corrección y la frescura de la salida, no solo el número de workers activos.",
-   "src": "1697a9a3b5ee"
+   "es": "Revisa system lag, data freshness, CPU y errores de escritura del destino juntos antes de ajustar parámetros. Aumentar max workers choca con cuotas regionales de CPU o límites del destino. Valida cada ajuste bajo carga realista asegurando totales exactos.",
+   "src": "b9124b2a651f"
   },
   "trap": {
-   "es": "Tener más workers no demuestra que haya más trabajo paralelo útil.",
-   "src": "bb00d6115604"
+   "es": "Subir el máximo de workers no reduce el retraso cuando una clave caliente o un destino limitado frena el flujo.",
+   "src": "2c5011eeffd5"
   },
   "exercise.prompt": {
-   "es": "Una clave de agregación domina la carga mientras otros workers están inactivos. ¿Qué hipótesis debes probar?",
-   "src": "2bf31319f3ee"
+   "es": "Una clave de cliente acapara el 80 por ciento del tráfico mientras casi todos los workers de Dataflow están ociosos. ¿Qué revisas primero?",
+   "src": "6a61759d9612"
   },
   "exercise.answer": {
-   "es": "Investiga la concentración en una clave caliente y el límite serial de la agregación. Considera una estrategia de agregación parcial y recombinación que conserve la corrección. Después mide la etapa afectada, en lugar de solo subir el límite global de workers.",
-   "src": "1d34cd10bd61"
+   "es": "Comprueba si esa clave caliente frena una etapa GroupByKey y aplica combinación parcial con Combine o salting acotado seguido de una segunda agregación, midiendo después la latencia por etapa y los totales exactos.",
+   "src": "aa3051e236bf"
   },
   "exercise.checkpoints.0": {
-   "es": "Identifica un cuello de botella propio de una etapa.",
-   "src": "dcbe458e4d23"
+   "es": "Compara system lag con data freshness para aislar colas.",
+   "src": "81b569c07edc"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue las claves calientes de la fusión.",
-   "src": "83954628a35d"
+   "es": "Distingue fusión de etapas de sesgo por clave caliente.",
+   "src": "651cfac273e6"
   },
   "exercise.checkpoints.2": {
-   "es": "Mide la corrección de la salida después del ajuste.",
-   "src": "f1bea09d63d0"
+   "es": "Revisa cuotas de proyecto y límites del destino antes de escalar.",
+   "src": "91844d255b24"
   },
   "briefing.context": {
-   "es": "Una canalización de streaming va con retraso aunque el equipo sigue añadiendo workers.",
-   "src": "651a32bf31ab"
+   "es": "Un pipeline de Dataflow acumula 10 minutos de retraso incluso tras duplicar el máximo de workers.",
+   "src": "c7e37afc6786"
   },
   "briefing.whyItMatters": {
-   "es": "Más cómputo no puede reparar una escritura denegada ni repartir de forma pareja una clave sobrecargada.",
-   "src": "85d2f450191c"
+   "es": "Añadir cómputo frente a una clave caliente o API limitada dispara el gasto sin bajar la latencia.",
+   "src": "a46c4792f66c"
   },
   "briefing.takeaway": {
-   "es": "Encuentra el origen, la etapa, la clave o el destino que limita antes de escalar.",
-   "src": "f3417b812938"
+   "es": "Localiza la etapa lenta, clave sesgada o límite de destino antes de escalar workers.",
+   "src": "a4862b4c669e"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -635,92 +635,92 @@
    "src": "6605e9fa11e3"
   },
   "lead": {
-   "es": "El momento en que ocurrió un evento y el momento en que un worker lo vio pueden ser distintos.",
-   "src": "518783aa1dba"
+   "es": "Agrupa eventos en streaming por cuándo ocurrieron en origen y no por cuándo llegan a los workers.",
+   "src": "d7fed4b5dcff"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende event time, ventanas y marcas de agua",
+   "src": "feb7bfc3cf91"
   },
   "sections.0.body": {
-   "es": "Una ventana fija (fixed window) agrupa las marcas de tiempo en intervalos iguales. Una ventana deslizante (sliding window) puede solaparse. Una sesión (session) agrupa la actividad separada por una pausa de inactividad que tú eliges. Una marca de agua (watermark) estima el avance del tiempo del evento. No garantiza que hayan llegado todos los eventos anteriores.",
-   "src": "ac609162aba6"
+   "es": "Event time indica cuándo ocurrió la acción en el dispositivo, mientras processing time marca cuándo la recibió Dataflow. Las ventanas fijas cortan bloques sin solape, las deslizantes se solapan para promedios móviles y las de sesión agrupan ráfagas separadas por inactividad. La marca de agua (watermark) estima cuándo un intervalo quedó completo.",
+   "src": "be0e8a07f06f"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige tardanza permitida y disparadores según el negocio",
+   "src": "1754b3fbf9fb"
   },
   "sections.1.body": {
-   "es": "Elige la tardanza permitida (allowed lateness) y los disparadores (triggers) según el equilibrio entre resultados tempranos y correcciones posteriores. Conserva las marcas de tiempo del origen en lugar de reemplazarlas por el tiempo de procesamiento.",
-   "src": "92825898c4d5"
+   "es": "Conserva la marca de tiempo de origen en vez del reloj del worker para que los cortes por red no distorsionen métricas por hora. Configura allowed lateness para aceptar eventos atrasados y define disparadores (triggers) según necesites avances rápidos o cifras finales estables.",
+   "src": "c53460f613fd"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre un caso real de evento móvil retrasado paso a paso",
+   "src": "8ec1b17c3ace"
   },
   "sections.2.body": {
-   "es": "Un clic creado en el minuto 2 llega después de uno creado en el minuto 9. Pertenece a la ventana más temprana del tiempo del evento, si esa ventana todavía puede aceptar datos.",
-   "src": "86343eba899f"
+   "es": "Supón que una app registra una compra a las 09:59 sin cobertura y la envía a las 10:02 cuando ya llegaron datos de las 10:01. Conservar el timestamp de las 09:59 con 5 minutos de tardanza permitida ubica la compra en el bloque de las 09:00 y no en las 10:00.",
+   "src": "31d84d60c662"
   },
   "sections.3.title": {
-   "es": "Define qué representa la salida",
-   "src": "61e9f93b6f5c"
+   "es": "4. Alinea el tipo de ventana con el uso del reporte",
+   "src": "cf41e86119f1"
   },
   "sections.3.body": {
-   "es": "Una ventana fija tiene límites alineados con el reloj. Una ventana deslizante puede incluir un evento en intervalos que se solapan. Una sesión une la actividad según una pausa de inactividad, por lo general después de agrupar por una clave de entidad. No confundas una función de ventana de SQL analítico sobre las filas de una tabla con una ventana de streaming por tiempo del evento.",
-   "src": "c2a662cd2792"
+   "es": "Las ventanas fijas o tumbling encajan con resúmenes por hora sin contar dos veces. Las deslizantes o hopping calculan promedios continuos solapados. Las de sesión agrupan actividad por clave hasta cumplir un hueco sin actividad, muy distinto a las funciones analíticas OVER en tablas SQL.",
+   "src": "dfc081a1893f"
   },
   "sections.4.title": {
-   "es": "Separa la marca de agua, el disparador y la retención",
-   "src": "183d01760f74"
+   "es": "5. Separa watermark, trigger, allowed lateness y retención",
+   "src": "03a831e1454f"
   },
   "sections.4.body": {
-   "es": "La marca de agua estima el avance del tiempo del evento. Un disparador decide cuándo se emite un panel (pane) de resultados. La tardanza permitida se refiere a cuánto tiempo puede una ventana seguir aceptando registros retrasados. La retención de los mensajes del origen se refiere a si se puede reproducir la entrada. Estos ajustes resuelven problemas distintos y ninguno reemplaza a los otros.",
-   "src": "d69aaddd6361"
+   "es": "La watermark estima el avance del tiempo de evento. El trigger decide cuándo se emiten resultados parciales o tardíos. Allowed lateness conserva el estado de la ventana tras la watermark, mientras la retención de Pub/Sub permite reprocesar mensajes. Ningún parámetro sustituye a otro.",
+   "src": "0f7d34e74dc2"
   },
   "sections.5.title": {
-   "es": "Diseña la corrección en el destino",
-   "src": "1481bac3984c"
+   "es": "6. Diseña el destino para recibir correcciones sin duplicar",
+   "src": "edf21fd69deb"
   },
   "sections.5.body": {
-   "es": "Un conteo temprano puede cambiar más tarde. Decide si los consumidores finales reciben un agregado actualizado, un reemplazo o una secuencia de paneles que deben combinar bien. Los resultados acumulativos pueden repetir aportes anteriores. Si sumas a ciegas cada panel emitido, puedes contar de más. Prueba las llegadas tempranas, a tiempo y tardías con totales esperados explícitos.",
-   "src": "12db5d77331e"
+   "es": "Permitir datos tardíos implica que un total horario emitido pronto puede corregirse después. Define si BigQuery actualiza por clave de ventana o suma deltas exactos. Sumar paneles acumulativos completos multiplica cifras viejas, así que valida entregas tempranas y tardías con casos de prueba.",
+   "src": "0d7313a04d70"
   },
   "trap": {
-   "es": "El primer mensaje de subasta que se procesa no es necesariamente la oferta más temprana.",
-   "src": "78a630884b30"
+   "es": "El primer mensaje procesado en Dataflow dentro de una subasta distribuida no siempre corresponde a la oferta emitida primero.",
+   "src": "45893e4fba82"
   },
   "exercise.prompt": {
-   "es": "Un panel de control necesita totales provisionales inmediatos y totales finales corregidos. ¿Basta con aumentar la tardanza permitida?",
-   "src": "598ce6b1f7bf"
+   "es": "Un panel necesita cifras preliminares cada minuto y totales finales corregidos por hora. ¿Basta con subir allowed lateness?",
+   "src": "959dfe6d4c86"
   },
   "exercise.answer": {
-   "es": "No. Define un disparador y una estrategia de acumulación para los resultados intermedios, la política de tardanza y una representación en el destino que maneje las correcciones. La retención y la reproducción son temas aparte. Valida el total final con una secuencia conocida de eventos retrasados y repetidos.",
-   "src": "39c9c0df2182"
+   "es": "No. Debes añadir disparadores tempranos y tardíos, fijar modo de acumulación o deltas y diseñar la escritura en BigQuery para actualizar cada ventana en lugar de sumar cifras preliminares repetidas.",
+   "src": "bb0adab63daa"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue el tiempo del evento del tiempo de procesamiento.",
-   "src": "dd726fccc8fd"
+   "es": "Conserva la hora de evento de origen al ingerir.",
+   "src": "b36d8ce95f4a"
   },
   "exercise.checkpoints.1": {
-   "es": "Explica qué agrupa cada tipo de ventana.",
-   "src": "29d5e5b104bb"
+   "es": "Elige ventanas fijas, deslizantes o de sesión según la métrica.",
+   "src": "65a56a0d5953"
   },
   "exercise.checkpoints.2": {
-   "es": "Nombra cómo aplica el destino un agregado corregido.",
-   "src": "43720a451e20"
+   "es": "Alinea el destino en BigQuery con paneles delta o acumulativos.",
+   "src": "cfb2890275d3"
   },
   "briefing.context": {
-   "es": "Un dispositivo informa a las 10:02 que un evento ocurrió a las 09:59. El tiempo del evento (event time) es cuando ocurrió. El tiempo de llegada es cuando llegó al sistema.",
-   "src": "bbb427060345"
+   "es": "Un sensor móvil registra un dato a las 09:59 sin red y lo sube a la nube a las 10:02.",
+   "src": "1ff77ad44d80"
   },
   "briefing.whyItMatters": {
-   "es": "Usar el tiempo de llegada puede poner un evento válido en el periodo de reporte equivocado.",
-   "src": "dafaca6b6f80"
+   "es": "Usar la hora de llegada mueve datos válidos al bloque horario incorrecto y distorsiona reportes.",
+   "src": "7b2baea2a189"
   },
   "briefing.takeaway": {
-   "es": "Elige a propósito la marca de tiempo y la política para las llegadas tardías.",
-   "src": "1ca1568d2f5f"
+   "es": "Preserva el event time original y configura ventanas junto a políticas de datos tardíos.",
+   "src": "57ea2374058d"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -801,68 +801,68 @@
    "src": "b7a7c2d0c4e6"
   },
   "lead": {
-   "es": "Indica cuándo se emite un resultado y qué significan las actualizaciones posteriores.",
-   "src": "3ca7923d349d"
+   "es": "Define cuándo emite paneles Dataflow y cómo aplica BigQuery las actualizaciones sin contar doble.",
+   "src": "5ca5a67a3659"
   },
   "sections.0.title": {
-   "es": "Asigna la marca de tiempo del negocio",
-   "src": "339a030b810b"
+   "es": "1. Asigna tiempo del evento y clave antes de agrupar ventanas",
+   "src": "24f57a19c68b"
   },
   "sections.0.body": {
-   "es": "Elige la marca de tiempo del evento a partir del contrato del origen. Los eventos de una colección necesitan claves y una estrategia de ventanas que sirva para su agregación de negocio. Un registro puede llegar fuera de orden sin ser inválido. Si lo descartas, cambias el resultado, y por eso hace falta una política documentada.",
-   "src": "b6b4ca538e57"
+   "es": "Extrae la fecha de evento desde el cuerpo del negocio antes de crear ventanas. Agrupa métricas por clave de entidad y ventana para que un dato atrasado sepa exactamente qué total corregir. Descartar filas desordenadas en silencio altera métricas y requiere fijar allowed lateness explícito.",
+   "src": "834d93511188"
   },
   "sections.1.title": {
-   "es": "Separa la emisión de la completitud",
-   "src": "6f7e0762649b"
+   "es": "2. Distingue emisión de paneles de cierre completo de ventana",
+   "src": "24504b14fa13"
   },
   "sections.1.body": {
-   "es": "Un disparador puede emitir un panel temprano antes de que la marca de agua indique que se espera que los datos estén completos. Los paneles posteriores pueden reflejar registros adicionales. La tardanza permitida y la limpieza del estado determinan qué sigue siendo posible después del final esperado de una ventana. Los detalles exactos dependen de la transformación y de la configuración del runner, así que prueba el comportamiento que quieres.",
-   "src": "04c909cffa9a"
+   "es": "Los triggers indican cuándo emite Dataflow un panel (pane): temprano antes de la watermark, puntual al cierre o tardío dentro de allowed lateness. Define si cada panel envía el total acumulado completo o solo el incremento delta para no confundir al consumidor final.",
+   "src": "d4dcbcb03679"
   },
   "sections.2.title": {
-   "es": "Haz coincidir los paneles con un modelo de destino",
-   "src": "70ddd799e0a4"
+   "es": "3. Adapta paneles acumulativos o delta al escritor en BigQuery",
+   "src": "ad5bb3050f17"
   },
   "sections.2.body": {
-   "es": "Si los paneles son acumulativos, sumar cada panel como si solo tuviera valores nuevos cuenta dos veces los registros anteriores. Un destino puede necesitar reemplazos por clave o una representación acumulativa documentada. Usa eventos retrasados controlados para verificar tanto el panel de control inmediato como el total final reconciliado.",
-   "src": "94fb5d0fcedc"
+   "es": "Si Dataflow emite paneles acumulativos con el total revisado, insertarlos todos en BigQuery y sumarlos después duplica datos previos. Emite deltas descartando estado previo si vas a sumar, o sobrescribe la fila de ventana mediante clave. Valida el resultado inyectando eventos tardíos de prueba.",
+   "src": "4d943094cea4"
   },
   "trap": {
-   "es": "Una estimación de la marca de agua no afirma que la red nunca pueda entregar un evento más antiguo.",
-   "src": "3e89e37fdf18"
+   "es": "Una watermark avanzada es solo una estimación y nunca impide que un teléfono reconectado envíe datos viejos.",
+   "src": "73bb9e1e3dad"
   },
   "exercise.prompt": {
-   "es": "Los paneles acumulativos tienen los conteos 3 y después 5. ¿Cuál es el conteo final y por qué no es 8?",
-   "src": "799cf420f788"
+   "es": "Una ventana acumulativa emite primero 3 pedidos y luego 5 al llegar datos tardíos. ¿Cuál es el total real y por qué no 8?",
+   "src": "42e04fe751b0"
   },
   "exercise.answer": {
-   "es": "El panel acumulativo posterior ya contiene los aportes anteriores, así que el conteo final es 5. Un consumidor final debe entender la semántica de los paneles en lugar de sumar a ciegas todos los agregados emitidos.",
-   "src": "0f16119b23f7"
+   "es": "El total real es 5 porque el modo acumulativo ya incluye los 3 pedidos previos más 2 nuevos tardíos. El destino debe conservar la última emisión por clave de ventana en vez de sumar ambos paneles.",
+   "src": "f2edffa299a6"
   },
   "exercise.checkpoints.0": {
-   "es": "Define el tiempo del evento y las claves.",
-   "src": "ac8158fee38d"
+   "es": "Extrae event time y clave de agrupación al inicio.",
+   "src": "364bc6c886d6"
   },
   "exercise.checkpoints.1": {
-   "es": "Explica la diferencia entre disparador y marca de agua.",
-   "src": "d4057e470916"
+   "es": "Distingue disparo del trigger y modo accumulating frente a discarding.",
+   "src": "fc48bf93991b"
   },
   "exercise.checkpoints.2": {
-   "es": "Indica cómo aplica el destino las correcciones.",
-   "src": "797814b2a8d5"
+   "es": "Prueba sumas finales en BigQuery con llegadas fuera de orden.",
+   "src": "36e3047a38a9"
   },
   "briefing.context": {
-   "es": "Un reporte en vivo publica un total temprano y después un registro tardío cambia ese total.",
-   "src": "0610a7dfd0e4"
+   "es": "Un contador vivo publica 3 eventos temprano y luego recalcula 5 cuando dos móviles recuperan señal.",
+   "src": "a2d4c4983203"
   },
   "briefing.whyItMatters": {
-   "es": "Agregar los dos resultados acumulativos puede contar la misma historia más de una vez.",
-   "src": "7d569bf06e38"
+   "es": "Sumar ambas entregas acumuladas sin reemplazar convierte 5 ventas reales en 8 en el tablero.",
+   "src": "2b01200b5737"
   },
   "briefing.takeaway": {
-   "es": "Define cuándo aparecen los resultados y cómo los reemplazan o actualizan las correcciones posteriores.",
-   "src": "0ecb22c8c54f"
+   "es": "Alinea el modo de acumulación de paneles en Dataflow con la regla de actualización del destino.",
+   "src": "fb8be6b75583"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -879,92 +879,92 @@
    "src": "4b83a5110020"
   },
   "lead": {
-   "es": "Un registro rechazado debe poder explicarse y recuperarse.",
-   "src": "e0aee1ca7ccd"
+   "es": "Envía registros mal formados a cuarentena (dead-letter) para conservar evidencia y reprocesarlos sin bloquear el flujo.",
+   "src": "6548389dda61"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende el enrutamiento dead-letter y la separación de errores",
+   "src": "276d8869a2d1"
   },
   "sections.0.body": {
-   "es": "Valida los campos antes de cargar las tablas tipadas del almacén de datos. Separa las filas válidas de una salida de mensajes fallidos (dead-letter) que contenga la carga original, el tipo de error y el identificador del evento. Distingue los datos inválidos permanentes de los errores temporales del servicio.",
-   "src": "97e896fe0260"
+   "es": "Tipos inválidos, IDs vacíos o precios negativos rompen cargas estrictas en BigQuery. En Dataflow, usa un ParDo con side outputs etiquetados para dejar avanzar filas válidas y desviar registros malos junto al payload original, motivo del error y fecha hacia cuarentena.",
+   "src": "8a3630e7a71a"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige reintentos para fallos temporales y cuarentena para datos malos",
+   "src": "a384b003fb25"
   },
   "sections.1.body": {
-   "es": "Usa reintentos acotados con espera creciente (backoff) para los fallos transitorios. Monitorea la salida de fallos y define quién la repara o la reproduce. El límite de intentos de entrega de dead-letter en Pub/Sub es aproximado, no un contador exacto de reintentos.",
-   "src": "a959c365de5b"
+   "es": "Reintentar un JSON corrupto no corrige campos rotos y desperdicia recursos. Usa espera exponencial (backoff) solo en errores de red o cuota, y configura temas dead-letter en Pub/Sub tras alcanzar intentos máximos (valor aproximado) vigilando siempre la cola de errores.",
+   "src": "c5c12cdd075e"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre paso a paso un ejemplo con direcciones sucias",
+   "src": "5d8c42c23318"
   },
   "sections.2.body": {
-   "es": "Una columna de direcciones mezcla formatos. Una transformación visual de Data Fusion puede estandarizar los valores, y una ruta de cuarentena guarda las filas cuyos valores no se pueden interpretar con seguridad.",
-   "src": "eb408f5efa3d"
+   "es": "Imagina archivos de socios que mezclan formatos de país y fechas corruptas. Normaliza variaciones válidas visualmente con Cloud Data Fusion Wrangler o Beam, y desvía filas ilegibles con su motivo completo hacia una tabla de cuarentena protegida en BigQuery para revisión.",
+   "src": "2487c3e56fd5"
   },
   "sections.3.title": {
-   "es": "Separa los errores de datos de los errores del servicio",
-   "src": "5383d957b6fa"
+   "es": "4. Separa defectos permanentes del dato de caídas del servicio",
+   "src": "348b0b248e60"
   },
   "sections.3.body": {
-   "es": "Una clave obligatoria que falta o una fecha mal formada suele necesitar la corrección del registro o de la regla de transformación. Una caída temporal de una API puede beneficiarse de un reintento acotado. Repetir sin fin una entrada mala permanente consume capacidad y bloquea trabajo útil sin mejorar la corrección. Clasifica el fallo antes de elegir cómo reintentar.",
-   "src": "40ffd4bd1d51"
+   "es": "Claves obligatorias ausentes o cantidades imposibles exigen corregir el dato o la regla de origen. Un error temporal HTTP 503 de una API se resuelve con reintentos espaciados. Clasificar el error al inicio evita que un dato inválido detenga todo el flujo saludable.",
+   "src": "860bbef0bf5f"
   },
   "sections.4.title": {
-   "es": "Guarda un registro de error que se pueda reparar",
-   "src": "90a23fda3379"
+   "es": "5. Guarda el contexto completo y protege PII en cuarentena",
+   "src": "ebd8fb7d8ff8"
   },
   "sections.4.body": {
-   "es": "Una salida de errores debe conservar un identificador estable, la carga original o una versión con datos ocultos de forma segura, la regla de validación, el contexto del procesamiento y suficiente información de tiempos para investigar. Protege esta salida con el mismo cuidado que el conjunto de datos principal si contiene información personal. Un almacén de dead-letter es parte de la arquitectura de datos. No es un lugar donde termina la responsabilidad.",
-   "src": "29f14df74283"
+   "es": "Incluye carga original, ID de evento, regla fallida, etapa y marca horaria UTC en cada fila de cuarentena para investigar rápido. Aplica los mismos controles de IAM y cifrado que en la tabla principal porque los registros fallidos suelen contener datos personales.",
+   "src": "5d1f2c7d411b"
   },
   "sections.5.title": {
-   "es": "Haz de la reinserción un camino controlado",
-   "src": "1d6b49440825"
+   "es": "6. Completa el ciclo con un responsable y flujo de reproceso",
+   "src": "9db9b4824d42"
   },
   "sections.5.body": {
-   "es": "Define cómo vuelven al procesamiento los registros reparados y cómo su identidad evita resultados de negocio duplicados. Registra la decisión de reparación y monitorea el backlog que crece. Una tasa de errores en la canalización principal que baja puede ocultar un backlog de cuarentena que empeora, si no miras las dos métricas juntas.",
-   "src": "5c050848f5c4"
+   "es": "Guardar errores sin reinyectarlos pierde negocio igual que descartarlos. Asigna responsables para arreglar fallos en origen y reprocesar los registros reparados usando claves idempotentes. Alerta tanto por errores nuevos como por colas de cuarentena sin vaciar.",
+   "src": "ebb0c349590f"
   },
   "trap": {
-   "es": "Convertir un CSV mal formado a Avro no repara por sí solo los valores de fondo.",
-   "src": "ce63d8cd22ff"
+   "es": "Convertir un CSV con campos corruptos a formato Avro solo empaqueta valores inválidos sin repararlos.",
+   "src": "d5697cd892dd"
   },
   "exercise.prompt": {
-   "es": "Se conservan todos los registros inválidos, pero nadie revisa el conjunto de datos de errores. ¿Está resuelto el problema de calidad de datos?",
-   "src": "517e10157da3"
+   "es": "Todos los registros fallidos llegan a un bucket de cuarentena, pero nadie lo revisa ni reprocesa. ¿Se resolvió la calidad?",
+   "src": "b32f406a3b66"
   },
   "exercise.answer": {
-   "es": "No. Conservar los registros guarda la evidencia, pero no repara los datos del negocio. Asigna un responsable, mide el backlog de fallos, clasifica las causas y define un camino seguro para reproducirlos. Reconcilia la salida reparada con los totales de negocio esperados.",
-   "src": "d6f84c385f60"
+   "es": "No. Guardar fallos solo conserva evidencia mientras faltan datos en reportes. Designa responsables, crea alertas sobre el volumen en cuarentena y define un reproceso idempotente tras corregir la causa.",
+   "src": "a98b6818c920"
   },
   "exercise.checkpoints.0": {
-   "es": "Clasifica los errores transitorios y los permanentes.",
-   "src": "a38a2074400c"
+   "es": "Distingue reintentos de servicio frente a desvío permanente.",
+   "src": "ed8061fc886a"
   },
   "exercise.checkpoints.1": {
-   "es": "Define los campos de un registro de error reparable.",
-   "src": "85c90746b2fe"
+   "es": "Guarda payload, ID de evento y motivo del error en cuarentena.",
+   "src": "8ac72a4fcf22"
   },
   "exercise.checkpoints.2": {
-   "es": "Incluye al responsable y la reproducción en el diseño.",
-   "src": "8d202990d124"
+   "es": "Protege PII en errores y automatiza el reproceso seguro.",
+   "src": "e1ec0d7356e4"
   },
   "briefing.context": {
-   "es": "La mayoría de los registros son válidos, pero un registro mal formado hace que una canalización siga reintentando.",
-   "src": "83819c64572b"
+   "es": "Un único pedido JSON corrupto provoca que un worker de Dataflow reinicie en bucle bloqueando la cola.",
+   "src": "cdc5bbefa92d"
   },
   "briefing.whyItMatters": {
-   "es": "Descartar el registro en silencio pierde la evidencia. Bloquear todos los registros una y otra vez retrasa todo el conjunto de datos.",
-   "src": "1e3aec42d778"
+   "es": "Descartar fallos oculta pérdidas de negocio y reintentar errores permanentes frena todo el pipeline.",
+   "src": "2a284b03176b"
   },
   "briefing.takeaway": {
-   "es": "Dale a los datos inválidos un camino de excepción explícito y restringido, con un responsable de la reparación.",
-   "src": "5523738c31c0"
+   "es": "Aísla registros inválidos vía side output con contexto reparable y dueño de reproceso.",
+   "src": "da4035bb267e"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1045,68 +1045,68 @@
    "src": "97fc2d823cce"
   },
   "lead": {
-   "es": "El método de ingesta determina la visibilidad, los reintentos y las responsabilidades sobre el esquema.",
-   "src": "e97139b63372"
+   "es": "Ajusta cargas por lotes, BigQuery Storage Write API y reglas SQL MERGE según tus reintentos.",
+   "src": "1e34ca41406c"
   },
   "sections.0.title": {
-   "es": "La carga por lotes y el streaming resuelven necesidades de tiempo distintas",
-   "src": "fc21ed0d8aee"
+   "es": "1. Separa cargas de archivos por lotes de escrituras en streaming",
+   "src": "e5f24f6748a6"
   },
   "sections.0.body": {
-   "es": "Los archivos de objetos que llegan de forma recurrente pueden encajar con una carga por lotes (batch load) o con una configuración de transferencia admitida. Un escritor de streaming sirve a otro contrato de frescura. Confirma el formato de archivo, la compresión, la ubicación y el esquema que se admiten. Un nombre de archivo que termina en JSON no demuestra que un archivo comprimido tenga la estructura delimitada por saltos de línea (newline-delimited) que espera el cargador.",
-   "src": "b3a8da3b8179"
+   "es": "Los archivos periódicos en Cloud Storage aprovechan trabajos gratuitos de carga en BigQuery, mientras latencias de segundos requieren BigQuery Storage Write API. Valida formato exacto como JSON delimitado por líneas y esquema antes de cargar, pues archivos .json con múltiples líneas suelen fallar.",
+   "src": "d3546acca318"
   },
   "sections.1.title": {
-   "es": "Usa los desplazamientos (offsets) dentro de su límite real",
-   "src": "9ca831d9541f"
+   "es": "2. Usa offsets de Storage Write API dentro de su límite exacto",
+   "src": "df090d341dc6"
   },
   "sections.1.body": {
-   "es": "Los offsets bien administrados en los streams de la Storage Write API creados por la aplicación y admitidos pueden hacer identificables los intentos repetidos de añadir datos. El alcance del offset es un stream, no cada mensaje de cada productor para siempre. Los eventos de negocio duplicados que vienen del productor siguen necesitando una identidad adecuada y una interpretación en el destino.",
-   "src": "5aa8d4acd0e1"
+   "es": "Los streams gestionados de aplicación con offsets en BigQuery Storage Write API garantizan que reintentos de red en la escritura no dupliquen filas dentro de ese stream. Ese offset solo protege ese stream abierto, nunca eventos duplicados enviados por distintos productores.",
+   "src": "ff72c9cfc86b"
   },
   "sections.2.title": {
-   "es": "Haz deterministas las actualizaciones del estado actual",
-   "src": "9638236595c7"
+   "es": "3. Protege MERGE deduplicando con orden determinista",
+   "src": "11f6ffebde92"
   },
   "sections.2.body": {
-   "es": "Con MERGE, define la clave de coincidencia y deja filas de origen que sean adecuadas para la semántica de actualización que quieres. Varias coincidencias en el origen pueden causar errores al actualizar una fila de destino. Elegir de forma determinista la última versión es distinto de elegir una fila cualquiera, sobre todo cuando los tiempos de los eventos empatan.",
-   "src": "1ac3b4d78bc7"
+   "es": "BigQuery MERGE falla si varias filas del origen coinciden con la misma clave destino en una operación. Deduplica primero el lote de staging usando orden determinista como ROW_NUMBER descendente por secuencia de origen, resolviendo empates de forma explícita.",
+   "src": "7cb662463b78"
   },
   "trap": {
-   "es": "El stream predeterminado (default write stream) y los streams de aplicación con offsets administrados no tienen contratos idénticos.",
-   "src": "7097a3f58804"
+   "es": "El default stream de Storage Write API no ofrece las mismas garantías exact-once por offset que los streams de aplicación.",
+   "src": "285689819254"
   },
   "exercise.prompt": {
-   "es": "Un lote de origen tiene tres actualizaciones para una misma clave de destino. ¿Qué debes definir antes de MERGE?",
-   "src": "ee9778e9569a"
+   "es": "Un lote de staging trae tres cambios de precio para un mismo producto. ¿Qué debes hacer antes de ejecutar MERGE?",
+   "src": "4e63d9e81bc9"
   },
   "exercise.answer": {
-   "es": "Define el orden del origen y la selección del estado actual, deduplica hasta la fila que quieres por clave y decide cómo se manejan las versiones anteriores y los borrados. No supongas que MERGE inventa la regla de negocio.",
-   "src": "96c93064bc68"
+   "es": "Deduplica el lote de staging hasta dejar una única fila ganadora por clave usando orden determinista por secuencia o fecha de evento, y define antes cómo tratar borrados o versiones rezagadas.",
+   "src": "26f828dfb6f0"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue los requisitos de carga y de streaming.",
-   "src": "4cc46b0097c8"
+   "es": "Distingue carga batch gratuita frente a Storage Write API.",
+   "src": "f8ff50d0a514"
   },
   "exercise.checkpoints.1": {
-   "es": "Indica el alcance del offset.",
-   "src": "463b7b80d552"
+   "es": "Separa default streams de application streams con offset.",
+   "src": "970dbd0c67ea"
   },
   "exercise.checkpoints.2": {
-   "es": "Define la cardinalidad del origen para MERGE.",
-   "src": "1492d239c258"
+   "es": "Deduplica claves en staging con regla fija antes del MERGE en BigQuery.",
+   "src": "a924611746d1"
   },
   "briefing.context": {
-   "es": "Un lote o un stream debe escribir registros en BigQuery y puede necesitar reintentar.",
-   "src": "5ac0fd217a6e"
+   "es": "Un proceso batch o streaming escribe cambios en BigQuery y puede repetir llamadas tras cortes de red.",
+   "src": "b7223862ba23"
   },
   "briefing.whyItMatters": {
-   "es": "Un append, un merge y una escritura basada en offsets tienen consecuencias distintas al reproducir.",
-   "src": "24b1aa2661df"
+   "es": "Usar el modo equivocado genera filas repetidas en reintentos o hace fallar el MERGE diario.",
+   "src": "2c98b187b881"
   },
   "briefing.takeaway": {
-   "es": "Define el estado de destino y el comportamiento ante escrituras repetidas antes de elegir el método de escritura.",
-   "src": "a1767434f8d3"
+   "es": "Alinea método de escritura, control por offset y deduplicación previa al MERGE.",
+   "src": "e7b094cd2f35"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1123,92 +1123,92 @@
    "src": "a2592fb8961c"
   },
   "lead": {
-   "es": "La salida de un modelo es otra dependencia de datos, con límites de latencia y de calidad.",
-   "src": "551cfd3db79c"
+   "es": "Trata las llamadas a Vertex AI y modelos generativos en el pipeline como dependencias externas con latencia y riesgos.",
+   "src": "db812fe639c3"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende las llamadas de inferencia y el enriquecimiento generativo",
+   "src": "8fbd2aacd0b3"
   },
   "sections.0.body": {
-   "es": "Una transformación de Beam puede validar registros y enrutar varias salidas. La inferencia (inference) puede añadir una etiqueta predicha. El enriquecimiento generativo también necesita validar la salida estructurada, manejar errores y proteger las entradas sensibles.",
-   "src": "f06d0ba96ecd"
+   "es": "Una canalización Apache Beam puede enriquecer eventos usando modelos en Vertex AI con RunInference o llamadas API. A diferencia de cálculos locales, un modelo remoto tiene latencia de red, límites de cuota y variaciones de formato. Valida cada etiqueta devuelta y limpia datos personales antes.",
+   "src": "226bbd4dd141"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige lotes, topes de concurrencia y conectores probados",
+   "src": "b6b288e6a5ad"
   },
   "sections.1.body": {
-   "es": "Agrupa las solicitudes donde se admita, controla la concurrencia y prueba el adaptador del modelo que elegiste. No supongas que cualquier endpoint de generación de texto se puede llamar con cualquier configuración de RunInference sin una integración.",
-   "src": "fefd5096e77a"
+   "es": "Agrupa varios registros por solicitud cuando el modelo lo admita y limita llamadas simultáneas en Dataflow para evitar saturar el endpoint de Vertex AI. Comprueba qué adaptador admite tu modelo concreto en RunInference en lugar de suponer que sirve para cualquier endpoint.",
+   "src": "d6f972f9038e"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre un caso real de reseñas de clientes paso a paso",
+   "src": "08d7b9287b76"
   },
   "sections.2.body": {
-   "es": "Con comentarios de clientes, valida el ID del cliente, quita los datos personales que no hacen falta, clasifica el sentimiento y envía a revisión los resultados de inferencia mal formados o fallidos.",
-   "src": "3cf1f4e88a3e"
+   "es": "Supón comentarios de soporte llegando por Pub/Sub. Valida primero el ID de cliente, retira teléfonos o correos con Sensitive Data Protection, envía textos en lotes a Vertex AI para clasificar sentimiento, comprueba categorías válidas y desvía fallos a revisión.",
+   "src": "2e954afeb93f"
   },
   "sections.3.title": {
-   "es": "Trata el modelo como una dependencia que puede fallar",
-   "src": "4062fd362b56"
+   "es": "4. Valida el resultado del modelo más allá de un HTTP 200",
+   "src": "7cbec1a57534"
   },
   "sections.3.body": {
-   "es": "Una llamada HTTP exitosa no demuestra que la clasificación devuelta sea válida. Revisa la salida estructurada, las etiquetas permitidas, los campos que faltan y los errores del servicio. Ten en cuenta la latencia del endpoint y la capacidad de solicitudes al dimensionar una canalización. Controla la concurrencia para que una lentitud temporal de la inferencia no cree un backlog sin límite.",
-   "src": "c1adb2fd2b1e"
+   "es": "Un endpoint con respuesta HTTP 200 puede devolver categorías inventadas, campos nulos o texto fuera de esquema. Comprueba tipos, listas permitidas y tiempos límite por registro. Acota la concurrencia para que una desaceleración del modelo no sature todo el flujo.",
+   "src": "e7067dedb85e"
   },
   "sections.4.title": {
-   "es": "Controla la entrada y la evidencia",
-   "src": "8c577fd0da0a"
+   "es": "5. Minimiza los datos enviados y registra versión del modelo",
+   "src": "5fc64bb1fe0b"
   },
   "sections.4.body": {
-   "es": "Envía solo la información que la tarea necesita. Separa el texto de documentos que no son de confianza de las instrucciones de procesamiento que sí lo son. Conserva la versión del modelo y del prompt cuando esté permitido, y haz que los resultados se puedan rastrear hasta la entrada. Usa revisión humana donde la aplicación lo exija, en lugar de presentar los valores generados como verdad validada.",
-   "src": "e857ffbb610b"
+   "es": "Envía únicamente los campos imprescindibles y separa el texto externo no confiable de tus instrucciones para evitar inyección de prompts. Guarda la versión de modelo y plantilla junto a cada resultado para auditar o recalcular en el futuro.",
+   "src": "38c18b53dfce"
   },
   "sections.5.title": {
-   "es": "Elige dónde va el enriquecimiento",
-   "src": "e80b16ed7c20"
+   "es": "6. Decide entre inferencia dentro del flujo o SQL en BigQuery",
+   "src": "a8b8261062b1"
   },
   "sections.5.body": {
-   "es": "La inferencia dentro de la canalización puede cumplir un requisito de hacerlo antes de la carga, pero acopla la ingesta a la disponibilidad del modelo. Un enriquecimiento por etapas en el almacén de datos puede simplificar el reprocesamiento cuando se permite tener los datos crudos en ese entorno. Elige a partir del límite de privacidad, el objetivo de latencia, la interfaz de modelo admitida y el comportamiento de recuperación, en lugar de suponer que un solo producto es siempre el mejor.",
-   "src": "c9ab0e27e10d"
+   "es": "Inferir en Vertex AI dentro de Dataflow cubre latencia de segundos antes de publicar datos, aunque acopla la ingesta al endpoint. Ejecutar ML.GENERATE_TEXT o ML.PREDICT dentro de BigQuery simplifica lotes y reintentos cuando los datos crudos pueden entrar al almacén.",
+   "src": "b9b20e71b8a1"
   },
   "trap": {
-   "es": "Una respuesta del modelo con un formato muy seguro puede aun así ser incorrecta o no cumplir tu esquema.",
-   "src": "df8fa1c179b6"
+   "es": "Una respuesta HTTP 200 bien formateada desde un LLM puede inventar etiquetas fuera de tu catálogo.",
+   "src": "213469270820"
   },
   "exercise.prompt": {
-   "es": "Un endpoint de enriquecimiento devuelve una etiqueta desconocida mientras el estado de la solicitud es exitoso. ¿Qué debe pasar?",
-   "src": "1de63bb871d7"
+   "es": "Un modelo responde HTTP 200 OK pero devuelve una etiqueta desconocida fuera de la lista válida. ¿Qué hace tu flujo?",
+   "src": "5a22e0f7ca9a"
   },
   "exercise.answer": {
-   "es": "Valida la respuesta contra el contrato de salida y envíala a revisión o márcala. Conserva la identidad de la entrada y el contexto del error para un reintento o una reparación controlados. No inventes en silencio una etiqueta de negocio por defecto solo para mantener alta una métrica de éxito.",
-   "src": "970e92118893"
+   "es": "Valida la respuesta frente a la lista permitida y desvía el registro con su entrada y respuesta cruda a cuarentena o revisión humana, sin inventar categorías por defecto para inflar éxito.",
+   "src": "8760c1a00229"
   },
   "exercise.checkpoints.0": {
-   "es": "Valida la salida del modelo más allá del éxito de HTTP.",
-   "src": "183ea0d886b1"
+   "es": "Comprueba esquemas y listas de valores además del código HTTP.",
+   "src": "7b620d09428b"
   },
   "exercise.checkpoints.1": {
-   "es": "Ten en cuenta la latencia y la concurrencia del modelo.",
-   "src": "e06a8bf7de0c"
+   "es": "Agrupa peticiones y limita concurrencia contra cuotas.",
+   "src": "b0323a93e2ee"
   },
   "exercise.checkpoints.2": {
-   "es": "Compara el enriquecimiento dentro de la canalización con el enriquecimiento por etapas.",
-   "src": "cb2a1dcb42d5"
+   "es": "Oculta datos personales y compara Dataflow frente a BigQuery ML.",
+   "src": "18fdd691d8e2"
   },
   "briefing.context": {
-   "es": "Una canalización le pide a un modelo que añada una clasificación o extraiga información de cada registro.",
-   "src": "1a71f0287dc8"
+   "es": "Una canalización consulta un modelo remoto para clasificar comentarios entrantes de clientes.",
+   "src": "908a529c72a7"
   },
   "briefing.whyItMatters": {
-   "es": "Los fallos del modelo, la exposición de la privacidad y las salidas que cambian pueden afectar a todo el producto de datos.",
-   "src": "aa996d5fb087"
+   "es": "Latencias del modelo, respuestas inventadas y envío de datos privados degradan todo el producto.",
+   "src": "03a06c06a261"
   },
   "briefing.takeaway": {
-   "es": "Trata la salida del modelo como una transformación con versión y validada.",
-   "src": "50df9fb6312d"
+   "es": "Valida salidas del modelo, oculta PII, limita concurrencia y versiona modelo y prompt.",
+   "src": "900f428f56d4"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1225,68 +1225,68 @@
    "src": "b1dd6949a181"
   },
   "lead": {
-   "es": "Indica qué se procesa una sola vez, dónde pueden originarse los duplicados y qué promete el destino.",
-   "src": "2aa0f27cc9bc"
+   "es": "Comprueba qué deduplica cada tramo por separado: mensajería, estado de Dataflow y efectos externos.",
+   "src": "e747a75ba746"
   },
   "sections.0.title": {
-   "es": "Elige un modo de procesamiento de Dataflow",
-   "src": "a1c524e6f233"
+   "es": "1. Elige modo exactly-once o at-least-once en Dataflow con criterio",
+   "src": "b6dac6f3c28b"
   },
   "sections.0.body": {
-   "es": "El streaming de Dataflow usa el modo exactly-once (exactamente una vez) de forma predeterminada y también admite el modo at-least-once (al menos una vez). Este último puede reducir el costo y la latencia cuando se acepta el procesamiento duplicado. Trata la decisión como un requisito de corrección antes de optimizar el modo de ejecución.",
-   "src": "8a5a5de20e6a"
+   "es": "El streaming de Dataflow usa modo exactly-once por defecto para su estado interno y shuffle, eliminando reentregas del transporte automáticamente. Pasar a modo at-least-once reduce costo y latencia solo cuando la métrica acepta duplicados ocasionales. Decide primero por exactitud de negocio.",
+   "src": "2b3941c01835"
   },
   "sections.1.title": {
-   "es": "Sigue el identificador",
-   "src": "677f43d9a56f"
+   "es": "2. Sigue el ID estable de negocio de extremo a extremo",
+   "src": "08f84416d21c"
   },
   "sections.1.body": {
-   "es": "Pub/Sub normalmente entrega al menos una vez. Dataflow puede deduplicar las reentregas, pero una aplicación puede publicar el mismo evento de negocio dos veces como mensajes distintos. Define un ID de evento estable en lugar de equiparar la identidad del mensaje con la identidad del negocio.",
-   "src": "303d6023f81e"
+   "es": "Aunque Pub/Sub y Dataflow operen con exactly-once, un servidor web que reintenta la petición crea dos mensajes distintos con diferentes IDs de mensaje. Sin un identificador de negocio único para deduplicar en Beam o escribir por clave en BigQuery, la compra entra dos veces.",
+   "src": "1f7ebe441fa1"
   },
   "sections.2.title": {
-   "es": "Revisa el efecto secundario final",
-   "src": "4c5c95900475"
+   "es": "3. Protege por separado cada efecto secundario externo",
+   "src": "75348c9d6d3a"
   },
   "sections.2.body": {
-   "es": "Escenario original: una canalización llama a un endpoint de pagos externo y después escribe un registro analítico. Una garantía de procesamiento no demuestra que el endpoint no pueda recibir una solicitud repetida. Diseña un contrato de idempotencia en ese endpoint y verifica por separado el método de escritura en el destino.",
-   "src": "1fd74bc912c9"
+   "es": "Imagina un flujo que llama a una API externa de pagos y luego escribe en BigQuery. Como Dataflow reintenta paquetes si cae un worker a mitad del proceso, el modo exactly-once no impide una segunda llamada HTTP externa. Envía claves de idempotencia en llamadas externas.",
+   "src": "b0c94e46ad23"
   },
   "trap": {
-   "es": "El procesamiento exactly-once no es una promesa general para efectos secundarios externos cualquiera.",
-   "src": "1b7c8b414642"
+   "es": "El modo exactly-once de Dataflow nunca evita por sí solo llamadas repetidas hacia APIs externas de terceros.",
+   "src": "e6b48d58dcc9"
   },
   "exercise.prompt": {
-   "es": "Se publica una compra repetida con un ID de mensaje nuevo. ¿Basta con la deduplicación de las reentregas del transporte?",
-   "src": "b6f5dddca592"
+   "es": "Un servidor web reintenta y publica el mismo pedido con un nuevo ID en Pub/Sub. ¿Lo filtra el modo exactly-once de Dataflow?",
+   "src": "a0eb0d88da3f"
   },
   "exercise.answer": {
-   "es": "No. Conserva un identificador de compra estable y haz que la actualización de negocio sea idempotente. Verifica por separado el comportamiento de la canalización y del destino.",
-   "src": "55f9997d7f3d"
+   "es": "No. Dataflow solo deduplica reentregas del mismo ID de mensaje de transporte, no dos mensajes distintos del mismo pedido. Usa un ID de pedido estable para deduplicar en el flujo o escribir idempotente en destino.",
+   "src": "d175ae673c54"
   },
   "exercise.checkpoints.0": {
-   "es": "Nombra la identidad del duplicado.",
-   "src": "3285f95b3bdb"
+   "es": "Distingue ID de mensaje frente a clave única del negocio.",
+   "src": "00f3b90f21f9"
   },
   "exercise.checkpoints.1": {
-   "es": "Define el modo de procesamiento.",
-   "src": "b93903b4477e"
+   "es": "Compara costo y latencia en Dataflow entre exactly-once y at-least-once.",
+   "src": "13f3ce1d2337"
   },
   "exercise.checkpoints.2": {
-   "es": "Define el comportamiento del destino y del efecto secundario.",
-   "src": "124fde0d2f27"
+   "es": "Protege llamadas HTTP externas con claves de idempotencia.",
+   "src": "71930b10f325"
   },
   "briefing.context": {
-   "es": "Una compra se publica dos veces con dos IDs de mensaje después de un reintento de la aplicación.",
-   "src": "77d4e774e0e3"
+   "es": "Un reintento de servidor publica dos mensajes distintos para un único pedido en streaming.",
+   "src": "673570b4743c"
   },
   "briefing.whyItMatters": {
-   "es": "Una garantía a nivel del transporte no identifica de forma automática la misma compra de negocio dos veces.",
-   "src": "d8118df48a7f"
+   "es": "Confiar solo en una etiqueta de streaming deja pasar compras repetidas o doble cobro en APIs externas.",
+   "src": "a5969fbcb0b5"
   },
   "briefing.takeaway": {
-   "es": "Conserva un identificador de negocio estable y verifica cada límite de efecto secundario.",
-   "src": "6571fc0153ec"
+   "es": "Preserva identificadores estables de negocio en toda la cadena y blinda efectos externos.",
+   "src": "effe725aaf01"
   },
   "review.scope": {
    "es": "Las afirmaciones específicas sobre servicios en esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1379,68 +1379,68 @@
    "src": "cb558b1fecc2"
   },
   "lead": {
-   "es": "Separa la compatibilidad del código de Spark de la decisión de operar un clúster persistente.",
-   "src": "a445517e52ed"
+   "es": "Elige entre clústeres efímeros Dataproc y Managed Service for Apache Spark según dependencias y tiempo de ejecución.",
+   "src": "21cdb1278a0b"
   },
   "sections.0.title": {
-   "es": "Compara la ejecución en clúster y la serverless",
-   "src": "efc47360784b"
+   "es": "1. Compara clústeres Dataproc frente a Spark sin servidor",
+   "src": "03a74d440755"
   },
   "sections.0.body": {
-   "es": "La terminología de Dataproc aparece en la guía del examen. La documentación actual también usa Managed Service for Apache Spark. La ejecución serverless admite cargas por lotes enviadas y sesiones interactivas sin un clúster que el usuario aprovisione. El cómputo por lotes escala según la carga de trabajo y se cobra mientras la ejecución está en marcha.",
-   "src": "4efe8ffd0eb2"
+   "es": "El examen cita Dataproc Serverless y la documentación de Google Cloud de 2026 también usa Managed Service for Apache Spark. La modalidad serverless ejecuta trabajos por lotes y sesiones sin crear ni dimensionar un clúster fijo, cobrando solo mientras corre el proceso. Dataproc estándar mantiene clústeres completos de Hadoop o Hive.",
+   "src": "f9332ea05aa1"
   },
   "sections.1.title": {
-   "es": "Prueba las dependencias antes de elegir",
-   "src": "1fcc16df3e52"
+   "es": "2. Audita dependencias nativas y disco local antes de migrar",
+   "src": "f83507a3f495"
   },
   "sections.1.body": {
-   "es": "Un trabajo que ya existe puede depender de una imagen concreta, de una acción de inicialización, de una biblioteca nativa o de un servicio del clúster. Haz un inventario de esos supuestos antes de pasarlo a la ejecución serverless. Conservar el código de Spark no demuestra que el entorno que lo rodea sea compatible.",
-   "src": "135fa504cb10"
+   "es": "Muchos scripts Spark heredados dependen de acciones de inicialización, bibliotecas nativas o rutas locales en HDFS (Hadoop Distributed File System). Revisa versiones de imagen, rutas VPC y cuentas IAM antes de asumir que un trabajo antiguo de Dataproc correrá directo en modo sin servidor.",
+   "src": "975163d907a7"
   },
   "sections.2.title": {
-   "es": "Usa la forma de la carga de trabajo",
-   "src": "50735a7b9a3f"
+   "es": "3. Recorre paso a paso un caso nocturno en PySpark",
+   "src": "7d80aa42ee55"
   },
   "sections.2.body": {
-   "es": "Escenario original: una transformación nocturna aislada en PySpark lee objetos duraderos y no deja ningún estado necesario dentro del clúster. Evalúa primero un trabajo por lotes serverless. Una carga que necesita un componente de Hadoop específico y de larga duración necesita, en cambio, una evaluación de compatibilidad del clúster. Compara el tiempo de ejecución medido, el arranque, los permisos y el costo total.",
-   "src": "044309bb3776"
+   "es": "Supón un proceso nocturno aislado en PySpark que lee Parquet desde Cloud Storage y escribe en BigQuery sin usar HDFS. Usa Managed Service for Apache Spark (Dataproc Serverless) para eliminar servidores ociosos al acabar. Mantén clústeres Dataproc solo si requieres servicios fijos como Hive o Trino.",
+   "src": "cb778cdf965e"
   },
   "trap": {
-   "es": "Serverless no significa que el trabajo no tenga requisitos de entorno de ejecución, de red o de identidad.",
-   "src": "d453529eca39"
+   "es": "Spark serverless sigue sujeto a reglas de red VPC, permisos IAM en Cloud Storage y compatibilidad de bibliotecas.",
+   "src": "cf789fac9288"
   },
   "exercise.prompt": {
-   "es": "Un trabajo nocturno de Spark depende de archivos que quedaron en su clúster anterior. ¿Qué debe cambiar antes de usar cómputo desechable?",
-   "src": "7d0195a8096d"
+   "es": "Un trabajo nocturno en Spark falla en cómputo efímero porque busca archivos guardados en el disco local del clúster anterior. ¿Qué debes corregir?",
+   "src": "ad3a3e339e37"
   },
   "exercise.answer": {
-   "es": "Mueve las entradas duraderas y los puntos de control (checkpoints) que hacen falta a un almacenamiento persistente adecuado y define rutas explícitas para cada ejecución. Después prueba las dependencias del entorno de ejecución y los permisos.",
-   "src": "43bf1bfa211f"
+   "es": "Mueve entradas duraderas, checkpoints y archivos temporales fuera de discos locales HDFS hacia Cloud Storage con rutas claras por ejecución, y valida conectividad VPC e IAM.",
+   "src": "80d298f4ffc6"
   },
   "exercise.checkpoints.0": {
-   "es": "Separa el ciclo de vida del cómputo de la retención de los datos.",
-   "src": "b4bb99ac46b6"
+   "es": "Desacopla duración del cómputo de retención en Cloud Storage.",
+   "src": "0ab0aeb5cae4"
   },
   "exercise.checkpoints.1": {
-   "es": "Haz un inventario de las dependencias del entorno de ejecución.",
-   "src": "0ed8fb9ebe8b"
+   "es": "Inventaria bibliotecas nativas y conectores previos.",
+   "src": "a31edb6089c0"
   },
   "exercise.checkpoints.2": {
-   "es": "Mide la ventana de ejecución completa.",
-   "src": "e352c3d1259a"
+   "es": "Mide tiempo completo incluyendo arranque serverless.",
+   "src": "19df965018e6"
   },
   "briefing.context": {
-   "es": "Una transformación nocturna de Spark necesita cómputo durante una ventana de ejecución limitada.",
-   "src": "b15ed143a65d"
+   "es": "Un cálculo nocturno en PySpark dura 20 minutos y el equipo duda entre mantener clústeres o pasarlo a serverless.",
+   "src": "a5d2e7f8c961"
   },
   "briefing.whyItMatters": {
-   "es": "Conservar el código no demuestra que sus supuestos de entorno, dependencias y almacenamiento sigan funcionando.",
-   "src": "694cf8e14920"
+   "es": "Dejar clústeres ociosos desperdicia dinero y dependencias locales ocultas rompen trabajos serverless.",
+   "src": "4112a499b6d7"
   },
   "briefing.takeaway": {
-   "es": "Elige el entorno de ejecución después de hacer el inventario de los supuestos de la carga de trabajo.",
-   "src": "3350201e6e2b"
+   "es": "Lleva todo estado duradero a Cloud Storage y elige serverless o clúster Dataproc según dependencias reales.",
+   "src": "6b33f0554d8a"
   },
   "review.scope": {
    "es": "Las afirmaciones específicas sobre servicios en esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1469,68 +1469,68 @@
    "src": "e0e1a9712655"
   },
   "lead": {
-   "es": "El modelo de la canalización describe los datos y las transformaciones. Un runner aporta un entorno de ejecución concreto.",
-   "src": "323a92caa41e"
+   "es": "Mantén portable la lógica en Apache Beam validando explícitamente ventanas y conectores en cada runner.",
+   "src": "b84194b02ff4"
   },
   "sections.0.title": {
-   "es": "Distingue los objetos",
-   "src": "47f36450c79f"
+   "es": "1. Distingue el modelo Apache Beam del ejecutor Dataflow",
+   "src": "2bf8589fdbb8"
   },
   "sections.0.body": {
-   "es": "Apache Beam modela una canalización como transformaciones sobre colecciones. Una entrada acotada (bounded) puede terminar. Una entrada no acotada (unbounded) necesita políticas para agrupar los datos a lo largo del tiempo. Dataflow es un servicio de ejecución administrado para canalizaciones de Beam. No es otro nombre para el SDK de Beam.",
-   "src": "9f57f945cdeb"
+   "es": "Apache Beam define transformaciones sobre PCollections en código, mientras Dataflow es el servicio administrado (runner) que las ejecuta en Google Cloud. Las colecciones acotadas (bounded) terminan al leer archivos finitos, mientras las no acotadas (unbounded) leen flujos como Pub/Sub y exigen ventanas.",
+   "src": "3838a3a1ba21"
   },
   "sections.1.title": {
-   "es": "Define el comportamiento del tiempo",
-   "src": "b4c9e8700725"
+   "es": "2. Define políticas de tiempo explícitas para flujos continuos",
+   "src": "1c37924115c7"
   },
   "sections.1.body": {
-   "es": "Para una agregación no acotada, define las marcas de tiempo de los eventos, las ventanas, los disparadores y la tardanza permitida. Una ventana agrupa registros. Un disparador controla cuándo se emiten los resultados. Un resultado que se emite temprano puede necesitar una corrección cuando llegan datos posteriores.",
-   "src": "938548e46484"
+   "es": "Al agregar datos continuos de Pub/Sub en Beam, define marcas de tiempo, ventanas, triggers y tardanza permitida dentro del flujo. Reutilizar código batch sobre streaming sin ajustar ventanas ni escrituras bloquea resultados o pierde datos.",
+   "src": "4d81627643d4"
   },
   "sections.2.title": {
-   "es": "Traslada el contrato y después prueba",
-   "src": "29ef5d69a9bd"
+   "es": "3. Recorre cómo compartir lógica entre lotes y streaming",
+   "src": "8f85866f6af7"
   },
   "sections.2.body": {
-   "es": "Escenario original: un equipo quiere reutilizar la lógica de transformación en distintos runners. Mantén la lógica de negocio separada de los ajustes de infraestructura y prueba los conectores, las funciones admitidas y la semántica del destino en el runner de destino. La portabilidad del modelo es una evidencia útil, pero no promete el mismo rendimiento ni el comportamiento de todos los conectores.",
-   "src": "b4b1d1c5f3f4"
+   "es": "Imagina reutilizar transformaciones Beam de limpieza tanto para archivos históricos en Cloud Storage como para eventos en vivo en Pub/Sub. Aísla las reglas puras en DoFn modulares y prueba conectores I/O, opciones del runner y rendimiento real directamente en Dataflow.",
+   "src": "0639c08b01c3"
   },
   "trap": {
-   "es": "Una ventana fija no es un temporizador que haga llegar a tiempo todos los eventos.",
-   "src": "869a7302ca4f"
+   "es": "Fijar ventanas por hora nunca obliga a que los eventos en red lleguen puntuales.",
+   "src": "ff4d30a56c52"
   },
   "exercise.prompt": {
-   "es": "Una agregación por hora con tiempo del evento emite antes de que lleguen todos los eventos. ¿Qué políticas separadas debe describir el diseño?",
-   "src": "327fe949e81a"
+   "es": "Una agregación horaria en Beam emite avances antes de recibir todos los datos móviles. ¿Qué políticas separadas debes configurar?",
+   "src": "65530ffdd1bb"
   },
   "exercise.answer": {
-   "es": "Define la marca de tiempo del evento, los límites de las ventanas, el disparador, la política de tardanza, el comportamiento de la acumulación y cómo representa el destino las correcciones.",
-   "src": "537abe1a7ccf"
+   "es": "Configura asignación de event time, tamaño de ventana, disparador (trigger), tardanza permitida, modo acumulativo o delta y estrategia de actualización en el destino.",
+   "src": "a9cd78fd36a8"
   },
   "exercise.checkpoints.0": {
-   "es": "Separa el modelo del SDK del runner.",
-   "src": "8ee060aece80"
+   "es": "Distingue código del SDK Apache Beam del runner Dataflow.",
+   "src": "dee0bfcf4cea"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue una ventana de un disparador.",
-   "src": "26ef728eb3fb"
+   "es": "Separa definición de ventana del momento de emisión del trigger.",
+   "src": "b89f23864fd8"
   },
   "exercise.checkpoints.2": {
-   "es": "Describe la salida corregida.",
-   "src": "eee60df000f6"
+   "es": "Prueba conectores reales sobre el runner elegido en producción.",
+   "src": "ce319ed5b7de"
   },
   "briefing.context": {
-   "es": "La misma lógica de transformación debe procesar un archivo completo y un stream continuo.",
-   "src": "3d16e51edcc1"
+   "es": "Un equipo busca reutilizar la misma transformación Beam para archivos pasados y eventos en directo.",
+   "src": "c4a3c40b3266"
   },
   "briefing.whyItMatters": {
-   "es": "Un modelo de canalización común ayuda, pero los datos no acotados aún necesitan un comportamiento de tiempo explícito.",
-   "src": "5892b55b696c"
+   "es": "El código portable falla o distorsiona cifras si pasas de lote finito a flujo infinito sin ajustar tiempos.",
+   "src": "9a3b3f9a8039"
   },
   "briefing.takeaway": {
-   "es": "Separa el modelo de Beam del runner que lo ejecuta.",
-   "src": "48f67182a387"
+   "es": "Aísla lógica de negocio en Beam y valida ventanas, triggers e integraciones por ejecutor.",
+   "src": "c4b973136c62"
   },
   "review.scope": {
    "es": "Las afirmaciones específicas sobre servicios en esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1559,68 +1559,68 @@
    "src": "30bbbc646e1c"
   },
   "lead": {
-   "es": "Trata al productor, al transporte, a la tabla y al consumidor como un único contrato de datos con versión.",
-   "src": "7f2a31a588ed"
+   "es": "Gestiona nuevos campos, nulabilidad y cambios de significado entre productores y BigQuery sin romper reportes.",
+   "src": "85e19358ffff"
   },
   "sections.0.title": {
-   "es": "Revisa la operación permitida en la tabla",
-   "src": "0be0a5ea78c1"
+   "es": "1. Comprueba qué cambios de esquema admite BigQuery directo",
+   "src": "9075373338c8"
   },
   "sections.0.body": {
-   "es": "BigQuery admite añadir campos según reglas documentadas de modo y de operación. Relajar REQUIRED a NULLABLE es distinto de cambiar NULLABLE a REQUIRED, que exige volver a crear la tabla. Verifica el cambio admitido para el método de ingesta y el tipo de tabla exactos.",
-   "src": "6e2967bfd06a"
+   "es": "BigQuery permite añadir columnas NULLABLE o REPEATED y relajar campos REQUIRED a NULLABLE sin recrear tablas. Cambiar tipos de STRING a INT64, renombrar columnas o pasar de NULLABLE a REQUIRED obliga a crear otra tabla. Ajusta siempre las opciones de esquema del método de ingesta.",
+   "src": "873181a1467d"
   },
   "sections.1.title": {
-   "es": "Prueba los registros viejos y los nuevos",
-   "src": "9c6fa18276f6"
+   "es": "2. Prueba registros antiguos y nuevos antes de publicar",
+   "src": "6b51c596644e"
   },
   "sections.1.body": {
-   "es": "Un campo opcional no tiene de forma automática un valor por defecto seguro para el negocio. Escenario original: un campo de descuento nuevo no existe en los pedidos viejos. Cero, desconocido y no aplica representan hechos distintos. Prueba los productores viejos con consumidores nuevos y los productores nuevos con consumidores viejos.",
-   "src": "6c32367647e6"
+   "es": "Añadir un campo opcional de descuento no define por sí solo qué significaba su ausencia en el pasado. Distingue si la falta de valor equivale a cero, dato desconocido o promoción no aplicable antes de promediar. Valida productores previos frente a consultas actualizadas.",
+   "src": "326eb8292a34"
   },
   "sections.2.title": {
-   "es": "Despliega con evidencia",
-   "src": "4782ea680320"
+   "es": "3. Despliega por etapas y versiona rupturas semánticas",
+   "src": "f2cdb0f72b74"
   },
   "sections.2.body": {
-   "es": "Prepara el contrato nuevo en una etapa previa, reproduce registros históricos representativos y revisa las filas rechazadas. Guarda un identificador de versión y un plan de reversión. Cuando un cambio altera el significado y no solo la representación, publica un contrato nuevo del producto de datos en lugar de reescribir la historia en silencio.",
-   "src": "feb0890ec90a"
+   "es": "Valida cambios en staging reproduciendo historia real y aislando filas fallidas antes de cortar a producción. Si cambia el criterio de negocio detrás de un campo como ingreso neto, publica una versión nueva de vista o tabla para no alterar tableros financieros heredados.",
+   "src": "3c7fec5f9006"
   },
   "trap": {
-   "es": "Que el análisis se complete con éxito no demuestra que dos versiones del esquema signifiquen lo mismo.",
-   "src": "9981ee4f73e1"
+   "es": "Superar la validación sintáctica no impide corromper reportes si nulo y cero cambian de significado.",
+   "src": "d0e83f79579d"
   },
   "exercise.prompt": {
-   "es": "Un productor cambia un campo de monto opcional a obligatorio. ¿Hacer más estricta la tabla del consumidor repara los valores vacíos viejos?",
-   "src": "e1f3c0c9cfee"
+   "es": "Un productor pasa un campo opcional de comisión a obligatorio. ¿Endurecer la columna en BigQuery repara los registros viejos vacíos?",
+   "src": "8cec622fec90"
   },
   "exercise.answer": {
-   "es": "No. Rellena los valores que faltan o recházalos de forma explícita con una regla documentada, verifica la operación sobre la tabla y coordina el despliegue del productor y del consumidor.",
-   "src": "d5049ff1fd52"
+   "es": "No. Debes rellenar o filtrar los registros previos según una regla acordada, crear nueva tabla si pasas de NULLABLE a REQUIRED y coordinar la transición con productores y consumidores.",
+   "src": "37821e805a91"
   },
   "exercise.checkpoints.0": {
-   "es": "Prueba los valores ausentes, nulos y válidos.",
-   "src": "641dcef3cf9e"
+   "es": "Distingue columnas opcionales aditivas de cambios incompatibles.",
+   "src": "a55a87b930e1"
   },
   "exercise.checkpoints.1": {
-   "es": "Revisa el cambio exacto en la tabla.",
-   "src": "67f2c8a49591"
+   "es": "Documenta si ausencias históricas significan cero o desconocido.",
+   "src": "9f5139e28a46"
   },
   "exercise.checkpoints.2": {
-   "es": "Conserva la evidencia de la versión y de la reversión.",
-   "src": "afbd4f1c15bf"
+   "es": "Versiona vistas o tablas cuando cambia el sentido de negocio.",
+   "src": "d5937ef1831b"
   },
   "briefing.context": {
-   "es": "Un productor añade un campo de descuento opcional que los registros de pedidos más viejos no tienen.",
-   "src": "490488cbfa69"
+   "es": "Un equipo añade una columna opcional de descuento ausente en todos los pedidos históricos.",
+   "src": "49ffddf39d5e"
   },
   "briefing.whyItMatters": {
-   "es": "Un esquema nuevo que es válido puede aun así cambiar el significado de negocio o romper a los consumidores viejos.",
-   "src": "7dc2677a0ad4"
+   "es": "Cambiar esquemas sin pruebas rompe conectores estrictos o distorsiona promedios históricos.",
+   "src": "16f898dee235"
   },
   "briefing.takeaway": {
-   "es": "Prueba los registros viejos y los nuevos y define qué significan los valores ausentes.",
-   "src": "ed2fb5de4f17"
+   "es": "Revisa cambios permitidos en BigQuery y acuerda el valor exacto de datos antiguos ausentes.",
+   "src": "e14e4086c302"
   },
   "review.scope": {
    "es": "Las afirmaciones específicas sobre servicios en esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1709,92 +1709,92 @@
    "src": "d65ab035edd6"
   },
   "lead": {
-   "es": "Haz que el comportamiento de los lanzamientos sea parte del diseño, antes de la primera ejecución en producción.",
-   "src": "148eb5633c1e"
+   "es": "Diseña lanzamientos, cortes mediante drain y reversiones antes de procesar el primer evento real.",
+   "src": "50f39ddca46e"
   },
   "sections.0.title": {
-   "es": "Entiende la idea",
-   "src": "ee65723ead6e"
+   "es": "1. Entiende actualizaciones compatibles frente a reemplazo completo",
+   "src": "06dbd02d64e6"
   },
   "sections.0.body": {
-   "es": "Pon versión al código y a la configuración, valida los esquemas y prueba con registros representativos. Una actualización de streaming compatible puede conservar el estado. Una actualización incompatible necesita una estrategia controlada de reemplazo y de recuperación.",
-   "src": "764bd6f9a934"
+   "es": "Versiona en Git el código junto con esquemas, dependencias y cuentas de servicio. Dataflow permite actualizar trabajos de streaming compatibles en caliente conservando su estado. Cambios incompatibles en ventanas, estado o codificadores exigen drenar el trabajo viejo y arrancar uno nuevo.",
+   "src": "4a5011ac4e6f"
   },
   "sections.1.title": {
-   "es": "Toma la decisión",
-   "src": "194bb97e56fe"
+   "es": "2. Elige drain o cancel según la retención en origen",
+   "src": "fbbd3dab7204"
   },
   "sections.1.body": {
-   "es": "Planea juntos el drenaje (drain), la retención del origen y la reproducción. Drenar procesa el trabajo en curso. Cancelar puede descartarlo. Decide si el origen puede retener los mensajes nuevos mientras arranca el reemplazo.",
-   "src": "beb4c0dc772e"
+   "es": "Hacer drain en Dataflow deja de leer nuevos mensajes de Pub/Sub pero completa los datos en vuelo y cierra ventanas abiertas sin pérdida. Cancelar detiene todo al instante y descarta trabajo en curso. Activa siempre retención o instantáneas en Pub/Sub antes de desplegar.",
+   "src": "3246fd35e442"
   },
   "sections.2.title": {
-   "es": "Resuelve un escenario",
-   "src": "57a8955f5f7b"
+   "es": "3. Recorre un cambio incompatible de ventanas paso a paso",
+   "src": "c1bb0bb94571"
   },
   "sections.2.body": {
-   "es": "Un cambio de ventanas es incompatible. Conserva los mensajes del origen, drena el trabajo viejo, arranca el reemplazo y reconcilia las salidas. No supongas que un indicador (flag) hace compatibles cambios de estado cualquiera.",
-   "src": "8ba73f8a9f61"
+   "es": "Imagina cambiar una ventana fija de 5 minutos por ventanas de sesión de 15 minutos, incompatible en el mismo trabajo. Confirma que Pub/Sub retiene mensajes, drena el trabajo antiguo hasta terminar, arranca el nuevo sobre la suscripción y concilia totales en BigQuery.",
+   "src": "1d3f582a774f"
   },
   "sections.3.title": {
-   "es": "Pon versión a más que el código de la aplicación",
-   "src": "ca3d0fa2047a"
+   "es": "4. Versiona identidades IAM, red VPC y opciones de ejecución",
+   "src": "e41e9550cc5e"
   },
   "sections.3.body": {
-   "es": "Registra con cada lanzamiento el contrato del esquema, las dependencias del entorno de ejecución, la identidad del worker, la configuración de red y las opciones del trabajo que importan. Una transformación probada aún puede fallar en producción si el despliegue cambia una subred o una cuenta de servicio. Guarda entradas de prueba representativas y aserciones sobre la salida junto con la evidencia del lanzamiento.",
-   "src": "e03f94e935be"
+   "es": "Pruebas locales exitosas fallan al desplegar si faltan banderas de subred Shared VPC, cuentas de servicio de worker o variables de secreto. Versiona configuración de despliegue junto al código de la aplicación y conserva entradas y totales de prueba por versión.",
+   "src": "ae738da60c00"
   },
   "sections.4.title": {
-   "es": "Elige el camino de actualización según la compatibilidad",
-   "src": "f482a2ccd87c"
+   "es": "5. Decide el despliegue por compatibilidad real y no por banderas",
+   "src": "ce7e63587f8e"
   },
   "sections.4.body": {
-   "es": "Una actualización con estado que es compatible y un trabajo de reemplazo tienen requisitos distintos. Los cambios en el estado, en los codificadores (coders) o en las ventanas pueden hacer que una actualización en el mismo lugar no sirva. Revisa la guía de actualización vigente, la retención del origen y el comportamiento del trabajo en curso antes de elegir entre drenar o cancelar. Un indicador de despliegue no demuestra compatibilidad semántica.",
-   "src": "8bac30580c12"
+   "es": "Pasar la opción --update en Dataflow nunca vuelve compatibles cambios rotos en codificadores o ventanas. Consulta las reglas de actualización de estado antes de publicar y valida el reemplazo o actualización primero en un entorno de pruebas real.",
+   "src": "1d552d328b5c"
   },
   "sections.5.title": {
-   "es": "Planea la reconciliación y la reversión",
-   "src": "080121972a89"
+   "es": "6. Concilia el traspaso y prepara una reversión rápida",
+   "src": "184a9b1e2fb2"
   },
   "sections.5.body": {
-   "es": "Define la salida esperada para el intervalo de solapamiento o de transición y cómo se reconocen los duplicados. Prueba una reproducción desde los datos retenidos del origen en un destino controlado. Conserva un camino de recuperación que se pueda usar hasta que tengas evidencia de que el lanzamiento nuevo cumple los requisitos de calidad y de frescura.",
-   "src": "104637389706"
+   "es": "Define cómo evitar huecos o duplicados en BigQuery durante el lapso entre drenar e iniciar la versión nueva. Conserva artefactos previos y la marca horaria en Pub/Sub hasta validar latencia y conteos exactos en producción.",
+   "src": "a302c221e9a9"
   },
   "trap": {
-   "es": "Un despliegue de CI exitoso no es evidencia de que los totales de la salida sigan siendo correctos.",
-   "src": "9f63ece3b3ff"
+   "es": "Un despliegue en verde de CI confirma arranque técnico, nunca exactitud en los totales publicados.",
+   "src": "59ced31a76bb"
   },
   "exercise.prompt": {
-   "es": "Tus pruebas de integración pasan, pero el trabajo nuevo usa otra cuenta de servicio para los workers. ¿Qué revisión adicional hace falta?",
-   "src": "e524d5cb468d"
+   "es": "Todas las pruebas unitarias pasan, pero producción usa otra cuenta de servicio en workers. ¿Qué falta comprobar?",
+   "src": "df22f1cacd8f"
   },
   "exercise.answer": {
-   "es": "Revisa los permisos efectivos y la ruta de red privada de esa identidad, junto con el acceso a los artefactos y al origen. Después valida la salida real y la frescura durante un lanzamiento controlado. Que pasen las pruebas de transformación no demuestra que el entorno desplegado tenga el mismo contrato de acceso.",
-   "src": "3aec0662c6ec"
+   "es": "Comprueba los permisos IAM de lectura y escritura sobre orígenes, suscripciones Pub/Sub y destinos BigQuery, más acceso de subred Shared VPC para esa cuenta exacta, validando frescura y conteos en pruebas controladas.",
+   "src": "24479248543f"
   },
   "exercise.checkpoints.0": {
-   "es": "Pon versión a las identidades y a la red junto con el código.",
-   "src": "b102ceacce14"
+   "es": "Versiona subredes VPC, roles IAM y configuración con el código.",
+   "src": "4886b3862523"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue una actualización compatible de un reemplazo.",
-   "src": "879253eb83fb"
+   "es": "Distingue actualización en caliente de drenaje con reemplazo.",
+   "src": "8a7ba7499695"
   },
   "exercise.checkpoints.2": {
-   "es": "Define una condición de reversión que se pueda medir.",
-   "src": "6ec7b994984b"
+   "es": "Prepara reversión por instantánea en Pub/Sub y conciliación de conteos.",
+   "src": "f5d19a69d36c"
   },
   "briefing.context": {
-   "es": "Una versión nueva de la canalización debe reemplazar a otra que ya guarda estado de procesamiento.",
-   "src": "c993bd471a72"
+   "es": "Una versión nueva de canalización con ventanas modificadas debe sustituir un trabajo vivo sin perder datos.",
+   "src": "43ae2157112c"
   },
   "briefing.whyItMatters": {
-   "es": "Una actualización incompatible puede perder la capacidad de reanudarse o de producir la salida prevista.",
-   "src": "12cafecd4e7f"
+   "es": "Cancelar trabajos vivos o forzar actualizaciones incompatibles destruye el estado de ventanas activas.",
+   "src": "0e002917c77d"
   },
   "briefing.takeaway": {
-   "es": "Prueba los supuestos sobre el estado, el conector y la reproducción antes del reemplazo.",
-   "src": "81539e2972b1"
+   "es": "Verifica compatibilidad de estado, asegura retención previa en Pub/Sub y drena al reemplazar.",
+   "src": "676923fcfe13"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1867,68 +1867,68 @@
    "src": "0eafe7cb78ec"
   },
   "lead": {
-   "es": "El SQL como código debe definir tanto la tabla como sus criterios de aceptación.",
-   "src": "e6d40384cdbe"
+   "es": "Define transformaciones SQL en BigQuery y aserciones automáticas de calidad juntas en Dataform.",
+   "src": "7a1d63ab96ef"
   },
   "sections.0.title": {
-   "es": "Separa la validación de la transformación",
-   "src": "a4f0033e38bf"
+   "es": "1. Separa transformaciones SQL de aserciones de calidad",
+   "src": "5ec0a14bb4e6"
   },
   "sections.0.body": {
-   "es": "Una transformación crea un resultado. Una aserción (assertion) prueba una propiedad de ese resultado. Las comprobaciones de no nulo, de clave única y de condición sobre filas pueden detectar fallos distintos. Una aserción personalizada suele devolver las filas que violan la regla, y que no haya ninguna significa éxito. Haz explícitos los umbrales de negocio y las claves obligatorias en lugar de confiar en que la tabla se creó con éxito.",
-   "src": "8e17c534f1df"
+   "es": "En Dataform, las tablas generan datos mientras las aserciones prueban contratos como campos no nulos (nonNull), claves únicas (uniqueKey) y rangos válidos. Una aserción busca filas que incumplen la regla y solo pasa si devuelve cero violaciones. Confirma contratos de negocio en lugar de fiarte solo de consultas sin error de sintaxis.",
+   "src": "a9fd8669c449"
   },
   "sections.1.title": {
-   "es": "Declara la dependencia que condiciona",
-   "src": "5eb5fe36dba2"
+   "es": "2. Bloquea tablas finales enlazando aserciones como dependencias",
+   "src": "0198f511df01"
   },
   "sections.1.body": {
-   "es": "Una acción posterior puede necesitar depender de los resultados de las aserciones anteriores además de la tabla anterior. Usa la configuración de dependencias admitida y prueba un camino de fallo. Que una aserción aparezca en el grafo de ejecución no basta si el consumidor puede correr antes de que pase.",
-   "src": "80093862ec0e"
+   "es": "Definir aserciones en Dataform no detiene tableros rotos si las tablas ejecutivas posteriores no dependen de ellas explícitamente. Agrega las aserciones críticas como dependencias directas de tus tablas publicadas y valida en staging que un fallo detiene la actualización.",
+   "src": "42ff3b7b3ebc"
   },
   "sections.2.title": {
-   "es": "Diseña juntas las ejecuciones incrementales y la reproducción",
-   "src": "58d9052a5cbf"
+   "es": "3. Coordina modelos incrementales y rellenos tardíos",
+   "src": "8800ae5ef24d"
   },
   "sections.2.body": {
-   "es": "Un filtro incremental selecciona qué procesar. Una regla de merge o de reemplazo define qué escribir. Las correcciones tardías que quedan fuera de una ventana corta hacia atrás (lookback) se pueden perder. Decide cómo llegan al destino los rellenos históricos (backfills) y los registros corregidos del origen. Después compara los conteos de las reejecuciones y los totales de negocio.",
-   "src": "58e76feea91f"
+   "es": "Las tablas incrementales abaratan el escaneo diario en BigQuery procesando solo particiones recientes, pero ventanas cortas pierden correcciones llegadas días después. Define reglas explícitas de MERGE por clave única y procesos de backfill para reprocesar historia manteniendo totales exactos.",
+   "src": "a72bf6bbcc94"
   },
   "trap": {
-   "es": "Un filtro incremental por fecha no es por sí solo un contrato de deduplicación ni de reproducción.",
-   "src": "82fbb36e1416"
+   "es": "Filtrar un modelo incremental por fecha nunca deduplica filas repetidas por sí solo.",
+   "src": "72c19f715b26"
   },
   "exercise.prompt": {
-   "es": "Una aserción de unicidad falla, pero el reporte curado se actualiza igual. ¿Qué debes revisar?",
-   "src": "d37d412adfed"
+   "es": "Falla una aserción uniqueKey en Dataform pero el tablero ejecutivo se actualiza igualmente con datos duplicados. ¿Qué debes corregir?",
+   "src": "92d703961acd"
   },
   "exercise.answer": {
-   "es": "Revisa la relación de dependencia entre la acción curada y la aserción. Añade y prueba la barrera admitida para que no se publiquen datos inválidos solo porque la tabla anterior existe.",
-   "src": "56deab0e9d7d"
+   "es": "Declara la aserción dentro de las dependencias explícitas de la tabla ejecutiva posterior para que Dataform detenga su ejecución cuando existan filas que incumplan la calidad.",
+   "src": "9063ecb61277"
   },
   "exercise.checkpoints.0": {
-   "es": "Escribe las reglas de calidad al nivel de detalle (grain) correcto.",
-   "src": "59b1aa801bdc"
+   "es": "Añade aserciones nonNull, uniqueKey y de rango al grano exacto.",
+   "src": "4a6dbc648a53"
   },
   "exercise.checkpoints.1": {
-   "es": "Demuestra que una aserción bloquea la publicación.",
-   "src": "4a3c856905c4"
+   "es": "Conecta las aserciones como barrera antes de publicar.",
+   "src": "c96ebd30c879"
   },
   "exercise.checkpoints.2": {
-   "es": "Prueba una corrección tardía fuera del intervalo incremental normal.",
-   "src": "3a72a865ea21"
+   "es": "Prueba correcciones tardías y backfills sobre tablas incrementales en Dataform.",
+   "src": "5ff02e652e0d"
   },
   "briefing.context": {
-   "es": "Una transformación del almacén de datos termina con éxito, pero algunas filas publicadas son inválidas.",
-   "src": "a72d995ee80b"
+   "es": "Una transformación SQL termina sin errores en BigQuery mientras publica pedidos duplicados en reportes.",
+   "src": "912d3162b280"
   },
   "briefing.whyItMatters": {
-   "es": "Los reportes posteriores pueden consumir datos malos a menos que las comprobaciones de calidad bloqueen de verdad la publicación.",
-   "src": "6b78d87f6003"
+   "es": "Los tableros consumen datos erróneos de inmediato si las pruebas no frenan la publicación.",
+   "src": "00aba0de6e9b"
   },
   "briefing.takeaway": {
-   "es": "Haz que la aserción obligatoria sea una dependencia real del resultado publicado.",
-   "src": "bfcea4a65b42"
+   "es": "Acompaña cada modelo SQL en Dataform con aserciones bloqueantes y reglas seguras de backfill.",
+   "src": "083ac3a1fd0d"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",

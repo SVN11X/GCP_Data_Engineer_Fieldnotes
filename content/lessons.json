@@ -1134,33 +1134,33 @@
     "title": "Separate Pub/Sub delivery, ordering and replay",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A messaging guarantee must be tied to its supported subscription and region.",
+    "lead": "Match each messaging guarantee to the exact Pub/Sub subscription type, region and business key.",
     "sections": [
       {
-        "title": "Delivery is not a unique business event",
-        "body": "A publisher retry can submit the same logical order as distinct messages. A supported exactly-once pull subscription addresses its documented delivery contract; it does not automatically recognize two different message IDs as the same business order. Preserve a stable business ID and protect external effects.",
+        "title": "1. Separate message delivery from business deduplication",
+        "body": "A publisher retry can send the same customer order twice as two different Pub/Sub messages with unique message IDs. Enabling exactly-once delivery on a pull subscription only stops Pub/Sub from redelivering the same message ID inside one region. Always include a stable business order ID and make downstream database writes idempotent.",
         "references": [
           "psexact",
           "exactly"
         ]
       },
       {
-        "title": "Ordering has a key and a scope",
-        "body": "Supported ordering preserves related publication order under the configured ordering-key and regional requirements. It does not impose one event-time order across all keys or prove which globally distributed business event physically occurred first. Consider the impact of slow work for a key on later related messages.",
+        "title": "2. Scope ordering keys carefully",
+        "body": "Pub/Sub ordering keys keep messages with the same key in publication order inside a single region. They never enforce global time order across separate keys or show which international user clicked first. Watch for head-of-line blocking because one slow item delays every later message sharing its key.",
         "references": [
           "ordering"
         ]
       },
       {
-        "title": "Replay depends on retained history",
-        "body": "A seek can replay retained input, but enabling retention after old data was discarded cannot recover that missing history. A snapshot records acknowledgement state under its documented lifetime. Before deploying risky subscriber changes, decide which retained history and safe output contract make rollback useful.",
+        "title": "3. Plan message retention before needing replay",
+        "body": "Pub/Sub Seek can rewind a subscription by timestamp to replay past events, but only for retained history configured ahead of time. A Pub/Sub snapshot saves which messages are currently unacknowledged for later replay. Before deploying risky consumer code, verify message retention and seek recovery together.",
         "references": [
           "replay",
           "dead"
         ]
       }
     ],
-    "trap": "Exactly-once delivery is not an automatic end-to-end payment transaction guarantee.",
+    "trap": "Pub/Sub exactly-once delivery never protects an external third-party payment webhook from duplicate publisher calls.",
     "references": [
       "psexact",
       "exactly",
@@ -1171,12 +1171,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "Two publishers send the same business order with different Pub/Sub message IDs. Is subscription exactly-once enough?",
-      "answer": "No. It addresses the supported message delivery contract, not arbitrary publisher-level business duplication. The destination or business operation needs an idempotency contract using a stable business order ID.",
+      "prompt": "Two web servers retry and publish the same checkout order under two different Pub/Sub message IDs. Does an exactly-once subscription drop the duplicate?",
+      "answer": "No. Pub/Sub exactly-once delivery only deduplicates redeliveries of the same message ID. Your pipeline or destination table must carry a stable business order ID and perform idempotent writes or deduplication on that business key.",
       "checkpoints": [
-        "Distinguish message ID from business event ID.",
-        "State the ordering scope.",
-        "Plan retention before relying on seek."
+        "Distinguish transport message ID from business order ID.",
+        "Explain ordering-key scope and slow-consumer blocking.",
+        "Enable message retention before relying on Seek replay."
       ]
     },
     "review": {
@@ -1185,9 +1185,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A producer publishes events and a consumer processes them later through a subscription.",
-      "whyItMatters": "Delivery retries, ordering and replay affect what the consumer must safely repeat.",
-      "takeaway": "Describe delivery, event identity and replay as separate contracts.",
+      "context": "Producers retry requests over unreliable networks before downstream subscribers read events from Pub/Sub.",
+      "whyItMatters": "Confusing message ID delivery with business uniqueness lets duplicate orders slip into financial tables.",
+      "takeaway": "Separate transport delivery, ordering scope and retention replay from business idempotency.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -1290,18 +1290,18 @@
     "objective": "2.1",
     "title": "Choose between Kafka compatibility and Pub/Sub delivery",
     "minutes": 14,
-    "lead": "Start with existing clients, replay requirements and ownership of the event contract.",
+    "lead": "Decide between Managed Service for Apache Kafka and Pub/Sub using client compatibility and event contracts.",
     "sections": [
       {
-        "title": "Retain an ecosystem deliberately",
-        "body": "Managed Service for Apache Kafka runs managed Kafka clusters. Google provisions brokers from the configured compute resources, while the team still chooses topic retention. It is a candidate when Kafka clients, partitions and consumer groups are part of the application contract.",
+        "title": "1. Keep Kafka compatibility only when applications require it",
+        "body": "Managed Service for Apache Kafka hosts Kafka brokers so existing Kafka producers, consumer groups and partition offsets work with minimal changes. You size cluster compute capacity and choose topic retention. Pick managed Kafka when migrating existing Kafka workloads that cannot switch protocols.",
         "references": [
           "kafka"
         ]
       },
       {
-        "title": "Compare the contract",
-        "body": "Pub/Sub provides topics and subscriptions that decouple publishers from consumers. A Pub/Sub subscription is not a Kafka consumer group with identical behavior. Compare ordering scope, acknowledgment behavior, replay and authentication before choosing a migration path.",
+        "title": "2. Compare Kafka consumer groups with Pub/Sub subscriptions",
+        "body": "Pub/Sub uses topics and push or pull subscriptions without user-managed partitions or broker clusters. A Pub/Sub subscription handles acknowledgements and scaling differently from a Kafka consumer group tracking partition offsets. Compare ordering semantics, IAM access, replay rules and private networking before picking either service.",
         "references": [
           "psdocs",
           "ordering",
@@ -1309,15 +1309,15 @@
         ]
       },
       {
-        "title": "Work through an original decision",
-        "body": "A team already operates a Kafka application and must preserve its client integration during a migration. Evaluate the managed Kafka service, then test network access and consumer recovery. A new application without that compatibility requirement can evaluate Pub/Sub without assuming broker semantics. Neither choice removes the need for durable business event IDs.",
+        "title": "3. Walk through a real migration choice step by step",
+        "body": "Suppose an organization operates legacy microservices tied to Apache Kafka libraries and cannot rewrite clients during migration. Deploy Managed Service for Apache Kafka and test private VPC links and consumer restarts. For brand-new cloud apps with no Kafka client lock-in, evaluate serverless Pub/Sub first while keeping unique business IDs.",
         "references": [
           "kafka",
           "pubsub-dataflow"
         ]
       }
     ],
-    "trap": "Managed infrastructure does not make every duplicate business event disappear.",
+    "trap": "Managed Kafka or Pub/Sub clusters still pass through duplicate business events sent twice by upstream apps.",
     "references": [
       "kafka",
       "psdocs",
@@ -1328,12 +1328,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A team proposes Pub/Sub solely because both products use the word topic. What evidence is missing?",
-      "answer": "The proposal must compare client compatibility, partition or ordering assumptions, replay behavior, identity, networking and recovery. Similar nouns are not an interoperability guarantee.",
+      "prompt": "An engineer recommends switching from Kafka to Pub/Sub just because both services have topics. What engineering checks are missing?",
+      "answer": "They must compare client library compatibility, partition and offset semantics, ordering guarantees, retention replay, IAM security and private VPC routing. Shared terms like topic never guarantee compatible runtime behavior.",
       "checkpoints": [
-        "Identify the compatibility requirement.",
-        "Separate transport delivery from business deduplication.",
-        "Test replay and recovery."
+        "Confirm whether existing Kafka client APIs must remain untouched.",
+        "Separate messaging transport delivery from business deduplication.",
+        "Test consumer replay and VPC connectivity before migration."
       ]
     },
     "reviewed": "2026-11-07",
@@ -1356,9 +1356,9 @@
       "replay"
     ],
     "briefing": {
-      "context": "A team has Kafka clients and consumer groups that must continue working after a migration.",
-      "whyItMatters": "Two services having topics does not make their protocols and delivery behavior interchangeable.",
-      "takeaway": "Compare ecosystem compatibility and event contracts before the service name.",
+      "context": "An engineering team owns legacy Kafka consumer services that must keep working after cloud migration.",
+      "whyItMatters": "Assuming Kafka and Pub/Sub work identically because both say topics causes broken rewrites.",
+      "takeaway": "Choose based on client protocol compatibility, offset semantics and scaling contracts.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -1369,23 +1369,23 @@
     "objective": "2.2",
     "title": "Choose the engine that fits the work",
     "minutes": 18,
-    "lead": "Minimize necessary code changes, then consider operating effort.",
+    "lead": "Pick the processing engine requiring the fewest rewrites while meeting batch, stream and SQL needs.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Dataflow runs Apache Beam pipelines for bounded or unbounded data. Dataproc supports existing Spark and Hadoop ecosystems. Data Fusion provides visual integration. Dataform manages SQL transformations and dependencies in BigQuery."
+        "title": "1. Understand Dataflow, Dataproc, Data Fusion and Dataform",
+        "body": "Dataflow runs unified batch and streaming pipelines built with the Apache Beam SDK without managing servers. Dataproc (plus Managed Service for Apache Spark) preserves existing Apache Spark and Hive workloads. Cloud Data Fusion offers a visual drag-and-drop ETL interface, while Dataform runs versioned ELT SQL transforms directly inside BigQuery."
       },
       {
-        "title": "Make the decision",
-        "body": "Use existing workload compatibility as a constraint. A nightly SQL transformation does not automatically need a streaming engine; an existing Hive application may favor managed Spark/Hadoop tooling."
+        "title": "2. Choose ETL versus ELT and match the workload",
+        "body": "Keep existing Spark or Hadoop code on Dataproc or Managed Service for Apache Spark under tight deadlines instead of forcing full rewrites. Choose Dataform for warehouse ELT (Extract, Load, Transform) when SQL works best, unless strict privacy rules forbid raw sensitive data from ever entering BigQuery before masking in ETL."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A team has hundreds of Spark jobs and a short migration deadline. Move durable inputs to Cloud Storage and keep the Spark execution model before planning a later SQL rewrite."
+        "title": "3. Walk through a multi-hundred Spark job migration step by step",
+        "body": "Suppose a team must move 300 PySpark jobs in eight weeks before data-center contracts expire. Move input files to Cloud Storage, run the Spark code on Dataproc or Managed Service for Apache Spark immediately, and schedule selective rewrites into BigQuery Dataform later only where maintenance drops cleanly."
       },
       {
-        "title": "Start with the existing execution model",
-        "body": "Beam and Dataflow suit a pipeline described as transforms over bounded or continuous collections. Spark and Hadoop compatibility can favor Dataproc or managed Spark. Dataform fits warehouse SQL graphs. Data Fusion offers visual integration. Workflows and Composer coordinate execution; they do not replace the engine doing every heavy transformation.",
+        "title": "4. Match execution model before comparing buzzwords",
+        "body": "Choose Dataflow for event-time windowing and continuous Pub/Sub streaming transforms, or Spark when DataFrame libraries and Hadoop connectors already exist. Use Cloud Composer (Managed Service for Apache Airflow) or Cloud Workflows to coordinate jobs, not as heavy data processing engines themselves.",
         "references": [
           "beammodel",
           "spark",
@@ -1394,8 +1394,8 @@
         "expansion": true
       },
       {
-        "title": "Decide ETL versus ELT from the constraint",
-        "body": "ETL transforms before the analytical load; ELT loads a staging representation and transforms inside the warehouse. ELT can simplify a SQL-centric system, but it is not appropriate if unprotected sensitive values must never reach that staging location. Choose based on data handling, transformation needs, scale and ownership.",
+        "title": "5. Weigh privacy boundaries when choosing ETL over ELT",
+        "body": "ETL (Extract, Transform, Load) cleans and masks sensitive data in Dataflow or Cloud Data Fusion before rows hit BigQuery. ELT loads raw files into BigQuery staging and transforms with SQL afterward, which lowers tooling overhead but assumes raw unmasked fields may land inside staging datasets temporarily.",
         "references": [
           "dataform",
           "dlp"
@@ -1403,8 +1403,8 @@
         "expansion": true
       },
       {
-        "title": "Avoid choosing by a single adjective",
-        "body": "Serverless, managed and real time are not complete architectures. A service may reduce infrastructure work while still requiring schema design, identity configuration, dependency control and monitoring. Compare compatibility, transformation expressiveness, expected delay and operation cost using the same workload.",
+        "title": "6. Look beyond labels like serverless or real-time",
+        "body": "Calling an engine serverless does not remove schema contracts, IAM roles, VPC networking or monitoring costs. A nightly SQL report rarely justifies continuous streaming infrastructure overhead. Always benchmark development effort, execution speed, governance fit and monthly operational cost on the same target workload.",
         "references": [
           "dfdeploy",
           "framework"
@@ -1412,7 +1412,7 @@
         "expansion": true
       }
     ],
-    "trap": "A product being serverless does not mean its processing, storage and network use are free.",
+    "trap": "Serverless processing eliminates VM patching, not compute, memory, shuffle or network egress billing.",
     "references": [
       "dataflow",
       "spark",
@@ -1424,12 +1424,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A daily BigQuery SQL aggregate and an existing Spark ML job must both run. Must they share the same engine?",
-      "answer": "No. Keep the SQL transformation in a suitable warehouse workflow and preserve the Spark execution model where that fits the application. Coordinate their dependencies and validate the shared data contract. Using one engine everywhere is not a requirement unless the business explicitly imposes it.",
+      "prompt": "A company runs both a daily BigQuery revenue summary and an existing complex Spark ML feature job. Should both move onto one engine?",
+      "answer": "No. Keep daily analytical aggregates in BigQuery SQL with Dataform and run the existing feature pipeline on Dataproc or Managed Service for Apache Spark. Coordinate both via Cloud Composer and validate the shared BigQuery or Cloud Storage contract.",
       "checkpoints": [
-        "Separate orchestration from transformation.",
-        "Explain one valid ETL privacy constraint.",
-        "Compare engines using the same requirements."
+        "Separate workflow orchestration from data processing engines.",
+        "Name a privacy reason preferring pre-load ETL over ELT.",
+        "Judge engine choices by code reuse, latency and ops cost."
       ]
     },
     "reviewed": "2026-11-03",
@@ -1439,9 +1439,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "The team has data to transform but several services appear to do similar work.",
-      "whyItMatters": "Choosing by a product name can add unnecessary rewrites or ongoing administration.",
-      "takeaway": "Match the existing code, transformations and workload shape to the execution engine.",
+      "context": "A team has batch files, streaming events and SQL models and must pick among four processing engines.",
+      "whyItMatters": "Forcing the wrong engine causes expensive rewrites or leaves engineers maintaining idle clusters.",
+      "takeaway": "Align existing code, transformation logic, privacy limits and latency targets to the right engine.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -1548,34 +1548,34 @@
     "title": "Find the limit before adding Dataflow workers",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Use stage-level evidence to distinguish capacity from parallelism.",
+    "lead": "Diagnose whether source limits, hot keys, stage fusion or worker memory cause Dataflow latency before scaling.",
     "sections": [
       {
-        "title": "Different bottlenecks need different changes",
-        "body": "A source or sink can throttle the pipeline, a hot key can concentrate aggregation, a fused stage can restrict redistribution, and worker code can exhaust memory. Increasing the maximum worker setting does not guarantee that any of these constraints disappears. Inspect stage behavior and backlog together.",
+        "title": "1. Identify which pipeline boundary actually stalled",
+        "body": "High Pub/Sub backlog with low Dataflow worker CPU points to slow external API calls, sink throttling or an unsplit serial step rather than raw compute shortage. A hot key concentrates millions of records onto one worker during GroupByKey, while worker out-of-memory crashes halt bundles repeatedly. Adding max workers never relieves a throttled sink.",
         "references": [
           "dftrouble",
           "dfpatterns"
         ]
       },
       {
-        "title": "Understand why work is or is not splittable",
-        "body": "Elements may be processed in parallel, but a particular grouping or stateful key can create a serial boundary. An explicit redistribution can help some fusion cases while adding materialization and network overhead. A hot-key redesign must preserve the aggregation semantics; random salting alone does not explain how results are recombined.",
+        "title": "2. Spot hot keys versus fused pipeline stages",
+        "body": "Dataflow fuses compatible steps automatically to save serialization, yet fusing one tiny step that fans out millions of outputs traps work on one machine. Inserting a Reshuffle break distributes heavy downstream fan-out across workers. For hot-key aggregation, combine partially using intermediate combine transforms or key salting plus secondary aggregation.",
         "references": [
           "beammodel",
           "dfpatterns"
         ]
       },
       {
-        "title": "Evaluate autoscaling with the full contract",
-        "body": "Check configured limits, available quota, job options, processing backlog and source/sink behavior. Compare a representative run before and after a change. Track output correctness and freshness, not just the number of active workers.",
+        "title": "3. Measure autoscaling, quotas and throughput together",
+        "body": "Inspect system lag, data freshness, CPU utilization and external write error metrics side by side before changing flags. Raising worker caps fails when regional CPU quotas or sink write rates top out. Always test bottleneck fixes under realistic traffic while checking output totals remain identical.",
         "references": [
           "dfautoscale",
           "dftrouble"
         ]
       }
     ],
-    "trap": "More workers are not proof of more useful parallel work.",
+    "trap": "Raising max workers fails to cut lag when one hot key or throttled sink restricts throughput.",
     "references": [
       "dftrouble",
       "dfpatterns",
@@ -1585,12 +1585,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "One aggregation key dominates the workload while other workers are idle. What hypothesis should you test?",
-      "answer": "Investigate hot-key concentration and the serial aggregation boundary. Consider a correctness-preserving partial aggregation and recombination strategy, then measure the affected stage rather than merely raising the global worker limit.",
+      "prompt": "One customer grouping key spikes to 80 percent of stream traffic while most Dataflow workers sit near zero CPU. What should you test first?",
+      "answer": "Test whether that hot key is stalling a GroupByKey stage, and replace unsharded grouping with Beam Combine.perKey partial combiners or bounded key salting followed by recombination, then measure stage latency and exact totals.",
       "checkpoints": [
-        "Identify a stage-specific bottleneck.",
-        "Distinguish hot keys from fusion.",
-        "Measure output correctness after tuning."
+        "Read system lag versus data freshness to separate backlog from worker time.",
+        "Separate stage fusion bottlenecks from GroupByKey hot keys.",
+        "Verify regional worker quotas and sink write limits before scaling."
       ]
     },
     "review": {
@@ -1599,9 +1599,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A streaming pipeline is late even though the team keeps adding workers.",
-      "whyItMatters": "More compute cannot repair a denied write or make one overloaded key evenly distributed.",
-      "takeaway": "Find the limiting source, stage, key or sink before scaling.",
+      "context": "A streaming Dataflow pipeline falls 10 minutes behind even after doubling maximum workers.",
+      "whyItMatters": "Throwing extra workers at a hot key or rate-limited API increases cost without lowering pipeline latency.",
+      "takeaway": "Isolate the bottleneck stage, key skew or external sink limit before increasing worker count.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -1612,23 +1612,23 @@
     "objective": "2.2",
     "title": "Reason about event time and late data",
     "minutes": 18,
-    "lead": "When an event happened and when a worker saw it can be different.",
+    "lead": "Group streaming data by when events actually happened rather than when busy workers receive them.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "A fixed window groups timestamps into equal intervals. A sliding window can overlap. A session groups activity separated by a chosen inactivity gap. A watermark estimates event-time progress; it is not a guarantee that every earlier event arrived."
+        "title": "1. Understand event time, windows and watermarks",
+        "body": "Event time records when a sensor reading or user tap occurred, whereas processing time marks when a Dataflow worker saw it. Fixed windows cut time into clean non-overlapping slices, sliding windows overlap for moving averages, and session windows wrap bursts separated by inactivity gaps. A watermark tracks estimated completeness for an event window."
       },
       {
-        "title": "Make the decision",
-        "body": "Choose allowed lateness and triggers based on the tradeoff between early results and later corrections. Preserve source timestamps rather than replacing them with processing time."
+        "title": "2. Choose allowed lateness and triggers deliberately",
+        "body": "Use the source event timestamp instead of worker clock time so network delays do not warp hourly metrics. Set allowed lateness to hold windows open for tardy mobile devices, and pair triggers with your tolerance for early estimates versus late updates."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A click created at minute 2 arrives after one created at minute 9. It belongs to the earlier event-time window, if that window is still allowed to accept data."
+        "title": "3. Walk through a delayed mobile tap example step by step",
+        "body": "Suppose a mobile app logs a purchase at 09:59 offline and syncs at 10:02 after an event from 10:01 already closed the hour bucket. Keeping the 09:59 timestamp with 5 minutes of allowed lateness routes the delayed event back into the 09:00 hour window instead of misreporting it inside 10:00."
       },
       {
-        "title": "Define what the output represents",
-        "body": "A fixed window has clock-aligned boundaries. A sliding window can include an event in overlapping intervals. A session merges activity according to an inactivity gap, typically after grouping by an entity key. Do not confuse an analytical SQL window function over table rows with a streaming event-time window.",
+        "title": "4. Match window types to what reports expect",
+        "body": "Tumbling (fixed) windows align cleanly to hourly or daily report buckets without counting clicks twice. Sliding windows track smooth trailing averages over overlapping spans. Session windows group user visits per key until an inactivity gap expires, unlike SQL analytic window functions over static tables.",
         "references": [
           "windowapi",
           "bqwindow"
@@ -1636,8 +1636,8 @@
         "expansion": true
       },
       {
-        "title": "Separate watermark, trigger and retention",
-        "body": "The watermark estimates event-time progress. A trigger determines when a pane of results is emitted. Allowed lateness concerns how long a window may still accept delayed records. Source message retention concerns whether input can be replayed. These settings solve different problems and one does not replace the others.",
+        "title": "5. Separate watermarks, triggers, lateness and retention",
+        "body": "The watermark estimates when no more earlier events are expected. Triggers dictate when partial or late panes emit downstream. Allowed lateness keeps window state alive past the watermark, while Pub/Sub message retention controls source replay. None of these controls replaces another.",
         "references": [
           "beam",
           "windowapi",
@@ -1646,8 +1646,8 @@
         "expansion": true
       },
       {
-        "title": "Design the downstream correction",
-        "body": "An early count may later change. Decide whether downstream consumers receive an updated aggregate, a replacement, or a sequence of panes they must combine correctly. Accumulating results can repeat earlier contributions; blindly summing every emitted pane can overcount. Test early, on-time and late arrivals with explicit expected totals.",
+        "title": "6. Design downstream tables to accept corrected aggregates",
+        "body": "Allowing late updates means totals for an hour can emit early and refine later. Decide whether BigQuery merges keyed window rows cleanly or appends deltas. Summing cumulative replacement panes blindly counts earlier rows twice, so test delayed arrivals against exact expected sums.",
         "references": [
           "beammodel",
           "beam"
@@ -1655,7 +1655,7 @@
         "expansion": true
       }
     ],
-    "trap": "The first processed auction message is not necessarily the earliest bid.",
+    "trap": "The first auction bid reaching Dataflow is rarely the earliest bid created on global devices.",
     "references": [
       "beam",
       "ordering",
@@ -1665,12 +1665,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A dashboard needs immediate provisional totals and corrected final totals. Is increasing allowed lateness enough?",
-      "answer": "No. Specify a trigger and accumulation strategy for interim results, the lateness policy and a sink representation that handles corrections. Retention and replay are separate concerns. Validate the final total using a known sequence of delayed and repeated events.",
+      "prompt": "An executive dashboard requires immediate preliminary totals every minute plus corrected hourly finals. Is raising allowed lateness enough?",
+      "answer": "No. You also need an early-firing trigger plus late firing behavior, an accumulation or retracting mode contract, and a BigQuery merge or replacement table design so preliminary counts update instead of doubling.",
       "checkpoints": [
-        "Distinguish event time from processing time.",
-        "Explain what each window type groups.",
-        "Name how the sink applies a corrected aggregate."
+        "Preserve true event timestamps before workers process events.",
+        "Pick fixed, sliding or session windows matching report logic.",
+        "Align downstream BigQuery writes with cumulative or delta panes."
       ]
     },
     "reviewed": "2026-11-03",
@@ -1680,9 +1680,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A device reports at 10:02 that an event happened at 09:59. Event time is when it happened; arrival time is when it reached the system.",
-      "whyItMatters": "Using arrival time can put a valid event into the wrong reporting period.",
-      "takeaway": "Choose the timestamp and late-arrival policy deliberately.",
+      "context": "A mobile sensor logs an event at 09:59 offline, yet uploads it to the cloud three minutes later at 10:02.",
+      "whyItMatters": "Bucketed reports lie when slow mobile networks push past events into later hours by arrival time.",
+      "takeaway": "Keep source event timestamps, pick matching windows and explicitly bound allowed lateness.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -1769,33 +1769,33 @@
     "title": "Plan panes, late arrivals and corrected totals",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "State when a result is emitted and what later updates mean.",
+    "lead": "Specify when Dataflow emits window panes and how BigQuery applies updates without double counting.",
     "sections": [
       {
-        "title": "Assign the business timestamp",
-        "body": "Choose the event timestamp from the source contract. Events in a collection need keys and a windowing strategy suitable for their business aggregation. A record can arrive out of order without being invalid; dropping it changes the result and therefore requires a documented policy.",
+        "title": "1. Assign timestamps and keys before windowing",
+        "body": "Extract each record's event timestamp from its business payload before window transforms apply. Group metrics by an entity key plus window boundary so late arrivals know which exact group to update. Dropping out-of-order records silently alters revenue and requires explicit allowed-lateness bounds.",
         "references": [
           "beammodel",
           "windowapi"
         ]
       },
       {
-        "title": "Separate emission from completeness",
-        "body": "A trigger can emit an early pane before the watermark suggests expected completeness. Later panes can reflect additional records. Allowed lateness and state cleanup determine what remains possible after a window’s expected end. Exact details depend on the transform and runner configuration, so test the intended behavior.",
+        "title": "2. Separate early pane emission from window completeness",
+        "body": "Triggers decide when Dataflow outputs a pane: early before the watermark passes, on-time at watermark closure, or late when stragglers arrive within allowed lateness. Remember whether panes emit full accumulating totals or incremental delta changes so downstream writers handle updates accurately.",
         "references": [
           "beam"
         ]
       },
       {
-        "title": "Match panes to a sink model",
-        "body": "If panes are cumulative, summing every pane as if each contained only new values double-counts earlier records. A sink may need keyed replacements or a documented accumulating representation. Use controlled delayed events to verify both the immediate dashboard and the final reconciled total.",
+        "title": "3. Match accumulating or delta panes to BigQuery writes",
+        "body": "If Dataflow emits accumulating panes containing revised window totals, blindly appending every pane into BigQuery and summing them doubles prior numbers. Either emit delta panes that safely sum or upsert keyed window rows via Storage Write API or staging merges. Test with controlled delayed records.",
         "references": [
           "beammodel",
           "exactly"
         ]
       }
     ],
-    "trap": "A watermark estimate is not an assertion that the network can never deliver an older event.",
+    "trap": "A passing watermark confirms an estimate of progress, never an absolute guarantee that zero late records remain.",
     "references": [
       "beammodel",
       "windowapi",
@@ -1805,12 +1805,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "Cumulative panes contain counts 3 and then 5. What is the final count, and why not 8?",
-      "answer": "The later cumulative pane already contains the earlier contributions, so the final count is 5. A downstream consumer must understand pane semantics rather than blindly add all emitted aggregates.",
+      "prompt": "An accumulating window emits a pane of 3 orders, then a late update emits 5. What is the real total and why not 8?",
+      "answer": "The real total is 5 because accumulating panes include the earlier 3 orders plus 2 late additions. Downstream tables must overwrite or keep the newest pane per window key rather than summing accumulating panes together.",
       "checkpoints": [
-        "Define event time and keys.",
-        "Explain trigger versus watermark.",
-        "State how the sink applies corrections."
+        "Set event timestamps and grouping keys upfront.",
+        "Separate trigger timing from accumulating versus discarding modes.",
+        "Validate final BigQuery sums with delayed-arrival tests."
       ]
     },
     "review": {
@@ -1819,9 +1819,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A live report publishes an early total, then a late record changes that total.",
-      "whyItMatters": "Appending both cumulative results can count the same history more than once.",
-      "takeaway": "Define when results appear and how later corrections replace or update them.",
+      "context": "A real-time counter publishes 3 events early, then recalculates 5 after two mobile devices reconnect.",
+      "whyItMatters": "Appending both cumulative snapshots without overwriting turns 5 real orders into 8 reported orders.",
+      "takeaway": "Align Dataflow pane accumulation mode strictly with how your destination updates or appends rows.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -1832,23 +1832,23 @@
     "objective": "2.2",
     "title": "Route failures without losing the evidence",
     "minutes": 18,
-    "lead": "A rejected record should remain explainable and recoverable.",
+    "lead": "Route malformed records to a quarantined dead-letter store so broken data stays visible and replayable.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Validate fields before loading typed warehouse tables. Separate valid rows from a dead-letter output containing the original payload, error type and event identifier. Distinguish permanent invalid data from temporary service errors."
+        "title": "1. Understand dead-letter routing and error separation",
+        "body": "Schema mismatches, missing IDs or out-of-range prices break strict typed loads into BigQuery. In Dataflow, use a ParDo with tagged side outputs (or TupleTag) to send clean rows forward while capturing bad payloads, error messages and timestamps into a dead-letter quarantine bucket or table."
       },
       {
-        "title": "Make the decision",
-        "body": "Use bounded retry with backoff for transient failures. Monitor the failure output and define who repairs or replays it. A Pub/Sub dead-letter delivery-attempt limit is approximate rather than an exact retry counter."
+        "title": "2. Choose bounded retries for transient errors and quarantine for bad data",
+        "body": "Retrying corrupt JSON never repairs missing fields and burns infinite compute. Reserve exponential backoff retries for transient API limits, and configure Pub/Sub dead-letter topics to catch unacked poison messages after maximum delivery attempts (an approximate threshold, not exact retry counter). Monitor dead-letter volume constantly."
       },
       {
-        "title": "Work through a scenario",
-        "body": "An address column mixes formats. A visual Data Fusion transformation can standardize values, while a quarantine path keeps rows whose values cannot be interpreted safely."
+        "title": "3. Walk through a dirty address feed example step by step",
+        "body": "Suppose incoming partner files mix uppercase cities, country codes and corrupt timestamps. Standardize valid formatting variations cleanly inside Cloud Data Fusion Wrangler or Beam transforms, while diverting unparseable rows with full error metadata into a protected quarantine BigQuery table for owner review."
       },
       {
-        "title": "Separate data errors from service errors",
-        "body": "A missing mandatory key or malformed date usually needs correction of the record or transformation rule. A temporary API outage may benefit from bounded retry. Repeating permanent bad input indefinitely consumes capacity and blocks useful work without improving correctness. Classify the failure before selecting retry behavior.",
+        "title": "4. Separate permanent data defects from temporary service glitches",
+        "body": "Missing required business keys or impossible quantities indicate permanent payload bugs requiring upstream fixes or manual repair. HTTP 503 timeouts indicate brief service outages solved cleanly by backoff retries. Classifying error causes upfront keeps healthy streaming records flowing without head-of-line stalling.",
         "references": [
           "psretry",
           "dfpatterns"
@@ -1856,8 +1856,8 @@
         "expansion": true
       },
       {
-        "title": "Keep a repairable error record",
-        "body": "An error output should preserve a stable identifier, the original or safely redacted payload, the validation rule, processing context and enough timing information to investigate. Protect this output as carefully as the primary dataset if it contains personal information. A dead-letter store is part of the data architecture, not a place where responsibility ends.",
+        "title": "5. Capture full diagnostic context and protect PII in quarantine",
+        "body": "Store the raw payload, stable event ID, failing validation rule, job step name and UTC error timestamp in every dead-letter row so teams can fix root causes fast. Apply matching IAM permissions and encryption to quarantine stores, since broken events often carry sensitive personal fields.",
         "references": [
           "dead",
           "dlp"
@@ -1865,8 +1865,8 @@
         "expansion": true
       },
       {
-        "title": "Make reinsertion a controlled path",
-        "body": "Define how repaired records return to processing and how their identity prevents duplicate business results. Record the repair decision and monitor the growing backlog. A decreasing main-pipeline error rate can hide a worsening quarantine backlog if the two metrics are not considered together.",
+        "title": "6. Close the loop with an explicit repair and replay workflow",
+        "body": "Quarantine without replay loses revenue just as silently as dropping rows. Assign an owning team to fix upstream bugs, patch failed records and re-inject corrected events using idempotent business keys. Alert when main errors drop only because dead-letter backlog stopped being drained.",
         "references": [
           "replay",
           "bqmerge",
@@ -1875,7 +1875,7 @@
         "expansion": true
       }
     ],
-    "trap": "Converting malformed CSV to Avro does not by itself repair the underlying values.",
+    "trap": "Converting malformed CSV text into Avro preserves broken field values cleanly instead of validating them.",
     "references": [
       "fusion",
       "dead",
@@ -1886,12 +1886,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "All invalid records are retained, but nobody reviews the error dataset. Is the data-quality problem solved?",
-      "answer": "No. Retention preserves evidence but does not repair the business data. Assign ownership, measure the failure backlog, classify causes and define a safe replay path. Reconcile the repaired output with the expected business totals.",
+      "prompt": "Every bad record now lands safely in a quarantine bucket, yet no engineer ever opens it. Did your pipeline solve data quality?",
+      "answer": "No. Saving errors only preserves forensic proof, leaving business totals incomplete. Assign data owners, alert on quarantine queue depth, categorize failure causes and automate an idempotent replay workflow after fixes.",
       "checkpoints": [
-        "Classify transient versus permanent errors.",
-        "Specify fields in a repairable error record.",
-        "Include ownership and replay in the design."
+        "Separate transient API retries from permanent payload quarantine.",
+        "Include raw payload, event ID and rule reason in error rows.",
+        "Lock down PII access on dead-letter tables and plan replay."
       ]
     },
     "reviewed": "2026-11-03",
@@ -1901,9 +1901,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Most records are valid, but one malformed record keeps a pipeline retrying.",
-      "whyItMatters": "Silently dropping the record loses evidence; repeatedly blocking all records delays the whole dataset.",
-      "takeaway": "Give invalid data an explicit, restricted exception path and repair owner.",
+      "context": "A single corrupted JSON order makes a streaming Dataflow worker crash and retry endlessly.",
+      "whyItMatters": "Dropping bad rows loses money quietly while infinite retries jam healthy events behind poison data.",
+      "takeaway": "Catch malformed records in side outputs, preserve repair context and monitor dead-letter replay.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -1990,34 +1990,34 @@
     "title": "Choose load, stream and merge behavior explicitly",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Ingestion method determines visibility, retry and schema responsibilities.",
+    "lead": "Match batch loads, BigQuery Storage Write API streams and SQL MERGE semantics to your retry rules.",
     "sections": [
       {
-        "title": "Batch loading and streaming solve different timing needs",
-        "body": "Recurring object files can fit a batch load or supported transfer configuration. A streaming writer serves a different freshness contract. Confirm the supported file format, compression, location and schema. A filename ending in JSON does not establish that a compressed file uses the newline-delimited structure the loader expects.",
+        "title": "1. Separate batch file loads from continuous streaming writes",
+        "body": "Periodic files in Cloud Storage fit free BigQuery load jobs cleanly, whereas second-level freshness requires streaming via the BigQuery Storage Write API. Always verify file formatting such as newline-delimited JSON and exact schema compatibility, since a file named .json may hold pretty-printed arrays that loaders reject.",
         "references": [
           "bqload",
           "mysql"
         ]
       },
       {
-        "title": "Use offsets within their real boundary",
-        "body": "Correctly managed offsets on supported application-created Storage Write API streams can make repeated append attempts identifiable. The offset scope is a stream, not every message from every producer forever. Producer-side duplicate business events still require an appropriate identity and downstream interpretation.",
+        "title": "2. Use Storage Write API stream offsets inside their exact boundary",
+        "body": "Application-created committed streams in BigQuery Storage Write API use client-tracked offsets so network append retries never create duplicates within that stream. Remember offsets operate per active write stream, never across separate streams or producers sending the same purchase twice as two events.",
         "references": [
           "offset",
           "write"
         ]
       },
       {
-        "title": "Make current-state updates deterministic",
-        "body": "For MERGE, define the match key and keep the source rows appropriate for the intended update semantics. Multiple source matches can produce errors for updating a target row. A deterministic latest-version selection is different from selecting an arbitrary row, especially when event times tie.",
+        "title": "3. Guard MERGE updates with deterministic ordering",
+        "body": "BigQuery MERGE fails cleanly with an error if multiple staging rows match a single target key during one statement. Deduplicate staging batches first using deterministic ordering such as ROW_NUMBER ordered by source sequence descending, breaking ties deliberately rather than keeping arbitrary duplicates.",
         "references": [
           "bqmerge",
           "bqwindow"
         ]
       }
     ],
-    "trap": "The default write stream and offset-managed application streams do not have identical contracts.",
+    "trap": "Storage Write API default streams lack the exact-once offset guarantees of application-created committed streams.",
     "references": [
       "bqload",
       "offset",
@@ -2028,12 +2028,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A source batch has three updates for one target key. What should you define before MERGE?",
-      "answer": "Define the source ordering and current-state selection, deduplicate to the intended row per key, and decide how older versions and deletes are handled. Do not assume MERGE invents the business rule.",
+      "prompt": "One staging load contains three separate price updates for the same product SKU. What must run before executing MERGE?",
+      "answer": "Deduplicate the staging batch down to one authoritative winning row per SKU using a deterministic sequence or event timestamp order, and specify how deletes or stale older timestamps should behave before calling MERGE.",
       "checkpoints": [
-        "Distinguish load versus stream requirements.",
-        "State the offset scope.",
-        "Define source cardinality for MERGE."
+        "Pick batch load jobs versus Storage Write API streaming by freshness.",
+        "Separate default streams from offset-managed committed streams.",
+        "Deduplicate staging keys deterministically prior to BigQuery MERGE."
       ]
     },
     "review": {
@@ -2042,9 +2042,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A batch or stream must write records into BigQuery and may need to retry.",
-      "whyItMatters": "An append, a merge and an offset-based write have different replay consequences.",
-      "takeaway": "Specify the target state and repeated-write behavior before selecting the write method.",
+      "context": "A batch pipeline or streaming client must update BigQuery tables cleanly even when writes retry.",
+      "whyItMatters": "Picking wrong write modes causes duplicate rows during retries or failing MERGE statements in production.",
+      "takeaway": "Align ingestion write APIs, stream offsets and pre-MERGE deduplication to your exact target state.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -2055,23 +2055,23 @@
     "objective": "2.2",
     "title": "Enrich records with models, carefully",
     "minutes": 18,
-    "lead": "Model output is another data dependency with latency and quality constraints.",
+    "lead": "Treat Vertex AI and LLM enrichment calls inside pipelines as fallible external dependencies with cost and privacy limits.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "A Beam transform can validate records and route multiple outputs. Inference can add a predicted label. Generative enrichment also needs structured output validation, error handling and protection of sensitive inputs."
+        "title": "1. Understand inline model calls and generative enrichment",
+        "body": "An Apache Beam pipeline can enrich streaming records with Vertex AI model predictions or generative labels via RunInference or API calls. Unlike local math, remote AI models introduce API latency, token quotas and schema drift. Validate every returned label and redact unneeded personal text first."
       },
       {
-        "title": "Make the decision",
-        "body": "Batch requests where supported, control concurrency and test the chosen model adapter. Do not assume every text-generation endpoint can be called through any RunInference configuration without an integration."
+        "title": "2. Choose batching, concurrency caps and verified adapters",
+        "body": "Batch multiple small items into single model calls where supported and cap concurrent calls so Dataflow workers do not overwhelm Vertex AI endpoints. Verify that any RunInference model handler matches your target endpoint type rather than assuming one adapter calls every model automatically."
       },
       {
-        "title": "Work through a scenario",
-        "body": "For customer comments, validate the customer ID, remove unnecessary personal details, classify sentiment, and send malformed or failed inference results to review."
+        "title": "3. Walk through a customer review classification step by step",
+        "body": "Suppose support reviews arrive via Pub/Sub. First validate customer IDs, scrub private contact emails with Sensitive Data Protection, batch cleaned text to Vertex AI for sentiment classification, validate the returned JSON label against allowed categories, and route failed or unexpected responses to human review."
       },
       {
-        "title": "Treat the model as a fallible dependency",
-        "body": "A successful HTTP call is not proof that the returned classification is valid. Check structured output, allowed labels, missing fields and service errors. Account for endpoint latency and request capacity when sizing a pipeline. Control concurrency so a temporary inference slowdown does not create an unbounded backlog.",
+        "title": "4. Validate model outputs beyond HTTP 200 success",
+        "body": "A remote endpoint returning HTTP 200 can still invent non-existent enum tags, omit keys or echo prompt instructions. Check schema validity, allowed category lists and rate limits on every element. Enforce request timeouts and concurrency ceilings so endpoint slowdowns never trigger runaway pipeline backlogs.",
         "references": [
           "generate",
           "dfpatterns"
@@ -2079,8 +2079,8 @@
         "expansion": true
       },
       {
-        "title": "Control the input and the evidence",
-        "body": "Send only the information needed for the task. Separate untrusted document text from trusted processing instructions, retain the model and prompt version where permitted, and make results traceable to the input. Use human review where the application requires it rather than presenting generated values as validated ground truth.",
+        "title": "5. Minimize sensitive inputs and track model lineage",
+        "body": "Strip personal names and account keys before calling prompts, and isolate untrusted customer text cleanly from developer system instructions against prompt injection. Log model name, endpoint version and prompt template ID alongside predictions so teams can audit or re-score records cleanly later.",
         "references": [
           "dlp",
           "ai"
@@ -2088,8 +2088,8 @@
         "expansion": true
       },
       {
-        "title": "Choose where enrichment belongs",
-        "body": "In-pipeline inference can meet a before-load requirement but couples ingestion to model availability. A staged warehouse enrichment can simplify reprocessing when raw data is allowed in that environment. Select from the privacy boundary, latency target, supported model interface and recovery behavior instead of assuming a single product is always optimal.",
+        "title": "6. Place inference inline during ETL or staged inside BigQuery",
+        "body": "Calling Vertex AI inside Dataflow fits real-time enrichment required before data reaches dashboards, though endpoint outages stall ingestion unless buffered. Calling ML.GENERATE_TEXT or ML.PREDICT inside BigQuery simplifies batch enrichment and SQL retries whenever raw staged records are allowed in the warehouse.",
         "references": [
           "generate",
           "dataflow"
@@ -2097,7 +2097,7 @@
         "expansion": true
       }
     ],
-    "trap": "A confidently formatted model response can still be incorrect or fail your schema.",
+    "trap": "Valid JSON returned with HTTP 200 from an LLM can still carry hallucinated category names or schema errors.",
     "references": [
       "beam",
       "ai",
@@ -2108,12 +2108,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "An enrichment endpoint returns an unknown label while the request status is successful. What should happen?",
-      "answer": "Validate the response against the output contract and route or flag it for review. Preserve the input identity and error context for a controlled retry or repair. Do not silently invent a default business label merely to keep a success metric high.",
+      "prompt": "An enrichment model returns HTTP 200 OK yet outputs an unknown category name. How should the pipeline handle that record?",
+      "answer": "Reject the invalid label against an explicit allowlist, keep the original record ID and error payload in a quarantine review queue for retry or human triage, and never silently invent a fake default category.",
       "checkpoints": [
-        "Validate model output beyond HTTP success.",
-        "Account for model latency and concurrency.",
-        "Compare in-pipeline and staged enrichment."
+        "Validate returned enum values and JSON schemas explicitly.",
+        "Batch requests and bound worker concurrency to respect quotas.",
+        "Strip personal fields and separate inline Beam from warehouse SQL enrichment."
       ]
     },
     "reviewed": "2026-11-03",
@@ -2123,9 +2123,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A pipeline asks a model to add a classification or extract information from each record.",
-      "whyItMatters": "Model failures, privacy exposure and changing outputs can affect the entire data product.",
-      "takeaway": "Treat model output as a versioned, validated transformation.",
+      "context": "A pipeline calls a remote AI endpoint to classify or extract tags from incoming customer messages.",
+      "whyItMatters": "Model latency, hallucinations and exposed personal text can quietly corrupt analytics tables or stall streams.",
+      "takeaway": "Validate model responses against strict schemas, guard PII, cap concurrency and log versions.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -2136,32 +2136,32 @@
     "objective": "2.2",
     "title": "Separate delivery from exactly-once processing",
     "minutes": 14,
-    "lead": "State what is processed once, where duplicates can originate and what the sink promises.",
+    "lead": "Check what each hop deduplicates separately: message transport, Dataflow stream state and external side effects.",
     "sections": [
       {
-        "title": "Choose a Dataflow processing mode",
-        "body": "Dataflow streaming uses exactly-once mode by default and also supports at-least-once mode. The latter can reduce cost and latency when duplicate processing is acceptable. Treat the decision as a correctness requirement before optimizing the execution mode.",
+        "title": "1. Pick Dataflow exactly-once or at-least-once mode deliberately",
+        "body": "Dataflow streaming defaults to exactly-once internal state and shuffle processing, deduplicating transport redeliveries automatically. Switching Dataflow to at-least-once mode trades duplicate tolerance for lower cost and lower latency when downstream metrics accept small variance. Choose the mode based on business accuracy rules first.",
         "references": [
           "stream-modes"
         ]
       },
       {
-        "title": "Trace the identifier",
-        "body": "Pub/Sub normally delivers at least once. Dataflow can deduplicate redeliveries, but an application can publish the same business event twice as distinct messages. Define a stable event ID rather than equating message identity with business identity.",
+        "title": "2. Follow the stable business event ID across hops",
+        "body": "Even with Pub/Sub pull deduplication and Dataflow exactly-once enabled, an upstream web app that retries an HTTP request publishes two separate messages with different message IDs. Neither transport nor Dataflow merges distinct messages automatically without a Beam Deduplicate transform or BigQuery key based on your business order ID.",
         "references": [
           "pubsub-dataflow"
         ]
       },
       {
-        "title": "Inspect the final side effect",
-        "body": "Original scenario: a pipeline calls an external payment endpoint and then writes an analytical record. A processing guarantee is not proof that the endpoint cannot receive a repeated request. Design an idempotency contract at that endpoint and verify the sink write method separately.",
+        "title": "3. Guard external API side effects individually",
+        "body": "Suppose a streaming job charges a payment API and then logs an analytical row in BigQuery. Because Dataflow can retry a bundle if a worker restarts mid-call, exactly-once processing never stops a second webhook call by itself. Pass an idempotency key to external APIs and test BigQuery destination writes separately.",
         "references": [
           "exactly",
           "write"
         ]
       }
     ],
-    "trap": "Exactly-once processing is not a blanket promise for arbitrary external side effects.",
+    "trap": "Exactly-once mode inside Dataflow never automatically deduplicates outbound HTTP calls to external third-party APIs.",
     "references": [
       "stream-modes",
       "pubsub-dataflow",
@@ -2171,12 +2171,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A repeated purchase is published with a new message ID. Is transport redelivery deduplication sufficient?",
-      "answer": "No. Preserve a stable purchase identifier and make the business update idempotent. Verify pipeline and sink behavior independently.",
+      "prompt": "An e-commerce server retries and emits the same customer order under a fresh Pub/Sub message ID. Does Dataflow exactly-once eliminate it?",
+      "answer": "No. Dataflow deduplicates internal message-ID transport retries, not distinct messages created upstream for the same order. Attach a persistent business order ID and deduplicate or write idempotently at the destination.",
       "checkpoints": [
-        "Name the duplicate identity.",
-        "Specify the processing mode.",
-        "Define sink and side-effect behavior."
+        "Distinguish transport message IDs from stable business keys.",
+        "Compare Dataflow exactly-once mode with lower-cost at-least-once mode.",
+        "Pass explicit idempotency keys on every external side-effect API."
       ]
     },
     "reviewed": "2026-11-07",
@@ -2198,9 +2198,9 @@
       "side effect"
     ],
     "briefing": {
-      "context": "A purchase is published twice with two message IDs after an application retry.",
-      "whyItMatters": "A transport-level guarantee does not automatically identify the same business purchase twice.",
-      "takeaway": "Preserve a stable business identifier and verify every side-effect boundary.",
+      "context": "A checkout retry sends one order twice using two different message IDs in a streaming bus.",
+      "whyItMatters": "Relying blindly on streaming mode flags lets upstream duplicates double charge or inflate sales.",
+      "takeaway": "Keep stable business event IDs end to end and verify external API idempotency separately.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -2286,34 +2286,34 @@
     "objective": "2.2",
     "title": "Choose a Spark execution environment",
     "minutes": 14,
-    "lead": "Separate Spark code compatibility from the decision to operate a persistent cluster.",
+    "lead": "Choose between ephemeral Dataproc clusters and serverless Managed Service for Apache Spark by dependency and runtime.",
     "sections": [
       {
-        "title": "Compare cluster and serverless execution",
-        "body": "Dataproc terminology appears in the exam guide; current documentation also uses Managed Service for Apache Spark. Serverless supports submitted batch workloads and interactive sessions without a user-provisioned cluster. Batch compute scales for the workload and is charged while execution runs.",
+        "title": "1. Compare cluster-managed Dataproc and serverless Spark",
+        "body": "Exam questions say Dataproc Serverless while 2026 Google Cloud docs also name Managed Service for Apache Spark. Serverless Spark executes submitted batch jobs and notebooks without creating or sizing a persistent cluster, billing only during active execution. Standard Dataproc still runs full Hadoop or Hive clusters.",
         "references": [
           "spark",
           "spark-serverless"
         ]
       },
       {
-        "title": "Test dependencies before choosing",
-        "body": "An existing job may rely on a particular image, initialization action, native library or cluster service. Inventory those assumptions before moving it to serverless execution. Keeping Spark code does not prove the surrounding environment is compatible.",
+        "title": "2. Audit runtime libraries and local-disk dependencies first",
+        "body": "Legacy Spark scripts often call custom initialization scripts, native Python wheels or HDFS (Hadoop Distributed File System) scratch files tied to persistent cluster disks. Check image versions, VPC routes and IAM service accounts before assuming old Dataproc jobs drop cleanly onto serverless execution.",
         "references": [
           "spark",
           "spark-serverless"
         ]
       },
       {
-        "title": "Use the workload shape",
-        "body": "Original scenario: an isolated nightly PySpark transformation reads durable objects and leaves no required cluster-local state. Evaluate a serverless batch first. A workload needing a specific long-running Hadoop component needs a cluster compatibility assessment instead. Compare measured runtime, startup, permissions and total cost.",
+        "title": "3. Walk through a nightly PySpark batch decision step by step",
+        "body": "Suppose an isolated nightly PySpark ETL reads Parquet from Cloud Storage and writes clean tables to BigQuery with zero HDFS dependencies. Choose Managed Service for Apache Spark (Dataproc Serverless) so compute disappears right after finishing. Keep custom Hadoop ecosystem clusters only for persistent Hive, Presto or specialized native daemons.",
         "references": [
           "spark",
           "spark-serverless"
         ]
       }
     ],
-    "trap": "Serverless does not mean that the job has no runtime, network or identity requirements.",
+    "trap": "Serverless Spark still enforces VPC networking rules, Cloud Storage permissions and image library constraints.",
     "references": [
       "spark",
       "spark-serverless"
@@ -2321,12 +2321,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A nightly Spark job depends on files left on its previous cluster. What must change before using disposable compute?",
-      "answer": "Move the required durable inputs and checkpoints to appropriate persistent storage and define explicit paths per run. Then test runtime dependencies and permissions.",
+      "prompt": "A nightly Spark job fails on ephemeral serverless nodes because it looks for lookup files saved on local worker disks from yesterday. What must change?",
+      "answer": "Move persistent input files, checkpoints and temporary stage folders off local cluster HDFS onto Cloud Storage with per-run prefixes, then validate VPC network access and IAM permissions.",
       "checkpoints": [
-        "Separate compute lifecycle from data retention.",
-        "Inventory runtime dependencies.",
-        "Measure the complete execution window."
+        "Separate ephemeral compute lifecycle from Cloud Storage durability.",
+        "Audit native libraries, connectors and Python packages beforehand.",
+        "Benchmark full job runtime including serverless startup latency."
       ]
     },
     "reviewed": "2026-11-07",
@@ -2348,9 +2348,9 @@
       "cluster"
     ],
     "briefing": {
-      "context": "A nightly Spark transformation needs compute for a limited execution window.",
-      "whyItMatters": "Keeping the code does not prove that its runtime, dependencies and storage assumptions still work.",
-      "takeaway": "Choose the execution environment after inventorying the workload assumptions.",
+      "context": "A nightly PySpark job runs for 20 minutes while engineers wonder whether to manage a cluster or go serverless.",
+      "whyItMatters": "Keeping idle persistent clusters wastes budget while unverified dependencies break serverless batch runs.",
+      "takeaway": "Store durable state in Cloud Storage and match serverless Spark versus Dataproc clusters to real dependencies.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -2361,34 +2361,34 @@
     "objective": "2.2",
     "title": "Read the Beam model before choosing a runner",
     "minutes": 14,
-    "lead": "The pipeline model describes data and transforms; a runner provides a particular execution environment.",
+    "lead": "Keep Apache Beam business transforms portable while matching windowing and runner connectors explicitly.",
     "sections": [
       {
-        "title": "Distinguish the objects",
-        "body": "Apache Beam models a pipeline as transforms over collections. Bounded input can complete; unbounded input needs policies for grouping data over time. Dataflow is a managed execution service for Beam pipelines rather than a different name for the Beam SDK.",
+        "title": "1. Separate the Beam pipeline model from the Dataflow runner",
+        "body": "Apache Beam defines transformations over PCollections (distributed datasets) in Java, Python or Go, while Dataflow is Google Cloud's managed execution runner. Bounded collections represent finite batch files that finish, whereas unbounded collections represent endless streams like Pub/Sub topics requiring windowing.",
         "references": [
           "beammodel",
           "dataflow"
         ]
       },
       {
-        "title": "Specify time behavior",
-        "body": "For an unbounded aggregation, define event timestamps, windows, triggers and allowed lateness. A window groups records; a trigger controls when results are emitted. A result emitted early may need correction when later data arrives.",
+        "title": "2. Define time policies on unbounded streams clearly",
+        "body": "Whenever a Beam pipeline aggregates continuous Pub/Sub events, define event timestamps, windows, triggers and allowed lateness inside the pipeline code. Switching a pipeline from bounded batch files to unbounded Pub/Sub without updating window and sink policies leaves metrics stuck or incomplete.",
         "references": [
           "beammodel",
           "beam"
         ]
       },
       {
-        "title": "Port the contract, then test",
-        "body": "Original scenario: a team wants to reuse transformation logic across runners. Keep business logic separate from infrastructure settings and test connectors, supported features and sink semantics on the target runner. Model portability is useful evidence, but not a promise of identical performance or every connector behavior.",
+        "title": "3. Walk through reusing one pipeline across batch and streaming",
+        "body": "Suppose a team writes core cleaning logic once in Beam to process both historical Cloud Storage files and live Pub/Sub telemetry. Keep business DoFns pure and test I/O connectors, runner flags and streaming throughput independently on Dataflow instead of assuming identical speed everywhere.",
         "references": [
           "beammodel",
           "dataflow"
         ]
       }
     ],
-    "trap": "A fixed window is not a timer that makes every event arrive on time.",
+    "trap": "Defining fixed windows never forces delayed mobile traffic to arrive inside the clock boundary.",
     "references": [
       "beammodel",
       "beam",
@@ -2397,12 +2397,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "An hourly event-time aggregation emits before all events arrive. Which separate policies must the design describe?",
-      "answer": "Specify the event timestamp, window boundaries, trigger, lateness policy, accumulation behavior and how the sink represents corrections.",
+      "prompt": "An hourly Beam streaming aggregation emits provisional totals early before all mobile data arrives. Which separate policies must your code specify?",
+      "answer": "Specify event timestamp assignment, window boundaries, trigger timing, allowed lateness duration, pane accumulation behavior and how the destination handles corrected updates.",
       "checkpoints": [
-        "Separate SDK model from runner.",
-        "Distinguish a window from a trigger.",
-        "Describe corrected output."
+        "Distinguish Apache Beam SDK code from Dataflow runner execution.",
+        "Separate window grouping boundaries from trigger emission timing.",
+        "Test target I/O connectors on the intended production runner."
       ]
     },
     "reviewed": "2026-11-07",
@@ -2425,9 +2425,9 @@
       "trigger"
     ],
     "briefing": {
-      "context": "The same transformation logic needs to process a completed file and a continuing stream.",
-      "whyItMatters": "A common pipeline model helps, but unbounded data still needs explicit time behavior.",
-      "takeaway": "Separate the Beam model from the runner that executes it.",
+      "context": "A team wants to run shared Beam cleaning transforms over both static history and live streams.",
+      "whyItMatters": "Portable transform code still behaves differently when switched between bounded files and unbounded streams.",
+      "takeaway": "Keep Beam business code modular while testing windows, triggers and I/O connectors per runner.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
@@ -2438,33 +2438,33 @@
     "objective": "2.2",
     "title": "Evolve schemas without breaking consumers",
     "minutes": 14,
-    "lead": "Treat the producer, transport, table and consumer as one versioned data contract.",
+    "lead": "Manage column additions, nullability rules and meaning changes across producers and BigQuery safely.",
     "sections": [
       {
-        "title": "Check the allowed table operation",
-        "body": "BigQuery supports adding fields under documented mode and operation rules. Relaxing REQUIRED to NULLABLE differs from changing NULLABLE to REQUIRED, which requires a table recreation. Verify the supported change for the exact ingestion method and table type.",
+        "title": "1. Check which schema changes BigQuery allows in place",
+        "body": "BigQuery lets pipelines append new NULLABLE or REPEATED columns safely and relax REQUIRED fields into NULLABLE without recreating tables. Changing a column data type from STRING to INT64, renaming fields directly or tightening NULLABLE into REQUIRED demands creating a new table or projection. Always match schema update options to the ingestion API.",
         "references": [
           "schema"
         ]
       },
       {
-        "title": "Test both old and new records",
-        "body": "An optional field does not automatically have a safe business default. Original scenario: a new discount field is absent from old orders. Zero, unknown and not applicable represent different facts. Test old producers against new consumers and new producers against old consumers.",
+        "title": "2. Test compatibility across old and new payloads carefully",
+        "body": "Adding an optional discount field never guarantees safe defaults on older rows. Understand whether absent values represent zero currency, unknown data or an inapplicable promo before averaging metrics. Run backward-compatibility and forward-compatibility tests between old producers and updated SQL views.",
         "references": [
           "schema",
           "bqsql"
         ]
       },
       {
-        "title": "Roll out with evidence",
-        "body": "Stage the new contract, replay representative historical records and inspect rejected rows. Keep a version identifier and a rollback plan. When a change alters meaning rather than representation, publish a new data product contract instead of silently rewriting history.",
+        "title": "3. Stage schema releases and separate semantic breaks",
+        "body": "Stage new schemas cleanly, replay representative historical events and route broken rows to dead-letter inspection during rollout. When a business change redefines how a metric like net revenue is calculated, version a fresh output dataset or view instead of breaking legacy financial dashboards silently.",
         "references": [
           "schema",
           "dataform"
         ]
       }
     ],
-    "trap": "Successful parsing is not proof that two schema versions mean the same thing.",
+    "trap": "Parsing a JSON column with zero ingest errors still corrupts reports if zero and null switch meanings.",
     "references": [
       "schema",
       "bqsql",
@@ -2473,12 +2473,12 @@
     "code": "",
     "level": "Applied",
     "exercise": {
-      "prompt": "A producer changes an optional amount field to mandatory. Will making the consumer table stricter repair old missing values?",
-      "answer": "No. Backfill or explicitly reject the missing values under a documented rule, verify the table operation, and coordinate producer and consumer rollout.",
+      "prompt": "An upstream team changes an optional order fee field to mandatory. Will tightening the BigQuery column rule alone repair old empty records?",
+      "answer": "No. Backfill missing legacy values under an agreed business rule or reject invalid rows upstream, create the new strict table if changing NULLABLE to REQUIRED, and roll out producers and consumers together.",
       "checkpoints": [
-        "Test absent, null and valid values.",
-        "Check the exact table mutation.",
-        "Retain version and rollback evidence."
+        "Separate valid additive nullables from breaking type or mode changes.",
+        "Define whether absent historical values mean zero or missing.",
+        "Version tables or views when column business meaning shifts."
       ]
     },
     "reviewed": "2026-11-07",
@@ -2500,9 +2500,9 @@
       "contract"
     ],
     "briefing": {
-      "context": "A producer adds an optional discount field that older order records do not have.",
-      "whyItMatters": "A valid new schema can still change business meaning or break old consumers.",
-      "takeaway": "Test old and new records and define what absent values mean.",
+      "context": "An engineering team adds an optional discount column that older archived checkout records do not carry.",
+      "whyItMatters": "Permissive schemas silently warp historical averages or crash tight downstream consumer models.",
+      "takeaway": "Audit allowed BigQuery schema changes and agree explicit meaning for missing legacy values.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -2587,23 +2587,23 @@
     "objective": "2.3",
     "title": "Deploy a pipeline you can safely replace",
     "minutes": 18,
-    "lead": "Make release behavior part of the design, before the first production run.",
+    "lead": "Design pipeline releases, drain cutovers and rollbacks before sending the first production event.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Version code and configuration, validate schemas, and test with representative records. A compatible streaming update can preserve state. An incompatible update needs a controlled replacement and recovery strategy."
+        "title": "1. Understand compatible updates versus job replacement",
+        "body": "Version pipeline code alongside schemas, dependencies and service accounts cleanly in Git. Dataflow supports updating compatible streaming jobs in place without losing state, using transform name mappings when needed. Incompatible windowing, state or coder changes cannot update cleanly and require draining and launching fresh."
       },
       {
-        "title": "Make the decision",
-        "body": "Plan drain, source retention and replay together. Draining processes in-flight work; canceling may discard it. Decide whether the source can retain new messages while the replacement starts."
+        "title": "2. Choose drain versus cancel using source retention contracts",
+        "body": "Draining a running Dataflow job stops reading new Pub/Sub messages while cleanly finishing every element already in flight and closing windows without data loss. Canceling stops workers immediately and drops in-flight work. Always enable Pub/Sub message retention or snapshots before risky cutovers."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A windowing change is incompatible. Retain the source messages, drain the old job, start the replacement, and reconcile outputs rather than assuming a flag makes arbitrary state changes compatible."
+        "title": "3. Walk through an incompatible window change step by step",
+        "body": "Suppose engineers change a live 5-minute window into a 15-minute session window, breaking in-place update compatibility. Verify Pub/Sub retention covers your overlap, drain the old pipeline cleanly until complete, launch the new version from the subscription or seek point, and reconcile final table totals."
       },
       {
-        "title": "Version more than application code",
-        "body": "Record the schema contract, runtime dependencies, worker identity, network configuration and relevant job options with a release. A tested transform can still fail in production if the deployment changes a subnet or service account. Keep representative test inputs and output assertions with the release evidence.",
+        "title": "4. Version IAM identities, VPC subnets and runtime configs together",
+        "body": "Healthy unit tests still break production deploys if release scripts omit Shared VPC subnet flags, custom worker service accounts or secret references. Bundle deployment infrastructure configuration alongside application source code and store known fixture integration outputs cleanly with each release tag.",
         "references": [
           "dfdeploy",
           "dflifecycle"
@@ -2611,8 +2611,8 @@
         "expansion": true
       },
       {
-        "title": "Choose the update path from compatibility",
-        "body": "A compatible stateful update and a replacement job have different requirements. Changes to state, coders or windowing can make an in-place update unsuitable. Review current upgrade guidance, source retention and the behavior of in-flight work before choosing drain or cancel. A deployment flag is not proof of semantic compatibility.",
+        "title": "5. Gate deployments on compatibility rules rather than flags",
+        "body": "Passing --update on Dataflow never forces incompatible state changes to succeed. Review Dataflow pipeline upgrade rules covering stateful transforms, coders and changing output types before release day. Use staging rehearsal runs to prove whether an update or drain replacement applies.",
         "references": [
           "upgrade",
           "dflifecycle"
@@ -2620,8 +2620,8 @@
         "expansion": true
       },
       {
-        "title": "Plan the reconciliation and rollback",
-        "body": "Define the expected output for the overlap or transition interval and how duplicates are recognized. Test a replay from retained source data in a controlled destination. Preserve a usable recovery path until you have evidence that the new release meets quality and freshness requirements.",
+        "title": "6. Verify overlap totals and define a fast rollback threshold",
+        "body": "Define upfront how your BigQuery sink avoids duplicate or missed rows during handover windows between draining and restarting. Keep previous artifacts and Pub/Sub seek timestamps ready until production metrics pass lag and row-count reconciliations against historical baselines.",
         "references": [
           "replay",
           "offset"
@@ -2629,7 +2629,7 @@
         "expansion": true
       }
     ],
-    "trap": "A successful CI deployment is not evidence that output totals remain correct.",
+    "trap": "A green continuous-integration deploy proves containers started, never that output sums stayed accurate.",
     "references": [
       "upgrade",
       "replay",
@@ -2639,12 +2639,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "Your integration tests pass, but the new job uses a different worker service account. What additional review is required?",
-      "answer": "Review the effective permissions and private network path for that identity, along with artifact and source access. Then validate real output and freshness during a controlled release. Passing transformation tests does not prove that the deployed environment has the same access contract.",
+      "prompt": "All Beam unit tests pass, yet production uses a newly created worker service account. What must be checked before release?",
+      "answer": "Verify IAM read and write roles on source buckets, Pub/Sub subscriptions and BigQuery targets plus Shared VPC network user access for that exact worker account, then validate output counts and freshness during staged rollout.",
       "checkpoints": [
-        "Version identities and networking with code.",
-        "Distinguish a compatible update from replacement.",
-        "Define a measurable rollback condition."
+        "Version VPC subnets, IAM worker roles and configs alongside code.",
+        "Pick in-place updates versus drain-and-replace from state compatibility.",
+        "Rehearse Pub/Sub snapshot rollback and count reconciliation."
       ]
     },
     "reviewed": "2026-11-03",
@@ -2654,9 +2654,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A new pipeline version must replace one that already holds processing state.",
-      "whyItMatters": "An incompatible update can lose the ability to resume or produce the intended output.",
-      "takeaway": "Test state, connector and replay assumptions before replacement.",
+      "context": "A new streaming pipeline build with modified windowing must replace an active production job safely.",
+      "whyItMatters": "Forcing incompatible updates or canceling running workers drops open event windows silently.",
+      "takeaway": "Audit state compatibility first, retain Pub/Sub history and prefer draining before replacing.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -2754,32 +2754,32 @@
     "title": "Gate publication on warehouse quality",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "SQL as code should define both the table and its acceptance criteria.",
+    "lead": "Write BigQuery SQL transformations and automated data assertions together as versioned Dataform code.",
     "sections": [
       {
-        "title": "Separate validation from transformation",
-        "body": "A transformation creates a result; an assertion tests a property of it. Non-null, unique-key and row-condition checks can detect different failures. A custom assertion typically returns violating rows, with no violations representing success. Make business thresholds and required keys explicit rather than relying on a table creation success.",
+        "title": "1. Separate SQL transformations from assertion checks",
+        "body": "In Dataform, tables build derived data while assertions validate output contracts such as non-null IDs, unique primary keys and custom business range rules. Every assertion writes a query looking for violating rows and passes strictly when zero violating rows return. Build clear assertions instead of trusting green SQL runs alone.",
         "references": [
           "dataform"
         ]
       },
       {
-        "title": "Declare the gating dependency",
-        "body": "A downstream action may need to depend on upstream assertion results as well as the upstream table. Use the supported dependency configuration and test a failure path. An assertion appearing in the execution graph is not enough if the consumer can run before it passes.",
+        "title": "2. Block broken downstream refreshes with real dependencies",
+        "body": "Merely adding assertions to a Dataform project leaves broken tables exposed unless downstream executive views declare those assertions as upstream dependencies. Wire critical assertions explicitly inside the dependencies configuration of downstream tables and verify in staging that a failing check cleanly halts publication.",
         "references": [
           "dependencies"
         ]
       },
       {
-        "title": "Design incremental runs and replay together",
-        "body": "An incremental filter selects what to process, while a merge or replacement rule defines what to write. Late corrections outside a short lookback can be missed. Decide how historical backfills and corrected source records reach the target, then compare rerun counts and business totals.",
+        "title": "3. Coordinate incremental loads and late-record backfills",
+        "body": "Incremental models process recent partitions faster and cut BigQuery scan spend, yet short lookback windows miss late source corrections arriving days later. Document explicit backfill strategies and unique key merge configs so replays repair corrected rows while reconciling daily totals cleanly.",
         "references": [
           "bqmerge",
           "bqdml"
         ]
       }
     ],
-    "trap": "An incremental date filter is not itself a deduplication or replay contract.",
+    "trap": "Filtering an incremental SQL run by event date never guarantees unique rows or deduplication.",
     "references": [
       "dataform",
       "dependencies",
@@ -2789,12 +2789,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A uniqueness assertion fails but the curated report still refreshes. What should you inspect?",
-      "answer": "Inspect the dependency relationship between the curated action and the assertion. Add and test the supported gate so invalid data cannot be published merely because the upstream table exists.",
+      "prompt": "A uniqueKey Dataform assertion fails, yet the executive revenue dashboard refreshes anyway with duplicate numbers. What must be fixed?",
+      "answer": "Declare that assertion inside the downstream executive table's dependencies list so Dataform refuses to run downstream transformations whenever the quality assertion detects violating rows.",
       "checkpoints": [
-        "Write quality rules at the right grain.",
-        "Prove that an assertion blocks publication.",
-        "Test a late correction outside the normal incremental interval."
+        "Define nonNull, uniqueKey and rowConditions at the right table grain.",
+        "Wire assertions as blocking dependencies before executive publication.",
+        "Test late arrivals and full backfills on incremental Dataform tables."
       ]
     },
     "review": {
@@ -2803,9 +2803,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A warehouse transformation finishes successfully, but some published rows are invalid.",
-      "whyItMatters": "Downstream reports can consume bad data unless quality checks actually block publication.",
-      "takeaway": "Make the required assertion a real dependency of the published result.",
+      "context": "A scheduled BigQuery SQL transformation finishes cleanly while secretly publishing duplicate order rows.",
+      "whyItMatters": "Dashboards expose bad totals immediately unless quality checks block downstream publication.",
+      "takeaway": "Combine Dataform SQL tables with blocking assertions and backfill-safe incremental merges.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     }
