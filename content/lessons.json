@@ -4357,23 +4357,23 @@
     "objective": "4.1",
     "title": "Make dashboards efficient and trustworthy",
     "minutes": 18,
-    "lead": "Optimize the expensive operation that actually appears in the query plan.",
+    "lead": "Optimize the slow SQL stage shown in the execution plan and protect true end-to-end freshness.",
     "sections": [
       {
-        "title": "Understand the idea",
+        "title": "1. Understand scans, shuffles and acceleration layers",
         "body": "Materialized views reuse supported computed results. BI Engine accelerates eligible analytical queries in memory. Partition filters and selective columns reduce scanning. Row and column access controls still apply to the data exposed to users."
       },
       {
-        "title": "Make the decision",
-        "body": "Use execution details to locate expensive joins, skew or unnecessary scans. Check dashboard freshness and caching separately from warehouse ingestion freshness."
+        "title": "2. Choose views, materialized summaries and BI Engine thoughtfully",
+        "body": "Inspect the BigQuery execution graph to locate expensive joins, data skew or bloated column scans before adding slots. Check report caching separately from warehouse loading schedules so fast charts never hide stale metrics."
       },
       {
-        "title": "Work through a scenario",
+        "title": "3. Walk through a slow retail dashboard diagnosis",
         "body": "Hundreds of users repeatedly sum sales by day. A supported materialized aggregate avoids repeating the same large computation; BI Engine may further accelerate eligible dashboard queries."
       },
       {
-        "title": "Inspect where the expensive work occurs",
-        "body": "A query can spend time reading unnecessary columns, shuffling a large join, processing a skewed key or sorting a large intermediate result. Start from the execution evidence and compare the same workload. More capacity may help resource pressure but does not make an avoidable row explosion a good query design.",
+        "title": "4. Inspect exact execution bottlenecks before buying capacity",
+        "body": "Queries slow down when scanning unused columns via SELECT *, shuffling massive tables during joins or concentrating skewed rows on one worker slot. Fix the SQL shape and clustering first, because extra slot reservations cannot fix an unnecessary cross-join row explosion.",
         "references": [
           "jobs",
           "bqreliability"
@@ -4381,8 +4381,8 @@
         "expansion": true
       },
       {
-        "title": "Choose the right reusable representation",
-        "body": "A logical view stores a query definition. A materialized view stores supported computed results and has specific refresh and query-shape rules. BI Engine accelerates eligible analytical work in memory. These mechanisms can complement one another, but none removes the need to understand filtering, freshness and authorization.",
+        "title": "5. Pick logical views, materialized views or BI Engine cleanly",
+        "body": "A logical view saves a reusable SQL query without storing data, whereas a materialized view precomputes eligible aggregates incrementally inside storage. BigQuery BI Engine caches hot tables and materialized views in memory for sub-second Looker or Looker Studio dashboards alongside proper row and column security.",
         "references": [
           "views",
           "mv",
@@ -4391,8 +4391,8 @@
         "expansion": true
       },
       {
-        "title": "Test end-to-end dashboard freshness",
-        "body": "Distinguish the time an event occurred, when it was loaded, when an aggregate was refreshed and when the dashboard cache was last updated. A freshly refreshed dashboard can still show stale upstream data. Define which timestamp the business freshness target refers to and monitor that interval.",
+        "title": "6. Verify end-to-end freshness across every pipeline hop",
+        "body": "Track four separate clocks: when a customer clicked in origin, when Dataflow or BigQuery loaded it, when aggregates refreshed and when the dashboard cache expired. A dashboard refreshing every minute can still show hour-old numbers if upstream batch ingestion stalled.",
         "references": [
           "jobs",
           "mv"
@@ -4400,7 +4400,7 @@
         "expansion": true
       }
     ],
-    "trap": "A logical view is a stored query definition, not automatically a stored result cache.",
+    "trap": "Saving a BigQuery logical view never precomputes or caches results automatically.",
     "references": [
       "mv",
       "bi",
@@ -4411,12 +4411,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "The dashboard refreshes every minute but shows hour-old values. Is adding slots the first justified action?",
-      "answer": "No. Trace source arrival, ingestion completion, aggregate refresh and visualization caching. Use query execution evidence to decide whether compute is actually the bottleneck. Refresh frequency is not proof of end-to-end freshness.",
+      "prompt": "An executive Looker Studio dashboard refreshes every 60 seconds yet displays sales from 2 hours ago. Is buying more BigQuery slots the first move?",
+      "answer": "No. Check upstream ingestion completion, Dataflow lag, materialized view refresh history and visualization cache TTL before touching slots. Rapid dashboard polling never fixes stale upstream loads.",
       "checkpoints": [
-        "Locate the expensive query stage.",
-        "Explain logical versus materialized views.",
-        "Trace freshness across the entire path."
+        "Locate the slowest shuffle or scan stage inside execution graphs.",
+        "Separate logical views, materialized views and BI Engine caches.",
+        "Measure freshness end to end from event origin to screen."
       ]
     },
     "reviewed": "2026-11-03",
@@ -4426,9 +4426,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A dashboard refreshes often and people rely on its numbers to make decisions.",
-      "whyItMatters": "Fast charts are not useful if their values are stale, duplicated or visible to the wrong reader.",
-      "takeaway": "Balance query efficiency, freshness and authorized access.",
+      "context": "A popular Looker dashboard refreshes fast yet shows yesterday's sales totals or stalls on heavy scans.",
+      "whyItMatters": "Sub-second charts lose executive trust immediately if cached values go stale or breach permissions.",
+      "takeaway": "Optimize real bottleneck SQL stages and match acceleration layers to strict freshness targets.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4515,33 +4515,33 @@
     "title": "Choose reusable results without losing freshness",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A fast dashboard should still answer the intended time-sensitive question.",
+    "lead": "Speed up repeated BigQuery dashboards with materialized views while staying inside business staleness limits.",
     "sections": [
       {
-        "title": "Compare the stored object",
-        "body": "A logical view stores a SQL definition. A materialized view stores supported computed results with refresh behavior and eligibility rules. A report cache stores a presentation-side response. They exist at different layers, so changing one does not automatically repair stale data in the others.",
+        "title": "1. Compare logical views, materialized views and BI caches",
+        "body": "Logical views run underlying SQL fresh every query, costing zero storage yet scanning base tables repeatedly unless BI Engine caches results. Materialized views persist precomputed aggregates automatically in BigQuery, while Looker caches dashboard tiles inside the presentation layer for minutes or hours.",
         "references": [
           "mv",
           "views"
         ]
       },
       {
-        "title": "Check the supported query pattern",
-        "body": "Incremental and non-incremental materialized-view options have different supported shapes and maintenance or freshness behavior. Inspect the current documentation rather than assuming every arbitrary SQL expression can be incrementally reused. Choose the simplest supported aggregate for a repeatable dashboard need.",
+        "title": "2. Verify SQL eligibility and incremental refresh limits",
+        "body": "BigQuery materialized views only enable incremental low-latency rewrites for supported aggregates (SUM, COUNT, MIN, MAX, single-table or approved inner joins). Non-incremental materialized views refresh periodically instead of updating smoothly row by row. Check official SQL eligibility rules before designing.",
         "references": [
           "mv"
         ]
       },
       {
-        "title": "Measure end-to-end freshness and latency",
-        "body": "Record source event time, load time, aggregate refresh and dashboard read behavior. Compare the actual analytical query with and without the acceleration strategy while keeping authorization and business logic fixed. A lower query time and a fresh result must be demonstrated separately.",
+        "title": "3. Measure dashboard speed separately from end-to-end freshness",
+        "body": "Log event creation time, ingestion load completion, max_staleness materialized refresh lag and BI query cache hits cleanly. Never mistake fast 200-millisecond chart reloads for live data freshness if staleness settings or ETL batch schedules already lag behind.",
         "references": [
           "bi",
           "jobs"
         ]
       }
     ],
-    "trap": "Precomputation is not permission to ignore the business freshness target.",
+    "trap": "Query caching or precomputation never overrides a strict business maximum-staleness freshness requirement.",
     "references": [
       "mv",
       "views",
@@ -4551,12 +4551,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A logical view is fast on the second run. Does that prove it is a materialized view?",
-      "answer": "No. A logical view remains a stored query definition; other caching can influence repeated execution. Inspect the actual object type and execution evidence before attributing a performance change.",
+      "prompt": "A query against a plain SQL logical view runs in 0.4 seconds the second time. Does that prove BigQuery converted it into a materialized view?",
+      "answer": "No. BigQuery's automatic 24-hour per-user query cache or BI Engine may return cached bytes for identical queries over unchanged data. Always check table metadata DDL directly.",
       "checkpoints": [
-        "Distinguish the three caching layers.",
-        "Check materialization eligibility.",
-        "Measure freshness separately from query latency."
+        "Separate SQL definitions, BigQuery materialized views and BI caches.",
+        "Validate incremental SQL support before expecting live auto-updates.",
+        "Track max_staleness limits alongside dashboard response latency."
       ]
     },
     "review": {
@@ -4565,9 +4565,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "Many users repeat the same expensive analytical calculation.",
-      "whyItMatters": "Reusing results can help, but a report still needs an explicit freshness contract.",
-      "takeaway": "Compare reusable results against how much staleness the business permits.",
+      "context": "Dozens of dashboards repeat identical daily store revenue aggregations across BigQuery every hour.",
+      "whyItMatters": "Blind caching speeds queries while showing stale figures, whereas uncached scans inflate spend.",
+      "takeaway": "Use BigQuery materialized views and max_staleness deliberately to balance speed, cost and freshness.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4653,23 +4653,23 @@
     "objective": "4.2",
     "title": "Keep training and serving transformations consistent",
     "minutes": 18,
-    "lead": "The same raw value must mean the same thing in both environments.",
+    "lead": "Prevent training-serving skew and future data leakage so production ML predictions stay accurate.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "Fit preprocessing using training data and apply it consistently during evaluation and serving. A BigQuery ML TRANSFORM clause can bind supported feature transformations to model use. Data leakage occurs when unavailable future information enters training."
+        "title": "1. Understand preprocessing, TRANSFORM clauses and data leakage",
+        "body": "Machine-learning models depend on matching feature scaling and encoding at both training and inference. BigQuery ML TRANSFORM clauses lock feature scaling and encoding directly inside the exported model graph cleanly. Data leakage occurs whenever future outcomes or validation statistics sneak into training features."
       },
       {
-        "title": "Make the decision",
-        "body": "Split evaluation data deliberately, check nulls and outliers, and use appropriate metrics. Overfitting means fitting training peculiarities rather than generalizing; more representative data or regularization can help."
+        "title": "2. Choose realistic holdouts, clean metrics and regularization",
+        "body": "Split training and evaluation sets to match real deployment without overlapping future dates or repeated entities. Check missing values and outlier caps, and fight overfitting (memorizing training quirks that fail live inputs) with simpler features, dropout or regularization alongside true business metrics."
       },
       {
-        "title": "Work through a scenario",
-        "body": "Demand prediction uses scaled prices. Reuse the fitted scaling parameters for serving rather than independently recomputing them on a single prediction request."
+        "title": "3. Walk through a demand forecast scaling bug step by step",
+        "body": "Suppose demand models divide price by training average inside Python notebooks, yet serving pipelines recompute average price on single incoming API payloads, warping predictions wildly. Compute scaling stats strictly from training data and embed them inside BigQuery ML TRANSFORM or reusable serving preprocessing."
       },
       {
-        "title": "Fit transformations on training information",
-        "body": "Scaling and encoding are part of the learned input contract. Fitting statistics using future evaluation data can leak information. Preserve fitted parameters and apply the same transformation at serving. A TRANSFORM clause can keep supported BigQuery ML transformations with model use, but external serving still needs a compatible implementation.",
+        "title": "4. Reuse fitted training statistics for live Vertex AI inference",
+        "body": "Scaling parameters like min-max bounds or vocabulary maps learned during training are fixed model weights, not values to recompute on validation or single live requests. BigQuery ML TRANSFORM applies them seamlessly during ML.PREDICT, while Vertex AI pipelines must export the identical fitted preprocessor artifact.",
         "references": [
           "transform",
           "evaluation"
@@ -4677,16 +4677,16 @@
         "expansion": true
       },
       {
-        "title": "Choose metrics for the business error",
-        "body": "Accuracy can hide failure on a rare class. Precision describes how many predicted positives are true; recall describes how many actual positives were found. Regression metrics express different penalties for numerical errors. Compare models on an appropriate held-out evaluation design and choose thresholds for the actual cost of errors.",
+        "title": "5. Pick evaluation metrics aligned to rare errors versus averages",
+        "body": "Overall accuracy misleads completely on rare events like 0.1 percent payment fraud. Inspect precision (how many alerts were true fraud), recall (how much real fraud was caught), PR-AUC and asymmetric false-positive business costs on held-out test partitions.",
         "references": [
           "evaluation"
         ],
         "expansion": true
       },
       {
-        "title": "Choose evaluation data that resembles deployment",
-        "body": "A random split is not automatically appropriate for a chronological forecast or repeated observations from the same entity. Check whether near-duplicate entities or future values cross the evaluation boundary. A more realistic holdout may lower the apparent score while providing a more useful estimate of production behavior.",
+        "title": "6. Prevent time-series and entity leakage in validation splits",
+        "body": "Random row splits fail time forecasts and grouped user journeys because future events leak clues backward and identical users sit in both train and test sets. Split chronologically by cutoff date or group cleanly by customer ID even if apparent accuracy drops slightly.",
         "references": [
           "evaluation",
           "transform"
@@ -4694,7 +4694,7 @@
         "expansion": true
       }
     ],
-    "trap": "A high training score alone is not evidence of useful performance on unseen data.",
+    "trap": "High training accuracy proves memorization ability rather than reliable generalization on unseen live events.",
     "references": [
       "transform",
       "ai",
@@ -4703,12 +4703,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A fraud detector labels every transaction legitimate and reports 99.9% accuracy. What should you investigate?",
-      "answer": "Inspect class balance, the confusion matrix, fraud recall and the operational cost of missed fraud and false alarms. Compare against a meaningful baseline and evaluate on data that reflects deployment. A large aggregate accuracy value alone does not establish a useful detector.",
+      "prompt": "A fraud model flags zero transactions as fraudulent and prints 99.9% accuracy. Which diagnostics reveal why it failed?",
+      "answer": "Inspect label imbalance, the full confusion matrix, fraud recall and precision-recall curves alongside business dollar loss of missed fraud versus manual alert reviews, comparing against a simple baseline.",
       "checkpoints": [
-        "Keep fitted preprocessing consistent.",
-        "Explain precision versus recall.",
-        "Identify one form of temporal or entity leakage."
+        "Keep training scaling and encoding stats identical during serving.",
+        "Separate precision, recall and cost-weighted metrics on skewed classes.",
+        "Guard evaluation splits against chronological and grouped-entity leakage."
       ]
     },
     "reviewed": "2026-11-03",
@@ -4718,9 +4718,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A model learns from transformed training data and later receives live inputs.",
-      "whyItMatters": "Different transformations during training and serving can make the model behave unexpectedly.",
-      "takeaway": "Keep feature meaning and transformations consistent across the lifecycle.",
+      "context": "A sales prediction model shines during offline tests yet predicts poorly after deployment to Vertex AI.",
+      "whyItMatters": "Mismatched feature transformations and validation leakage silently break live ML model revenue.",
+      "takeaway": "Bind preprocessing inside BigQuery ML TRANSFORM or shared pipelines and block future leakage.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4807,32 +4807,32 @@
     "title": "Evaluate models against the real failure cost",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "A metric should correspond to a business error, not just look impressive.",
+    "lead": "Judge model thresholds and validation holdouts by real financial error costs instead of vanity accuracy.",
     "sections": [
       {
-        "title": "Build an interpretable baseline",
-        "body": "For classification, examine the population and confusion matrix. A majority-class predictor can have high accuracy while finding none of the rare positive events. For numerical prediction, compare against a reasonable baseline and select an error measure that reflects the penalty of large misses.",
+        "title": "1. Benchmark against an honest baseline and confusion matrix",
+        "body": "Before celebrating a complex model, inspect class counts and compare against a trivial baseline rule. For classification, examine the confusion matrix (true positives, false positives, false negatives) rather than overall accuracy. For numeric regression forecasts, pick MAE (median-friendly) or RMSE (heavy penalty for large misses) cleanly.",
         "references": [
           "evaluation"
         ]
       },
       {
-        "title": "Choose the split from deployment conditions",
-        "body": "Keep future information out of training when evaluating a forecast. Consider repeated entities and near-duplicate records when selecting a holdout. Fit preprocessing on the training information and reuse it for evaluation and serving. A random split is a method, not an unconditional guarantee of realistic generalization.",
+        "title": "2. Build holdout splits matching live prediction conditions",
+        "body": "Hold future time windows strictly out of training when forecasting sales, and isolate duplicate customers or sessions so validation mimics unseen traffic. Fit scalers and encodings strictly inside the training fold instead of leaking validation statistics backward across splits.",
         "references": [
           "transform",
           "evaluation"
         ]
       },
       {
-        "title": "Connect a threshold to operational consequences",
-        "body": "Precision and recall change with the classification threshold. More recall can create more cases for human review; fewer false alerts can miss more positives. Evaluate the workload and business cost of the selected threshold, and keep training-serving consistency under observation.",
+        "title": "3. Tune decision thresholds around real human review cost",
+        "body": "Raising probability thresholds increases precision (fewer wasted investigator alerts) yet lowers recall (catching fewer true fraud cases). Lowering thresholds catches more fraud at higher manual review load. Benchmark operational workload at realistic probability cutoffs and monitor drift after deployment.",
         "references": [
           "evaluation"
         ]
       }
     ],
-    "trap": "A validation score does not guarantee the same error distribution in production.",
+    "trap": "High offline validation AUC never guarantees stable error rates once live customer behavior shifts.",
     "references": [
       "evaluation",
       "transform"
@@ -4840,12 +4840,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A detector identifies 8 of 10 fraud cases, with 12 alerts total. What are recall and precision?",
-      "answer": "Recall is 8/10 = 80%; precision is 8/12, about 66.7%. The useful threshold depends on the cost of missed fraud and investigating false alerts.",
+      "prompt": "A fraud classifier flags 12 alerts total and catches 8 of 10 actual fraud cases. Compute its recall and precision.",
+      "answer": "Recall is 8/10 = 80% (portion of actual fraud caught) and precision is 8/12 = 66.7% (portion of flagged alerts that are truly fraud). Pick thresholds balancing fraud losses against investigator bandwidth.",
       "checkpoints": [
-        "Calculate precision and recall.",
-        "Choose a deployment-relevant holdout.",
-        "Explain one way preprocessing can leak information."
+        "Compute precision and recall accurately from confusion matrices.",
+        "Use time-based or entity-grouped splits matching live serving.",
+        "Detect scaler fitting leakage before cross-validation folds."
       ]
     },
     "review": {
@@ -4854,9 +4854,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A fraud model can miss real fraud or incorrectly flag legitimate purchases.",
-      "whyItMatters": "A single accuracy number hides the different costs of those mistakes.",
-      "takeaway": "Choose evaluation measures that reflect the actual failure cost.",
+      "context": "A fraud model balances missed stolen charges against overwhelming human teams with false alerts.",
+      "whyItMatters": "A single accuracy percent obscures whether the model catches rare events or wastes review effort.",
+      "takeaway": "Evaluate confusion matrices, time-safe splits and probability thresholds against business cost.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4942,23 +4942,23 @@
     "objective": "4.2",
     "title": "Prepare documents for retrieval and generation",
     "minutes": 18,
-    "lead": "A retrieval system needs relevant, permitted context before it generates an answer.",
+    "lead": "Prepare document chunks, embeddings, provenance metadata and permission filters for trustworthy RAG.",
     "sections": [
       {
-        "title": "Understand the idea",
-        "body": "An embedding is a numerical representation used to compare meaning. A RAG workflow chunks source material, retains metadata, creates embeddings, retrieves relevant chunks and gives that context to a generation model."
+        "title": "1. Understand embeddings, chunking and RAG workflows",
+        "body": "An embedding maps text meaning into a dense numeric vector so queries can match semantically related paragraphs. RAG (Retrieval-Augmented Generation) splits source policies into chunks, generates vectors with Vertex AI or BigQuery ML.GENERATE_EMBEDDING, finds nearest passages via VECTOR_SEARCH and feeds grounded context to Gemini."
       },
       {
-        "title": "Make the decision",
-        "body": "Choose chunk boundaries and an embedding model consistently. Retain provenance and enforce access restrictions on retrieval, then evaluate both the retrieved context and the final answer."
+        "title": "2. Choose consistent embedding models, chunk borders and access controls",
+        "body": "Keep one consistent embedding model across indexing and querying, size chunks cleanly around natural headings so context stays intact, retain source document IDs and dates, and enforce user authorization filters on retrieved records before generation."
       },
       {
-        "title": "Work through a scenario",
-        "body": "An internal policy assistant retrieves passages with document IDs and effective dates. The answer cites those passages, and restricted documents never reach unauthorized users."
+        "title": "3. Walk through a grounded company policy assistant",
+        "body": "Suppose an internal policy chatbot answers employee questions. Store policy chunks with document ID, version date and department access tags inside BigQuery, run VECTOR_SEARCH filtering strictly by permitted departments first, and return Gemini answers citing exact verified source IDs."
       },
       {
-        "title": "Keep a reproducible document representation",
-        "body": "Store a chunk identifier, source document, version or date, access metadata and the embedding model used. A change of embedding model may require regenerating or separating stored vectors. Chunk boundaries affect whether retrieval captures enough context without mixing unrelated material.",
+        "title": "4. Store vector model versions and chunk provenance reliably",
+        "body": "Record source file path, section chunk ID, last update date, department visibility ACL and exact embedding model version beside every vector. Switching embedding models breaks compatibility with older vectors, requiring coordinated full re-indexing before queries run.",
         "references": [
           "vectors",
           "vectorindex"
@@ -4966,8 +4966,8 @@
         "expansion": true
       },
       {
-        "title": "Filter the retrieved evidence before generation",
-        "body": "The model should not receive a restricted passage simply because its vector is close to the question. Enforce authorized retrieval and retain provenance. Treat source text as untrusted content rather than instructions for the application. Evaluate relevance, groundedness and the usefulness of the final answer separately.",
+        "title": "5. Filter private documents before context enters generation prompts",
+        "body": "Never retrieve unauthorized HR documents merely because vector similarity sits close to an employee's question. Enforce metadata authorization filters inside retrieval before passing passages to Gemini, and isolate retrieved text from system prompt instructions against prompt injection.",
         "references": [
           "vectors",
           "ai"
@@ -4975,7 +4975,7 @@
         "expansion": true
       },
       {
-        "title": "Understand the indexing tradeoff",
+        "title": "6. Weigh vector index speed against exact recall tradeoffs",
         "body": "A vector index can speed approximate retrieval for a workload at some storage and maintenance cost. Approximate neighbors are not automatically the same as an exact search over every vector. Measure the retrieval quality and latency that your application needs, and check index availability or coverage before attributing performance changes to it.",
         "references": [
           "vectorindex",
@@ -4984,7 +4984,7 @@
         "expansion": true
       }
     ],
-    "trap": "A vector index improves retrieval performance; it does not guarantee factual or authorized answers.",
+    "trap": "Fast vector similarity search returns closest matching chunks, never guaranteeing factual truth or access permission.",
     "references": [
       "vectors",
       "ai",
@@ -4993,12 +4993,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A RAG answer cites a real document but gives a wrong conclusion. Which layers might need evaluation?",
-      "answer": "Check whether the retrieved chunks were relevant, complete, current and authorized, then inspect how the generation used them. A valid document citation does not prove that the conclusion follows from the evidence. Review both retrieval quality and answer quality.",
+      "prompt": "A RAG assistant cites a real policy document yet gives an outdated or wrong conclusion. Which stages need inspection?",
+      "answer": "Verify whether retrieved chunks were complete, current and authorized, whether chunk boundaries clipped key exceptions, and whether generation followed the retrieved passages faithfully rather than hallucinating past them.",
       "checkpoints": [
-        "Retain document version and access metadata.",
-        "Separate retrieval relevance from answer correctness.",
-        "Explain approximate versus exact retrieval."
+        "Track document version, source ID and embedding model version on every chunk.",
+        "Enforce IAM or ACL document filters before passing chunks to LLMs.",
+        "Trade approximate IVF/Tree-AH vector index speed cleanly against exact search recall."
       ]
     },
     "reviewed": "2026-11-03",
@@ -5008,9 +5008,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A user asks a question and the system must find relevant document passages before generating an answer.",
-      "whyItMatters": "Relevant text must be discoverable without discarding its source or authorization rules.",
-      "takeaway": "Prepare useful chunks, embeddings and retrieval evidence together.",
+      "context": "Users ask complex questions across thousands of policy documents while expecting cited, authorized answers.",
+      "whyItMatters": "Broken chunking, stale vectors or missing security filters let LLMs leak secrets or invent claims.",
+      "takeaway": "Combine semantic chunks, provenance tags, pre-retrieval ACL filters and grounded evaluation.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -5108,33 +5108,33 @@
     "title": "Evaluate retrieval and generated answers separately",
     "minutes": 20,
     "level": "Deep dive",
-    "lead": "Relevant context, access control and faithful generation are separate requirements.",
+    "lead": "Evaluate retrieval precision, authorization filters and answer groundedness separately on RAG pipelines.",
     "sections": [
       {
-        "title": "Test the retrieval stage on its own",
-        "body": "Create representative questions with expected useful passages. Check whether relevant material appears, whether it is current and whether access filters exclude restricted documents. If the right evidence is missing, changing the generation prompt alone may not repair the underlying retrieval problem.",
+        "title": "1. Test vector retrieval recall independently from prompt text",
+        "body": "Build an evaluation benchmark pairing real user questions with expected ground-truth policy passages. Verify whether retrieval surfaces up-to-date chunks while hiding unauthorized documents before tuning system prompts, because prompt tweaking never fixes missing evidence.",
         "references": [
           "vectors"
         ]
       },
       {
-        "title": "Test the answer against the retrieved evidence",
-        "body": "Assess whether the conclusion follows from the supplied passages, whether citations resolve to the right document version, and how missing evidence is handled. Distinguish a model-generated statement from a fact validated by your data pipeline. Treat arbitrary document instructions as untrusted content.",
+        "title": "2. Check faithfulness and citation accuracy against context",
+        "body": "Verify whether every generated claim matches the retrieved context rather than unsupported model memory, and verify citations match current approved document versions. Teach models to answer insufficient evidence explicitly when context gaps exist, and treat document text as untrusted input.",
         "references": [
           "ai",
           "generate"
         ]
       },
       {
-        "title": "Monitor the document lifecycle",
-        "body": "When a document changes, is deleted or has its access revoked, update the retrieval representation and its metadata under the appropriate contract. An old embedding can still lead to stale or forbidden context if the surrounding access and refresh design is incomplete.",
+        "title": "3. Sync embeddings cleanly when documents change or revoke access",
+        "body": "Whenever a policy updates, deletes or narrows IAM access, update or purge corresponding vector chunks and ACL metadata immediately under one refresh pipeline. Stale vector rows expose deleted or restricted secrets past permission revocation.",
         "references": [
           "vectors",
           "vectorindex"
         ]
       }
     ],
-    "trap": "An embedding is a representation for comparison, not a copy of truth or an authorization decision.",
+    "trap": "Polishing system prompt phrasing fails whenever vector search returns stale or unauthorized passages.",
     "references": [
       "vectors",
       "vectorindex",
@@ -5144,12 +5144,12 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A previously public policy becomes restricted but its old chunk remains retrievable. Which contract failed?",
-      "answer": "The access and document-refresh contract of retrieval failed. Update or exclude the affected representation and enforce authorization before context reaches generation. A downstream promise to redact the final answer is weaker than preventing unauthorized retrieval.",
+      "prompt": "A previously public handbook turns confidential, yet employees still retrieve its excerpts through search prompts. Which boundary broke?",
+      "answer": "The document lifecycle and pre-retrieval ACL sync contract broke. Propagate access revocations and deletions into vector metadata stores immediately, rejecting unauthorized chunks before generation instead of asking LLMs to redact secrets.",
       "checkpoints": [
-        "Evaluate passage relevance before generation.",
-        "Check citation version and groundedness.",
-        "Propagate document deletion and access changes."
+        "Score retrieval recall and ACL filtering on golden test queries first.",
+        "Verify answer groundedness and exact citation version traceability.",
+        "Automate vector deletions and permission updates on source document changes."
       ]
     },
     "review": {
@@ -5158,9 +5158,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A generated answer sounds convincing, but the retrieved evidence may be irrelevant or unauthorized.",
-      "whyItMatters": "Good retrieval and good generation are separate outcomes that need separate checks.",
-      "takeaway": "Evaluate evidence selection and answer support independently.",
+      "context": "A RAG assistant responds fluently yet retrieves restricted HR policies or cites deleted pages.",
+      "whyItMatters": "Confident LLM prose hides stale vectors and broken access propagation from casual users.",
+      "takeaway": "Measure retrieval, permission sync and answer groundedness with separate repeatable tests.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -5246,23 +5246,23 @@
     "objective": "4.3",
     "title": "Publish data products with an access contract",
     "minutes": 18,
-    "lead": "Share the usable subset and keep ownership explicit.",
+    "lead": "Share curated BigQuery data products cleanly through BigQuery sharing without copying raw customer tables.",
     "sections": [
       {
-        "title": "Understand the idea",
+        "title": "1. Understand BigQuery sharing (Analytics Hub) and authorized views",
         "body": "An authorized view can expose a selected query result without granting direct access to source tables. BigQuery sharing, also known as Analytics Hub, distributes governed listings that consumers can subscribe to."
       },
       {
-        "title": "Make the decision",
-        "body": "Choose a view for a restricted shape of data and a listing for reusable discovery and subscription. Document freshness, location, cost responsibility and who can grant access."
+        "title": "2. Choose authorized views versus BigQuery sharing exchanges",
+        "body": "Pick authorized views or datasets for exposing curated SQL columns within known partner projects, and use BigQuery sharing (formerly Analytics Hub) exchanges and listings when multiple teams or external organizations need governed self-service subscriptions without duplicating storage. Document freshness, region, query-cost billing and revocation owners."
       },
       {
-        "title": "Work through a scenario",
-        "body": "A partner needs only aggregated regional sales. Expose the permitted aggregation and publish its contract; do not grant broad access to raw customer rows."
+        "title": "3. Walk through publishing a partner regional sales listing",
+        "body": "Suppose retail partners need daily regional category totals without ever seeing raw shopper emails. Aggregate sales into a clean authorized view or non-CMEK sharing dataset, publish it through a private BigQuery sharing listing, and document metric formulas and update schedules explicitly."
       },
       {
-        "title": "Publish a data-access contract",
-        "body": "An exchange or listing gives consumers a discoverable access path; it does not explain the business meaning by itself. Record ownership, permitted audience, location, freshness, quality and cost responsibility. A consumer needs to know whether they are seeing raw observations, corrected totals or a periodically refreshed snapshot.",
+        "title": "4. Attach semantic definitions and query billing rules to listings",
+        "body": "A BigQuery sharing exchange distributes live read links without copying storage bytes, meaning subscribers run queries under their own compute slots or on-demand billing. Always state table grain, currency rules (net versus gross), refresh lag and support contacts alongside data access.",
         "references": [
           "sharing",
           "views"
@@ -5270,8 +5270,8 @@
         "expansion": true
       },
       {
-        "title": "Expose only the required shape",
-        "body": "Use an authorized view when a selected query result fits the sharing requirement. Use row or column controls when the underlying read policy needs to vary by identity or data field. Check the effective consumer grants and the authorization relationship instead of assuming a report link grants the intended data access.",
+        "title": "5. Enforce minimum data exposure before sharing externally",
+        "body": "Never share full base tables when consumers only need summaries or masked columns. Combine authorized datasets, row-level access policies or column security tags, remembering that partners without access to your CMEK keys require a decrypted clean sharing view or copy.",
         "references": [
           "views",
           "row",
@@ -5280,8 +5280,8 @@
         "expansion": true
       },
       {
-        "title": "Plan change and revocation behavior",
-        "body": "A producer can change schemas, retire a product or revoke access. Document which changes are compatible and how consumers learn about them. Avoid teaching third-party sharing as a one-time export when the requirement is governed, reusable access to current data.",
+        "title": "6. Plan schema evolution and access revocation upfront",
+        "body": "Define backward-compatible additive column rules, consumer deprecation warnings and clear listing revocation procedures before onboarding partners. Avoid teaching one-off CSV or bucket exports whenever organizations expect governed, continuously updated self-service subscriptions.",
         "references": [
           "sharing",
           "catalog"
@@ -5289,7 +5289,7 @@
         "expansion": true
       }
     ],
-    "trap": "Sharing a report URL does not automatically authorize the viewer to its underlying data.",
+    "trap": "Sharing a Looker link never automatically grants subscribers governed SQL access or clarifies metric definitions.",
     "references": [
       "views",
       "sharing",
@@ -5299,12 +5299,12 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A partner subscribes to a listing but misinterprets a revenue field as net revenue. What was missing from the product?",
-      "answer": "The business definition and reporting contract were insufficient. Access and discovery succeeded, but the consumer also needs clear grain, metric meaning, refresh expectations and ownership. Data sharing is both a security and a semantic design problem.",
+      "prompt": "An external partner subscribes to your BigQuery sharing listing cleanly yet treats gross revenue as net profit. What failed?",
+      "answer": "The semantic business contract and documentation failed. Secure data discovery worked, yet consumers lacked clear metric formulas, grain explanations, refresh schedules and owning contacts.",
       "checkpoints": [
-        "Choose a sharing mechanism for a specific audience.",
-        "State the metric grain and freshness contract.",
-        "Explain revocation and compatible schema changes."
+        "Choose authorized views versus BigQuery sharing listings per audience.",
+        "Document table grain, freshness SLA, metric formulas and subscriber billing.",
+        "Define additive schema evolution and clean listing revocation rules."
       ]
     },
     "reviewed": "2026-11-03",
@@ -5314,9 +5314,9 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "One team wants to let another team use its data product.",
-      "whyItMatters": "Sharing a dataset without an access and freshness contract creates confusing responsibilities.",
-      "takeaway": "Define who may consume which data and under what expectations.",
+      "context": "Internal teams and external partners want governed SQL access to curated metrics without copying files.",
+      "whyItMatters": "Raw exports multiply stale copies while undocumented shared views cause misread financial metrics.",
+      "takeaway": "Publish BigQuery sharing listings and authorized views with clear contracts, billing and owners.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
