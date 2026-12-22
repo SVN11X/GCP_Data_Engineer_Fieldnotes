@@ -321,7 +321,7 @@
     "description": "Private Dataflow workers read from Cloud Storage and write to BigQuery while VPC Service Controls and IAM enforce perimeter and role boundaries.",
     "macro": null,
     "dataPlane": [
-      { "id": "src", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Raw bucket", "subtitle": "Inside VPC perimeter" },
+      { "id": "src", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Raw bucket", "subtitle": "Inside service perimeter" },
       { "id": "worker", "order": 2, "icon": "dataflow", "category": "compute", "title": "Private workers", "subtitle": "No external IPs" },
       { "id": "bq", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Curated dataset", "subtitle": "Authorized sink table" }
     ],
@@ -423,7 +423,7 @@
     "archetype": "decision-tree",
     "direction": "ltr",
     "title": "Choosing the right data migration tool",
-    "description": "Pick Storage Transfer Service for online cloud-to-cloud moves, Transfer Appliance for slow links with hundreds of terabytes, and DMS for databases.",
+    "description": "Pick Storage Transfer Service for online file moves from other clouds or on-premises, Transfer Appliance for slow links with hundreds of terabytes, and DMS for databases.",
     "macro": null,
     "dataPlane": [
       { "id": "assess", "order": 1, "icon": "migration", "category": "storage", "title": "Measure volume & link", "subtitle": "TB size and bandwidth" },
@@ -440,7 +440,7 @@
     "steps": [
       { "order": 1, "focus": ["assess", "sts"], "edges": ["e1"], "caption": "Use Storage Transfer Service when network bandwidth can transfer files within your window." },
       { "order": 2, "focus": ["assess", "appliance"], "edges": ["e2"], "caption": "Ship a Transfer Appliance when uploading hundreds of TB over a slow link would take months." },
-      { "order": 3, "focus": ["assess", "dms"], "edges": ["e3"], "caption": "Use Database Migration Service (DMS) for homogeneous OLTP migrations to Cloud SQL or AlloyDB." }
+      { "order": 3, "focus": ["assess", "dms"], "edges": ["e3"], "caption": "Use Database Migration Service (DMS) to move OLTP databases to Cloud SQL or AlloyDB." }
     ]
   },
   {
@@ -487,7 +487,7 @@
     ],
     "steps": [
       { "order": 1, "focus": ["skew", "mon"], "edges": [], "caption": "Check Dataflow stage CPU and hot-key warnings before blindly increasing worker counts." },
-      { "order": 2, "focus": ["skew", "shuffle", "workers"], "edges": ["e1", "e2"], "caption": "Combine with fan-out or Reshuffle spreads hot keys cleanly across autoscaled workers." }
+      { "order": 2, "focus": ["skew", "shuffle", "workers"], "edges": ["e1", "e2"], "caption": "Combine with fan-out spreads one hot key across workers. Reshuffle solves a different problem, steps fused together that cannot run in parallel." }
     ]
   },
   {
@@ -517,12 +517,12 @@
     "archetype": "decision-tree",
     "direction": "ltr",
     "title": "BigQuery write methods: load vs Storage Write API",
-    "description": "Use free batch load jobs from Cloud Storage for periodic files; use BigQuery Storage Write API for low-latency high-throughput streams with exactly-once semantics.",
+    "description": "Use free batch load jobs from Cloud Storage for periodic files; use BigQuery Storage Write API for low-latency high-throughput streams, with exactly-once writes when your application manages stream offsets.",
     "macro": null,
     "dataPlane": [
       { "id": "in", "order": 1, "icon": "dataflow", "category": "compute", "title": "Pipeline output", "subtitle": "Choose write contract" },
       { "id": "load", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Batch load job", "subtitle": "Free file loads" },
-      { "id": "swapi", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Storage Write API", "subtitle": "Exactly-once streaming" }
+      { "id": "swapi", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Storage Write API", "subtitle": "Low-latency streaming" }
     ],
     "transversalPlane": [],
     "edges": [
@@ -531,7 +531,7 @@
     ],
     "steps": [
       { "order": 1, "focus": ["in", "load"], "edges": ["e1"], "caption": "Batch loads from Cloud Storage are free and ideal when minutes of latency are acceptable." },
-      { "order": 2, "focus": ["in", "swapi"], "edges": ["e2"], "caption": "Storage Write API replaces legacy streaming inserts with lower cost and exactly-once commit streams." }
+      { "order": 2, "focus": ["in", "swapi"], "edges": ["e2"], "caption": "Storage Write API replaces legacy streaming inserts at lower cost. Streams your application creates can write exactly once, the default stream can duplicate rows." }
     ]
   },
   {
@@ -578,7 +578,7 @@
       { "id": "e2", "from": "job", "to": "ephem", "plane": "data", "verb": "Custom cluster" }
     ],
     "steps": [
-      { "order": 1, "focus": ["job", "sl"], "edges": ["e1"], "caption": "Managed Service for Apache Spark (formerly Dataproc Serverless) eliminates cluster sizing, idle costs and OS patching for standard Spark workloads." },
+      { "order": 1, "focus": ["job", "sl"], "edges": ["e1"], "caption": "The serverless mode of Managed Service for Apache Spark (formerly Dataproc) eliminates cluster sizing, idle costs and OS patching for standard Spark workloads." },
       { "order": 2, "focus": ["job", "ephem"], "edges": ["e2"], "caption": "Always store data in Cloud Storage rather than HDFS so ephemeral clusters can shut down immediately after each job." }
     ]
   },
