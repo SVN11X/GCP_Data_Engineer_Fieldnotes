@@ -888,7 +888,7 @@
           {
             "text": "Store Parquet tables in Cloud Storage only without any catalog or access layer",
             "correct": false,
-            "why": "Raw files alone leave schemas, lineage, and row-level IAM policies unmanaged across engines."
+            "why": "Raw files alone leave schemas, lineage, and row access policies unmanaged across engines."
           },
           {
             "text": "Keep open Parquet or Iceberg files in Cloud Storage governed through Lakehouse (formerly BigLake) and Knowledge Catalog",
@@ -3309,7 +3309,7 @@
           }
         ]
       },
-      "keyFact": "Pure Apache Beam logic is portable, yet switching from batch to unbounded Pub/Sub requires explicit windows and triggers.",
+      "keyFact": "Pure Apache Beam logic is portable, yet aggregating an unbounded Pub/Sub stream requires you to set windows or a trigger.",
       "check": {
         "question": "You move a working batch aggregation in Apache Beam from Cloud Storage files to live Pub/Sub messages on Dataflow. What must you add?",
         "choices": [
@@ -4322,7 +4322,7 @@
       "answer": "Inspect whether the SQL predicate wrapped the partition column in a function preventing pruning, whether SELECT * scanned unused columns, whether customer ID matches the leading cluster key, and confirm bytes read in query execution details.",
       "checkpoints": [
         "Confirm table grain prevents revenue duplication during item joins.",
-        "Write sargable partition filters that trigger block and partition pruning.",
+        "Filter the partition column without functions so BigQuery can prune partitions and blocks.",
         "Deduplicate dimension updates deterministically on tie timestamps."
       ]
     },
@@ -5386,7 +5386,7 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "An executive Looker Studio dashboard refreshes every 60 seconds yet displays sales from 2 hours ago. Is buying more BigQuery slots the first move?",
+      "prompt": "An executive Data Studio (formerly Looker Studio) dashboard refreshes every 60 seconds yet displays sales from 2 hours ago. Is buying more BigQuery slots the first move?",
       "answer": "No. Check upstream ingestion completion, Dataflow lag, materialized view refresh history and visualization cache TTL before touching slots. Rapid dashboard polling never fixes stale upstream loads.",
       "checkpoints": [
         "Locate the slowest shuffle or scan stage inside execution graphs.",
@@ -5604,7 +5604,7 @@
         "question": "A materialized view is refreshed but the report still looks stale. Why?",
         "choices": [
           {
-            "text": "They sit at different layers, so one does not repair the others",
+            "text": "The view and the report cache are separate layers, so refreshing one does not refresh the other",
             "correct": true,
             "why": "Changing one layer does not automatically repair stale data in the others."
           },
@@ -5921,7 +5921,7 @@
     "sections": [
       {
         "title": "1. Understand embeddings, chunking and RAG workflows",
-        "body": "An embedding maps text meaning into a dense numeric vector so queries can match semantically related paragraphs. RAG (Retrieval-Augmented Generation) splits source policies into chunks, generates vectors with Vertex AI or BigQuery ML.GENERATE_EMBEDDING, finds nearest passages via VECTOR_SEARCH and feeds grounded context to Gemini."
+        "body": "An embedding maps text meaning into a dense numeric vector so queries can match semantically related paragraphs. RAG (Retrieval-Augmented Generation) splits source policies into chunks, generates vectors with Vertex AI or BigQuery AI.GENERATE_EMBEDDING (older form ML.GENERATE_EMBEDDING), finds nearest passages via VECTOR_SEARCH and feeds grounded context to Gemini."
       },
       {
         "title": "2. Choose consistent embedding models, chunk borders and access controls",
