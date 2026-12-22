@@ -1201,16 +1201,16 @@
   },
   "imp-328": {
     "studySummary": {
-      "es": "Esta pregunta está en disputa porque tanto la carga mediante tabla externa con SQL (A) como BigQuery Data Transfer Service desde Cloud Storage (B) son válidas para lotes diarios de JSON comprimido. A encaja en un paso programático en SQL y B simplifica la programación recurrente. Las inserciones de streaming citadas en C hoy se sustituyen por BigQuery Storage Write API.",
-      "src": "8690b912d7dc"
+      "es": "BigQuery Data Transfer Service carga JSON comprimido desde Cloud Storage con un horario. El conector de Cloud Storage y la carga en tablas nativas no tienen costo, y puedes crear la transferencia con la herramienta bq. Leer una tabla externa con una consulta se cobra por bytes leídos o por slots.",
+      "src": "d6b53c4797f8"
     },
     "choiceWhy.A": {
-      "es": "Correcta. La clave conservada usa una tabla externa con INSERT INTO ... SELECT para carga programática en SQL, aunque las transferencias administradas desde Cloud Storage (B) también son sólidas para lotes recurrentes.",
-      "src": "3a57350df6e5"
+      "es": "Incorrecta. Era la clave importada y sí carga los datos, pero la consulta sobre la tabla externa se cobra cada día por los terabytes leídos, y además tienes que programarla.",
+      "src": "3a3019ea226d"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BigQuery Data Transfer Service desde Cloud Storage es gestionado, económico y escalable para cargas recurrentes de JSON comprimido, por lo que no queda descartado técnicamente.",
-      "src": "c1b68850c92a"
+      "es": "Correcta. BigQuery Data Transfer Service ejecuta cargas recurrentes desde Cloud Storage sin cobro de transferencia ni de carga, acepta JSON comprimido y se puede crear desde código o con la herramienta bq.",
+      "src": "212fc374afb5"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Leer terabytes de JSON comprimido en una Cloud Run function usando inserciones de streaming heredadas (hoy Storage Write API) encarece la ingesta frente a carga batch.",
@@ -1333,8 +1333,8 @@
   },
   "imp-342": {
     "studySummary": {
-      "es": "La cláusula TRANSFORM de CREATE MODEL en BigQuery ML guarda el preprocesamiento dentro del modelo para que entrenamiento y predicción coincidan. No admite agregaciones ni funciones de ventana comunes, así que un promedio de 24 horas se calcula en SQL con la misma lógica al entrenar y al predecir.",
-      "src": "8904d9117fa8"
+      "es": "La documentación de Google dice que la cláusula TRANSFORM de BigQuery ML no puede contener funciones de agregación, funciones analíticas comunes ni subconsultas. Por eso un promedio de 24 horas se calcula en SQL antes del modelo. El entrenamiento y la predicción deben leerlo de la misma tabla de características o de la misma consulta.",
+      "src": "990894392a28"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Mantener una Cloud Run function y un feature store externo agrega complejidad operativa innecesaria cuando el flujo batch usa BigQuery ML con SQL.",
@@ -1345,12 +1345,12 @@
       "src": "9962f0cb88d0"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Es la respuesta marcada del examen. Ojo: TRANSFORM no admite agregaciones ni funciones de ventana comunes, así que estas características históricas se calculan en SQL fuera de él.",
-      "src": "bea287908b7e"
+      "es": "Incorrecta. Era la clave importada. TRANSFORM rechaza las agregaciones y las funciones analíticas comunes, así que no puede calcular el promedio ni el tiempo desde la última transacción.",
+      "src": "97663f72f2c8"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Unir manualmente una tabla aparte de características precalculadas obliga a sincronizar ambos flujos y arriesga valores desactualizados o inconsistentes.",
-      "src": "979a16f1fabf"
+      "es": "Correcta. SQL puede calcular las dos características históricas en una tabla, y el entrenamiento y la predicción leen de ella los mismos valores. Programa la consulta que actualiza la tabla para que nadie lo haga a mano.",
+      "src": "0062d23deff2"
     }
   },
   "imp-346": {

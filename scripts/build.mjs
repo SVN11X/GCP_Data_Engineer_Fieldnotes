@@ -124,6 +124,7 @@ for(const q of imported.questions){
  const rv=reviewMap[q.id];
  if(!rv)throw new Error('Missing content/imported-review.json entry for '+q.id);
  if(!lessonIdSet.has(rv.lesson))throw new Error('Unknown lesson '+rv.lesson+' in imported-review.json for '+q.id);
+ if(rv.reviewedAnswer&&(rv.reviewedAnswer.length!==q.required||!rv.reviewedAnswer.every(l=>q.choices.some(c=>c.letter===l))||!rv.evidence?.length))throw new Error('Invalid reviewedAnswer for '+q.id);
  if(!['current','renamed','retired'].includes(rv.examRelevance))throw new Error('Invalid examRelevance '+rv.examRelevance+' for '+q.id);
 }
 write('imported-review',importedReview);

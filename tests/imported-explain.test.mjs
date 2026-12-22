@@ -72,3 +72,20 @@ test('build emits all 10 demand-loaded imported-explain JSON files into dist/dat
     assert.ok(fs.existsSync(new URL(`../dist/data/es/imported-explain/domain-${d}.json`, import.meta.url)), `dist ES d${d}`);
   }
 });
+
+test('a reviewed answer replaces the shown answer, keeps the source key and has a matching note', () => {
+  const imported = readJson('content/imported.json').questions;
+  const review = readJson('content/imported-review.json').items;
+  const reviewed = Object.entries(review).filter(([, rv]) => rv.reviewedAnswer);
+  assert.deepEqual(Object.fromEntries(reviewed.map(([id, rv]) => [id, rv.reviewedAnswer])), { 'imp-328': ['B'], 'imp-342': ['D'] });
+  for (const [id, rv] of reviewed) {
+    const orig = imported.find(q => q.id === id);
+    const note = readExplain(orig.domain)[id];
+    const merged = applyImportedReview(orig, { ...rv, ...note }, esStudyNote(readExplainEs(orig.domain)[id]), true);
+    assert.deepEqual(merged.answer, rv.reviewedAnswer);
+    assert.deepEqual(merged.sourceAnswer, orig.sourceAnswer);
+    assert.notDeepEqual(merged.answer, merged.sourceAnswer);
+    assert.deepEqual(merged.choices.filter(c => c.why.startsWith('Correcta. ')).map(c => c.letter), rv.reviewedAnswer);
+    assert.ok(rv.evidence.length && rv.evidence.every(u => /^https:\/\/(docs\.)?cloud\.google\.com\//.test(u)));
+  }
+});

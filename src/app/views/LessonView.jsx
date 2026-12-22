@@ -338,6 +338,9 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
               <p className="whitespace-pre-line">{q.studySummary}</p>
             </div>
           )}
+          {sourceDiffers && !q.explanation && q.sourceExplanation && (
+            <div className="font-bold">{isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key'}</div>
+          )}
           <p className="whitespace-pre-line">{q.explanation || q.sourceExplanation}</p>
         </div>
       )}

@@ -537,6 +537,7 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
     displayChoices: reviewItem.displayChoices ?? q.displayChoices,
     ...(studySummary ? { studySummary } : {}),
+    ...(reviewItem.reviewedAnswer ? { answer: reviewItem.reviewedAnswer, reviewNote: '' } : {}),
     choices: (q.choices || []).map(c => {
       const overlayWhy = esWhy?.[c.letter] || enWhy?.[c.letter];
       return overlayWhy && !c.why ? { ...c, why: overlayWhy } : c;

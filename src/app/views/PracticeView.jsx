@@ -776,7 +776,9 @@ export default function PracticeView({
                     <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
                       {displayQ.explanation
                         ? (isEs ? 'Explicación revisada' : 'Reviewed rationale')
-                        : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
+                        : sourceDiffers
+                          ? (isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key')
+                          : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
                     </div>
                   )}
                   <p className="whitespace-pre-line text-xs leading-relaxed">

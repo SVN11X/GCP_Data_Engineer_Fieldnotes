@@ -489,10 +489,10 @@
     }
   },
   "imp-328": {
-    "studySummary": "This item is disputed because both SQL-driven external table loads (A) and managed BigQuery Data Transfer Service for Cloud Storage (B) work well for daily compressed JSON batches. A fits a pure SQL programmatic step, while B avoids manual scheduling glue for recurring loads. Note that legacy BigQuery streaming inserts referenced in C are replaced by BigQuery Storage Write API.",
+    "studySummary": "BigQuery Data Transfer Service loads compressed JSON from Cloud Storage on a schedule. The Cloud Storage connector and the load into native tables have no charge, and you can create the transfer with the bq tool. Reading an external table with a query is billed by bytes read or by slots.",
     "choiceWhy": {
-      "A": "Correct. The preserved key chooses an external table plus INSERT INTO ... SELECT for programmatic SQL loading, though managed Cloud Storage transfer jobs (B) are equally strong for recurring batches.",
-      "B": "Incorrect. BigQuery Data Transfer Service from Cloud Storage is a low-cost, managed option for recurring compressed JSON loads and is a valid alternative not disproved by the prompt.",
+      "A": "Incorrect. This was the imported key and it does load the data, but the query over the external table is billed each day for terabytes read, and you still have to schedule it.",
+      "B": "Correct. BigQuery Data Transfer Service runs recurring loads from Cloud Storage with no transfer or load charge, accepts compressed JSON and can be created from code or with the bq tool.",
       "C": "Incorrect. Parsing terabytes of compressed JSON in a Cloud Run function and calling legacy streaming inserts (now Storage Write API) wastes compute and incurs unnecessary streaming charges.",
       "D": "Incorrect. Cloud Data Fusion adds unnecessary visual pipeline overhead and cost when straightforward batch loads populate BigQuery directly."
     }
@@ -543,12 +543,12 @@
     }
   },
   "imp-342": {
-    "studySummary": "The TRANSFORM clause in BigQuery ML CREATE MODEL saves preprocessing inside the model so training and prediction match. It cannot use aggregations or ordinary window functions, so features such as a 24 hour average must be computed in SQL with the same logic for training and prediction.",
+    "studySummary": "Google docs say the TRANSFORM clause of BigQuery ML cannot contain aggregation functions, ordinary analytic functions or subqueries. A 24 hour average therefore has to be computed in SQL before the model. Training and prediction must read it from the same feature table or the same query.",
     "choiceWhy": {
       "A": "Incorrect. Building a Cloud Run function feeding a separate online feature store adds significant operational complexity when BigQuery ML batch workflows use SQL natively.",
       "B": "Incorrect. Exporting BigQuery data to Cloud Storage for custom Python Dataflow preprocessing introduces extra movement and risks skew if serving uses different code.",
-      "C": "Correct. This is the marked exam answer. Note that TRANSFORM rejects aggregations and ordinary window functions, so these history features must be computed in SQL outside it.",
-      "D": "Incorrect. Joining a separate precomputed feature table manually forces custom synchronization during both training and serving and risks stale or mismatched features."
+      "C": "Incorrect. This was the imported key. TRANSFORM rejects aggregations and ordinary analytic functions, so it cannot compute the average or the time since the last transaction.",
+      "D": "Correct. SQL can compute both history features in one table, and training and prediction read the same values from it. Schedule the query that refreshes the table so nobody does it by hand."
     }
   },
   "imp-346": {

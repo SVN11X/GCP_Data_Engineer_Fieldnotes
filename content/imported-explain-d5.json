@@ -410,7 +410,7 @@
     }
   },
   "imp-256": {
-    "studySummary": "The exam key uses a Private Service Connect (PSC) endpoint. Current docs say Cloud Run functions (formerly Cloud Functions) cannot reach the web server of a private IP environment. They recommend sending the file event through Pub/Sub.",
+    "studySummary": "None of the four options works as written today. Google docs say Cloud Run functions (formerly Cloud Functions) cannot reach the Airflow web server of a private IP environment. The documented path is a function that publishes to Pub/Sub and a DAG that pulls the messages.",
     "choiceWhy": {
       "A": "Incorrect. Pushing Pub/Sub messages directly to a private Airflow webserver URL fails without private routing and proper REST API authentication.",
       "B": "Incorrect. Serverless VPC Access alone targets older Cloud Composer 1 GKE webserver topologies rather than the Composer 2 PSC integration pattern.",
@@ -594,7 +594,7 @@
     "choiceWhy": {
       "A": "Incorrect. Building continuous queries and Pub/Sub streams for every table adds ongoing infrastructure complexity and cost for a 24-hour RPO.",
       "B": "Incorrect. Manual daily CSV exports to Cloud Storage plus bq load adds manual toil and risks missing the 4-hour RTO.",
-      "C": "Correct. This is the exam key, but be careful. Replication keeps a read-only copy in us-east1 that you cannot promote while us-central1 is down. Full recovery needs BigQuery managed disaster recovery.",
+      "C": "Correct. It is the best of the four, with a limit. While us-central1 is down you can read the copy in us-east1 but cannot promote it or write to it. Full failover needs BigQuery managed disaster recovery, which is not an option here.",
       "D": "Incorrect. BigQuery table snapshots stay inside us-central1 and cannot restore if the us-central1 region is down."
     }
   },
