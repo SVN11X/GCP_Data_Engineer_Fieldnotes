@@ -6381,7 +6381,7 @@
     "sections": [
       {
         "title": "1. Understand serverless, ephemeral and query-scan cost drivers",
-        "body": "Always-on Dataproc clusters fit steady 24/7 pipelines, whereas ephemeral clusters or Managed Service for Apache Spark run once and shut down cleanly to eliminate idle billing. In BigQuery on-demand billing, reducing bytes scanned lowers bills directly, while capacity reservations shift focus to slot utilization and concurrency."
+        "body": "Always-on Dataproc clusters fit steady 24/7 pipelines, whereas ephemeral clusters or serverless Spark run the job and then shut down to remove idle billing. In BigQuery on-demand billing, reading fewer bytes lowers the bill directly, while capacity reservations shift the focus to slot use and concurrency."
       },
       {
         "title": "2. Choose lifecycle and compute sizes by total run cost",
@@ -6389,11 +6389,11 @@
       },
       {
         "title": "3. Walk through a 30-minute weekly Spark job step by step",
-        "body": "Suppose a weekly PySpark billing cleanup runs for 30 minutes every Sunday over Cloud Storage files. Keep files durable in Cloud Storage and execute via Managed Service for Apache Spark (or ephemeral Dataproc workflow clusters) instead of paying 168 weekly hours for an idle cluster."
+        "body": "Suppose a weekly PySpark billing cleanup runs for 30 minutes every Sunday over Cloud Storage files. Keep the files in Cloud Storage and run the job with serverless Spark or an ephemeral Dataproc workflow cluster instead of paying 168 weekly hours for an idle cluster."
       },
       {
         "title": "4. Measure total runtime work, retries and idle hours together",
-        "body": "Always calculate end-to-end cost per successful business output including Cloud Storage reads, cross-region egress, failed Spot VM retries and operator time. Using Spot VMs cuts compute rates nicely on fault-tolerant tasks, yet fails if driver nodes vanish mid-run.",
+        "body": "Always calculate end-to-end cost per successful business output, including Cloud Storage reads, cross-region egress, failed Spot VM retries and operator time. Spot VMs lower compute rates on fault-tolerant tasks, but never put master or driver nodes on them, because losing one can fail the whole job.",
         "references": [
           "spark",
           "classes",
@@ -6448,7 +6448,7 @@
     },
     "briefing": {
       "context": "A 30-minute weekly Apache Spark cleanup runs on a cluster left running all 7 days.",
-      "whyItMatters": "Idle clusters burn budget around the clock while wrong optimizations slow deadlines.",
+      "whyItMatters": "Idle clusters burn budget around the clock, while wrong optimizations make jobs miss deadlines.",
       "takeaway": "Keep storage durable in Cloud Storage and spin compute only when jobs actually run.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
@@ -6535,11 +6535,11 @@
     "objective": "5.1",
     "title": "Control query cost with the correct pricing model",
     "minutes": 14,
-    "lead": "Manage BigQuery on-demand scan budgets, edition slots and query costs cleanly without breaking alerts.",
+    "lead": "Manage BigQuery on-demand scan budgets, edition slots and real query costs.",
     "sections": [
       {
         "title": "1. Read cost signals: dry run, maximum bytes billed and LIMIT",
-        "body": "In BigQuery on-demand pricing, costs scale per terabyte scanned rather than row count displayed. Check estimated bytes with a dry run before launching queries and set maximum_bytes_billed caps to reject runaway scans. Remember LIMIT 100 never reduces bytes scanned on non-clustered tables because full selected columns still read.",
+        "body": "In BigQuery on-demand pricing, you pay for the data scanned, not for the number of rows displayed. Check estimated bytes with a dry run before launching queries and set maximum_bytes_billed to reject runaway scans. Remember that LIMIT 100 does not reduce bytes scanned on non-clustered tables because the selected columns are still read in full.",
         "references": [
           "bqcost",
           "partition"
@@ -6547,7 +6547,7 @@
       },
       {
         "title": "2. Separate slot capacity queues from per-byte scan spend",
-        "body": "BigQuery Editions reserve compute slots inside pools supporting baseline capacity and autoscaling caps. Tune heavy SQL queries anyway so wasteful cross-joins do not exhaust shared slots or force other analysts into slow job queues.",
+        "body": "BigQuery Editions assign slots through reservations with an autoscaling maximum, and Enterprise editions can add a baseline. Tune heavy SQL queries anyway so wasteful cross-joins do not exhaust shared slots or push other analysts into slow job queues.",
         "references": [
           "slots",
           "reservations"
@@ -6864,7 +6864,7 @@
       },
       {
         "title": "3. Walk through a failed notification step after BigQuery load",
-        "body": "Suppose a daily DAG loads curated BigQuery sales cleanly yet fails sending an external webhook alert, triggering automatic task retries. Because the BigQuery step used overwrite partition mode (`WRITE_TRUNCATE`) or deterministic MERGE per interval date, rerunning upstream steps safely yields exact totals.",
+        "body": "Suppose a daily DAG loads BigQuery sales correctly but fails to send an external webhook alert, so that task retries automatically. The retry repeats only the failed task. If someone also reruns the load, overwriting the date partition (WRITE_TRUNCATE) or a deterministic MERGE per interval keeps totals exact.",
         "references": [
           "airflow-practices",
           "bqmerge"
@@ -6883,7 +6883,7 @@
     "level": "Applied",
     "exercise": {
       "prompt": "A retried Airflow task uses current wall-clock time to pick its latest Cloud Storage input file. What breaks on next-day retries?",
-      "answer": "A delayed retry after midnight reads tomorrow's file or misses yesterday's partition completely. Bind input paths and BigQuery write targets strictly to the DAG logical execution interval, and enforce quality gates before downstream publication.",
+      "answer": "A delayed retry after midnight reads the next day's file or misses yesterday's partition completely. Bind input paths and BigQuery write targets to the DAG logical execution interval, and pass quality checks before publishing downstream.",
       "checkpoints": [
         "Bind every DAG operator cleanly to its Airflow logical data interval.",
         "Make BigQuery, Dataflow and storage outputs idempotent per run.",
@@ -7002,7 +7002,7 @@
     "sections": [
       {
         "title": "1. Understand BigQuery reservations, baselines and autoscaling",
-        "body": "BigQuery Editions allocate slot pools via reservations with an optional guaranteed baseline capacity plus autoscaling ceiling up to a maximum slot count. Assigning separate reservations to analytics projects and ETL batch projects keeps heavy night transformations from starving executive dashboards."
+        "body": "BigQuery Editions allocate slots through reservations that autoscale up to a maximum slot count. Enterprise and Enterprise Plus can also set a guaranteed baseline, while Standard only autoscales. Separate reservations for dashboard projects and ETL projects keep heavy night transformations from starving executive dashboards."
       },
       {
         "title": "2. Choose reservation pools alongside interactive versus batch priority",
@@ -7320,7 +7320,7 @@
       },
       {
         "title": "2. Interpret Resources exceeded errors accurately",
-        "body": "A Resources exceeded error points to execution memory limits inside massive sorts, cross joins or wide ungrouped analytic windows, rather than API request-per-second rate quotas. Moving to slot reservations adds capacity headroom on heavy scans, yet poorly structured SQL plans still require query rewrites.",
+        "body": "A Resources exceeded error usually points to execution limits, such as memory in huge sorts or windows, or shuffle space in large joins, rather than API request rate quotas. More slots can help a shuffle error, but memory errors in the SQL plan usually need a query rewrite.",
         "references": [
           "errors"
         ]
@@ -7449,7 +7449,7 @@
     "sections": [
       {
         "title": "1. Separate system latency, data freshness and subscription backlog age",
-        "body": "In Dataflow, system latency tracks maximum time items spend processing or buffered between fused steps, while data freshness reflects event-time lag behind real wall time. In Pub/Sub, oldest unacked message age flags stuck unread messages. Inspect all three together because each illuminates a different failure.",
+        "body": "In Dataflow, system latency is the longest time an item has been processing or waiting to be processed, including the wait at the source. Data freshness reflects how far event time lags behind real time. In Pub/Sub, oldest unacked message age flags stuck messages. Inspect all three together because each shows a different failure.",
         "references": [
           "dfmetrics",
           "psmetrics"
@@ -7473,7 +7473,7 @@
         ]
       }
     ],
-    "trap": "A streaming DAG showing running green status never proves business tables are fresh or complete.",
+    "trap": "A streaming job showing a green running status never proves business tables are fresh or complete.",
     "references": [
       "dfmetrics",
       "psmetrics",
@@ -7612,7 +7612,7 @@
       },
       {
         "title": "3. Walk through a daily export versus sub-24h RPO calculation",
-        "body": "Suppose an organization runs one export job daily at midnight yet promises an RPO strictly under 24 hours. Including 24 hours between runs plus job export time leaves almost 25 hours at risk before the outage, demanding more frequent incremental copies or dataset replication."
+        "body": "Suppose an organization runs one export job daily at midnight yet promises an RPO strictly under 24 hours. If the export takes about one hour, the 24 hours between runs plus that hour leave almost 25 hours of data at risk, so it needs more frequent incremental copies or dataset replication."
       },
       {
         "title": "4. Separate bad-write corruption from infrastructure outages",
@@ -7643,7 +7643,7 @@
         "expansion": true
       }
     ],
-    "trap": "Storing daily backups for 30 days sets retention duration rather than guaranteeing a 30-day RPO or fast RTO.",
+    "trap": "Keeping daily backups for 30 days sets how long you keep them. It does not set your RPO or guarantee a fast RTO.",
     "references": [
       "time",
       "snapshot",
@@ -7743,9 +7743,9 @@
             "why": "A multi-region label alone is not a complete disaster recovery plan."
           },
           {
-            "text": "Not without a safety margin or different replication",
+            "text": "Not safely without more frequent copies or replication",
             "correct": true,
-            "why": "A daily export can leave nearly a day of changes unavailable."
+            "why": "A daily export can lose nearly a day of changes."
           }
         ]
       }
@@ -7770,7 +7770,7 @@
       },
       {
         "title": "2. Measure recoverable data age and end-to-end restore time cleanly",
-        "body": "Track RPO strictly from the last confirmed snapshot timestamp, and track total RTO across incident alert detection, IAM restoration, table rebuild, revenue reconciliation and application traffic cutover. Fast storage copies alone mislead if analysts wait hours for broken service accounts.",
+        "body": "Measure RPO from the last confirmed snapshot timestamp, and measure total RTO across incident detection, IAM restoration, table rebuild, revenue reconciliation and application cutover. A fast data copy alone is misleading if analysts still wait hours because service accounts are broken.",
         "references": [
           "snapshot",
           "sqlha"
@@ -7796,10 +7796,10 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A backup dataset restores cleanly in staging within 20 minutes, yet customer dashboards stay blocked by IAM errors for 2 hours. Was RTO met?",
+      "prompt": "A backup dataset restores cleanly within 20 minutes, yet customer dashboards stay blocked by IAM errors for 2 hours. Was RTO met?",
       "answer": "No. Business RTO measures total time until verified data serves live users again. Update the runbook explicitly to automate or pre-provision consumer IAM bindings, KMS decryption grants and endpoint cutover checks.",
       "checkpoints": [
-        "Name detection signals, owners, IAM keys and target queries per failure type.",
+        "Name detection signals, owners, IAM roles, KMS keys and target queries per failure type.",
         "Separate storage copy time from verified end-to-end consumer RTO.",
         "Document pass/fail observations after live recovery drills."
       ]
