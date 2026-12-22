@@ -613,7 +613,7 @@
       },
       {
         "title": "4. Define table grain and business invariants",
-        "body": "Grain defines what a single row represents, such as one order header, one line item or one sensor reading. Choose a stable primary key matching that grain and test uniqueness, non-null invariants and valid ranges continuously. Always check summed monetary totals alongside row counts because an accidental join multiplication keeps row counts close while doubling revenue.",
+        "body": "Grain defines what a single row represents, such as one order header, one line item or one sensor reading. Choose a stable primary key matching that grain and test uniqueness, non-null invariants and valid ranges continuously. Always check summed monetary totals alongside row counts. Joining orders to their items repeats each order once per item, so the row count can look normal for an items table while the order total is counted several times.",
         "references": [
           "dataform",
           "bqsql"
@@ -649,8 +649,8 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A finance report shows the expected row count yet double the expected revenue. Which two checks isolate the bug?",
-      "answer": "Check table grain plus join key cardinality, and reconcile revenue totals directly against the payment source. A one-to-many join can double financial rows without shifting unrelated summary counts, so stable unique keys and rerun reconciliation tests catch it quickly.",
+      "prompt": "A finance report lists one row per order line and shows the expected number of lines, yet double the expected revenue. Which two checks isolate the bug?",
+      "answer": "Check what one row represents and how many lines match each order in the join, then compare the revenue total with the payment source. The join repeats the order total on every line, so summing that column counts the same money more than once even though the number of lines is right. Sum the order total once per order, or sum the line amounts.",
       "checkpoints": [
         "State exact row grain before picking unique keys.",
         "Separate messaging delivery from external side effects.",
@@ -1692,7 +1692,7 @@
         ]
       }
     ],
-    "trap": "Managed Kafka or Pub/Sub clusters still pass through duplicate business events sent twice by upstream apps.",
+    "trap": "Neither Managed Service for Apache Kafka nor Pub/Sub removes duplicate business events that an upstream app sent twice.",
     "references": [
       "kafka",
       "psdocs",
@@ -2149,7 +2149,7 @@
       },
       {
         "title": "3. Walk through a delayed mobile tap example step by step",
-        "body": "Suppose a mobile app logs a purchase at 09:59 offline and syncs at 10:02 after an event from 10:01 already closed the hour bucket. Keeping the 09:59 timestamp with 5 minutes of allowed lateness routes the delayed event back into the 09:00 hour window instead of misreporting it inside 10:00."
+        "body": "Suppose a mobile app logs a purchase at 09:59 offline and syncs at 10:02, when the watermark has already passed 10:00 and the 09:00 hour window has published its first result. Keeping the 09:59 timestamp with 5 minutes of allowed lateness routes the delayed event back into the 09:00 hour window instead of misreporting it inside 10:00."
       },
       {
         "title": "4. Match window types to what reports expect",
@@ -3342,7 +3342,7 @@
     "sections": [
       {
         "title": "1. Check which schema changes BigQuery allows in place",
-        "body": "BigQuery lets pipelines append new NULLABLE or REPEATED columns safely and relax REQUIRED fields into NULLABLE without recreating tables. Changing a column data type from STRING to INT64, renaming fields directly or tightening NULLABLE into REQUIRED demands creating a new table or projection. Always match schema update options to the ingestion API.",
+        "body": "BigQuery lets pipelines append new NULLABLE or REPEATED columns safely and relax REQUIRED fields into NULLABLE without recreating tables. ALTER TABLE RENAME COLUMN renames a column in place, yet every query that uses the old name breaks. Changing a type from STRING to INT64 or tightening NULLABLE into REQUIRED demands creating a new table. Always match schema update options to the ingestion method.",
         "references": [
           "schema"
         ]
@@ -7604,7 +7604,7 @@
     "sections": [
       {
         "title": "1. Understand RPO, RTO, time travel and cross-region replication",
-        "body": "RPO (Recovery Point Objective) bounds maximum tolerable lost data age, while RTO (Recovery Time Objective) caps downtime until service resumes. BigQuery time travel recovers accidental drops within 7 days inside the region, snapshots pin table history longer, and cross-region dataset replication protects against entire regional outages."
+        "body": "RPO (Recovery Point Objective) is the maximum age of data you accept losing, while RTO (Recovery Time Objective) caps downtime until service resumes. BigQuery time travel recovers accidental changes within 7 days inside the region, and snapshots keep a table state longer. Cross-region dataset replication keeps a readable copy in another region, but alone it cannot take over writes while the primary region is down."
       },
       {
         "title": "2. Choose backup intervals with margin below your RPO target",
