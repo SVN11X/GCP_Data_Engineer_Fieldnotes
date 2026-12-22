@@ -189,8 +189,8 @@
       "src": "3cfa98ed97b4"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Coincide solo parcialmente con la clave importada, nombra bien BigQuery Data Transfer Service, pero señala por error un bucket de Cloud Storage en vez de un dataset de BigQuery.",
-      "src": "146523009b78"
+      "es": "Correcta. Es solo la clave importada y está en disputa. BigQuery Data Transfer Service es lo correcto para YouTube, pero el destino debe ser un dataset de BigQuery y no un bucket de Cloud Storage.",
+      "src": "5393b8c69e3e"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. BigQuery Data Transfer Service entrega los datos de YouTube en un dataset de BigQuery y no en un bucket regional de Cloud Storage.",
@@ -291,20 +291,20 @@
   },
   "imp-103": {
     "studySummary": {
-      "es": "Esta pregunta está en disputa porque confunde RPO (pérdida máxima tolerable de datos) con una retención de 30 días. Una ubicación multirregión en BigQuery mejora la disponibilidad, antes llamada almacenamiento Multi-Regional, pero el time travel solo cubre 7 días, así que ni A ni C ofrecen 30 días de recuperación sin snapshots retenidos o respaldos programados.",
-      "src": "048ab8d3919a"
+      "es": "Esta pregunta está en disputa porque confunde RPO (la máxima pérdida de datos tolerable) con guardar historial durante 30 días. En BigQuery una ubicación multirregión no añade redundancia regional, y el time travel cubre solo 7 días. Así que ni A ni C permiten recuperar 30 días sin snapshots o copias programadas.",
+      "src": "6b11a46c58ee"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Un dataset regional con un snapshot puntual no protege ante caída regional ni retiene 30 días de historial automáticamente.",
       "src": "9c94510f4874"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. En disponibilidad multirregional, aunque las copias programadas con fecha y retención de 30 días sí cubren un historial de 30 días.",
-      "src": "7e347cc2ae8b"
+      "es": "Incorrecta. No es la clave del examen. Las copias con fecha guardadas 30 días darían 30 días de historial, algo que el time travel no logra. La clave prefiere el dataset multirregión.",
+      "src": "5dceba5d3fa6"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Solo clave importada y en disputa, la ubicación multirregión mejora disponibilidad, pero no otorga recuperación puntual de 30 días por sí sola.",
-      "src": "d35e225f14c7"
+      "es": "Correcta. Es solo la clave importada y está en disputa. Una ubicación multirregión no copia los datos a una segunda región y no da 30 días de recuperación.",
+      "src": "b9ffbdfa2a43"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Más sólida técnicamente para historial de 30 días si las copias se conservan 30 días, aunque duplicar tablas completas al día cuesta más que snapshots incrementales de BigQuery.",
@@ -361,7 +361,7 @@
   },
   "imp-119": {
     "studySummary": {
-      "es": "Iniciar una clave de fila en Bigtable con un timestamp secuencial concentra todas las operaciones nuevas en un solo tablet, causando puntos calientes de escritura. Antepponer el símbolo bursátil distribuye las escrituras entre nodos y mantiene contiguas las lecturas por empresa y rango de tiempo.",
+      "es": "Iniciar una clave de fila en Bigtable con un timestamp secuencial concentra todas las operaciones nuevas en un solo tablet, causando puntos calientes de escritura. Anteponer el símbolo bursátil distribuye las escrituras entre nodos y mantiene contiguas las lecturas por empresa y rango de tiempo.",
       "src": "2c85c01c6e0c"
     },
     "choiceWhy.A": {
@@ -405,8 +405,8 @@
   },
   "imp-122": {
     "studySummary": {
-      "es": "En Firestore in Datastore mode (antes Cloud Datastore), las exportaciones administradas generan respaldos restaurables para recuperación puntual y clonación entre proyectos. Guardarlos en Nearline o Coldline en Cloud Storage reduce costos, y en 2026 BigQuery Storage Write API reemplaza a las inserciones streaming heredadas.",
-      "src": "8a6439d25239"
+      "es": "En Firestore in Datastore mode (antes Cloud Datastore), las exportaciones administradas generan copias restaurables para recuperación y clonado entre proyectos. Una exportación normal no corresponde a un instante exacto. Para eso hay que exportar desde datos PITR. Guarda los archivos en Nearline o Coldline para controlar el costo.",
+      "src": "cd8f39137256"
     },
     "choiceWhy.A": {
       "es": "Correcta. Guardar exportaciones administradas en Nearline o Coldline en Cloud Storage ofrece archivos de bajo costo para recuperación.",
@@ -558,7 +558,7 @@
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Storage Transfer Service sigue usando tu enlace de salida de 20 Mb/sec, así que 2 PB no terminan en seis meses.",
-      "src": "42f77afb7ea4"
+      "src": "c5acf46c76a7"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Limitar el ancho de banda de gsutil por debajo de 20 Mb/sec hace la copia aún más lenta, tardando décadas para 2 PB.",
@@ -611,12 +611,12 @@
   },
   "imp-154": {
     "studySummary": {
-      "es": "La alta disponibilidad regional de Cloud SQL empareja una instancia primaria con una réplica de conmutación por error en otra zona de la misma región. Las réplicas de lectura requieren promoción manual o escalan lecturas en lugar de conmutar automáticamente ante fallos zonales.",
-      "src": "2a415b3743fc"
+      "es": "Hoy la alta disponibilidad de Cloud SQL usa una instancia primaria y una en espera en dos zonas de una región, con replicación síncrona de disco. La réplica de failover de la respuesta es el método antiguo de MySQL, obsoleto desde enero de 2025. Las réplicas de lectura no dan failover zonal automático.",
+      "src": "b695ed77b640"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Colocar la primaria y una réplica de failover en dos zonas de la misma región da alta disponibilidad automática ante el fallo de una zona.",
-      "src": "40946a267869"
+      "es": "Correcta. Pone una segunda copia en otra zona para el failover automático. Ojo, la réplica de failover es el método antiguo y Cloud SQL ahora usa una instancia en espera.",
+      "src": "1b3f7273f147"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. Una réplica de lectura escala lecturas y no hace failover automático cuando cae la zona primaria.",
@@ -721,7 +721,7 @@
   },
   "imp-211": {
     "studySummary": {
-      "es": "Exportar diariamente la tabla multi-región de BigQuery a un bucket de Cloud Storage de región dual o multi-región da un respaldo económico fuera de BigQuery con un RPO menor a 24 horas.",
+      "es": "Exportar a diario la tabla multirregión de BigQuery a un bucket de Cloud Storage de región dual o multirregión da un respaldo económico fuera de BigQuery con un RPO menor a 24 horas. Las copias diarias del dataset duplican el almacenamiento entre regiones y la doble escritura del ETL duplica el costo del pipeline.",
       "src": "fb1bcff6f4e4"
     },
     "choiceWhy.A": {
@@ -769,8 +769,8 @@
       "src": "fc03b8e78357"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El modo limited-data-loss sincroniza réplicas antes de conmutar y no reproduce una caída inesperada.",
-      "src": "756a579114c0"
+      "es": "Incorrecta. El modo limited-data-loss solo conmuta si la réplica va menos de 30 MB atrasada, así que no simula una caída abrupta.",
+      "src": "f52a07381246"
     },
     "choiceWhy.B": {
       "es": "Correcta. Una instancia Standard Tier en desarrollo con failover en modo force-data-loss protege producción y prueba la recuperación real.",
@@ -787,16 +787,16 @@
   },
   "imp-218": {
     "studySummary": {
-      "es": "Tras caer Region 1 y promover la réplica de lectura de Region 2 a primaria, solo Region 3 conserva réplica. Crear 2 réplicas nuevas desde la nueva primaria (1 en Region 3 y 1 en una región nueva) recupera la capacidad antes de redirigir tráfico.",
-      "src": "3c36cceecde3"
+      "es": "Tras caer Region 1 y promover la réplica de Region 2, la réplica de Region 3 sigue apuntando a la primaria caída. Crea 2 réplicas de lectura nuevas desde la nueva primaria, 1 en Region 3 y 1 en otra región, para recuperar la capacidad antes de redirigir el tráfico.",
+      "src": "06c257da3f02"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Habilitar alta disponibilidad zonal en la instancia caída de Region 1 y crear solo 1 réplica no restituye la capacidad completa de lectura bajo la nueva primaria de Region 2.",
       "src": "fb2b333582ec"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una réplica en cascada desde Region3 sigue dejando una sola rama directa desde la primaria tras el desastre.",
-      "src": "9cc5b70b99fb"
+      "es": "Incorrecta. La réplica de Region3 sigue copiando de la primaria caída. Una réplica en cascada desde ella no recibe cambios de la nueva primaria.",
+      "src": "1c2023078317"
     },
     "choiceWhy.C": {
       "es": "Correcta. Crear 2 nuevas réplicas de lectura directamente bajo la nueva primaria promovida en Region 2 recupera la capacidad previa antes de cambiar conexiones.",
@@ -835,8 +835,8 @@
       "src": "62fe07ea56d7"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Configurar Standard Tier con 4 GB y sin réplicas de lectura mantiene un único nodo para todos los lectores.",
-      "src": "8e9222def8aa"
+      "es": "Incorrecta. Pasar a Standard Tier con 4 GB y sin réplicas de lectura añade alta disponibilidad, pero no escala las lecturas para cientos de clientes.",
+      "src": "e23932b71ea2"
     },
     "choiceWhy.B": {
       "es": "Correcta. Standard Tier con 5 GB y varias réplicas de lectura escala las lecturas rápidamente sin modificar Dataflow ni las aplicaciones cliente.",
@@ -901,7 +901,7 @@
   },
   "imp-235": {
     "studySummary": {
-      "es": "Activar una Cloud Run function (antes Cloud Function) desde notificaciones de Cloud Storage para lanzar el DAG de cada tabla procesa los archivos apenas llegan, sin desperdicias ejecuciones cada hora sobre cientos de tablas.",
+      "es": "Activar una Cloud Run function (antes Cloud Function) desde notificaciones de Cloud Storage para lanzar el DAG de cada tabla procesa los archivos apenas llegan, sin desperdiciar ejecuciones cada hora sobre cientos de tablas.",
       "src": "e151ae5a8fb2"
     },
     "choiceWhy.A": {
@@ -1011,8 +1011,8 @@
   },
   "imp-256": {
     "studySummary": {
-      "es": "En Cloud Composer 2, Private Service Connect (PSC) permite que una Cloud Run function (antes Cloud Function) llame a la API REST de Airflow dentro de una subred privada sin acceso a internet.",
-      "src": "c179ac526825"
+      "es": "La clave del examen usa un endpoint de Private Service Connect (PSC). La documentación actual dice que Cloud Run functions (antes Cloud Functions) no puede llegar al servidor web de un entorno con IP privada. Recomienda enviar el evento del archivo por Pub/Sub.",
+      "src": "884a254b02f5"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Enviar mensajes push de Pub/Sub directo a una URL privada del servidor web falla sin enrutamiento privado ni llamadas autenticadas a la API REST.",
@@ -1023,8 +1023,8 @@
       "src": "95b3cdf4000a"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Habilitar la API REST de Airflow y conectar la función disparada por Cloud Storage mediante un endpoint Private Service Connect funciona de forma privada en Composer 2.",
-      "src": "60f5524d806b"
+      "es": "Correcta. Es la clave del examen, pero con cuidado. La documentación actual dice que una Cloud Run function no puede llegar al servidor web de un entorno con IP privada y sugiere usar Pub/Sub.",
+      "src": "0b243374f370"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Usar Serverless VPC Access directo a la URL del servidor web sin PSC no sigue el patrón privado recomendado para Composer 2.",
@@ -1033,16 +1033,16 @@
   },
   "imp-260": {
     "studySummary": {
-      "es": "BigQuery Editions permite asignar una reserva Enterprise con base de 300 slots y autoescalado de hasta 500 slots para cargas con SLA mientras el proyecto ad-hoc sigue bajo facturación por demanda por bytes escaneados.",
-      "src": "2acb00c4ce2b"
+      "es": "Asigna al proyecto con SLA una reserva Enterprise con base de 300 slots y autoescalado de hasta 500 slots adicionales, 800 en total. Deja el proyecto ad hoc sin reserva, con facturación bajo demanda por bytes escaneados.",
+      "src": "42530ea60bed"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Compartir una misma reserva entre ambos proyectos impide que las consultas ad-hoc paguen por bytes escaneados.",
       "src": "de08e25c1b0a"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una reserva Enterprise dedicada (base de 300 slots y autoescalado hasta 500) protege las cargas con SLA y mantiene el proyecto ad-hoc bajo demanda.",
-      "src": "b8fa52ac4dd9"
+      "es": "Correcta. Una reserva Enterprise dedicada (base de 300 slots más hasta 500 de autoescalado) protege los trabajos con SLA y el proyecto ad hoc sigue bajo demanda.",
+      "src": "bef4fdfa0684"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Colocar el proyecto ad-hoc bajo una reserva lo cambia a facturación por capacidad en lugar de por bytes escaneados.",
@@ -1077,20 +1077,20 @@
   },
   "imp-264": {
     "studySummary": {
-      "es": "Las reservas de BigQuery se asignan a nivel de proyecto (o carpeta u organización), no por trabajo ni por cuenta de servicio. Asociar el proyecto que ejecuta escaneos de 10 TB a una reserva cambia el cobro por TB a capacidad predecible.",
-      "src": "7a3ae16d60f9"
+      "es": "Las reservas de BigQuery suelen asignarse a un proyecto, carpeta u organización, y el examen espera el proyecto. Funciones más nuevas también permiten apuntar a un usuario o cuenta de servicio, o fijar la reserva en un trabajo. Una reserva cambia el cobro por TB a un precio predecible por slots.",
+      "src": "3364f0367509"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Las reservas se vinculan a proyectos, carpetas u organizaciones, no a conjuntos de datos individuales de BigQuery.",
       "src": "a6ac8739045e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BigQuery no permite asignar una reserva de slots directamente a trabajos individuales.",
-      "src": "4d5d7c092d4e"
+      "es": "Incorrecta. No se crea una reserva por trabajo. Un trabajo individual solo puede apuntar a una reserva que ya existe.",
+      "src": "46fc6cba5f61"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las reservas no se vinculan a cuentas de servicio de IAM, sino al proyecto que ejecuta las consultas.",
-      "src": "ed7a5282b788"
+      "es": "Incorrecta. No es la clave del examen. BigQuery ya permite que una asignación apunte a una cuenta de servicio dentro de un proyecto, pero el examen espera la asignación al proyecto.",
+      "src": "e674b7d9d6f7"
     },
     "choiceWhy.D": {
       "es": "Correcta. Crear una reserva de BigQuery para el proyecto cubre los escaneos intensivos de 10 TB con un costo mensual predecible.",
@@ -1195,8 +1195,8 @@
       "src": "0f895ddee574"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Capturar la excepción en el DoFn y enviar el fallo vía side output a un tema de Pub/Sub vigilado por Cloud Monitoring detecta cada error de lógica.",
-      "src": "f58ac1694754"
+      "es": "Correcta. Captura las excepciones en el DoFn, envía los registros fallidos por una salida lateral a un tema nuevo de Pub/Sub y vigílalo con num_unacked_messages_by_region.",
+      "src": "16ac924ad7f8"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. El dead-letter de Pub/Sub solo actúa cuando nadie confirma un mensaje a tiempo, no cuando Dataflow ya lo leyó y confirmó.",
@@ -1217,8 +1217,8 @@
       "src": "eb8394e72d68"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las instantáneas de BigQuery cuestan más que la clase Archive y requieren restaurarse antes de consultarlas.",
-      "src": "a4e239462d6e"
+      "es": "Incorrecta. Una instantánea de tabla es de solo lectura y se puede consultar, pero se puede borrar y no mueve los datos al almacenamiento Archive, más barato.",
+      "src": "f84da9bbc13f"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. El versionado del bucket protege sobrescrituras, pero un usuario con permisos puede borrar versiones si no hay retención bloqueada.",
@@ -1305,8 +1305,8 @@
       "src": "a956f6ba210e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Insertar filas completas de sensor repetidas cada 30 segundos en sensors duplica metadatos estáticos en lugar de separar hechos particionados por fecha.",
-      "src": "1dda0b84fa6a"
+      "es": "Incorrecta. INSERT no puede añadir elementos a una columna repetida de una fila existente. Cada vez crea una fila de sensor nueva y duplica los datos del sensor.",
+      "src": "7e8196240834"
     },
     "choiceWhy.C": {
       "es": "Correcta. Crear una tabla metrics particionada por timestamp con cargas INSERT y sensorId como clave minimiza costos y aprovecha la poda semanal.",
@@ -1451,8 +1451,8 @@
   },
   "imp-340": {
     "studySummary": {
-      "es": "La replicación de conjuntos de datos entre regiones de BigQuery copia automáticamente desde us-central1 hacia us-east1 con mínima complejidad, cumpliendo el RPO de 24 horas y el RTO de 4 horas sin canalizaciones propias.",
-      "src": "1d083009cebb"
+      "es": "La replicación de datasets entre regiones de BigQuery copia automáticamente el dataset de us-central1 a us-east1. Durante una caída total de us-central1 puedes leer la copia pero no promoverla. Para una recuperación ante desastres real, Google ofrece la recuperación ante desastres administrada.",
+      "src": "6ada2b25dfce"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Montar consultas continuas y Pub/Sub para replicar tablas añade complejidad y mantenimiento innecesario con un RPO de 24 horas.",
@@ -1463,8 +1463,8 @@
       "src": "d8d84370b2b4"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Configurar la replicación entre regiones en BigQuery desde us-central1 hacia us-east1 automatiza la copia con baja complejidad y cumple el RPO de 24 horas y el RTO de 4 horas.",
-      "src": "022fec8311a2"
+      "es": "Correcta. Es la clave del examen, pero con cuidado. La replicación mantiene en us-east1 una copia de solo lectura que no puedes promover mientras us-central1 está caída. La recuperación completa requiere la recuperación ante desastres administrada de BigQuery.",
+      "src": "714e6042e86d"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Las instantáneas de tablas de BigQuery permanecen en us-central1 y no pueden restaurarse si us-central1 sufre una caída.",

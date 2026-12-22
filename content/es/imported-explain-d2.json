@@ -31,16 +31,16 @@
       "src": "d0871276f3cd"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. El comodín está presente pero el nombre del proyecto contiene guiones, y un nombre con guiones sin comillas no se puede interpretar.",
-      "src": "dccf6977ecbf"
+      "es": "Incorrecta. Un nombre de tabla con comodín debe ir entre acentos graves (`). Este no los tiene, así que la consulta falla.",
+      "src": "d2f9e128fb4c"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. El asterisco queda fuera de las comillas, así que el analizador lo toma como un operador de multiplicación y no como parte del nombre de la tabla.",
-      "src": "854fb8af1cfb"
+      "es": "Incorrecta. Las comillas simples crean un texto, no un nombre de tabla, y el asterisco queda fuera de ellas. BigQuery necesita todo el nombre con comodín entre acentos graves.",
+      "src": "8589e7781e58"
     },
     "choiceWhy.D": {
-      "es": "Correcta. El comodín está dentro del identificador de tabla entre comillas, que es la forma que BigQuery espera para consultar varias tablas con un mismo prefijo.",
-      "src": "e55fb8743556"
+      "es": "Correcta. El comodín está dentro del nombre de tabla entrecomillado. BigQuery exige acentos graves (`), así que lee la comilla simple inicial como una errata de la fuente.",
+      "src": "f1de16811196"
     }
   },
   "imp-10": {
@@ -295,12 +295,12 @@
   },
   "imp-100": {
     "studySummary": {
-      "es": "Una canalización de streaming de Dataflow escribe filas en BigQuery de forma continua y escala con el crecimiento, así que los datos se pueden consultar en segundos. Las cargas por lotes y el DML cada 60 segundos chocan con cuotas y no cumplen de forma fiable una frescura de 1 minuto. La API BigQuery Storage Write es el camino moderno de streaming.",
-      "src": "865649eb4494"
+      "es": "Una canalización de streaming de Dataflow escribe filas en BigQuery de forma continua y escala con el crecimiento, así que los datos se consultan en segundos. Las cargas o el DML cada 60 segundos añaden retraso y escalan mal. La API BigQuery Storage Write es el camino moderno de streaming.",
+      "src": "9625f8b20479"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Ejecutar bq load cada 60 segundos crea muchos trabajos de carga, que chocan con las cuotas de trabajos por tabla y añaden retraso.",
-      "src": "1781818c78a7"
+      "es": "Incorrecta. Cargar cada 60 segundos crea 1,440 trabajos al día, cerca del límite de 1,500 por tabla. Esperar cada lote además añade retraso y no deja margen para crecer.",
+      "src": "3c6fe1eaea54"
     },
     "choiceWhy.B": {
       "es": "Correcta. Una canalización de streaming de Dataflow escribe de forma continua en BigQuery, soporta el crecimiento y mantiene los datos frescos dentro de 1 minuto.",
@@ -317,8 +317,8 @@
   },
   "imp-106": {
     "studySummary": {
-      "es": "Los workers preemptibles añaden capacidad barata, y el desmantelamiento gradual permite que YARN termine el trabajo en curso antes de que los nodos salgan del clúster. Las alertas de Cloud Monitoring (antes Stackdriver) no preservan de forma segura el trabajo en progreso.",
-      "src": "49cf9e605222"
+      "es": "Los workers preemptibles añaden capacidad barata, y el desmantelamiento gradual permite que YARN termine el trabajo en curso cuando reduces el clúster. No protege contra la interrupción. Las alertas de Cloud Monitoring (antes Stackdriver) tampoco preservan el trabajo.",
+      "src": "1157665bef28"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Los workers no preemptibles aceleran el trabajo pero cuestan mucho más que los preemptibles, lo que rompe el objetivo de bajo costo.",
@@ -333,8 +333,8 @@
       "src": "d3b2c6a16042"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Los workers preemptibles son baratos y el desmantelamiento gradual deja terminar las tareas en curso antes de retirar un nodo, así que no se pierde trabajo.",
-      "src": "e9b379be0fba"
+      "es": "Correcta. Los workers preemptibles son baratos, y el desmantelamiento gradual deja terminar las tareas en curso cuando tú retiras nodos. No puede impedir que Google interrumpa un worker.",
+      "src": "0824ee0906f2"
     }
   },
   "imp-110": {
@@ -361,8 +361,8 @@
   },
   "imp-117": {
     "studySummary": {
-      "es": "Pub/Sub ofrece entrega al menos una vez y Dataflow escala workers de forma automática y ordena los datos dentro de ventanas. Juntos cumplen escalado, entrega y orden por ventanas con el menor trabajo operativo.",
-      "src": "d4de3e76819a"
+      "es": "Pub/Sub ofrece entrega al menos una vez y Dataflow escala workers de forma automática y agrupa los datos en ventanas, donde tu código puede ordenarlos por marca de tiempo. Juntos cubren la necesidad con el menor trabajo operativo.",
+      "src": "4b9324b28335"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Apache Kafka autoadministrado necesita un clúster que operar, y el streaming en Dataproc necesita sus propias políticas de autoescalado, así que suma trabajo operativo.",
@@ -387,8 +387,8 @@
       "src": "93d2370a11ab"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Dar a los analistas acceso de escritura a nivel de conjunto de datos les permite modificar datos, lo que rompe el requisito de solo consulta.",
-      "src": "83e2c320a636"
+      "es": "Incorrecta. Dar a los analistas el rol WRITER les permite modificar datos, lo que rompe el requisito de solo consulta.",
+      "src": "9911c210334d"
     },
     "choiceWhy.B": {
       "es": "Correcta. WRITER a nivel de conjunto de datos para los líderes permite crear y actualizar tablas, y READER para los analistas permite solo consultar, dentro del conjunto de datos de cada departamento.",
@@ -699,8 +699,8 @@
   },
   "imp-248": {
     "studySummary": {
-      "es": "Una vista estándar no almacena datos, así que no cuesta nada extra para informes regulares, y UNNEST aplana la columna anidada components para que el filtro de vCPU pueda aplicarse. Una vista materializada suma costo de almacenamiento y de actualización que la frecuencia de los informes no justifica.",
-      "src": "64e13f193357"
+      "es": "Una vista estándar no añade costo de almacenamiento ni de actualización, aunque cada informe sigue pagando su consulta. UNNEST aplana la columna anidada components para que se pueda aplicar el filtro de vCPU. Una vista materializada suma costos de almacenamiento y actualización que estos informes no justifican.",
+      "src": "8c2df1ff5c2f"
     },
     "choiceWhy.A": {
       "es": "Correcta. Una vista estándar con filtro más UNNEST lee los valores anidados de vCPU bajo demanda y mantiene el costo más bajo porque no almacena resultados.",
@@ -817,8 +817,8 @@
       "src": "03f3ac7a7b43"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un trabajo de Dataflow SQL aún exige escribir código SQL, así que no es una opción sin código.",
-      "src": "bd67e9af3bd5"
+      "es": "Incorrecta. Dataflow SQL ya se retiró, y además exigía escribir SQL, así que no es una opción sin código.",
+      "src": "2d2fcbb5c5e5"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Un trabajo de Spark en Managed Service for Apache Spark (antes Dataproc Serverless) exige escribir código Spark, así que no es rápido ni sin código.",

@@ -12,9 +12,9 @@
     "studySummary": "In GoogleSQL, a wildcard table name must be written as one quoted identifier, with the asterisk inside the backticks, so the whole name is parsed as a single table path.",
     "choiceWhy": {
       "A": "Incorrect. A name without a wildcard points to one table only, so it does not query the tables with similar names.",
-      "B": "Incorrect. The wildcard is present but the project name contains hyphens, and an unquoted name with hyphens fails to parse.",
-      "C": "Incorrect. The asterisk is placed outside the quotes, so the parser treats it as a multiplication operator and not as part of the table name.",
-      "D": "Correct. The wildcard sits inside the single quoted table identifier, which is the form BigQuery expects for querying many tables that share a prefix."
+      "B": "Incorrect. A table name with a wildcard must be inside backticks (`). This one has none, so the query fails.",
+      "C": "Incorrect. Single quotes make a piece of text, not a table name, and the asterisk is outside them. BigQuery needs the whole wildcard name inside backticks.",
+      "D": "Correct. The wildcard sits inside the quoted table name. BigQuery requires backticks (`) there, so read the opening single quote as a typo in the source."
     }
   },
   "imp-10": {
@@ -119,21 +119,21 @@
     }
   },
   "imp-100": {
-    "studySummary": "A Dataflow streaming pipeline writes rows into BigQuery continuously and scales with growth, so data is queryable within seconds. Batch loads and DML every 60 seconds hit quotas and cannot reliably meet a 1 minute freshness target. BigQuery Storage Write API is the modern streaming path.",
+    "studySummary": "A Dataflow streaming pipeline writes rows into BigQuery continuously and scales with growth, so data is queryable within seconds. Loads or DML every 60 seconds add delay and scale poorly. BigQuery Storage Write API is the modern streaming path.",
     "choiceWhy": {
-      "A": "Incorrect. Running bq load every 60 seconds creates many load jobs, which run into per-table job quotas and add delay.",
+      "A": "Incorrect. Loading every 60 seconds creates 1,440 jobs a day, close to the limit of 1,500 per table. Waiting for each batch also adds delay and leaves no room for growth.",
       "B": "Correct. A Dataflow streaming pipeline writes continuously to BigQuery, handles growth and keeps the data fresh within 1 minute.",
       "C": "Incorrect. INSERT statements in batches count against DML limits and cost more than streaming ingestion, so they do not scale to this volume.",
       "D": "Incorrect. MERGE is meant to apply updates and deletes to existing rows, not to ingest an append-only sensor stream every 60 seconds."
     }
   },
   "imp-106": {
-    "studySummary": "Preemptible workers add cheap capacity, and graceful decommissioning lets YARN finish running work before nodes leave the cluster. Cloud Monitoring (formerly Stackdriver) alerts do not safely preserve in-progress work.",
+    "studySummary": "Preemptible workers add cheap capacity, and graceful decommissioning lets YARN finish running work when you scale down. It does not protect against preemption. Cloud Monitoring (formerly Stackdriver) alerts do not preserve work either.",
     "choiceWhy": {
       "A": "Incorrect. Non-preemptible workers speed up the job but cost much more than preemptible workers, which breaks the low-cost goal.",
       "B": "Incorrect. Forceful decommissioning removes nodes immediately, so tasks running there are lost and must restart.",
       "C": "Incorrect. A script triggered by Cloud Monitoring (formerly Stackdriver) is fragile and reacts after the node is already going away.",
-      "D": "Correct. Preemptible workers are cheap and graceful decommissioning lets running tasks finish before a node is removed, so no work is lost."
+      "D": "Correct. Preemptible workers are cheap, and graceful decommissioning lets running tasks finish when you remove nodes. It cannot stop Google from preempting a worker."
     }
   },
   "imp-110": {
@@ -146,7 +146,7 @@
     }
   },
   "imp-117": {
-    "studySummary": "Pub/Sub gives at-least-once delivery and Dataflow scales workers automatically and orders data within windows. Together they meet scaling, delivery and windowed ordering with the least operations work.",
+    "studySummary": "Pub/Sub gives at-least-once delivery and Dataflow scales workers automatically and groups data into windows, where your code can sort it by timestamp. Together they meet the need with the least operations work.",
     "choiceWhy": {
       "A": "Incorrect. Self-managed Apache Kafka needs a cluster to operate, and Dataproc streaming needs its own autoscaling policies, so this adds operations work.",
       "B": "Incorrect. Dataflow fits the processing need, but self-managed Apache Kafka adds a cluster to run when Pub/Sub is available as a managed service.",
@@ -157,7 +157,7 @@
   "imp-118": {
     "studySummary": "Grant access at the dataset level: leads get the writer role to create and update tables, and analysts get the reader role to query without modifying. Project-wide roles would expose other departments' data.",
     "choiceWhy": {
-      "A": "Incorrect. Giving analysts the dataset owner-level writer access lets them modify data, which breaks the query-only requirement.",
+      "A": "Incorrect. Giving analysts the WRITER role lets them modify data, which breaks the query-only requirement.",
       "B": "Correct. Dataset-level WRITER for leads allows creating and updating tables, and READER for analysts allows querying only, inside each department's own dataset.",
       "C": "Incorrect. Project-level Owner and Editor roles are far too broad, and they give analysts write access to every department's data.",
       "D": "Incorrect. A project-level Editor role for leads and Viewer for analysts applies to all datasets in the project, so each department would see the others' data."
@@ -283,7 +283,7 @@
     }
   },
   "imp-248": {
-    "studySummary": "A standard view stores no data, so it costs nothing extra for regular reporting, and UNNEST flattens the nested components column so the vCPU filter can apply. A materialized view adds storage and refresh cost that the reporting frequency does not justify.",
+    "studySummary": "A standard view adds no storage or refresh cost, although each report still pays to run its query. UNNEST flattens the nested components column so the vCPU filter can apply. A materialized view adds storage and refresh cost that this reporting does not justify.",
     "choiceWhy": {
       "A": "Correct. A standard view with a filter plus UNNEST reads the nested vCPU values on demand and keeps cost lowest because it stores no results.",
       "B": "Incorrect. A materialized view stores precomputed results, which adds storage and refresh cost, and a CTE does not unflatten the nested column.",
@@ -331,7 +331,7 @@
     "studySummary": "Cloud Data Fusion with Wrangler is a visual, no-code way to clean and standardize fields, and it can run on a schedule. Dataproc Serverless is now Managed Service for Apache Spark, and a Spark job needs code.",
     "choiceWhy": {
       "A": "Correct. Wrangler in Cloud Data Fusion normalizes phone and country values visually with no code and can be scheduled as a recurring job.",
-      "B": "Incorrect. A Dataflow SQL job still requires you to write SQL code, so it is not a no-code option.",
+      "B": "Incorrect. Dataflow SQL has been shut down, and it also required writing SQL, so it is not a no-code option.",
       "C": "Incorrect. A Spark job on Managed Service for Apache Spark (formerly Dataproc Serverless) requires writing Spark code, so it is not quick or no-code.",
       "D": "Incorrect. Scheduled GoogleSQL queries in BigQuery require writing SQL, so they are not a no-code approach."
     }

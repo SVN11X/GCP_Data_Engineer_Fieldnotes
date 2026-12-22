@@ -1,6 +1,6 @@
 {
   "imp-12": {
-    "studySummary": "To keep clients apart in BigQuery, give each client its own dataset, limit that dataset to approved users and grant IAM roles per client. Partitions, tables inside a dataset or a single service account do not isolate clients.",
+    "studySummary": "To keep clients apart in BigQuery, give each client its own dataset, limit that dataset to approved users and grant IAM roles per client. Partitions, a dataset placed inside a table or a single service account do not isolate clients.",
     "choiceWhy": {
       "A": "Incorrect. Partitions split one table by value for performance and cost, and they are not an access boundary between clients.",
       "B": "Correct. A dataset per client is the unit where BigQuery access is granted, so each client sees only its own data.",
@@ -60,7 +60,7 @@
     "studySummary": "For about 10 TB, exporting to Avro, uploading to Cloud Storage with gcloud storage (formerly gsutil) and loading into BigQuery is secure and fast. Transfer Appliance suits much larger data and public URLs are not secure.",
     "choiceWhy": {
       "A": "Correct. Avro keeps the schema and loads quickly, and gcloud storage (formerly gsutil) uploads over an encrypted connection, which is secure and time-efficient for 10 TB.",
-      "B": "Incorrect. Transfer Appliance means shipping hardware, which takes days and is meant for far more data than 10 TB.",
+      "B": "Incorrect. Transfer Appliance means shipping hardware, which takes weeks. It fits when uploading 10 TB over the network would take more than a week.",
       "C": "Incorrect. A public URL exposes sensitive patient records to the internet, and CSV loses the schema details that Avro keeps.",
       "D": "Incorrect. A public URL exposes sensitive patient records to the internet, even though Avro itself is a good format."
     }
@@ -106,7 +106,7 @@
     "choiceWhy": {
       "A": "Correct. Table level Data Viewer grants let each user or group read only the tables for their team with no extra objects.",
       "B": "Incorrect. A plain SQL view only works if users can read the underlying tables, so it does not hide the base data.",
-      "C": "Incorrect. An authorized view in the same dataset as the source does not keep the source hidden, because dataset access already exposes it.",
+      "C": "Incorrect. Authorized views are normally kept in a separate dataset from the source data. Here they also add views to maintain when table level access is enough.",
       "D": "Incorrect. Authorized views in separate datasets can work but need many datasets and grants to maintain, which is more complex than table access."
     }
   },
@@ -122,7 +122,7 @@
   "imp-168": {
     "studySummary": "Format-preserving encryption with Sensitive Data Protection (formerly Cloud DLP) replaces the ID with a reversible token before loading, so customer service can restore the original when needed. A hash is one way and cannot be reversed.",
     "choiceWhy": {
-      "A": "Incorrect. AEAD in BigQuery stores the keys in a table, which is weak key management and keeps encrypted values in the warehouse.",
+      "A": "Incorrect. This option saves the keys in a BigQuery table, which is weak key management when they are not protected with Cloud KMS. It also does not redact the ID before it reaches BigQuery.",
       "B": "Incorrect. Column level security hides the column from some users but the real value is still stored in BigQuery, so it is not redacted at ingestion.",
       "C": "Incorrect. A cryptographic hash is one way, so customer service can never recover the original ID value.",
       "D": "Correct. A format-preserving encryption token from Sensitive Data Protection (formerly Cloud DLP) redacts the ID on ingestion and can be reversed by authorized users."
@@ -149,7 +149,7 @@
   "imp-182": {
     "studySummary": "For a bulk load of very large files with available bandwidth, gcloud storage (formerly gsutil) copies them to Cloud Storage. Pub/Sub and Dataflow then carry the continuous real time updates into the warehouse.",
     "choiceWhy": {
-      "A": "Incorrect. Storage Transfer Service moves data from other clouds or online sources, and Data Fusion adds a heavier tool than needed for the streaming part.",
+      "A": "Incorrect. Storage Transfer Service can move on-premises files, but it needs transfer agents. Data Fusion also adds a heavier tool than needed for the streaming part.",
       "B": "Incorrect. BigQuery Data Transfer Service loads from supported SaaS and cloud sources, not on-premises files, and Dataproc is not needed for streaming updates.",
       "C": "Correct. Gcloud storage (formerly gsutil) handles large 90 GB files for the initial load, while Pub/Sub and Dataflow stream the ongoing changes in real time.",
       "D": "Incorrect. Gsutil copies files and cannot stream continuous transactional updates, so it does not cover the real time requirement."
@@ -174,12 +174,12 @@
     }
   },
   "imp-215": {
-    "studySummary": "A partner without access to your CMEK cannot read CMEK-protected tables. Copy the needed tables into a dataset without CMEK and publish it through BigQuery sharing (formerly Analytics Hub), so the key stays private.",
+    "studySummary": "A reader of a CMEK table does not need the key, because the BigQuery service account of the table's project decrypts it. Still, of these options only a copy without CMEK plus a listing in BigQuery sharing (formerly Analytics Hub) shares the data safely.",
     "choiceWhy": {
       "A": "Incorrect. Giving away your CMEKs exposes your key material and defeats the control that CMEK provides.",
       "B": "Incorrect. The storageinsights.viewer role is for Storage Insights reports and does not grant read access to exported files.",
       "C": "Correct. Copying to a dataset without CMEK and listing it in BigQuery sharing (formerly Analytics Hub) shares the data without sharing the key.",
-      "D": "Incorrect. An authorized view cannot embed a key, and the partner would still need access to the CMEK to read the source."
+      "D": "Incorrect. A view cannot contain a key, and readers do not need one because BigQuery decrypts the data itself. The idea solves nothing."
     }
   },
   "imp-216": {
@@ -216,7 +216,7 @@
       "A": "Incorrect. VPC firewall rules control network traffic to instances, and they do not control calls to the Pub/Sub API.",
       "B": "Correct. A perimeter around project A protects its Google APIs, so no project outside it, current or future, can read the topic data.",
       "C": "Incorrect. IAM conditions limit identities one by one and do not stop access from other projects as a boundary.",
-      "D": "Incorrect. Perimeters are defined around projects, not around a VPC network, so a perimeter around the VPC does not protect the topic."
+      "D": "Incorrect. A perimeter can include a VPC network, but that only places requests from that network inside it. The topic belongs to project A, so the perimeter must include project A to protect it."
     }
   },
   "imp-237": {
@@ -301,9 +301,9 @@
     }
   },
   "imp-295": {
-    "studySummary": "On a Shared VPC, the account that runs the Dataflow workers needs the Compute Network User role on the host project subnet to create workers there. The dataflow.admin role does not grant use of the subnet.",
+    "studySummary": "On a Shared VPC, grant the Compute Network User role on the host project subnet to the Dataflow service agent and to the worker service account. The dataflow.admin role does not grant use of the subnet.",
     "choiceWhy": {
-      "A": "Incorrect. The service agent also needs network access in practice, but granting it alone does not authorize the worker service account that launches workers.",
+      "A": "Incorrect. It is not the exam key, but Google docs say the Dataflow service agent, which creates the workers, also needs this role. The marked answer picks the account that runs the pipeline.",
       "B": "Correct. The worker service account needs the compute.networkUser role so Dataflow can place workers on the Shared VPC subnet.",
       "C": "Incorrect. The dataflow.admin role manages jobs and does not give the service agent permission to use the shared subnet.",
       "D": "Incorrect. The dataflow.admin role lets an account manage Dataflow jobs, and it does not grant permission to use the Shared VPC subnet."
@@ -394,7 +394,7 @@
     "studySummary": "BigQuery Data Transfer Service offers a managed MySQL connector with scheduled and incremental transfers into BigQuery. Pub/Sub, Database Migration Service and federated queries solve different problems.",
     "choiceWhy": {
       "A": "Incorrect. Streaming changes through Pub/Sub needs a change capture source and custom code, and the requirement is a managed daily transfer.",
-      "B": "Correct. A scheduled transfer in BigQuery Data Transfer Service is managed, secure and supports incremental loads from MySQL into BigQuery.",
+      "B": "Correct. A scheduled transfer in BigQuery Data Transfer Service is managed and secure, and it can load MySQL data incrementally into BigQuery (in Preview).",
       "C": "Incorrect. Database Migration Service replicates a database to Cloud SQL, not into BigQuery.",
       "D": "Incorrect. Federated queries from BigQuery reach Cloud SQL and not an on-premises MySQL database, and they would not load data."
     }
