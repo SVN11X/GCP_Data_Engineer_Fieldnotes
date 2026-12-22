@@ -380,6 +380,70 @@
    "es": "La configuración de los topics, la lógica de los consumidores y la corrección de la aplicación siguen siendo responsabilidades de diseño.",
    "src": "7277cd4f77ee"
   },
+  "block.diagram.title": {
+   "es": "Frontera de protocolo: clientes Kafka frente a Pub/Sub",
+   "src": "7084824b4681"
+  },
+  "block.diagram.description": {
+   "es": "Los clientes Kafka existentes usan Managed Service for Apache Kafka y las aplicaciones nuevas parten con Pub/Sub sin servidor.",
+   "src": "ac7887757fd8"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Clientes Kafka heredados",
+   "src": "7bf1f54c15ab"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(grupos de consumidores Kafka)",
+   "src": "d24f2a4718be"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Managed Service for Apache Kafka",
+   "src": "c99045cb4e82"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(brokers y offsets compatibles)",
+   "src": "aa8be98d8b2e"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Pub/Sub para apps nuevas",
+   "src": "5c418f2f0b80"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(temas serverless y Dataflow)",
+   "src": "fb0bc2126a99"
+  },
+  "block.keyFact": {
+   "es": "Elige Managed Service for Apache Kafka solo si tus clientes exigen protocolo Kafka, si no usa Pub/Sub por defecto.",
+   "src": "d0bad1772e6c"
+  },
+  "block.check.question": {
+   "es": "Un equipo crea pipelines nuevos de eventos en Google Cloud sin código Kafka previo. ¿Qué servicio de mensajería encaja mejor?",
+   "src": "2ebe45d0dc93"
+  },
+  "block.check.choices.0.text": {
+   "es": "Managed Service for Apache Kafka con clústeres dimensionados manualmente",
+   "src": "ac5c465b83da"
+  },
+  "block.check.choices.0.why": {
+   "es": "Gestionar clústeres y particiones de Kafka añade carga operativa innecesaria si no hay dependencia del protocolo.",
+   "src": "41219045ee30"
+  },
+  "block.check.choices.1.text": {
+   "es": "Buckets de Cloud Storage consultados cada minuto por Dataflow",
+   "src": "83457def1830"
+  },
+  "block.check.choices.1.why": {
+   "es": "Consultar archivos cada minuto introduce latencia en lugar de entregar eventos en tiempo real.",
+   "src": "bd4fe34daab1"
+  },
+  "block.check.choices.2.text": {
+   "es": "Pub/Sub con temas y suscripciones serverless",
+   "src": "e7a8e5463ddb"
+  },
+  "block.check.choices.2.why": {
+   "es": "Pub/Sub escala automáticamente sin administrar brokers y se integra directo con Dataflow y BigQuery.",
+   "src": "709e7d2e7579"
+  },
   "verification.note": {
    "es": "Se comprobó que los brokers se aprovisionan a partir de las vCPU y la memoria que configuras, que la retención de los topics la elige el usuario y que los clientes de Kafka funcionan sin cambios. No se comprobaron las diferencias entre Pub/Sub y los grupos de consumidores de Kafka.",
    "src": "3f7a01e00446"
@@ -623,6 +687,70 @@
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
+  },
+  "block.diagram.title": {
+   "es": "Aislar cuellos de botella en Dataflow antes de escalar",
+   "src": "8368739a5aa4"
+  },
+  "block.diagram.description": {
+   "es": "Revisa la cola de Pub/Sub, la CPU de los workers, las claves calientes y los límites de BigQuery antes de subir el tope de workers.",
+   "src": "f5da4dd3cda0"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Cola de Pub/Sub en aumento",
+   "src": "f4e2bd8d8096"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(latencia del sistema alta)",
+   "src": "48a234c2cf2a"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Métricas de etapa en Dataflow",
+   "src": "14944774b29b"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(revisar CPU y hot keys)",
+   "src": "c9ab47f2a5f5"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. API externa o destino BigQuery",
+   "src": "49785b75848b"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(corregir sesgo o usar Reshuffle)",
+   "src": "d29c65f76d8a"
+  },
+  "block.keyFact": {
+   "es": "Una cola alta en Pub/Sub con baja CPU en Dataflow indica clave caliente, fusión de etapas o destino lento, no falta de workers.",
+   "src": "020e98cb8b26"
+  },
+  "block.check.question": {
+   "es": "Un pipeline en streaming de Dataflow se atrasa mientras la CPU sigue al 15 por ciento y un worker en GroupByKey se queda sin memoria. ¿Cuál es la mejor solución?",
+   "src": "9dfb0f43d47f"
+  },
+  "block.check.choices.0.text": {
+   "es": "Aplicar salting a la clave sesgada o usar combinación parcial antes de GroupByKey",
+   "src": "d251ccfa0701"
+  },
+  "block.check.choices.0.why": {
+   "es": "Una clave caliente concentra todo el trabajo en un solo worker, así que repartir la clave o pre-combinar elimina el cuello.",
+   "src": "8dd3f65ed6b8"
+  },
+  "block.check.choices.1.text": {
+   "es": "Duplicar el máximo de workers sin tocar las transformaciones del pipeline",
+   "src": "e2713bf2e3aa"
+  },
+  "block.check.choices.1.why": {
+   "es": "Más workers ociosos no pueden repartirse el trabajo atado a una única clave sin dividir.",
+   "src": "7a6d7c263375"
+  },
+  "block.check.choices.2.text": {
+   "es": "Desactivar confirmaciones en Pub/Sub para que la cola parezca más pequeña",
+   "src": "171ed0a282f7"
+  },
+  "block.check.choices.2.why": {
+   "es": "Alterar confirmaciones pone en riesgo los datos sin resolver el sesgo de clave en el worker.",
+   "src": "ae9dc39accdc"
   },
   "verification.note": {
    "es": "Se comprobó que las claves calientes se procesan en serie por clave, que tener pocas claves limita el escalado, que subir el máximo de workers solo ayuda cuando el límite son las vCPU y que la sal (salting) de claves necesita un paso de agregación posterior. No se comprobaron los detalles de la fusión.",
@@ -868,6 +996,70 @@
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
+  "block.diagram.title": {
+   "es": "Watermarks, triggers y escritura de paneles en BigQuery",
+   "src": "232ea28bc61c"
+  },
+  "block.diagram.description": {
+   "es": "Los triggers de Dataflow emiten paneles tempranos, a tiempo o tardíos cuyo modo debe encajar con BigQuery.",
+   "src": "07cef55036a8"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Marcas de tiempo en Pub/Sub",
+   "src": "8ecf0c7c407a"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(ventana y atraso permitido)",
+   "src": "6fc721f397e3"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Paneles con trigger en Dataflow",
+   "src": "dacb3c15e483"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(descartar o acumular)",
+   "src": "1125ce442e6a"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Contrato de salida en BigQuery",
+   "src": "f712466491b9"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(sumar deltas o actualizar total)",
+   "src": "8264b4b148e0"
+  },
+  "block.keyFact": {
+   "es": "Insertar paneles acumulados directos en BigQuery y sumarlos después duplica cada ventana corregida.",
+   "src": "0284e2197a44"
+  },
+  "block.check.question": {
+   "es": "Una ventana de Dataflow emite un conteo temprano de 3 y luego un conteo acumulado revisado de 5 al llegar datos tardíos. ¿Cómo debe guardarlo BigQuery?",
+   "src": "5aa10f1352fd"
+  },
+  "block.check.choices.0.text": {
+   "es": "Insertar ambos paneles y hacer SUM sobre todas las filas de esa ventana",
+   "src": "667d0a19c958"
+  },
+  "block.check.choices.0.why": {
+   "es": "Sumar 3 y 5 da 8 en lugar del total corregido real de 5.",
+   "src": "e86c0026c084"
+  },
+  "block.check.choices.1.text": {
+   "es": "Actualizar la fila por clave de ventana o cambiar el pipeline a paneles delta que descartan",
+   "src": "417ae2fbb85d"
+  },
+  "block.check.choices.1.why": {
+   "es": "Reemplazar la fila de la ventana o sumar incrementos mantiene el total exacto en BigQuery en 5.",
+   "src": "011701b3f667"
+  },
+  "block.check.choices.2.text": {
+   "es": "Quitar el atraso permitido para descartar en silencio los eventos tardíos",
+   "src": "4e2244e88660"
+  },
+  "block.check.choices.2.why": {
+   "es": "Descartar registros tardíos distorsiona los totales de negocio en lugar de corregirlos bien.",
+   "src": "353d304c0683"
+  },
   "verification.note": {
    "es": "Se comprobó que el disparador predeterminado se activa en la marca de agua, que no se puede garantizar la completitud y que los registros tardíos pueden descartarse. No se comprobaron los paneles tempranos, los modos de acumulación ni cómo maneja el destino los paneles acumulativos.",
    "src": "f725a7a096ae"
@@ -1112,6 +1304,70 @@
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
+  "block.diagram.title": {
+   "es": "Carga por lotes, Storage Write API y contrato MERGE",
+   "src": "49cfe8f7e8ad"
+  },
+  "block.diagram.description": {
+   "es": "Combina cargas desde Cloud Storage, streams confirmados de Storage Write API y consultas MERGE en BigQuery sin duplicados.",
+   "src": "ee9bd3639245"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Cloud Storage o stream",
+   "src": "c2c1f6706265"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(archivos por lote o eventos)",
+   "src": "58ade2ad202e"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. BigQuery Storage Write API",
+   "src": "6475bbb36f42"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(offsets en stream confirmado)",
+   "src": "667bb58a4717"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Destino MERGE en BigQuery",
+   "src": "caaca06c52e6"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(staging deduplicado)",
+   "src": "0d247a0a29af"
+  },
+  "block.keyFact": {
+   "es": "Los streams confirmados de Storage Write API protegen reintentos de un stream, pero MERGE aún exige deduplicar staging antes.",
+   "src": "659840b18be6"
+  },
+  "block.check.question": {
+   "es": "Un trabajo MERGE de BigQuery falla porque dos filas en staging comparten la misma clave primaria. ¿Qué corrige el contrato?",
+   "src": "af0c77669095"
+  },
+  "block.check.choices.0.text": {
+   "es": "Cambiar la carga desde Cloud Storage al stream por defecto de Write API",
+   "src": "efca7993c33c"
+  },
+  "block.check.choices.0.why": {
+   "es": "El stream por defecto entrega al menos una vez y sigue dejando claves repetidas en staging.",
+   "src": "3a8ea1def61a"
+  },
+  "block.check.choices.1.text": {
+   "es": "Permitir duplicados desactivando validaciones de clave en la tabla destino",
+   "src": "47773cb06918"
+  },
+  "block.check.choices.1.why": {
+   "es": "Ignorar claves repetidas en MERGE daña el estado final en vez de elegir la versión más reciente.",
+   "src": "dcb1934d4918"
+  },
+  "block.check.choices.2.text": {
+   "es": "Deduplicar staging con ROW_NUMBER ordenado por secuencia fuente antes del MERGE",
+   "src": "15372e8562d1"
+  },
+  "block.check.choices.2.why": {
+   "es": "Un orden determinista garantiza que como máximo una fila ganadora coincida con cada clave en MERGE.",
+   "src": "85374008cc40"
+  },
   "verification.note": {
    "es": "Se comprobó que las cargas de JSON deben estar delimitadas por saltos de línea, que los offsets dan exactly-once solo dentro de un stream creado por la aplicación y que MERGE da error cuando varias filas de origen coinciden con una fila de destino. No se comprobó el servicio de transferencia.",
    "src": "492cef88be1a"
@@ -1213,6 +1469,70 @@
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
+  },
+  "block.diagram.title": {
+   "es": "Enriquecimiento seguro con Vertex AI en streaming",
+   "src": "22460b55283f"
+  },
+  "block.diagram.description": {
+   "es": "Los mensajes de Pub/Sub ocultan PII en Dataflow, consultan Vertex AI por lotes y validan esquemas antes de BigQuery.",
+   "src": "80028d51baf5"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Pub/Sub y Dataflow",
+   "src": "d81bb2a292f3"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(ocultar PII y limitar concurrencia)",
+   "src": "244ba583af59"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Endpoint de Vertex AI",
+   "src": "db1a38c9fecd"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(inferencia por lotes)",
+   "src": "2c1973c42359"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Validar esquema hacia BigQuery",
+   "src": "f92214bc4987"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(enviar errores a revisión)",
+   "src": "6a9bb321ef1b"
+  },
+  "block.keyFact": {
+   "es": "Oculta PII primero, agrupa llamadas y limita la concurrencia a Vertex AI, y valida cada etiqueta JSON devuelta.",
+   "src": "1b625742fd71"
+  },
+  "block.check.question": {
+   "es": "Un pipeline de Dataflow llama a un modelo de Vertex AI y solo valida HTTP 200 antes de escribir en BigQuery. ¿Qué riesgo persiste?",
+   "src": "a65891884371"
+  },
+  "block.check.choices.0.text": {
+   "es": "El modelo puede devolver HTTP 200 con JSON válido pero categorías inventadas o errores de esquema",
+   "src": "145534471ba7"
+  },
+  "block.check.choices.0.why": {
+   "es": "Un JSON con sintaxis válida no garantiza que la etiqueta exista en tu lista permitida.",
+   "src": "ce4dd2ea997e"
+  },
+  "block.check.choices.1.text": {
+   "es": "Agrupar peticiones hace que BigQuery descarte filas válidas automáticamente",
+   "src": "2c7e4bd164f4"
+  },
+  "block.check.choices.1.why": {
+   "es": "Agrupar mejora el rendimiento de inferencia y no descarta filas en BigQuery por sí solo.",
+   "src": "570504bdd03e"
+  },
+  "block.check.choices.2.text": {
+   "es": "Sensitive Data Protection bloquea todos los números en respuestas JSON",
+   "src": "b1f92162093a"
+  },
+  "block.check.choices.2.why": {
+   "es": "El enmascarado protege datos personales como correos antes de llamar al modelo, no categorías válidas.",
+   "src": "01bbfa18c754"
   },
   "verification.note": {
    "es": "Se comprobó que RunInference agrupa las entradas, que las llamadas remotas necesitan backoff y una salida de dead-letter y que los manejadores de Vertex AI necesitan entrada en JSON. No se comprobaron los límites del adaptador de generación de texto ni los consejos de privacidad.",
@@ -1458,6 +1778,70 @@
    "es": "La compatibilidad y la economía de la carga de trabajo exigen medición.",
    "src": "504f8bc15b5c"
   },
+  "block.diagram.title": {
+   "es": "Spark serverless frente a clústeres de Dataproc",
+   "src": "68a9d02752dd"
+  },
+  "block.diagram.description": {
+   "es": "Lee Parquet desde Cloud Storage en Managed Service for Apache Spark para lotes y escribe la tabla limpia en BigQuery.",
+   "src": "8adce6b9f7d5"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Parquet en Cloud Storage",
+   "src": "f69fab758dc9"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(sin estado en HDFS)",
+   "src": "e0651b6dc8ea"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Managed Service for Apache Spark",
+   "src": "61849fa35cfc"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(Dataproc Serverless por lote)",
+   "src": "c7dc511f3cbb"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Tabla curada en BigQuery",
+   "src": "88b540c5816d"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(el cómputo se apaga al terminar)",
+   "src": "366fe434baf7"
+  },
+  "block.keyFact": {
+   "es": "Usa Managed Service for Apache Spark (Dataproc Serverless) para trabajos PySpark independientes respaldados por Cloud Storage.",
+   "src": "ed74e89a8090"
+  },
+  "block.check.question": {
+   "es": "Un trabajo nocturno de PySpark de 20 minutos lee Parquet de Cloud Storage y escribe en BigQuery sin usar HDFS. ¿Qué opción encaja mejor?",
+   "src": "60815567dc2a"
+  },
+  "block.check.choices.0.text": {
+   "es": "Mantener un clúster persistente de Dataproc encendido las 24 horas",
+   "src": "d08c03f008ff"
+  },
+  "block.check.choices.0.why": {
+   "es": "Un clúster permanente desperdicia presupuesto para una ejecución nocturna de 20 minutos.",
+   "src": "e7d47c2e1f79"
+  },
+  "block.check.choices.1.text": {
+   "es": "Ejecutar Managed Service for Apache Spark (Dataproc Serverless) por lote",
+   "src": "25796721c61a"
+  },
+  "block.check.choices.1.why": {
+   "es": "Spark serverless asigna cómputo solo durante los 20 minutos de ejecución sin administrar clústeres.",
+   "src": "2c2ad8163ce2"
+  },
+  "block.check.choices.2.text": {
+   "es": "Reescribir todo el código PySpark en Java de Apache Beam de inmediato",
+   "src": "a3e99cd55bb7"
+  },
+  "block.check.choices.2.why": {
+   "es": "Spark serverless ejecuta tu código PySpark directamente sin necesidad de reescribirlo en otro marco.",
+   "src": "3cda1a787c7e"
+  },
   "verification.note": {
    "es": "Se comprobó que Spark serverless ejecuta cargas por lotes y sesiones interactivas sin un clúster propio, que escala solo, que se cobra mientras se ejecuta y que la documentación usa el nombre Managed Service for Apache Spark. No se comprobaron las imágenes.",
    "src": "617c49a54d6e"
@@ -1547,6 +1931,70 @@
   "decision.limitation": {
    "es": "Las capacidades del runner y de los conectores todavía necesitan pruebas.",
    "src": "6afeb5c0a01c"
+  },
+  "block.diagram.title": {
+   "es": "Transformaciones portables de Apache Beam y políticas de runner",
+   "src": "35cb3b501293"
+  },
+  "block.diagram.description": {
+   "es": "Las transformaciones puras de Apache Beam sirven para lotes de Cloud Storage y streaming de Pub/Sub si configuras ventanas en Dataflow.",
+   "src": "92e3c1798399"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Lote en Cloud Storage o Pub/Sub",
+   "src": "6f3cef812957"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(acotado o flujo continuo)",
+   "src": "e4bc21a40d07"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Transformaciones de Apache Beam",
+   "src": "95f4c7187021"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(con ventanas y triggers)",
+   "src": "aba4c973b9e0"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Runner Dataflow",
+   "src": "838dd84fe3e2"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(probar conectores por modo)",
+   "src": "c286fee52053"
+  },
+  "block.keyFact": {
+   "es": "La lógica pura en Apache Beam es portable, pero pasar de lotes a Pub/Sub continuo exige definir ventanas y triggers explícitos.",
+   "src": "9c878b91d469"
+  },
+  "block.check.question": {
+   "es": "Pasas una agregación en Apache Beam desde archivos en Cloud Storage hacia mensajes vivos de Pub/Sub en Dataflow. ¿Qué debes añadir?",
+   "src": "54242db3e997"
+  },
+  "block.check.choices.0.text": {
+   "es": "Nada, porque Dataflow calcula totales globales solo sin ventanas",
+   "src": "5cebb11ac315"
+  },
+  "block.check.choices.0.why": {
+   "es": "Un flujo continuo de Pub/Sub nunca termina, así que las agregaciones no emiten resultados sin ventanas.",
+   "src": "56e0fe2b2fc3"
+  },
+  "block.check.choices.1.text": {
+   "es": "Cambiar la entrada a CSV porque Pub/Sub solo acepta colecciones acotadas",
+   "src": "999cc866d9d1"
+  },
+  "block.check.choices.1.why": {
+   "es": "Pub/Sub es una fuente de streaming no acotada sin importar el formato de los datos.",
+   "src": "9d23bafc8d37"
+  },
+  "block.check.choices.2.text": {
+   "es": "Ventanas por tiempo de evento, triggers y políticas de atraso permitido para el flujo continuo",
+   "src": "81cf968b89a4"
+  },
+  "block.check.choices.2.why": {
+   "es": "Agregar sobre un flujo sin fin exige límites de ventana y triggers para saber cuándo emitir resultados.",
+   "src": "ed9e9267e379"
   },
   "verification.note": {
    "es": "Se comprobó que las canalizaciones de Beam son transformaciones sobre colecciones acotadas o no acotadas, que Dataflow ejecuta canalizaciones de Beam y que Beam puede correr en otros runners. No se comprobó la paridad de conectores entre runners.",
@@ -1933,6 +2381,70 @@
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
+  },
+  "block.diagram.title": {
+   "es": "Aserciones de Dataform bloqueando publicaciones erróneas en BigQuery",
+   "src": "d4d4e76d3864"
+  },
+  "block.diagram.description": {
+   "es": "Dataform construye tablas en BigQuery, ejecuta aserciones que buscan cero filas malas y frena vistas ejecutivas si fallan.",
+   "src": "1ca549e82fde"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Tabla staging en BigQuery",
+   "src": "b3503e5099dd"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(modelo SQL incremental)",
+   "src": "65b4ae3ab6ee"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Aserción en Dataform",
+   "src": "47676f3feef5"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(debe devolver cero fallos)",
+   "src": "af8eb48dd362"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Vista ejecutiva en BigQuery",
+   "src": "329064d0ca51"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(solo corre si pasa la aserción)",
+   "src": "8fc35fa0f204"
+  },
+  "block.keyFact": {
+   "es": "Una aserción de Dataform solo frena tablas malas de BigQuery si las vistas finales la declaran como dependencia.",
+   "src": "70acf795982a"
+  },
+  "block.check.question": {
+   "es": "Una aserción de Dataform falló por pedidos duplicados, pero la vista ejecutiva en BigQuery igual se actualizó con filas repetidas. ¿Por qué?",
+   "src": "033a7269034a"
+  },
+  "block.check.choices.0.text": {
+   "es": "La vista ejecutiva no declaró la aserción como dependencia previa",
+   "src": "d2e2a4b1c546"
+  },
+  "block.check.choices.0.why": {
+   "es": "Las aserciones aisladas registran el fallo pero no detienen tablas posteriores si no están conectadas como dependencia.",
+   "src": "6db2acc71d1f"
+  },
+  "block.check.choices.1.text": {
+   "es": "Las aserciones de Dataform aprueban cuando devuelven más de cero filas",
+   "src": "7802ec3ffdc6"
+  },
+  "block.check.choices.1.why": {
+   "es": "Una aserción aprueba solo cuando devuelve cero filas con errores, no cuando encuentra fallos.",
+   "src": "cbad9a7c0e76"
+  },
+  "block.check.choices.2.text": {
+   "es": "Las tablas incrementales de BigQuery deduplican solas con el filtro de fecha",
+   "src": "539248b32c6d"
+  },
+  "block.check.choices.2.why": {
+   "es": "Un filtro de fecha incremental aún produce duplicados si no configuras fusión por uniqueKey.",
+   "src": "dfb75c711ca5"
   },
   "verification.note": {
    "es": "Se comprobó que las aserciones son consultas que devuelven las filas que violan la regla, que existen las comprobaciones integradas nonNull, uniqueKey y rowConditions y que las dependencias deben incluir las aserciones de forma explícita. No se comprobaron el lookback incremental ni los consejos de backfill.",

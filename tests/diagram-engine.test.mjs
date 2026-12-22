@@ -57,7 +57,7 @@ test('validator rejects IAM boxes inside dataPlane, orphan nodes, long subtitles
 test('fromLessonBlock, fromArchitecture and fromMission convert all repository items into valid specs',()=>{
  const E=globalThis.FieldDiagramEngine;
  const lessons=readJson('content/lessons.json').filter(l=>l.block);
- assert.equal(lessons.length,39);
+ assert.equal(lessons.length,52);
  for(const l of lessons){
   const spec=E.fromLessonBlock(l);
   assert.ok(spec,'missing spec for '+l.id);

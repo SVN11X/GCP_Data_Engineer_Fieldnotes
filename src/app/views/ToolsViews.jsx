@@ -14,11 +14,12 @@ import {
 import {
   fetchData,
   equalAnswers,
+  localizeLesson,
   localizeQuestion,
   sanitizeProgress,
   DOMAIN_BADGE_COLORS,
 } from '../store.js';
-import { DOMAIN_NAMES_ES } from '../i18n.js';
+import { DOMAIN_NAMES_ES, useCopy } from '../i18n.js';
 
 /* 1. 10-Question Cross-Domain Diagnostic */
 export function DiagnosticView({ catalog, lang, onNavigate }) {
@@ -184,14 +185,43 @@ export function DiagnosticView({ catalog, lang, onNavigate }) {
 /* 2. 1–2 Hour Fast Review Plan */
 export function FastReviewView({ catalog, progress, lang, onNavigate }) {
   const isEs = lang === 'es';
+  const copy = useCopy(lang);
   const completedSet = new Set(progress.completed || []);
   const [esTitles, setEsTitles] = useState(null);
+  const [cramDomains, setCramDomains] = useState({});
+
+  useEffect(() => {
+    setCramDomains({});
+  }, [isEs]);
 
   useEffect(() => {
     if (isEs && !esTitles) {
       fetchData('es/titles.json').then(setEsTitles).catch(() => {});
     }
   }, [isEs, esTitles]);
+
+  const toggleDomainCram = domainId => {
+    const existing = cramDomains[domainId];
+    if (existing?.items?.length) {
+      setCramDomains(prev => ({ ...prev, [domainId]: { ...existing, open: !existing.open } }));
+      return;
+    }
+    setCramDomains(prev => ({ ...prev, [domainId]: { open: true, loading: true, error: '', items: [] } }));
+    Promise.all([
+      fetchData(`lessons/domain-${domainId}.json`),
+      isEs ? fetchData(`es/lessons/domain-${domainId}.json`).catch(() => null) : Promise.resolve(null),
+    ])
+      .then(([rawLessons, esOv]) => {
+        const items = (rawLessons || []).map(l => (isEs ? localizeLesson(l, esOv) : l));
+        setCramDomains(prev => ({ ...prev, [domainId]: { open: true, loading: false, error: '', items } }));
+      })
+      .catch(err => {
+        setCramDomains(prev => ({
+          ...prev,
+          [domainId]: { open: true, loading: false, error: err.message || copy.errorLoad, items: [] },
+        }));
+      });
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-16">
@@ -226,9 +256,20 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
                     {isEs && esMeta ? esMeta.name : d.name}
                   </h2>
                 </div>
-                <span className="text-xs font-semibold text-[var(--fg-muted)]">
-                  {Math.round(d.weight * 0.9)} min
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[var(--fg-muted)]">
+                    {Math.round(d.weight * 0.9)} min
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleDomainCram(d.id)}
+                    aria-expanded={Boolean(cramDomains[d.id]?.open)}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-semibold text-blue-700 hover:border-blue-600/50 dark:text-blue-400"
+                  >
+                    <Zap className="h-3.5 w-3.5" />
+                    {cramDomains[d.id]?.open ? copy.learn.closeCramSheet : copy.learn.openCramSheet}
+                  </button>
+                </div>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {lessons.map(l => (
@@ -236,9 +277,9 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
                     key={l.id}
                     type="button"
                     onClick={() => onNavigate(`#learn/${l.id}`)}
-                    className="flex min-h-[38px] items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left text-xs transition hover:border-blue-600/50"
+                    className="flex min-h-[38px] min-w-0 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left text-xs transition hover:border-blue-600/50"
                   >
-                    <span className="truncate font-medium text-[var(--fg)]">
+                    <span className="min-w-0 flex-1 truncate font-medium text-[var(--fg)]">
                       <span className="font-mono text-[var(--fg-muted)]">{l.objective}</span>{' '}
                       {(isEs && esTitles?.[l.id]?.title?.es) || l.title}
                     </span>
@@ -250,6 +291,44 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
                   </button>
                 ))}
               </div>
+              {cramDomains[d.id]?.open && (
+                <div className="mt-4 space-y-2.5 border-t border-[var(--border)] pt-4">
+                  {cramDomains[d.id].loading && (
+                    <div className="text-xs text-[var(--fg-muted)]">{copy.loading}</div>
+                  )}
+                  {cramDomains[d.id].error && (
+                    <div className="text-xs text-rose-700 dark:text-rose-300">{cramDomains[d.id].error}</div>
+                  )}
+                  {!cramDomains[d.id].loading && !cramDomains[d.id].error && (
+                    <div className="grid gap-2.5 md:grid-cols-2">
+                      {cramDomains[d.id].items.map(item => (
+                        <div key={item.id} className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-[var(--fg)]">
+                              <span className="font-mono text-[var(--fg-muted)]">{item.objective}</span> · {item.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate(`#learn/${item.id}`)}
+                              className="shrink-0 font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                            >
+                              {isEs ? 'Abrir' : 'Open'} →
+                            </button>
+                          </div>
+                          <p className="text-[var(--fg)]">
+                            <strong className="text-blue-800 dark:text-blue-300">{copy.learn.keyFact}:</strong>{' '}
+                            {item.block?.keyFact || item.briefing?.takeaway}
+                          </p>
+                          <p className="text-[var(--fg-muted)]">
+                            <strong className="text-amber-900 dark:text-amber-300">{copy.learn.examTrap}:</strong>{' '}
+                            {item.trap}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

@@ -238,6 +238,70 @@
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
+  "block.diagram.title": {
+   "es": "Comprobación de identidad y frontera de red",
+   "src": "1b5abe32b5f4"
+  },
+  "block.diagram.description": {
+   "es": "Quien lanza el trabajo lo inicia, y luego la cuenta de servicio del worker usa IAM y las rutas de Shared VPC para llegar a Cloud Storage y BigQuery.",
+   "src": "aa734588a441"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Quien lanza el trabajo",
+   "src": "cad35762cfa7"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(persona o identidad de CI)",
+   "src": "def185b922c7"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Cuenta de servicio del worker",
+   "src": "3446540a4fff"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(IAM en ejecución de Dataflow)",
+   "src": "10d7fb3f9253"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Ruta de Shared VPC",
+   "src": "eb0c29552671"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(Cloud Storage y BigQuery)",
+   "src": "53714ba7e286"
+  },
+  "block.keyFact": {
+   "es": "Lanzar un trabajo y leer sus datos usan identidades y rutas de red distintas.",
+   "src": "cbdb5c5377b3"
+  },
+  "block.check.question": {
+   "es": "Un ingeniero inicia un trabajo de Dataflow, pero los workers fallan con permiso denegado al leer Cloud Storage. ¿Qué debes revisar primero?",
+   "src": "e2ea395611ec"
+  },
+  "block.check.choices.0.text": {
+   "es": "Los roles de IAM de la cuenta de servicio del worker sobre el bucket de Cloud Storage",
+   "src": "a382536b6935"
+  },
+  "block.check.choices.0.why": {
+   "es": "La cuenta de servicio adjunta al worker realiza la lectura del bucket, no el usuario que lanzó el trabajo.",
+   "src": "f27535b7ba12"
+  },
+  "block.check.choices.1.text": {
+   "es": "Dar al ingeniero el rol Project Owner en el proyecto de servicio",
+   "src": "22d5ff3084a7"
+  },
+  "block.check.choices.1.why": {
+   "es": "Los roles amplios de proyecto violan el principio de mínimo privilegio y no dan permisos a la cuenta del worker.",
+   "src": "df1e5b74a072"
+  },
+  "block.check.choices.2.text": {
+   "es": "Abrir el tráfico público entrante en el firewall de la Shared VPC",
+   "src": "ee393c7943f3"
+  },
+  "block.check.choices.2.why": {
+   "es": "Un error de permiso denegado indica un bloqueo de IAM, no falta de acceso público en el firewall.",
+   "src": "1555adcd4ebc"
+  },
   "verification.note": {
    "es": "Se comprobó que los workers usan la cuenta de servicio del worker, que quien envía el trabajo necesita actAs sobre ella y que los workers privados necesitan Private Google Access. No se comprobó el detalle de la subred anfitriona de Shared VPC.",
    "src": "ad89a49598d7"
@@ -477,6 +541,70 @@
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
+  },
+  "block.diagram.title": {
+   "es": "Control de residencia y ubicación de recuperación",
+   "src": "45e46afcd4ca"
+  },
+  "block.diagram.description": {
+   "es": "Los datos fuente, las claves de Cloud KMS y las copias de recuperación deben cumplir las reglas de residencia y superar pruebas de RPO y RTO.",
+   "src": "9ae94d7dfeeb"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Región principal",
+   "src": "b44209a0f016"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(Cloud Storage y Cloud KMS)",
+   "src": "981770fdd398"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Workers de procesamiento",
+   "src": "46534e32d437"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(Dataflow y BigQuery)",
+   "src": "cd0752cc0050"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Prueba de recuperación",
+   "src": "3212d7940452"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(RPO y RTO verificados)",
+   "src": "0a79bc5dc1a3"
+  },
+  "block.keyFact": {
+   "es": "La residencia de datos cubre buckets intermedios, workers, logs y claves de Cloud KMS, no solo la tabla final.",
+   "src": "0a46580f78a5"
+  },
+  "block.check.question": {
+   "es": "Las normas legales exigen mantener todos los datos en una sola región, pero negocio pide sobrevivir a una caída total de esa región. ¿Qué debes hacer primero?",
+   "src": "f10d8570e401"
+  },
+  "block.check.choices.0.text": {
+   "es": "Cambiar a un dataset multi-región de BigQuery sin avisar al equipo legal",
+   "src": "09fc77042a9c"
+  },
+  "block.check.choices.0.why": {
+   "es": "El almacenamiento multi-región puede guardar copias fuera de la región permitida y romper las reglas de residencia.",
+   "src": "0ac8da6297e1"
+  },
+  "block.check.choices.1.text": {
+   "es": "Exponer el conflicto de forma explícita y comparar opciones dual-región frente a los límites legales",
+   "src": "1a488c7c67fc"
+  },
+  "block.check.choices.1.why": {
+   "es": "La residencia en una sola región y la supervivencia a la caída regional chocan entre sí, así que las partes deben aprobar el límite legal.",
+   "src": "deda2283233a"
+  },
+  "block.check.choices.2.text": {
+   "es": "Asumir que las copias regionales conmutan el cómputo automáticamente con tiempo de caída cero",
+   "src": "1604dadd9d1c"
+  },
+  "block.check.choices.2.why": {
+   "es": "La disponibilidad del almacenamiento por sí sola nunca garantiza conmutación automática del cómputo ni recuperación instantánea.",
+   "src": "5139c72eb9cc"
   },
   "verification.note": {
    "es": "Se comprobó que una multirregión no da redundancia entre regiones, que hace falta replicación o recuperación ante desastres administrada para sobrevivir a la pérdida de una región y que una conmutación por error forzada puede perder datos.",
@@ -734,6 +862,70 @@
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
+  "block.diagram.title": {
+   "es": "Almacenamiento abierto desacoplado y acceso multimotor",
+   "src": "01848703fe69"
+  },
+  "block.diagram.description": {
+   "es": "Los archivos abiertos en Cloud Storage se exponen mediante BigLake y Dataplex para que BigQuery y Spark lean una sola fuente de verdad.",
+   "src": "5951d90b55c1"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Archivos abiertos en Cloud Storage",
+   "src": "5ebb62813d36"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(Apache Parquet o Iceberg)",
+   "src": "23ce3b878c69"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. BigLake y Dataplex",
+   "src": "069271b4196c"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(esquemas compartidos e IAM)",
+   "src": "86559f7b8b94"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. BigQuery o Spark",
+   "src": "3805b23d6c86"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(motores de cómputo intercambiables)",
+   "src": "315b35acb3eb"
+  },
+  "block.keyFact": {
+   "es": "Guarda los datos curados en formatos abiertos bajo un gobierno compartido para que los motores sigan siendo intercambiables.",
+   "src": "531fb1f9df4b"
+  },
+  "block.check.question": {
+   "es": "Los científicos de datos usan Spark mientras los analistas consultan BigQuery sobre los mismos datasets curados. ¿Cómo evitas duplicar copias CSV?",
+   "src": "7df6312ded79"
+  },
+  "block.check.choices.0.text": {
+   "es": "Programar trabajos nocturnos para exportar copias CSV distintas para cada equipo",
+   "src": "718dc36f963d"
+  },
+  "block.check.choices.0.why": {
+   "es": "Las exportaciones CSV duplicadas crean silos desactualizados y pierden el gobierno central de esquemas y permisos.",
+   "src": "2393fd0a9018"
+  },
+  "block.check.choices.1.text": {
+   "es": "Guardar tablas Parquet en Cloud Storage sin catálogo ni capa de acceso",
+   "src": "86abc4db49c4"
+  },
+  "block.check.choices.1.why": {
+   "es": "Los archivos sueltos dejan sin control los esquemas, el linaje y las políticas IAM entre motores.",
+   "src": "6063e43f9eb3"
+  },
+  "block.check.choices.2.text": {
+   "es": "Mantener archivos abiertos Parquet o Iceberg en Cloud Storage gobernados con BigLake y Dataplex",
+   "src": "71205a4af17d"
+  },
+  "block.check.choices.2.why": {
+   "es": "BigLake y Dataplex exponen una única fuente de verdad gobernada tanto para BigQuery como para Spark.",
+   "src": "b230f04b36cc"
+  },
   "verification.note": {
    "es": "Se comprobó el cambio de nombre de Dataplex a Knowledge Catalog y que los clústeres sirven para migrar Spark con cambios mínimos de código. Los consejos sobre portabilidad con formatos abiertos son enseñanza propia del sitio.",
    "src": "4b8f9a858b3c"
@@ -974,6 +1166,70 @@
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
+  "block.diagram.title": {
+   "es": "Captura inicial anclada al log y fusión ordenada por CDC",
+   "src": "96b62b42aa07"
+  },
+  "block.diagram.description": {
+   "es": "La captura inicial se fija a un desplazamiento del log fuente, Datastream captura cambios y BigQuery fusiona por secuencia fuente.",
+   "src": "cee43d7a8248"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Captura en desplazamiento de log",
+   "src": "2aaf6e45df9b"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(línea base consistente)",
+   "src": "046a06b50d7c"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Flujo CDC de Datastream",
+   "src": "13d23d9d964b"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(altas, cambios y borrados)",
+   "src": "c94aa5351f61"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Fusión ordenada en BigQuery",
+   "src": "20f4bb4879fc"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(deduplicar por posición de log)",
+   "src": "94204f23c4e8"
+  },
+  "block.keyFact": {
+   "es": "Ancla la captura inicial a una posición exacta del log fuente y fusiona por secuencia de origen, nunca por hora de llegada.",
+   "src": "ac14e14d3646"
+  },
+  "block.check.question": {
+   "es": "Durante una migración con CDC, un reintento antiguo llega después de un cambio más nuevo para el mismo pedido. ¿Qué evita sobrescribir el estado actual?",
+   "src": "df43b05b2ca8"
+  },
+  "block.check.choices.0.text": {
+   "es": "Deduplicar y proteger el MERGE de BigQuery usando el orden de secuencia del log fuente",
+   "src": "a22d81866b35"
+  },
+  "block.check.choices.0.why": {
+   "es": "Ordenar por la secuencia del log de transacciones asegura que un reintento viejo nunca pise un commit más reciente.",
+   "src": "2231040ea08a"
+  },
+  "block.check.choices.1.text": {
+   "es": "Ordenar las filas entrantes por la hora de llegada al destino",
+   "src": "3cca8b972c3b"
+  },
+  "block.check.choices.1.why": {
+   "es": "Los reintentos de red y retrasos del pipeline hacen que la hora de llegada difiera del orden real de commit.",
+   "src": "ef0806db083c"
+  },
+  "block.check.choices.2.text": {
+   "es": "Omitir la posición de log de la captura inicial y usar una hora aproximada",
+   "src": "54a17cdeccbc"
+  },
+  "block.check.choices.2.why": {
+   "es": "Usar una hora aproximada puede omitir o duplicar transacciones confirmadas durante la exportación inicial.",
+   "src": "1a29f243e3c1"
+  },
   "verification.note": {
    "es": "Se comprobó que Datastream combina una instantánea de relleno histórico con CDC continuo y que une los cambios en BigQuery. El orden de las versiones y las reglas de corte son enseñanza propia del sitio.",
    "src": "c8780faad1d7"
@@ -1063,6 +1319,70 @@
   "decision.limitation": {
    "es": "Tanto el envío físico como las transferencias en línea requieren logística y conciliación.",
    "src": "b1c46c16e010"
+  },
+  "block.diagram.title": {
+   "es": "Elegir transferencia de archivos frente a CDC de bases activas",
+   "src": "9564939d5a7b"
+  },
+  "block.diagram.description": {
+   "es": "Elige Storage Transfer Service o Transfer Appliance para archivos y Datastream o Database Migration Service para bases de datos.",
+   "src": "fbb03fbb70f1"
+  },
+  "block.diagram.nodes.0.lines.0": {
+   "es": "1. Storage Transfer Service",
+   "src": "5eacdd7f3c94"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "(archivos programados a Cloud Storage)",
+   "src": "7d00bb8fa51d"
+  },
+  "block.diagram.nodes.1.lines.0": {
+   "es": "2. Transfer Appliance",
+   "src": "ac9e602f84d1"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "(envíos físicos de muchos TB)",
+   "src": "c3588475220f"
+  },
+  "block.diagram.nodes.2.lines.0": {
+   "es": "3. Datastream o DMS",
+   "src": "82acc6d14ff6"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "(CDC y migración de bases activas)",
+   "src": "7123a41e1241"
+  },
+  "block.keyFact": {
+   "es": "Separa el movimiento de archivos estáticos del CDC de bases vivas y calcula el tiempo de red antes de elegir en línea o físico.",
+   "src": "a528e21a8876"
+  },
+  "block.check.question": {
+   "es": "Debes replicar una base transaccional Cloud SQL activa hacia BigQuery para analítica con mínimo impacto. ¿Qué herramienta encaja mejor?",
+   "src": "d7360deb9cd4"
+  },
+  "block.check.choices.0.text": {
+   "es": "Storage Transfer Service programado cada día",
+   "src": "19c93d770a2d"
+  },
+  "block.check.choices.0.why": {
+   "es": "Storage Transfer Service mueve archivos hacia Cloud Storage y no captura logs de cambios de bases de datos.",
+   "src": "0aaad6eabab5"
+  },
+  "block.check.choices.1.text": {
+   "es": "Datastream para replicación CDC continua hacia BigQuery",
+   "src": "0b4a9f64cb00"
+  },
+  "block.check.choices.1.why": {
+   "es": "Datastream captura altas, cambios y borrados en vivo desde bases transaccionales hacia BigQuery.",
+   "src": "9e9b9ca09832"
+  },
+  "block.check.choices.2.text": {
+   "es": "Transfer Appliance enviado cada semana",
+   "src": "f4476e19ee40"
+  },
+  "block.check.choices.2.why": {
+   "es": "Transfer Appliance sirve para envíos físicos sin conexión de gran volumen, no para CDC continuo.",
+   "src": "923f08216fce"
   },
   "verification.note": {
    "es": "Se comprobaron los orígenes de Storage Transfer Service, el envío de Transfer Appliance, gcloud storage cp y que Database Migration Service y Datastream tienen destinos distintos.",

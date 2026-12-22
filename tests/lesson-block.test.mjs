@@ -5,10 +5,10 @@ import '../dist/assets/lesson-block.js';
 const L=globalThis.FieldLessonBlock;
 const lessons=JSON.parse(fs.readFileSync(new URL('../content/lessons.json',import.meta.url),'utf8'));
 const withBlock=lessons.filter(l=>l.block);
-test('blocks cover four domain 1, eight domain 2, ten domain 3 and seven domain 4 and ten domain 5 lessons only',()=>{
- assert.equal(withBlock.length,39);
- assert.equal(withBlock.filter(l=>l.domain===1).length,4);
- assert.equal(withBlock.filter(l=>l.domain===2).length,8);
+test('blocks cover all nine domain 1, sixteen domain 2, ten domain 3, seven domain 4 and ten domain 5 lessons',()=>{
+ assert.equal(withBlock.length,52);
+ assert.equal(withBlock.filter(l=>l.domain===1).length,9);
+ assert.equal(withBlock.filter(l=>l.domain===2).length,16);
  assert.equal(withBlock.filter(l=>l.domain===3).length,10);
  assert.equal(withBlock.filter(l=>l.domain===4).length,7);
  assert.equal(withBlock.filter(l=>l.domain===5).length,10);assert.ok(withBlock.every(l=>l.domain<=5));
@@ -30,7 +30,7 @@ test('rendering shows diagram, key fact and check, and nothing for lessons witho
  assert.ok(html.indexOf('<svg')<html.indexOf('key-fact')&&html.indexOf('key-fact')<html.indexOf('lb-choice'));
  assert.match(html,/role="img"/);
  assert.equal((html.match(/data-lb-choice=/g)||[]).length,3);
- assert.equal(L.render(lessons.find(l=>!l.block)),'');
+ assert.equal(L.render({id:'no-block'}),'');
  assert.equal(L.render(null),'');
 });
 test('answers explain right and wrong choices and are pure',()=>{
