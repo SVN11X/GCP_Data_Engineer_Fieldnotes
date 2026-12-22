@@ -332,6 +332,14 @@ export function localizeLesson(lesson, overlay) {
           checkpoints: (lesson.exercise.checkpoints || []).map((c, i) => g(`exercise.checkpoints.${i}`, c)),
         }
       : lesson.exercise,
+    decision: lesson.decision
+      ? {
+          ...lesson.decision,
+          useCase: g('decision.useCase', lesson.decision.useCase),
+          advantage: g('decision.advantage', lesson.decision.advantage),
+          limitation: g('decision.limitation', lesson.decision.limitation),
+        }
+      : lesson.decision,
     block: lesson.block
       ? {
           ...lesson.block,

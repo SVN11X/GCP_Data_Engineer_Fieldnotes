@@ -217,6 +217,81 @@
       "takeaway": "Trace the exact identity performing each read and write across network boundaries.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Identity and network boundary check",
+        "description": "A launcher submits the job, then the worker service account uses IAM and Shared VPC routes to reach Cloud Storage and BigQuery.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Job launcher",
+              "(person or CI identity)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Worker service account",
+              "(Dataflow runtime IAM)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Shared VPC route",
+              "(Cloud Storage and BigQuery)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Launching a job and running its data reads use different identities and network paths.",
+      "check": {
+        "question": "An engineer starts a Dataflow job, yet workers fail with permission denied reading Cloud Storage. What should you inspect first?",
+        "choices": [
+          {
+            "text": "The worker service account IAM roles on the Cloud Storage bucket",
+            "correct": true,
+            "why": "The attached worker service account performs the bucket read, not the human launcher."
+          },
+          {
+            "text": "Giving the engineer Project Owner on the service project",
+            "correct": false,
+            "why": "Broad human project roles violate least privilege and do not grant permissions to the worker account."
+          },
+          {
+            "text": "Opening public internet ingress on the Shared VPC firewall",
+            "correct": false,
+            "why": "A permission denied error is an IAM block, not a missing public firewall rule."
+          }
+        ]
+      }
     }
   },
   {
@@ -439,6 +514,81 @@
       "takeaway": "Map every copy and resolve residency versus recovery conflicts explicitly on paper.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Residency and recovery location check",
+        "description": "Source data, Cloud KMS keys, and recovery copies must honor residency rules while passing tested RPO and RTO drills.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Primary region",
+              "(Cloud Storage and Cloud KMS)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Processing workers",
+              "(Dataflow and BigQuery)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Recovery drill",
+              "(verified RPO and RTO)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Data residency covers staging buckets, workers, logs, and Cloud KMS keys, not only the final table.",
+      "check": {
+        "question": "Legal rules require all data to stay inside one region, yet business asks to survive a full outage of that region. What should you do first?",
+        "choices": [
+          {
+            "text": "Switch to a multi-region BigQuery dataset without telling legal",
+            "correct": false,
+            "why": "Multi-region storage can place copies outside the allowed single region and violate residency rules."
+          },
+          {
+            "text": "Surface the conflict explicitly and compare dual-region options against legal constraints",
+            "correct": true,
+            "why": "Single-region residency and cross-region disaster survival directly conflict, so stakeholders must approve the legal boundary."
+          },
+          {
+            "text": "Assume regional backups automatically fail over compute jobs with zero downtime",
+            "correct": false,
+            "why": "Storage availability alone never creates automatic compute failover or zero recovery time."
+          }
+        ]
+      }
     }
   },
   {
@@ -672,6 +822,81 @@
       "takeaway": "Keep durable open data contracts separate from replaceable compute and orchestration tools.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Decoupled open storage and multi-engine access",
+        "description": "Open files in Cloud Storage sit behind BigLake and Dataplex so BigQuery and Spark read one source of truth.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Cloud Storage open files",
+              "(Apache Parquet or Iceberg)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. BigLake and Dataplex",
+              "(shared schemas and IAM)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery or Spark",
+              "(swappable compute engines)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Store curated data in open formats behind shared governance so compute engines stay swappable.",
+      "check": {
+        "question": "Data scientists use Spark while analysts query BigQuery over the same curated datasets. How do you avoid duplicate CSV copies?",
+        "choices": [
+          {
+            "text": "Schedule nightly jobs to export separate CSV copies for each team",
+            "correct": false,
+            "why": "Duplicate CSV exports create stale silos and lose central schema and access governance."
+          },
+          {
+            "text": "Store Parquet tables in Cloud Storage only without any catalog or access layer",
+            "correct": false,
+            "why": "Raw files alone leave schemas, lineage, and row-level IAM policies unmanaged across engines."
+          },
+          {
+            "text": "Keep open Parquet or Iceberg files in Cloud Storage governed through BigLake and Dataplex",
+            "correct": true,
+            "why": "BigLake and Dataplex expose one governed open-format source of truth to both BigQuery and Spark."
+          }
+        ]
+      }
     }
   },
   {
@@ -890,6 +1115,81 @@
       "takeaway": "Anchor snapshots to log positions, guard merges by source version and verify totals before switching.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Log-anchored CDC snapshot and ordered merge",
+        "description": "A snapshot anchors to a source log offset, Datastream captures changes, and BigQuery merges by source sequence.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Snapshot at log offset",
+              "(consistent baseline)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Datastream CDC stream",
+              "(inserts, updates, deletes)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery ordered merge",
+              "(dedup by log position)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Anchor initial snapshots to a source log position and merge by source sequence, never arrival clock.",
+      "check": {
+        "question": "During a CDC cutover, an older retried update arrives after a newer commit for the same order ID. What prevents overwriting newer state?",
+        "choices": [
+          {
+            "text": "Deduplicate and guard the BigQuery MERGE using source log sequence order",
+            "correct": true,
+            "why": "Ordering by the source transaction log sequence guarantees older retried events never overwrite newer commits."
+          },
+          {
+            "text": "Sort incoming rows by destination ingestion arrival timestamp",
+            "correct": false,
+            "why": "Network retries and pipeline delays can make arrival timestamps differ from source commit order."
+          },
+          {
+            "text": "Skip the initial snapshot log offset and approximate with wall-clock time",
+            "correct": false,
+            "why": "Approximate clock time can miss or duplicate transactions committed around snapshot export."
+          }
+        ]
+      }
     }
   },
   {
@@ -970,6 +1270,81 @@
       "takeaway": "Separate files from CDC, compute real bandwidth time and validate checksums before cutover.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Choose file transfer versus live database CDC",
+        "description": "Match Storage Transfer Service or Transfer Appliance for files against Datastream or Database Migration Service for databases.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Storage Transfer Service",
+              "(scheduled Cloud Storage files)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Transfer Appliance",
+              "(offline multi-TB shipments)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Datastream or DMS",
+              "(live database CDC cutover)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Separate static file movement from live database CDC and calculate transfer time before picking online or offline.",
+      "check": {
+        "question": "You must migrate an active Cloud SQL transactional database to BigQuery for analytics with minimal source downtime. Which tool fits?",
+        "choices": [
+          {
+            "text": "Storage Transfer Service scheduled daily",
+            "correct": false,
+            "why": "Storage Transfer Service moves object files into Cloud Storage and does not stream database change logs."
+          },
+          {
+            "text": "Datastream for continuous CDC replication into BigQuery",
+            "correct": true,
+            "why": "Datastream captures live inserts, updates, and deletes from transactional databases directly into BigQuery."
+          },
+          {
+            "text": "Transfer Appliance shipped weekly",
+            "correct": false,
+            "why": "Transfer Appliance is for multi-terabyte offline object shipments, not live analytical CDC."
+          }
+        ]
+      }
     }
   },
   {
@@ -1361,6 +1736,81 @@
       "takeaway": "Choose based on client protocol compatibility, offset semantics and scaling contracts.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Protocol boundary: Kafka clients vs Pub/Sub",
+        "description": "Existing Kafka clients connect to Managed Service for Apache Kafka while new cloud apps default to serverless Pub/Sub.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Legacy Kafka clients",
+              "(Kafka consumer groups)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Managed Service for Apache Kafka",
+              "(compatible brokers and offsets)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Pub/Sub for new apps",
+              "(serverless topics and Dataflow)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Pick Managed Service for Apache Kafka when clients need Kafka protocol compatibility, otherwise default to Pub/Sub.",
+      "check": {
+        "question": "A team is building brand-new serverless event pipelines inside Google Cloud with no existing Kafka code. Which messaging service fits best?",
+        "choices": [
+          {
+            "text": "Managed Service for Apache Kafka with manually sized broker clusters",
+            "correct": false,
+            "why": "Running managed Kafka requires sizing cluster capacity and partitions when no Kafka protocol compatibility is needed."
+          },
+          {
+            "text": "Cloud Storage buckets polled every minute by Dataflow",
+            "correct": false,
+            "why": "Polling object storage adds unnecessary latency instead of push or pull event delivery."
+          },
+          {
+            "text": "Pub/Sub with serverless topics and subscriptions",
+            "correct": true,
+            "why": "Pub/Sub scales automatically with zero broker management and integrates natively with Dataflow and BigQuery."
+          }
+        ]
+      }
     }
   },
   {
@@ -1604,6 +2054,81 @@
       "takeaway": "Isolate the bottleneck stage, key skew or external sink limit before increasing worker count.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Isolate Dataflow bottlenecks before scaling",
+        "description": "Inspect Pub/Sub backlog, worker CPU, hot keys, and BigQuery sink throttling before raising worker caps.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Pub/Sub backlog rising",
+              "(high system lag)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Dataflow stage metrics",
+              "(check CPU and hot keys)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. External API or BigQuery sink",
+              "(fix skew or Reshuffle)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "High Pub/Sub backlog with low Dataflow CPU signals hot-key skew, stage fusion, or a throttled sink, not missing workers.",
+      "check": {
+        "question": "A streaming Dataflow pipeline falls behind while worker CPU stays at 15 percent and one GroupByKey worker hits memory limits. What is the best fix?",
+        "choices": [
+          {
+            "text": "Salt the skewed key or add partial combining before GroupByKey",
+            "correct": true,
+            "why": "One hot key traps work on a single worker, so spreading keys or pre-combining removes the bottleneck."
+          },
+          {
+            "text": "Double max workers without changing the pipeline transforms",
+            "correct": false,
+            "why": "Extra idle workers cannot share work bound to a single unsplit hot key."
+          },
+          {
+            "text": "Disable Pub/Sub acknowledgements so backlog numbers look lower",
+            "correct": false,
+            "why": "Changing acknowledgement settings risks data loss without resolving worker key skew."
+          }
+        ]
+      }
     }
   },
   {
@@ -1824,6 +2349,81 @@
       "takeaway": "Align Dataflow pane accumulation mode strictly with how your destination updates or appends rows.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Watermarks, triggers, and BigQuery pane writes",
+        "description": "Dataflow triggers emit early, on-time, or late panes whose accumulation mode must match BigQuery updates.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Pub/Sub event timestamps",
+              "(window and allowed lateness)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Dataflow trigger panes",
+              "(discarding or accumulating)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery sink contract",
+              "(append delta or upsert total)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Appending accumulating panes straight into BigQuery and summing them double-counts every revised window.",
+      "check": {
+        "question": "A Dataflow window emits an early count of 3 and a revised accumulating count of 5 when late records arrive. How should BigQuery store this?",
+        "choices": [
+          {
+            "text": "Append every pane and run SUM over all rows for that window",
+            "correct": false,
+            "why": "Summing 3 and 5 produces 8 instead of the true revised total of 5."
+          },
+          {
+            "text": "Upsert the keyed window row or switch the pipeline to delta discarding panes",
+            "correct": true,
+            "why": "Replacing the window row or summing incremental deltas keeps the final BigQuery total accurate at 5."
+          },
+          {
+            "text": "Remove allowed lateness so delayed events are dropped silently",
+            "correct": false,
+            "why": "Dropping late business records distorts totals instead of correcting them safely."
+          }
+        ]
+      }
     }
   },
   {
@@ -2047,6 +2647,81 @@
       "takeaway": "Align ingestion write APIs, stream offsets and pre-MERGE deduplication to your exact target state.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Batch load, Storage Write API, and MERGE contract",
+        "description": "Match Cloud Storage batch loads, Storage Write API committed streams, and deduplicated BigQuery MERGE queries.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Cloud Storage or stream",
+              "(batch files or client events)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. BigQuery Storage Write API",
+              "(committed stream offsets)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery MERGE target",
+              "(deduped staging batch)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Committed Storage Write API streams protect single-stream retries, while MERGE still requires pre-deduplicating staging rows.",
+      "check": {
+        "question": "A BigQuery MERGE job fails because two rows in the staging batch share the same primary key. What fixes the contract cleanly?",
+        "choices": [
+          {
+            "text": "Switch the staging load from Cloud Storage to the default Write API stream",
+            "correct": false,
+            "why": "The default stream offers at-least-once delivery and still leaves duplicate keys in staging."
+          },
+          {
+            "text": "Keep arbitrary duplicates by disabling primary key checks on the target table",
+            "correct": false,
+            "why": "Ignoring duplicate keys in MERGE corrupts target state rather than picking the latest version."
+          },
+          {
+            "text": "Deduplicate staging with ROW_NUMBER ordered by source sequence before MERGE",
+            "correct": true,
+            "why": "Deterministic ordering guarantees at most one winning staging row matches each target key in MERGE."
+          }
+        ]
+      }
     }
   },
   {
@@ -2128,6 +2803,81 @@
       "takeaway": "Validate model responses against strict schemas, guard PII, cap concurrency and log versions.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Safe Vertex AI enrichment in streaming pipelines",
+        "description": "Pub/Sub messages pass PII redaction in Dataflow, call Vertex AI in batches, and validate schemas into BigQuery.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Pub/Sub and Dataflow",
+              "(redact PII and cap concurrency)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Vertex AI endpoint",
+              "(batched model inference)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Schema check to BigQuery",
+              "(route bad labels to review)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Redact PII first, batch and cap Vertex AI concurrency, and validate every returned JSON label against allowed schemas.",
+      "check": {
+        "question": "A Dataflow pipeline calls a Vertex AI LLM and checks only for HTTP 200 before writing labels to BigQuery. What risk remains?",
+        "choices": [
+          {
+            "text": "The LLM can return HTTP 200 JSON with hallucinated category names or schema errors",
+            "correct": true,
+            "why": "Valid JSON syntax does not guarantee the predicted label belongs to your allowed enum or schema."
+          },
+          {
+            "text": "Batching requests causes BigQuery to drop valid rows automatically",
+            "correct": false,
+            "why": "Batching improves inference throughput and does not drop BigQuery rows by itself."
+          },
+          {
+            "text": "Sensitive Data Protection blocks every numeric field in JSON responses",
+            "correct": false,
+            "why": "Redaction targets personal identifiers like emails before calling the model, not valid categories."
+          }
+        ]
+      }
     }
   },
   {
@@ -2353,6 +3103,81 @@
       "takeaway": "Store durable state in Cloud Storage and match serverless Spark versus Dataproc clusters to real dependencies.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Serverless Spark versus managed Dataproc clusters",
+        "description": "Read Parquet from Cloud Storage into Managed Service for Apache Spark for batch jobs, keeping BigQuery as clean output.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Cloud Storage Parquet",
+              "(no HDFS state)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Managed Service for Apache Spark",
+              "(serverless Dataproc batch)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery curated table",
+              "(compute stops after run)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Use Managed Service for Apache Spark (Dataproc Serverless) for standalone PySpark batch jobs backed by Cloud Storage.",
+      "check": {
+        "question": "A 20-minute nightly PySpark job reads Parquet from Cloud Storage and writes to BigQuery with no HDFS dependencies. Which option fits best?",
+        "choices": [
+          {
+            "text": "Keep a persistent Dataproc cluster running 24 hours a day",
+            "correct": false,
+            "why": "An always-on cluster wastes compute budget for a 20-minute nightly batch job."
+          },
+          {
+            "text": "Run Managed Service for Apache Spark (Dataproc Serverless) per batch",
+            "correct": true,
+            "why": "Serverless Spark provisions compute only for the 20-minute run with no cluster sizing or idle cost."
+          },
+          {
+            "text": "Rewrite every PySpark dataframe into Apache Beam Java immediately",
+            "correct": false,
+            "why": "Serverless Spark runs existing PySpark code directly without rewriting into another framework."
+          }
+        ]
+      }
     }
   },
   {
@@ -2430,6 +3255,81 @@
       "takeaway": "Keep Beam business code modular while testing windows, triggers and I/O connectors per runner.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Portable Apache Beam transforms vs runner policy",
+        "description": "Pure Apache Beam transforms stay reusable across Cloud Storage batch and Pub/Sub streaming when Dataflow policies match.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. Bounded Cloud Storage or Pub/Sub",
+              "(batch or unbounded stream)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Apache Beam transforms",
+              "(windows and triggers added)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. Dataflow runner",
+              "(test connectors per mode)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "Pure Apache Beam logic is portable, yet switching from batch to unbounded Pub/Sub requires explicit windows and triggers.",
+      "check": {
+        "question": "You move a working batch aggregation in Apache Beam from Cloud Storage files to live Pub/Sub messages on Dataflow. What must you add?",
+        "choices": [
+          {
+            "text": "Nothing, because Dataflow automatically creates global totals without windows",
+            "correct": false,
+            "why": "An unbounded Pub/Sub stream never finishes, so aggregations stay stuck without explicit windowing."
+          },
+          {
+            "text": "Switch the input to CSV because Pub/Sub only accepts bounded collections",
+            "correct": false,
+            "why": "Pub/Sub is an unbounded streaming source regardless of payload format."
+          },
+          {
+            "text": "Event-time windows, triggers, and allowed-lateness policies for the unbounded stream",
+            "correct": true,
+            "why": "Aggregations over endless streams need window boundaries and triggers to know when to emit panes."
+          }
+        ]
+      }
     }
   },
   {
@@ -2808,6 +3708,81 @@
       "takeaway": "Combine Dataform SQL tables with blocking assertions and backfill-safe incremental merges.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
+    },
+    "block": {
+      "minutes": 2,
+      "diagram": {
+        "title": "Dataform assertions blocking bad BigQuery releases",
+        "description": "Dataform builds BigQuery tables, runs assertions returning zero bad rows, and blocks executive views on failure.",
+        "width": 280,
+        "height": 196,
+        "nodes": [
+          {
+            "id": "n1",
+            "lines": [
+              "1. BigQuery staging table",
+              "(incremental SQL model)"
+            ],
+            "x": 20,
+            "y": 8,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n2",
+            "lines": [
+              "2. Dataform assertion check",
+              "(must return zero violations)"
+            ],
+            "x": 20,
+            "y": 76,
+            "w": 240,
+            "h": 42
+          },
+          {
+            "id": "n3",
+            "lines": [
+              "3. BigQuery executive view",
+              "(runs only after check passes)"
+            ],
+            "x": 20,
+            "y": 144,
+            "w": 240,
+            "h": 42
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n2"
+          },
+          {
+            "from": "n2",
+            "to": "n3"
+          }
+        ]
+      },
+      "keyFact": "A Dataform assertion only blocks broken BigQuery tables when downstream views list that assertion as a dependency.",
+      "check": {
+        "question": "A Dataform assertion failed on duplicate order IDs, yet the executive BigQuery view still refreshed with duplicate rows. Why?",
+        "choices": [
+          {
+            "text": "The executive view did not declare the assertion as an upstream dependency",
+            "correct": true,
+            "why": "Standalone assertions report failure without halting downstream tables unless wired into their dependencies."
+          },
+          {
+            "text": "Dataform assertions pass whenever more than zero rows return",
+            "correct": false,
+            "why": "Assertions pass strictly when zero violating rows return, not when violations exist."
+          },
+          {
+            "text": "Incremental BigQuery tables automatically deduplicate every date filter",
+            "correct": false,
+            "why": "Date-filtered incremental SQL still creates duplicates without explicit uniqueKey merge rules."
+          }
+        ]
+      }
     }
   },
   {

@@ -15,6 +15,7 @@ import {
   Shuffle,
   CalendarClock,
   Info,
+  Lightbulb,
 } from 'lucide-react';
 import {
   applyImportedReview,
@@ -25,6 +26,7 @@ import {
   extractHtmlImages,
   localDateStr,
 } from '../store.js';
+import { buildSocraticHints } from '../tutorHints.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
 
 function isTinyPlaceholder(meta) {
@@ -126,6 +128,7 @@ export default function PracticeView({
   const [loadError, setLoadError] = useState('');
   const [selected, setSelected] = useState([]);
   const [checked, setChecked] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
   const [zoomedImg, setZoomedImg] = useState(null);
 
   useEffect(() => {
@@ -218,6 +221,7 @@ export default function PracticeView({
     setLoadError('');
     setSelected([]);
     setChecked(false);
+    setHintLevel(0);
 
     const file = activeMeta.origin === 'authored'
       ? `questions/domain-${activeMeta.domain}.json`
@@ -327,6 +331,20 @@ export default function PracticeView({
   const displayQ = showOriginalEn && origQ ? origQ : fullQ;
   const stemImages = useMemo(() => (displayQ ? extractHtmlImages(displayQ.html) : []), [displayQ]);
   const linkedLesson = displayQ ? catalog.lessons.find(l => l.id === displayQ.lesson) : null;
+  const localizedLinkedLesson = useMemo(() => {
+    if (!linkedLesson) return null;
+    if (!isEs || !esTitles?.[linkedLesson.id]) return linkedLesson;
+    const ov = esTitles[linkedLesson.id];
+    return {
+      ...linkedLesson,
+      title: ov.title?.es || linkedLesson.title,
+      lead: ov.lead?.es || linkedLesson.lead,
+    };
+  }, [linkedLesson, isEs, esTitles]);
+  const socraticHints = useMemo(
+    () => buildSocraticHints(displayQ, localizedLinkedLesson, lang),
+    [displayQ, localizedLinkedLesson, lang],
+  );
   const isGradable = displayQ ? displayQ.gradable !== false : true;
   const isCorrect = displayQ && checked && isGradable && equalAnswers(selected, displayQ.answer);
   const bookmarked = displayQ && bookmarkSet.has(displayQ.id);
@@ -398,7 +416,7 @@ export default function PracticeView({
           aria-label={isEs ? 'Filtrar por dominio' : 'Filter by domain'}
           value={domain}
           onChange={e => { setDomain(Number(e.target.value)); setLessonFilter(''); }}
-          className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--fg)]"
+          className="min-h-[38px] min-w-0 w-full max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--fg)]"
         >
           <option value={0}>{copy.practice.allDomains}</option>
           {catalog.domains.map(d => (
@@ -412,7 +430,7 @@ export default function PracticeView({
           aria-label={isEs ? 'Filtrar por lección' : 'Filter by lesson'}
           value={lessonFilter}
           onChange={e => setLessonFilter(e.target.value)}
-          className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--fg)]"
+          className="min-h-[38px] min-w-0 w-full max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--fg)]"
         >
           <option value="">{copy.practice.allLessons}</option>
           {catalog.lessons
@@ -424,7 +442,7 @@ export default function PracticeView({
             ))}
         </select>
 
-        <div className="relative">
+        <div className="relative min-w-0 w-full">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-muted)]" />
           <input
             type="text"
@@ -432,7 +450,7 @@ export default function PracticeView({
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={copy.practice.searchPlaceholder}
-            className="min-h-[38px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pr-3 pl-8 text-xs text-[var(--fg)]"
+            className="min-h-[38px] min-w-0 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pr-3 pl-8 text-xs text-[var(--fg)]"
           />
         </div>
       </div>
@@ -680,6 +698,39 @@ export default function PracticeView({
               );
             })}
           </div>
+
+          {/* Progressive Socratic Hints (before submitting) */}
+          {!checked && socraticHints.length > 0 && (
+            <div className="space-y-2.5 rounded-2xl border border-amber-600/30 bg-amber-500/[0.06] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={hintLevel >= socraticHints.length}
+                  onClick={() => setHintLevel(n => Math.min(socraticHints.length, n + 1))}
+                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-amber-700/40 bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-amber-900 hover:border-amber-700 disabled:opacity-50 dark:text-amber-200"
+                >
+                  <Lightbulb className="h-3.5 w-3.5" />
+                  {hintLevel === 0 ? copy.practice.socraticHint : copy.practice.nextHint}
+                </button>
+                <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+                  {copy.practice.hintsUsed}: {hintLevel}/{socraticHints.length}
+                </span>
+              </div>
+              {hintLevel > 0 && (
+                <div className="space-y-2">
+                  {socraticHints.slice(0, hintLevel).map(h => (
+                    <div
+                      key={h.level}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs leading-relaxed text-[var(--fg)]"
+                    >
+                      <div className="font-bold text-amber-900 dark:text-amber-300">{h.title}</div>
+                      <p className="mt-0.5 text-[var(--fg-muted)]">{h.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Rationale Reveal (preserving sourceAnswer vs reviewed answer distinctly) */}
           {checked && (

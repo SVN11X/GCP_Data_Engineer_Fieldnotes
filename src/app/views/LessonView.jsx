@@ -11,8 +11,13 @@ import {
   Sparkles,
   Layers,
   ShieldCheck,
+  Lightbulb,
+  Scale,
+  Zap,
 } from 'lucide-react';
 import {
+  applyImportedReview,
+  esStudyNote,
   fetchData,
   localizeLesson,
   localizeQuestion,
@@ -21,6 +26,7 @@ import {
   extractHtmlImages,
   DOMAIN_BADGE_COLORS,
 } from '../store.js';
+import { buildSocraticHints, localizeComparison } from '../tutorHints.js';
 import {
   BigQueryBlockPlayground,
   StreamingWatermarkPlayground,
@@ -30,12 +36,106 @@ import MentalModelStudio from '../components/MentalModelStudio.jsx';
 
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
 
+/* Reusable decision comparison card (used in Step 2, Full Reading, and 5-Min Cram) */
+function DecisionTableCard({ lesson, comparisons, copy }) {
+  const hasDecision = Boolean(lesson?.decision);
+  const hasComparisons = Array.isArray(comparisons) && comparisons.length > 0;
+  if (!hasDecision && !hasComparisons) return null;
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+      <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
+        <Scale className="h-4 w-4" />
+        {copy.learn.decisionTitle}
+      </div>
+
+      {hasDecision && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+            <div className="font-bold text-[var(--fg-muted)]">{copy.learn.decisionUseCase}</div>
+            <p className="mt-1 leading-relaxed text-[var(--fg)]">{lesson.decision.useCase}</p>
+          </div>
+          <div className="rounded-xl border border-emerald-700/30 bg-emerald-500/[0.06] p-3.5 text-xs">
+            <div className="font-bold text-emerald-800 dark:text-emerald-300">{copy.learn.decisionAdvantage}</div>
+            <p className="mt-1 leading-relaxed text-[var(--fg)]">{lesson.decision.advantage}</p>
+          </div>
+          <div className="rounded-xl border border-amber-700/30 bg-amber-500/[0.06] p-3.5 text-xs">
+            <div className="font-bold text-amber-900 dark:text-amber-300">{copy.learn.decisionLimitation}</div>
+            <p className="mt-1 leading-relaxed text-[var(--fg)]">{lesson.decision.limitation}</p>
+          </div>
+        </div>
+      )}
+
+      {hasComparisons &&
+        comparisons.map(cmp => (
+          <div key={cmp.id} className="space-y-2.5 border-t border-[var(--border)] pt-3 first:border-t-0 first:pt-0">
+            <div>
+              <div className="text-sm font-bold text-[var(--fg)]">{cmp.title}</div>
+              <p className="mt-0.5 text-xs text-[var(--fg-muted)]">{cmp.quickRule}</p>
+            </div>
+            <div className="grid gap-2.5 md:grid-cols-3">
+              {cmp.options.map(opt => (
+                <div key={opt.name} className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+                  <div className="font-bold text-[var(--fg)]">{opt.name}</div>
+                  <p className="leading-relaxed text-[var(--fg)]">
+                    <strong className="text-emerald-800 dark:text-emerald-300">{copy.learn.chooseWhen}:</strong> {opt.chooseWhen}
+                  </p>
+                  <p className="leading-relaxed text-[var(--fg-muted)]">
+                    <strong className="text-amber-900 dark:text-amber-300">{copy.learn.beCarefulWhen}:</strong> {opt.beCarefulWhen}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/* Reusable 3-choice lesson quick check (used in Step 3 and 5-Min Cram) */
+function QuickCheckCard({ lesson, quickChoice, onPick, copy }) {
+  if (!lesson?.block?.check) return null;
+  return (
+    <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+      <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
+        {copy.learn.quickCheck}
+      </div>
+      <p className="text-sm font-semibold text-[var(--fg)]">{lesson.block.check.question}</p>
+      <div className="space-y-2">
+        {lesson.block.check.choices.map((ch, idx) => {
+          const picked = quickChoice === idx;
+          const revealed = quickChoice !== null;
+          let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-600/50';
+          if (revealed) {
+            if (ch.correct) cls = 'border-emerald-700 bg-emerald-500/12';
+            else if (picked) cls = 'border-rose-700 bg-rose-500/12';
+          }
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onPick(idx)}
+              className={`w-full rounded-xl border p-3.5 text-left text-xs transition ${cls}`}
+            >
+              <div className="font-semibold text-[var(--fg)]">{ch.text}</div>
+              {revealed && (
+                <div className="mt-1 text-[11px] leading-relaxed text-[var(--fg-muted)]">{ch.why}</div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* Inline aligned exam practice widget inside Step 4 of every lesson */
-function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt, onNavigate }) {
+function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecordAttempt, onNavigate }) {
   const isEs = lang === 'es';
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState([]);
   const [checked, setChecked] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
 
   if (!questions.length) {
     return (
@@ -53,6 +153,7 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
   }
 
   const q = questions[Math.min(idx, questions.length - 1)];
+  const hints = useMemo(() => buildSocraticHints(q, lesson, lang), [q, lesson, lang]);
   const multi = (q.required || 1) > 1;
   const isGradable = q.gradable !== false;
   const stemImgs = extractHtmlImages(q.html);
@@ -176,9 +277,38 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
         })}
       </div>
 
+      {!checked && hints.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-amber-600/30 bg-amber-500/[0.06] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              disabled={hintLevel >= hints.length}
+              onClick={() => setHintLevel(n => Math.min(hints.length, n + 1))}
+              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-amber-700/40 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-amber-900 hover:border-amber-700 disabled:opacity-50 dark:text-amber-200"
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              {hintLevel === 0 ? copy.practice.socraticHint : copy.practice.nextHint}
+            </button>
+            <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+              {copy.practice.hintsUsed}: {hintLevel}/{hints.length}
+            </span>
+          </div>
+          {hintLevel > 0 && (
+            <div className="space-y-1.5">
+              {hints.slice(0, hintLevel).map(h => (
+                <div key={h.level} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs leading-relaxed">
+                  <div className="font-bold text-amber-900 dark:text-amber-300">{h.title}</div>
+                  <p className="mt-0.5 text-[var(--fg-muted)]">{h.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {checked && (
         <div
-          className={`space-y-1.5 rounded-xl border p-4 text-xs leading-relaxed ${
+          className={`space-y-2 rounded-xl border p-4 text-xs leading-relaxed ${
             !isGradable
               ? 'border-violet-600/40 bg-violet-500/10 text-violet-950 dark:text-violet-100'
               : isRight
@@ -199,6 +329,14 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
               <strong>{isEs ? 'Revisada:' : 'Reviewed:'}</strong> {q.answer.join(', ')}
             </div>
           )}
+          {q.studySummary && (
+            <div className="rounded-lg border border-blue-600/25 bg-[var(--surface)]/80 px-3 py-2 text-[11px] leading-relaxed text-[var(--fg)]">
+              <div className="mb-0.5 font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
+                {copy.practice.studySummary}
+              </div>
+              <p className="whitespace-pre-line">{q.studySummary}</p>
+            </div>
+          )}
           <p className="whitespace-pre-line">{q.explanation || q.sourceExplanation}</p>
         </div>
       )}
@@ -208,7 +346,7 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
           <button
             type="button"
             disabled={idx === 0}
-            onClick={() => { setIdx(i => i - 1); setSelected([]); setChecked(false); }}
+            onClick={() => { setIdx(i => i - 1); setSelected([]); setChecked(false); setHintLevel(0); }}
             className="min-h-[34px] rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             ← {copy.practice.prevQ}
@@ -216,7 +354,7 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
           <button
             type="button"
             disabled={idx + 1 >= questions.length}
-            onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); }}
+            onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); setHintLevel(0); }}
             className="min-h-[34px] rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             {copy.practice.nextQ} →
@@ -235,7 +373,7 @@ function InlineLessonQuestions({ questions, assets, lang, copy, onRecordAttempt,
           idx + 1 < questions.length && (
             <button
               type="button"
-              onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); }}
+              onClick={() => { setIdx(i => i + 1); setSelected([]); setChecked(false); setHintLevel(0); }}
               className="min-h-[36px] rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
             >
               {isEs ? 'Siguiente pregunta' : 'Next question'} →
@@ -267,12 +405,14 @@ export default function LessonView({
   const [flowAdapters, setFlowAdapters] = useState(null);
   const [diagrams, setDiagrams] = useState([]);
   const [diagramsEs, setDiagramsEs] = useState(null);
+  const [comparisons, setComparisons] = useState([]);
+  const [comparisonsEs, setComparisonsEs] = useState(null);
   const [verificationEntry, setVerificationEntry] = useState(null);
   const [alignedQuestions, setAlignedQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [step, setStep] = useState(0);
-  const [fullView, setFullView] = useState(false);
+  const [viewMode, setViewMode] = useState('steps'); // steps | cram | full
   const [quickChoice, setQuickChoice] = useState(null);
   const [showExercise, setShowExercise] = useState(false);
 
@@ -289,21 +429,27 @@ export default function LessonView({
       isEs ? fetchData(`es/lessons/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       fetchData('diagrams.json').catch(() => []),
       isEs ? fetchData('es/diagrams.json').catch(() => null) : Promise.resolve(null),
+      fetchData('comparisons.json').catch(() => []),
+      isEs ? fetchData('es/comparisons.json').catch(() => null) : Promise.resolve(null),
       fetchData(`questions/domain-${meta.domain}.json`).catch(() => []),
       fetchData(`imported/domain-${meta.domain}.json`).catch(() => []),
       fetchData('imported-review.json').catch(() => ({ items: {} })),
+      fetchData(`imported-explain/domain-${meta.domain}.json`).catch(() => null),
+      isEs ? fetchData(`es/imported-explain/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       fetchData('verification-log.json').catch(() => []),
       isEs ? fetchData(`es/questions/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       isEs ? fetchData(`es/imported/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       import('../components/FlowCanvas.jsx'),
     ])
-      .then(([domainLessons, esOverlay, dgs, esDgs, authoredQs, importedQs, impRev, vlog, esAuthQs, esImpQs, flowMod]) => {
+      .then(([domainLessons, esOverlay, dgs, esDgs, cmps, esCmps, authoredQs, importedQs, impRev, enExplain, esExplain, vlog, esAuthQs, esImpQs, flowMod]) => {
         if (!alive) return;
         const found = domainLessons.find(l => l.id === meta.id) || meta;
         const localized = isEs ? localizeLesson(found, esOverlay) : found;
         setLesson(localized);
         setDiagrams(dgs || []);
         setDiagramsEs(esDgs);
+        setComparisons(cmps || []);
+        setComparisonsEs(esCmps);
         setFlowAdapters({
           diagramSpecToFlow: flowMod.diagramSpecToFlow,
           lessonDiagramToFlow: flowMod.lessonDiagramToFlow,
@@ -320,10 +466,13 @@ export default function LessonView({
         const matchedImported = (importedQs || [])
           .map(q => {
             const rv = revMap[q.id];
-            return rv ? { ...q, lesson: rv.lesson, examRelevance: rv.examRelevance, modernEquivalent: rv.modernEquivalent, retiredReason: rv.retiredReason, displayChoices: rv.displayChoices } : q;
+            if (!rv) return q;
+            const rvEn = { ...rv, ...(enExplain?.[q.id] || {}) };
+            const esRv = isEs ? esStudyNote(esExplain?.[q.id]) : null;
+            const base = isEs ? localizeQuestion(q, esImpQs) : q;
+            return applyImportedReview(base, rvEn, esRv, isEs);
           })
-          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired')
-          .map(q => (isEs ? localizeQuestion(q, esImpQs) : q));
+          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired');
 
         setAlignedQuestions([...matchedAuthored, ...matchedImported]);
       })
@@ -350,6 +499,13 @@ export default function LessonView({
     return null;
   }, [lesson, diagrams, diagramsEs, isEs, flowAdapters]);
 
+  const matchedComparisons = useMemo(() => {
+    if (!comparisons?.length) return [];
+    return comparisons
+      .filter(c => Array.isArray(c.lessons) && c.lessons.includes(meta.id))
+      .map(c => (isEs ? localizeComparison(c, comparisonsEs) : c));
+  }, [comparisons, comparisonsEs, meta.id, isEs]);
+
   const completed = (progress.completed || []).includes(meta.id);
   const badgeColor = DOMAIN_BADGE_COLORS[meta.domain] || '#1d4ed8';
 
@@ -372,7 +528,9 @@ export default function LessonView({
     );
   }
 
-  const showStep = idx => fullView || step === idx;
+  const fullView = viewMode === 'full';
+  const cramView = viewMode === 'cram';
+  const showStep = idx => fullView || (viewMode === 'steps' && step === idx);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-20">
@@ -388,14 +546,29 @@ export default function LessonView({
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setFullView(v => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            {fullView ? copy.learn.stepMode : copy.learn.fullMode}
-          </button>
+          <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
+            {[
+              { id: 'steps', label: copy.learn.stepMode, Icon: Layers },
+              { id: 'cram', label: copy.learn.cramMode, Icon: Zap },
+              { id: 'full', label: copy.learn.fullMode, Icon: BookOpen },
+            ].map(({ id, label, Icon }) => {
+              const active = viewMode === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewMode(id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    active ? 'bg-blue-700 text-white' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             onClick={() => onToggleComplete(meta.id)}
@@ -431,7 +604,7 @@ export default function LessonView({
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">{lesson.lead}</p>
 
         {/* 4-Step Studio Bar */}
-        {!fullView && (
+        {viewMode === 'steps' && (
           <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-1.5 sm:grid-cols-4">
             {copy.learn.steps.map((label, idx) => {
               const active = step === idx;
@@ -461,13 +634,62 @@ export default function LessonView({
 
       <AnimatePresence mode="wait">
         <m.div
-          key={fullView ? 'full' : `step-${step}`}
+          key={cramView ? 'cram' : fullView ? 'full' : `step-${step}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2 }}
           className="space-y-6"
         >
+          {/* 5-MIN CRAM MODE: Takeaway + Decision Table + Exam Trap + Quick Check */}
+          {cramView && (
+            <section className="space-y-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-blue-600/30 bg-blue-500/[0.06] p-5">
+                  <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-blue-800 uppercase dark:text-blue-300">
+                    <Sparkles className="h-4 w-4" />
+                    {copy.learn.keyFact}
+                  </div>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--fg)]">
+                    {lesson.block?.keyFact || lesson.briefing?.takeaway}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <div className="text-xs font-bold tracking-wide text-[var(--fg-muted)] uppercase">
+                    {copy.learn.context}
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">
+                    {lesson.briefing?.context}
+                  </p>
+                </div>
+              </div>
+
+              <DecisionTableCard lesson={lesson} comparisons={matchedComparisons} copy={copy} />
+
+              <div className="rounded-2xl border border-amber-700/40 bg-amber-500/[0.08] p-5">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
+                  <AlertTriangle className="h-4 w-4" />
+                  {copy.learn.examTrap}
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">{lesson.trap}</p>
+              </div>
+
+              <QuickCheckCard lesson={lesson} quickChoice={quickChoice} onPick={setQuickChoice} copy={copy} />
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => { setViewMode('steps'); setStep(3); }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                >
+                  {copy.learn.steps[3]}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* STEP 1: Live Interactive Architecture Canvas + Manim Video */}
           {showStep(0) && (
             <section className="space-y-4">
@@ -562,6 +784,7 @@ export default function LessonView({
               )}
 
               <MentalModelStudio lesson={lesson} copy={copy} fullView={fullView} />
+              <DecisionTableCard lesson={lesson} comparisons={matchedComparisons} copy={copy} />
             </section>
           )}
 
@@ -576,38 +799,7 @@ export default function LessonView({
                 <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">{lesson.trap}</p>
               </div>
 
-              {lesson.block?.check && (
-                <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
-                  <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
-                    {copy.learn.quickCheck}
-                  </div>
-                  <p className="text-sm font-semibold text-[var(--fg)]">{lesson.block.check.question}</p>
-                  <div className="space-y-2">
-                    {lesson.block.check.choices.map((ch, idx) => {
-                      const picked = quickChoice === idx;
-                      const revealed = quickChoice !== null;
-                      let cls = 'border-[var(--border)] bg-[var(--bg)] hover:border-blue-600/50';
-                      if (revealed) {
-                        if (ch.correct) cls = 'border-emerald-700 bg-emerald-500/12';
-                        else if (picked) cls = 'border-rose-700 bg-rose-500/12';
-                      }
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setQuickChoice(idx)}
-                          className={`w-full rounded-xl border p-3.5 text-left text-xs transition ${cls}`}
-                        >
-                          <div className="font-semibold text-[var(--fg)]">{ch.text}</div>
-                          {revealed && (
-                            <div className="mt-1 text-[11px] leading-relaxed text-[var(--fg-muted)]">{ch.why}</div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              <QuickCheckCard lesson={lesson} quickChoice={quickChoice} onPick={setQuickChoice} copy={copy} />
 
               {lesson.exercise && (
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
@@ -652,6 +844,7 @@ export default function LessonView({
               <InlineLessonQuestions
                 key={meta.id}
                 questions={alignedQuestions}
+                lesson={lesson}
                 assets={catalog.assets}
                 lang={lang}
                 copy={copy}
@@ -664,8 +857,8 @@ export default function LessonView({
       </AnimatePresence>
 
       {/* Stepper Next Action */}
-      {!fullView && (
-        <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
+      {viewMode === 'steps' && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
           <button
             type="button"
             disabled={step === 0}
@@ -676,28 +869,35 @@ export default function LessonView({
             {copy.canvas.prev}
           </button>
 
-          {step < 3 ? (
-            <button
-              type="button"
-              onClick={() => setStep(s => Math.min(3, s + 1))}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-            >
-              {copy.learn.steps[step + 1]}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                if (!completed) onToggleComplete(meta.id);
-                if (nextMeta) onNavigate(`#learn/${nextMeta.id}`);
-              }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              {nextMeta ? `${copy.learn.nextLesson}: ${nextMeta.objective}` : copy.learn.doneLabel}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {step === 2 && lesson.block?.check && quickChoice === null && (
+              <span className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                {copy.learn.tryCheckNudge}
+              </span>
+            )}
+            {step < 3 ? (
+              <button
+                type="button"
+                onClick={() => setStep(s => Math.min(3, s + 1))}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                {copy.learn.steps[step + 1]}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!completed) onToggleComplete(meta.id);
+                  if (nextMeta) onNavigate(`#learn/${nextMeta.id}`);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {nextMeta ? `${copy.learn.nextLesson}: ${nextMeta.objective}` : copy.learn.doneLabel}
+              </button>
+            )}
+          </div>
         </div>
       )}
 

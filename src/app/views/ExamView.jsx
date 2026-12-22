@@ -36,6 +36,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [expandedChoices, setExpandedChoices] = useState({});
   const finishedRef = useRef(false);
 
   const savedExam = progress?.exam && Array.isArray(progress.exam.ids) && progress.exam.ids.length > 0
@@ -304,7 +305,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
 
           <button
             type="button"
-            onClick={() => setPhase('setup')}
+            onClick={() => { setExpandedChoices({}); setPhase('setup'); }}
             className="mt-5 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -316,11 +317,12 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
           {questions.map((q, i) => {
             const sel = answers[q.id] || [];
             const ok = equalAnswers(sel, q.answer);
+            const showChoices = expandedChoices[q.id] ?? !ok;
             return (
               <div key={q.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs">
                 <div className="flex items-start gap-2">
                   {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-400" />}
-                  <div className="space-y-1">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="font-bold text-[var(--fg)]">
                       {i + 1}. {q.text}
                     </div>
@@ -329,6 +331,44 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
                       {isEs ? 'Correcta:' : 'Correct:'} <strong className="text-emerald-700 dark:text-emerald-400">{q.answer.join(', ')}</strong>
                     </div>
                     <p className="leading-relaxed text-[var(--fg-muted)]">{q.explanation}</p>
+                    {Array.isArray(q.choices) && q.choices.some(c => c.why) && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedChoices(prev => ({ ...prev, [q.id]: !showChoices }))}
+                          className="text-[11px] font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                        >
+                          {showChoices ? copy.exam.hideChoices : copy.exam.showChoices}
+                        </button>
+                        {showChoices && (
+                          <div className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
+                            {q.choices.map(c => {
+                              const picked = sel.includes(c.letter);
+                              const right = q.answer.includes(c.letter);
+                              return (
+                                <div
+                                  key={c.letter}
+                                  className={`rounded-lg border px-2.5 py-2 ${
+                                    right
+                                      ? 'border-emerald-700/40 bg-emerald-500/10'
+                                      : picked
+                                        ? 'border-rose-700/40 bg-rose-500/10'
+                                        : 'border-[var(--border)] bg-[var(--bg)]'
+                                  }`}
+                                >
+                                  <div className="font-semibold text-[var(--fg)]">
+                                    <span className="font-mono">{c.letter}.</span> {c.text}
+                                  </div>
+                                  {c.why && (
+                                    <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{c.why}</div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
