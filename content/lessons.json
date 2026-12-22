@@ -791,7 +791,7 @@
         "expansion": true
       }
     ],
-    "trap": "Exam topics mention Dataplex while current 2026 docs also say Knowledge Catalog. Master the governance role under both names.",
+    "trap": "Exam questions mention Dataplex while current 2026 docs also say Knowledge Catalog. Master the governance role under both names.",
     "references": [
       "spark",
       "catalog",
@@ -2466,7 +2466,7 @@
       },
       {
         "title": "6. Close the loop with an explicit repair and replay workflow",
-        "body": "Quarantine without replay loses revenue just as silently as dropping rows. Assign an owning team to fix upstream bugs, patch failed records and re-inject corrected events using idempotent business keys. Alert on new errors and also on a dead-letter backlog that nobody is draining.",
+        "body": "Quarantine without replay loses revenue just as silently as dropping rows. Assign an owning team to fix upstream bugs, patch failed records and re-inject corrected events using idempotent business keys. Alert on new errors and also on a dead-letter backlog that nobody is reviewing.",
         "references": [
           "replay",
           "bqmerge",
@@ -5357,7 +5357,7 @@
       },
       {
         "title": "5. Pick logical views, materialized views or BI Engine cleanly",
-        "body": "A logical view saves a reusable SQL query without storing data, whereas a materialized view precomputes eligible aggregates incrementally inside storage. BigQuery BI Engine caches hot tables and materialized views in memory for sub-second Looker or Looker Studio dashboards alongside proper row and column security.",
+        "body": "A logical view saves a reusable SQL query without storing data, whereas a materialized view precomputes eligible aggregates incrementally inside storage. BigQuery BI Engine caches hot tables and materialized views in memory for fast Looker or Data Studio (formerly Looker Studio) dashboards. It does not accelerate tables with row-level security.",
         "references": [
           "views",
           "mv",
@@ -5494,7 +5494,7 @@
     "sections": [
       {
         "title": "1. Compare logical views, materialized views and BI caches",
-        "body": "Logical views run underlying SQL fresh every query, costing zero storage yet scanning base tables repeatedly unless BI Engine caches results. Materialized views persist precomputed aggregates automatically in BigQuery, while Looker caches dashboard tiles inside the presentation layer for minutes or hours.",
+        "body": "Logical views store only SQL, so they add no storage and each run reads the base tables unless the query cache returns an identical earlier result. Materialized views persist precomputed aggregates automatically in BigQuery, while Looker caches dashboard tiles inside the presentation layer for minutes or hours.",
         "references": [
           "mv",
           "views"
@@ -5502,7 +5502,7 @@
       },
       {
         "title": "2. Verify SQL eligibility and incremental refresh limits",
-        "body": "BigQuery materialized views only enable incremental low-latency rewrites for supported aggregates (SUM, COUNT, MIN, MAX, single-table or approved inner joins). Non-incremental materialized views refresh periodically instead of updating smoothly row by row. Check official SQL eligibility rules before designing.",
+        "body": "BigQuery materialized views only enable incremental low-latency rewrites for supported SQL patterns, such as SUM, COUNT, MIN and MAX over one table or over supported inner joins. Non-incremental materialized views refresh periodically instead of updating smoothly row by row. Check official SQL eligibility rules before designing.",
         "references": [
           "mv"
         ]
@@ -5527,7 +5527,7 @@
     "reviewed": "2026-11-03",
     "exercise": {
       "prompt": "A query against a plain SQL logical view runs in 0.4 seconds the second time. Does that prove BigQuery converted it into a materialized view?",
-      "answer": "No. BigQuery's automatic 24-hour per-user query cache or BI Engine may return cached bytes for identical queries over unchanged data. Always check table metadata DDL directly.",
+      "answer": "No. The BigQuery query cache (about 24 hours) can return the saved result of an identical query over unchanged data, and BI Engine can speed it up in memory. Always check the object type in the table metadata.",
       "checkpoints": [
         "Separate SQL definitions, BigQuery materialized views and BI caches.",
         "Validate incremental SQL support before expecting live auto-updates.",
@@ -5644,7 +5644,7 @@
       },
       {
         "title": "4. Reuse fitted training statistics for live Vertex AI inference",
-        "body": "Scaling parameters like min-max bounds or vocabulary maps learned during training are fixed model weights, not values to recompute on validation or single live requests. BigQuery ML TRANSFORM applies them seamlessly during ML.PREDICT, while Vertex AI pipelines must export the identical fitted preprocessor artifact.",
+        "body": "Scaling parameters like min-max bounds or vocabulary maps learned during training are a fixed part of the model, not values to recompute on validation or single live requests. BigQuery ML TRANSFORM applies them during ML.PREDICT, while Vertex AI pipelines must export the identical fitted preprocessor artifact.",
         "references": [
           "transform",
           "evaluation"
@@ -5694,7 +5694,7 @@
     },
     "briefing": {
       "context": "A sales prediction model shines during offline tests yet predicts poorly after deployment to Vertex AI.",
-      "whyItMatters": "Mismatched feature transformations and validation leakage silently break live ML model revenue.",
+      "whyItMatters": "Mismatched feature transformations and validation leakage silently hurt the revenue that depends on a live ML model.",
       "takeaway": "Bind preprocessing inside BigQuery ML TRANSFORM or shared pipelines and block future leakage.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
@@ -5786,7 +5786,7 @@
     "sections": [
       {
         "title": "1. Benchmark against an honest baseline and confusion matrix",
-        "body": "Before celebrating a complex model, inspect class counts and compare against a trivial baseline rule. For classification, examine the confusion matrix (true positives, false positives, false negatives) rather than overall accuracy. For numeric regression forecasts, pick MAE (median-friendly) or RMSE (heavy penalty for large misses) cleanly.",
+        "body": "Before celebrating a complex model, inspect class counts and compare against a trivial baseline rule. For classification, examine the confusion matrix (true and false positives, true and false negatives) rather than overall accuracy. For numeric regression forecasts, pick MAE (average miss) or RMSE (heavy penalty for large misses).",
         "references": [
           "evaluation"
         ]
@@ -5801,7 +5801,7 @@
       },
       {
         "title": "3. Tune decision thresholds around real human review cost",
-        "body": "Raising probability thresholds increases precision (fewer wasted investigator alerts) yet lowers recall (catching fewer true fraud cases). Lowering thresholds catches more fraud at higher manual review load. Benchmark operational workload at realistic probability cutoffs and monitor drift after deployment.",
+        "body": "Raising probability thresholds usually increases precision (fewer wasted investigator alerts) yet tends to lower recall (catching fewer true fraud cases). Lowering thresholds catches more fraud at higher manual review load. Benchmark operational workload at realistic probability cutoffs and monitor drift after deployment.",
         "references": [
           "evaluation"
         ]
@@ -5820,7 +5820,7 @@
       "checkpoints": [
         "Compute precision and recall accurately from confusion matrices.",
         "Use time-based or entity-grouped splits matching live serving.",
-        "Detect scaler fitting leakage before cross-validation folds."
+        "Avoid fitting scalers before splitting the data into cross-validation folds."
       ]
     },
     "review": {
@@ -6233,7 +6233,7 @@
       },
       {
         "title": "3. Walk through publishing a partner regional sales listing",
-        "body": "Suppose retail partners need daily regional category totals without ever seeing raw shopper emails. Aggregate sales into a clean authorized view or non-CMEK sharing dataset, publish it through a private BigQuery sharing listing, and document metric formulas and update schedules explicitly."
+        "body": "Suppose retail partners need daily regional category totals without ever seeing raw shopper emails. Aggregate sales into a clean authorized view or curated shared dataset, publish it through a private BigQuery sharing listing, and document metric formulas and update schedules explicitly."
       },
       {
         "title": "4. Attach semantic definitions and query billing rules to listings",
@@ -6246,7 +6246,7 @@
       },
       {
         "title": "5. Enforce minimum data exposure before sharing externally",
-        "body": "Never share full base tables when consumers only need summaries or masked columns. Combine authorized datasets, row-level access policies or column security tags, remembering that partners without access to your CMEK keys require a decrypted clean sharing view or copy.",
+        "body": "Never share full base tables when consumers only need summaries or masked columns. Combine authorized datasets, row-level access policies or column security tags. CMEK (your own encryption key) does not change this: partners need permission on the data, not on the key.",
         "references": [
           "views",
           "row",
@@ -7326,7 +7326,7 @@
         ]
       },
       {
-        "title": "3. Check dry-run estimates and billing metrics with precision",
+        "title": "3. Check dry-run estimates and billing metrics carefully",
         "body": "A dry run estimates bytes read before clustering pruning occurs, while runtime job metadata reports exact slot milliseconds and actual billed bytes. Separate per-query byte caps, project slot reservations and billing alert emails so you diagnose performance cleanly under the active billing tier.",
         "references": [
           "bqcost",
