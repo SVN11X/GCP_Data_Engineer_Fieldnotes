@@ -19,7 +19,7 @@ export const UI = {
       sources: 'Sources & Credits',
     },
     search: 'Search',
-    searchPlaceholder: 'Search 52 lessons, 509 questions, 28 GCP services, 173 terms...',
+    searchPlaceholder: 'Search 52 lessons, 509 questions, 28 GCP services, 315 terms...',
     focusMode: 'Focus',
     themeLight: 'Light',
     themeDark: 'Dark',
@@ -55,6 +55,7 @@ export const UI = {
     },
     learn: {
       title: 'Visual Learning Path',
+      basics: 'New to Google Cloud? Read the basics first',
       subtitle: '52 interactive lessons mapped across all 19 official exam objectives. Every lesson includes a live diagram, exam trap, and aligned practice questions.',
       allDomains: 'All 5 Domains',
       completed: 'completed',
@@ -219,7 +220,7 @@ export const UI = {
       sources: 'Fuentes y Créditos',
     },
     search: 'Buscar',
-    searchPlaceholder: 'Busca 52 lecciones, 509 preguntas, 28 servicios GCP, 173 términos...',
+    searchPlaceholder: 'Busca 52 lecciones, 509 preguntas, 28 servicios GCP, 315 términos...',
     focusMode: 'Enfoque',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
@@ -255,6 +256,7 @@ export const UI = {
     },
     learn: {
       title: 'Ruta visual de aprendizaje',
+      basics: '¿Primera vez con Google Cloud? Lee antes las bases',
       subtitle: '52 lecciones interactivas que cubren los 19 objetivos oficiales. Cada lección trae diagrama vivo, trampa del examen y preguntas reales del mismo tema.',
       allDomains: 'Los 5 dominios',
       completed: 'completadas',

@@ -13,42 +13,8 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import {
-  highlightTechnicalTokens,
-  mentalModelVariantFor,
-  partitionMentalModelSections,
-} from '../mentalModel.js';
-
-function RichText({ text }) {
-  const tokens = useMemo(() => highlightTechnicalTokens(text), [text]);
-  return (
-    <>
-      {tokens.map((tok, i) => {
-        if (tok.kind === 'code') {
-          const display = tok.text.startsWith('`') && tok.text.endsWith('`')
-            ? tok.text.slice(1, -1)
-            : tok.text;
-          return (
-            <code
-              key={i}
-              className="mx-0.5 break-words rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-[var(--fg)]"
-            >
-              {display}
-            </code>
-          );
-        }
-        if (tok.kind === 'term') {
-          return (
-            <strong key={i} className="font-semibold text-[var(--fg)]">
-              {tok.text}
-            </strong>
-          );
-        }
-        return <React.Fragment key={i}>{tok.text}</React.Fragment>;
-      })}
-    </>
-  );
-}
+import { mentalModelVariantFor, partitionMentalModelSections } from '../mentalModel.js';
+import { RichText } from './Terms.jsx';
 
 function GcpChipRow({ chips, servicesLabel }) {
   if (!chips || chips.length === 0) return null;

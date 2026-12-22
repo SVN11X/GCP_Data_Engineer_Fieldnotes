@@ -337,30 +337,39 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
   );
 }
 
-/* 3. Bilingual English Technical Vocabulary Flashcards (all 173 terms accessible!) */
-export function EnglishView({ catalog, lang, initialTermId = '' }) {
+/* 3. Bilingual English Technical Vocabulary Flashcards */
+export function EnglishView({ lang, initialTermId = '' }) {
   const isEs = lang === 'es';
+  const [glossary, setGlossary] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [flipped, setFlipped] = useState({});
   const [limit, setLimit] = useState(60);
 
+  const load = () => {
+    setFailed(false);
+    fetchData('glossary.json').then(setGlossary).catch(() => setFailed(true));
+  };
+  useEffect(load, []);
+
   useEffect(() => {
-    if (initialTermId) {
-      const hit = catalog.glossary.find(g => g.id === initialTermId);
+    if (initialTermId && glossary) {
+      const hit = glossary.find(g => g.id === initialTermId);
       if (hit) {
         setQuery(hit.term);
         setFlipped(f => ({ ...f, [hit.id]: true }));
       }
     }
-  }, [initialTermId, catalog.glossary]);
+  }, [initialTermId, glossary]);
 
   const terms = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return catalog.glossary;
-    return catalog.glossary.filter(g =>
-      `${g.term} ${g.es} ${g.meaning} ${g.example}`.toLowerCase().includes(q),
+    if (!glossary) return [];
+    if (!q) return glossary;
+    return glossary.filter(g =>
+      `${g.term} ${g.es} ${g.meaning} ${g.meaningEs} ${g.example}`.toLowerCase().includes(q),
     );
-  }, [catalog.glossary, query]);
+  }, [glossary, query]);
 
   const visibleTerms = terms.slice(0, limit);
 
@@ -373,14 +382,34 @@ export function EnglishView({ catalog, lang, initialTermId = '' }) {
     }
   };
 
+  if (failed) {
+    return (
+      <div role="alert" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+        <p className="text-sm text-[var(--fg)]">
+          {isEs ? 'No se pudo cargar el glosario. Revisa tu conexión e inténtalo de nuevo.' : 'The glossary could not be loaded. Check your connection and try again.'}
+        </p>
+        <button type="button" onClick={load} className="mt-3 min-h-[38px] rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800">
+          {isEs ? 'Reintentar' : 'Try again'}
+        </button>
+      </div>
+    );
+  }
+  if (!glossary) {
+    return (
+      <p role="status" className="p-8 text-center text-sm text-[var(--fg-muted)]">
+        {isEs ? 'Cargando el glosario...' : 'Loading the glossary...'}
+      </p>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--fg)]">
             {isEs
-              ? `Estudio de inglés técnico para el examen (${catalog.glossary.length} términos)`
-              : `Technical English Exam Studio (${catalog.glossary.length} Terms)`}
+              ? `Estudio de inglés técnico para el examen (${glossary.length} términos)`
+              : `Technical English Exam Studio (${glossary.length} Terms)`}
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
             {isEs
@@ -435,7 +464,7 @@ export function EnglishView({ catalog, lang, initialTermId = '' }) {
                 </div>
                 <div className="mt-1 text-xs font-semibold text-blue-700 dark:text-blue-400">{g.es}</div>
                 <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
-                  {isBack ? g.example : g.meaning}
+                  {isBack ? <span lang="en">{g.example}</span> : isEs ? g.meaningEs : g.meaning}
                 </p>
               </div>
               <button

@@ -50,6 +50,13 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
             {copy.learn.title}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[var(--fg-muted)]">{copy.learn.subtitle}</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('#basics')}
+            className="mt-3 min-h-[36px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600"
+          >
+            {copy.learn.basics}
+          </button>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)]">
           <span className="text-emerald-700 dark:text-emerald-400">{completedSet.size}</span> / {catalog.lessons.length}{' '}

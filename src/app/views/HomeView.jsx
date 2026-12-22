@@ -100,7 +100,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Estudio de inglés técnico (173)' : 'Technical English Studio (173)',
+      title: isEs ? 'Estudio de inglés técnico (315)' : 'Technical English Studio (315)',
       desc: isEs
         ? 'Tarjetas interactivas con pronunciación y contexto real del examen en inglés.'
         : 'Interactive flashcards with pronunciation and real exam phrasing.',
@@ -138,7 +138,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                 onClick={() => {
                   savePath('new');
                   setSavedEntry('new');
-                  onNavigate(nextLesson ? `#learn/${nextLesson.id}` : '#learn');
+                  onNavigate(completedSet.size === 0 ? '#basics' : `#learn/${nextLesson.id}`);
                 }}
                 aria-pressed={savedEntry === 'new'}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
