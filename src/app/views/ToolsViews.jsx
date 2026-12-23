@@ -84,12 +84,12 @@ export function DiagnosticView({ catalog, lang, onNavigate }) {
       <div className="mx-auto max-w-4xl space-y-6 pb-16">
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs">
           <h1 className="text-2xl font-extrabold text-[var(--fg)]">
-            {isEs ? 'Resultado del diagnóstico rápido' : 'Diagnostic Blueprint Result'}
+            {isEs ? 'Tu diagnóstico rápido' : 'Your quick diagnostic'}
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
             {isEs
-              ? 'Empieza por los dominios marcados abajo para maximizar tu puntaje.'
-              : 'Focus first on the weak domains below for the fastest exam score gain.'}
+              ? 'Empieza por las partes marcadas abajo, porque son las que más te falta estudiar.'
+              : 'Start with the parts marked below, because they are the ones you need to study most.'}
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-5">
             {scoreByDomain.map(d => (
@@ -228,15 +228,15 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-900 dark:text-amber-300">
           <Zap className="h-3.5 w-3.5" />
-          {isEs ? 'Modo repaso intensivo · 1 a 2 horas' : 'Fast Review Mode · 1 to 2 Hours'}
+          {isEs ? 'Repaso rápido · 1 a 2 horas' : 'Fast review · 1 to 2 hours'}
         </div>
         <h1 className="mt-3 text-2xl font-extrabold text-[var(--fg)]">
-          {isEs ? 'Repaso completo de los 5 dominios antes del examen' : 'Complete 5-Domain Exam Cram Checklist'}
+          {isEs ? 'Repaso de las 5 partes antes del examen' : 'Review the 5 parts before the exam'}
         </h1>
         <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
           {isEs
-            ? 'Pensado para quien ya conoce el temario y necesita refrescar reglas de decisión, nombres 2026 y trampas en 90 minutos.'
-            : 'Built for engineers who already know the syllabus and want to refresh decision rules, 2026 service names, and exam traps in 90 minutes.'}
+            ? 'Para quien ya estudió y quiere recordar lo más importante en unos 90 minutos.'
+            : 'For people who already studied and want to remember the most important points in about 90 minutes.'}
         </p>
       </div>
 
@@ -408,13 +408,13 @@ export function EnglishView({ lang, initialTermId = '' }) {
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--fg)]">
             {isEs
-              ? `Estudio de inglés técnico para el examen (${glossary.length} términos)`
-              : `Technical English Exam Studio (${glossary.length} Terms)`}
+              ? `Palabras técnicas del examen (${glossary.length})`
+              : `Technical words of the exam (${glossary.length})`}
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
             {isEs
-              ? 'Haz clic en cualquier tarjeta para voltearla y escuchar su pronunciación en inglés.'
-              : 'Click any card to flip between exam meaning, Spanish equivalent, and real question phrasing.'}
+              ? 'Elige una tarjeta para ver un ejemplo, o escucha cómo se pronuncia en inglés.'
+              : 'Choose a card to see an example, or listen to how the word sounds.'}
           </p>
         </div>
         <div className="relative w-full sm:w-72">
@@ -474,7 +474,7 @@ export function EnglishView({ lang, initialTermId = '' }) {
               >
                 {isBack
                   ? (isEs ? 'Ver definición' : 'Show meaning')
-                  : (isEs ? 'Ver ejemplo en examen' : 'Show exam example')}
+                  : (isEs ? 'Ver un ejemplo' : 'Show an example')}
               </button>
             </div>
           );
@@ -558,12 +558,12 @@ export function ProgressView({ catalog, progress, lang, onRestoreProgress }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--fg)]">
-            {isEs ? 'Tu progreso y respaldo local' : 'Readiness & Local Progress Backup'}
+            {isEs ? 'Tu progreso y tu copia de respaldo' : 'Your progress and your backup copy'}
           </h1>
           <p className="mt-1 text-sm text-[var(--fg-muted)]">
             {isEs
-              ? 'Todo se guarda en tu navegador (localStorage). Exporta un respaldo JSON cuando quieras.'
-              : 'All progress stays private in your browser localStorage. Export or restore a JSON backup anytime.'}
+              ? 'Tu progreso se guarda solo en este navegador. Descarga una copia para no perderlo o para usarlo en otro equipo.'
+              : 'Your progress is saved only in this browser. Download a copy so you do not lose it, or to use it on another computer.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -573,11 +573,11 @@ export function ProgressView({ catalog, progress, lang, onRestoreProgress }) {
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <Download className="h-3.5 w-3.5" />
-            {isEs ? 'Exportar JSON' : 'Export JSON'}
+            {isEs ? 'Descargar copia' : 'Download copy'}
           </button>
           <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)]">
             <Upload className="h-3.5 w-3.5" />
-            {isEs ? 'Restaurar' : 'Restore'}
+            {isEs ? 'Usar una copia' : 'Use a copy'}
             <input type="file" accept="application/json" onChange={importJson} className="sr-only" />
           </label>
         </div>
@@ -646,18 +646,18 @@ export function ResourcesView({ catalog, lang }) {
     <div className="mx-auto max-w-5xl space-y-6 pb-16">
       <div>
         <h1 className="text-2xl font-extrabold text-[var(--fg)]">
-          {isEs ? 'Recursos oficiales y puente de nombres 2026' : 'Official Resources & 2026 Service Name Bridge'}
+          {isEs ? 'Dónde seguir estudiando' : 'Where to keep studying'}
         </h1>
         <p className="mt-1 text-sm text-[var(--fg-muted)]">
           {isEs
-            ? 'Referencias oficiales de Google Cloud y equivalencias entre nombres antiguos y los nombres del examen 2026.'
-            : 'Official Google Cloud links plus a quick bridge from legacy names to current 2026 PDE exam names.'}
+            ? 'Páginas de Google y otros cursos. También los servicios que cambiaron de nombre, porque verás los dos nombres al estudiar.'
+            : 'Google pages and other courses. Also the services that changed their name, because you will see both names when you study.'}
         </p>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
         <div className="border-b border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-3 text-xs font-bold text-[var(--fg)]">
-          {isEs ? 'Puente de nombres de servicios: Examen antiguo -> Examen 2026' : 'Legacy -> 2026 Exam Service Name Bridge'}
+          {isEs ? 'Servicios que cambiaron de nombre: antes y ahora' : 'Services that changed their name: before and now'}
         </div>
         <div className="divide-y divide-[var(--border)]">
           {SERVICE_BRIDGE.map(([oldName, newName]) => (
@@ -705,15 +705,15 @@ export function SourcesView({ catalog, lang }) {
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs">
         <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
           <ShieldCheck className="h-4 w-4" />
-          {isEs ? 'Preservación íntegra verificada' : 'Verified Data Preservation'}
+          {isEs ? 'De dónde sale la información' : 'Where the information comes from'}
         </div>
         <h1 className="mt-2 text-2xl font-extrabold text-[var(--fg)]">
-          {isEs ? 'Fuentes oficiales, trazabilidad y créditos' : 'Official Sources, Provenance & Credits'}
+          {isEs ? 'Fuentes y créditos' : 'Sources and credits'}
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
           {isEs
-            ? 'Los simulacros cronometrados usan el grupo de 113 preguntas originales. Las 349 preguntas aportadas por el propietario y sus 25 imágenes originales permanecen preservadas byte a byte en el banco de práctica.'
-            : `Timed mocks use the pool of 113 original questions. All 349 owner-supplied questions and 25 original source images remain preserved byte-for-byte.`}
+            ? 'El examen de práctica usa 113 preguntas escritas para este sitio. Las 349 preguntas importadas y sus 25 imágenes se conservan sin ningún cambio.'
+            : `The practice exam uses 113 questions written for this site. The 349 imported questions and their 25 images are kept without any change.`}
         </p>
         <div className="mt-4 flex flex-wrap gap-3 text-xs">
           <a

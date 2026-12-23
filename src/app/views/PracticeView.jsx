@@ -378,8 +378,8 @@ export default function PracticeView({
         >
           <Shuffle className="h-3.5 w-3.5" />
           {shuffleSeed > 0
-            ? (isEs ? 'Mezcla activa' : 'Interleaved mix on')
-            : (isEs ? 'Mezclar temas' : 'Shuffle mix')}
+            ? (isEs ? 'Temas mezclados' : 'Topics mixed')
+            : (isEs ? 'Mezclar temas' : 'Mix topics')}
         </button>
       </div>
 
@@ -474,7 +474,7 @@ export default function PracticeView({
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center">
           <p className="text-sm text-[var(--fg-muted)]">
             {scope === 'due'
-              ? (isEs ? 'No tienes repasos vencidos hoy. Responde preguntas para programar tu curva espaciada.' : 'No spaced reviews due today. Answer questions to schedule your next retrieval interval.')
+              ? (isEs ? 'Hoy no tienes nada que repasar. Responde preguntas y el sitio te dirá cuándo repetirlas.' : 'You have nothing to review today. Answer questions and the site will tell you when to repeat them.')
               : copy.practice.empty}
           </p>
           <button
@@ -579,13 +579,13 @@ export default function PracticeView({
               <div>
                 <div className="font-bold">
                   {isEs
-                    ? `Pregunta de estudio sin puntaje (${displayQ.status || 'disputed'})`
-                    : `Unscored review item (${displayQ.status || 'disputed'})`}
+                    ? `Pregunta sin puntaje (${displayQ.status || 'disputed'})`
+                    : `Question without score (${displayQ.status || 'disputed'})`}
                 </div>
                 <p className="mt-0.5">
                   {isEs
-                    ? 'Esta pregunta importada tiene clave fuente en revisión o datos incompletos. No afecta tus estadísticas.'
-                    : 'This imported item has a disputed or incomplete source record. Reviewing it will not affect your score.'}
+                    ? 'La respuesta de esta pregunta importada es dudosa o le faltan datos. No cuenta en tu puntaje.'
+                    : 'The answer of this imported question is in doubt or some data is missing. It does not count in your score.'}
                 </p>
               </div>
             </div>
@@ -755,9 +755,9 @@ export default function PracticeView({
 
               {sourceDiffers && (
                 <div className="rounded-lg border border-amber-700/35 bg-amber-500/12 px-3 py-2 text-xs">
-                  <strong>{isEs ? 'Clave fuente original:' : 'Imported source key:'}</strong>{' '}
+                  <strong>{isEs ? 'Respuesta que traía la pregunta:' : 'Answer that came with the question:'}</strong>{' '}
                   {displayQ.sourceAnswer.join(', ')} ·{' '}
-                  <strong>{isEs ? 'Clave revisada técnicamente:' : 'Technically reviewed key:'}</strong>{' '}
+                  <strong>{isEs ? 'Respuesta tras la revisión técnica:' : 'Answer after the technical review:'}</strong>{' '}
                   {displayQ.answer.join(', ')}
                 </div>
               )}
@@ -776,10 +776,10 @@ export default function PracticeView({
                   {displayQ.origin === 'imported' && (
                     <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
                       {displayQ.explanation
-                        ? (isEs ? 'Explicación revisada' : 'Reviewed rationale')
+                        ? (isEs ? 'Explicación revisada' : 'Reviewed explanation')
                         : sourceDiffers
-                          ? (isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key')
-                          : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
+                          ? (isEs ? 'Explicación importada, defiende la respuesta original' : 'Imported explanation, it defends the original answer')
+                          : (isEs ? 'Explicación importada' : 'Imported explanation')}
                     </div>
                   )}
                   <p className="whitespace-pre-line text-xs leading-relaxed">

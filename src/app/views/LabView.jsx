@@ -227,7 +227,7 @@ export default function LabView({
             </div>
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs">
               <h2 className="text-sm font-bold text-[var(--fg)]">
-                {isEs ? 'Lecciones conectadas a esta arquitectura' : 'Lessons linked to this blueprint'}
+                {isEs ? 'Lecciones sobre este sistema' : 'Lessons about this system'}
               </h2>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {(currentArch.lessons || []).map(lid => {
@@ -359,7 +359,7 @@ export default function LabView({
                     <div className="flex items-center gap-1.5 font-bold">
                       {predictionResult.ok ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                       {predictionResult.ok
-                        ? (isEs ? 'Predicción correcta:' : 'Exact match:')
+                        ? (isEs ? 'Predicción correcta:' : 'Correct:')
                         : (isEs ? 'Respuesta esperada:' : 'Expected answer:')}{' '}
                       {predictionResult.expected} {currentWorkshop.prediction.unit}
                     </div>

@@ -99,7 +99,7 @@ test('archived questions say why, and a duplicate points to an active question',
   const authored = readJson('content/curated.json'), archived = count('retired') + authored.filter(q => q.examRelevance === 'retired').length;
   const active = authored.filter(q => q.examRelevance !== 'retired').length;
   assert.ok(home.includes(`${archived} archived`) && home.includes(`${archived} archivadas`));
-  assert.ok(home.includes(`${active} original scenarios`) && home.includes(`${active} escenarios originales`));
+  assert.ok(home.includes(`${active} written for this site`) && home.includes(`${active} escritas para este sitio`));
   for (const [id, rv] of entries) {
     if (rv.examRelevance === 'retired') assert.ok(rv.retiredReason, id + ' has no reason');
     else assert.ok(!rv.duplicateOf, id + ' is active and marked as a duplicate');

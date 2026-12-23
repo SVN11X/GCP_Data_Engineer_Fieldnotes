@@ -5,20 +5,20 @@ import FlowCanvas from './FlowCanvas.jsx';
 
 const NODE_DETAILS = {
   en: {
-    pubsub: 'Pub/Sub decouples producers from Dataflow. Exam focus: at-least-once delivery, dead-letter topics, seek/replay retention, and why message ordering keys do not replace business deduplication.',
-    dataflow: 'Dataflow (Apache Beam) handles both batch and streaming. Exam focus: event-time windows, watermarks, allowed lateness, side outputs for bad records, and Streaming Engine.',
-    gate: 'Validation boundary separates schema checks from sink writes. Malformed events keep an ID and reason in Quarantine so valid events keep flowing.',
-    bigquery: 'BigQuery stores curated analytics tables. Exam focus: partitioning by DATE/TIMESTAMP, clustering high-cardinality filter keys, Storage Write API, and Editions autoscaling.',
-    quarantine: 'Restricted Quarantine holds rejected records with minimal PII for controlled replay after fixing upstream producers.',
-    iam: 'IAM Security Gate enforces least privilege. Exam focus: narrow custom/predefined roles per service account instead of project-wide Editor or Owner keys.',
+    pubsub: 'Pub/Sub receives messages and keeps them until another system reads them. The exam asks what to do when a message arrives twice, or when it fails many times.',
+    dataflow: 'Dataflow cleans and changes the data while it travels. The exam asks how to group events by time and what to do with the ones that arrive late.',
+    gate: 'This step checks each record before saving it. A bad record goes to quarantine with the reason, and the good ones continue.',
+    bigquery: 'BigQuery saves the tables and answers questions in SQL. The exam asks how to organize a table so each query reads less data and costs less.',
+    quarantine: 'Quarantine keeps the bad records apart, and few people can read them. After fixing the cause, you process them again.',
+    iam: 'IAM decides who can do what. The exam prefers to give each program only the permission it needs, and not broad roles such as Editor or Owner.',
   },
   es: {
-    pubsub: 'Pub/Sub desacopla productores de Dataflow. En el examen: entrega at-least-once, temas dead-letter, retención para replay y deduplicación por ID de negocio.',
-    dataflow: 'Dataflow (Apache Beam) unifica batch y streaming. En el examen: ventanas por event-time, watermarks, allowed lateness, side outputs para errores y Streaming Engine.',
-    gate: 'La frontera de validación separa el control de esquema de la escritura final. Los registros dañados van a Cuarentena sin frenar el flujo válido.',
-    bigquery: 'BigQuery guarda tablas analíticas curadas. En el examen: particionamiento por fecha, clustering por columnas de filtro, Storage Write API y Editions.',
-    quarantine: 'Cuarentena restringida guarda registros rechazados con datos mínimos para diagnosticar y reprocesar sin perder eventos.',
-    iam: 'IAM aplica privilegio mínimo. En el examen: roles acotados por cuenta de servicio y recurso en lugar de claves amplias de Editor u Owner.',
+    pubsub: 'Pub/Sub recibe mensajes y los guarda hasta que otro sistema los lee. El examen pregunta qué hacer cuando un mensaje llega dos veces o falla muchas veces.',
+    dataflow: 'Dataflow limpia y transforma los datos mientras viajan. El examen pregunta cómo agrupar eventos por tiempo y qué hacer con los que llegan tarde.',
+    gate: 'Este paso revisa cada registro antes de guardarlo. Uno malo va a cuarentena con el motivo, y los buenos continúan.',
+    bigquery: 'BigQuery guarda las tablas y responde preguntas en SQL. El examen pregunta cómo organizar una tabla para que cada consulta lea menos datos y cueste menos.',
+    quarantine: 'La cuarentena guarda aparte los registros malos, y pocas personas pueden leerlos. Tras corregir la causa, se procesan otra vez.',
+    iam: 'IAM decide quién puede hacer qué. El examen prefiere dar a cada programa solo el permiso que necesita, y no roles amplios como Editor u Owner.',
   },
 };
 
@@ -38,7 +38,7 @@ export default function HomeHeroFlow({ lang, copy }) {
         position: { x: 20, y: 40 },
         data: {
           title: 'Pub/Sub',
-          subtitle: lang === 'es' ? 'Ingesta desacoplada' : 'Decoupled event stream',
+          subtitle: lang === 'es' ? 'Recibe los mensajes' : 'Receives messages',
           icon: 'pubsub',
           tone: 'storage',
           order: 1,
@@ -51,7 +51,7 @@ export default function HomeHeroFlow({ lang, copy }) {
         position: { x: 335, y: 40 },
         data: {
           title: 'Dataflow / Beam',
-          subtitle: lang === 'es' ? 'Ventanas y limpieza' : 'Window, dedupe, validate',
+          subtitle: lang === 'es' ? 'Limpia y agrupa' : 'Cleans and groups',
           icon: 'dataflow',
           tone: 'compute',
           order: 2,
@@ -63,8 +63,8 @@ export default function HomeHeroFlow({ lang, copy }) {
         type: 'gcp',
         position: { x: 650, y: 40 },
         data: {
-          title: lang === 'es' ? 'Validación' : 'Validation Gate',
-          subtitle: isBad ? (lang === 'es' ? 'Esquema inválido' : 'Malformed schema') : (lang === 'es' ? 'Contrato de datos' : 'Schema contract'),
+          title: lang === 'es' ? 'Revisión' : 'Check',
+          subtitle: isBad ? (lang === 'es' ? 'Datos malos' : 'Bad data') : (lang === 'es' ? '¿Datos correctos?' : 'Is the data right?'),
           icon: 'workflows',
           tone: isBad ? 'danger' : 'compute',
           statusBadge: isBad ? 'SPLIT' : '',
@@ -79,7 +79,7 @@ export default function HomeHeroFlow({ lang, copy }) {
         position: { x: 965, y: 40 },
         data: {
           title: 'BigQuery',
-          subtitle: isIam ? (lang === 'es' ? 'Acceso bloqueado' : 'Write denied') : (lang === 'es' ? 'Tablas particionadas' : 'Partitioned warehouse'),
+          subtitle: isIam ? (lang === 'es' ? 'Acceso bloqueado' : 'Write denied') : (lang === 'es' ? 'Tablas para consultar' : 'Tables to query'),
           icon: 'bigquery',
           tone: isIam ? 'danger' : 'analytics',
           statusBadge: isIam ? '403' : '',
@@ -94,8 +94,8 @@ export default function HomeHeroFlow({ lang, copy }) {
         type: 'gcp',
         position: { x: 335, y: 225 },
         data: {
-          title: 'IAM Policy Gate',
-          subtitle: isIam ? (lang === 'es' ? 'Privilegio mínimo activo' : 'Least privilege blocks key') : (lang === 'es' ? 'Roles por servicio' : 'Scoped service accounts'),
+          title: 'IAM',
+          subtitle: isIam ? (lang === 'es' ? 'Permiso denegado' : 'Permission denied') : (lang === 'es' ? 'Quién puede hacer qué' : 'Who can do what'),
           icon: 'security-identity',
           tone: isIam ? 'danger' : 'security',
           statusBadge: isIam ? 'DENY' : '',
@@ -108,8 +108,8 @@ export default function HomeHeroFlow({ lang, copy }) {
         type: 'gcp',
         position: { x: 650, y: 225 },
         data: {
-          title: lang === 'es' ? 'Cuarentena GCS' : 'Quarantine Bucket',
-          subtitle: lang === 'es' ? 'Side output + motivo' : 'Side output + error reason',
+          title: lang === 'es' ? 'Cuarentena' : 'Quarantine',
+          subtitle: lang === 'es' ? 'Registros malos' : 'Bad records',
           icon: 'ms-warning',
           tone: 'danger',
           statusBadge: isBad ? 'ACTIVE' : '',
@@ -153,7 +153,7 @@ export default function HomeHeroFlow({ lang, copy }) {
       edge('h4', 'gate', 'quarantine', {
         sh: 'b-src',
         th: 't-tgt',
-        label: lang === 'es' ? 'Side output' : 'Dead-letter',
+        label: lang === 'es' ? 'Apartar' : 'Put apart',
         color: '#b91c1c',
         active: isBad,
       }),

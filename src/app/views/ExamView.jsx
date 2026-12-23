@@ -192,7 +192,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
         <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs sm:p-7">
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-700/12 px-3 py-1 text-xs font-bold text-blue-800 dark:bg-blue-400/15 dark:text-blue-300">
             <Timer className="h-3.5 w-3.5" />
-            {timedPoolMeta.length} {isEs ? 'preguntas en el pool cronometrado' : 'questions in timed pool'}
+            {timedPoolMeta.length} {isEs ? 'preguntas disponibles' : 'questions available'}
           </div>
           <h1 className="mt-3 text-2xl font-extrabold text-[var(--fg)] sm:text-3xl">{copy.exam.title}</h1>
           <p className="mt-2 text-sm text-[var(--fg-muted)]">{copy.exam.subtitle}</p>
@@ -241,7 +241,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
               <div className="mt-4">
                 <div className="text-base font-bold">{copy.exam.startFull}</div>
                 <div className="mt-1 text-xs text-blue-100">
-                  {isEs ? 'Simula la duración real del examen oficial.' : 'Mirrors official Google Cloud PDE exam length.'}
+                  {isEs ? 'Dura lo mismo que el examen oficial.' : 'It lasts the same as the official exam.'}
                 </div>
               </div>
             </button>
@@ -256,7 +256,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
               <div className="mt-4">
                 <div className="text-base font-bold">{copy.exam.startSprint}</div>
                 <div className="mt-1 text-xs text-[var(--fg-muted)]">
-                  {isEs ? 'Sesión corta ponderada para practicar ritmo.' : 'Quick weighted sprint to test pacing.'}
+                  {isEs ? 'Más corto, para acostumbrarte al tiempo.' : 'Shorter, to get used to the timer.'}
                 </div>
               </div>
             </button>
