@@ -498,6 +498,7 @@ export function localizeQuestion(q, overlay) {
     explanation,
     sourceExplanation,
     reviewNote,
+    retiredReason: q.retiredReasonEs || q.retiredReason,
     choices: (q.choices || []).map((c, i) => {
       const cEsHtml = ov[`choices.${i}.html`]?.es || null;
       const cText = ov[`choices.${i}.text`]?.es || (cEsHtml ? htmlToPlainText(cEsHtml) : c.text);

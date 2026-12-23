@@ -42,7 +42,7 @@ export function DiagnosticView({ catalog, lang, onNavigate }) {
       .then(([groups, esGroups]) => {
         if (!alive) return;
         const picked = groups.flatMap((arr, i) =>
-          arr.slice(0, 2).map(q => (isEs ? localizeQuestion(q, esGroups[i]) : q)),
+          arr.filter(q => q.examRelevance !== 'retired').slice(0, 2).map(q => (isEs ? localizeQuestion(q, esGroups[i]) : q)),
         );
         setQs(picked);
       })
@@ -712,8 +712,8 @@ export function SourcesView({ catalog, lang }) {
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
           {isEs
-            ? 'Los simulacros cronometrados usan el grupo establecido de 124 preguntas originales. Las 349 preguntas aportadas por el propietario y sus 25 imágenes originales permanecen preservadas byte a byte en el banco de práctica.'
-            : `${catalog.importAudit?.scoredMockPool || ''} All 349 owner-supplied questions and 25 original source images remain preserved byte-for-byte.`}
+            ? 'Los simulacros cronometrados usan el grupo de 113 preguntas originales. Las 349 preguntas aportadas por el propietario y sus 25 imágenes originales permanecen preservadas byte a byte en el banco de práctica.'
+            : `Timed mocks use the pool of 113 original questions. All 349 owner-supplied questions and 25 original source images remain preserved byte-for-byte.`}
         </p>
         <div className="mt-4 flex flex-wrap gap-3 text-xs">
           <a

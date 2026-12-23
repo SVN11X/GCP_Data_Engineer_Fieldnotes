@@ -43,13 +43,13 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     ? progress.exam
     : null;
 
-  // Preserved 124-question authored timed pool (never altered)
+  // Authored timed pool. Archived questions are marked timed: false (decision 0018)
   const timedPoolMeta = useMemo(
     () => catalog.questions.filter(q => q.origin === 'authored' && q.timed !== false),
     [catalog.questions],
   );
 
-  const loadFullTimedPool = useCallback(async () => {
+  const loadAuthoredQuestions = useCallback(async () => {
     const domainNums = [1, 2, 3, 4, 5];
     const [allAuth, allEs] = await Promise.all([
       Promise.all(domainNums.map(d => fetchData(`questions/domain-${d}.json`))),
@@ -60,7 +60,6 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     const fullPool = [];
     allAuth.forEach((arr, i) => {
       for (const q of arr) {
-        if (q.timed === false) continue;
         fullPool.push(isEs ? localizeQuestion(q, allEs[i]) : q);
       }
     });
@@ -71,7 +70,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
   useEffect(() => {
     if (phase !== 'running' || !questions.length) return;
     let alive = true;
-    loadFullTimedPool()
+    loadAuthoredQuestions()
       .then(fullPool => {
         if (!alive) return;
         const byId = Object.fromEntries(fullPool.map(q => [q.id, q]));
@@ -129,7 +128,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     setLoading(true);
     setLoadError('');
     try {
-      const fullPool = await loadFullTimedPool();
+      const fullPool = await loadAuthoredQuestions();
       const byId = Object.fromEntries(fullPool.map(q => [q.id, q]));
       const restored = savedExam.ids.map(id => byId[id]).filter(Boolean);
       if (!restored.length) return;
@@ -154,7 +153,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     setLoading(true);
     setLoadError('');
     try {
-      const fullPool = await loadFullTimedPool();
+      const fullPool = (await loadAuthoredQuestions()).filter(q => q.timed !== false);
       const quotas = domainQuotas(catalog.domains, count);
       const picked = [];
       for (const d of catalog.domains) {

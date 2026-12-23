@@ -130,7 +130,7 @@ for(const q of imported.questions){
 write('imported-review',importedReview);
 const relCode=r=>r==='retired'?2:r==='renamed'?1:0;
 const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj[k]!==undefined).map(k=>[k,obj[k]]));
-const questionKeys=['id','number','origin','domain','objective','lesson','text','required','difficulty','gradable','status','references','hasImages','timed'];
+const questionKeys=['id','number','origin','domain','objective','lesson','text','required','difficulty','gradable','status','references','hasImages','timed','examRelevance'];
 const catalogItems=[
  ...imported.questions.map(q=>{const rv=reviewMap[q.id];return {...pick(q,questionKeys),lesson:rv.lesson,examRelevance:rv.examRelevance,...(rv.retiredReason?{retiredReason:rv.retiredReason}:{}),...(rv.modernEquivalent?{modernEquivalent:rv.modernEquivalent}:{}),...(rv.duplicateOf?{duplicateOf:rv.duplicateOf}:{}),...(rv.displayChoices?{displayChoices:rv.displayChoices}:{}),choices:[],search:normalize(q.text+' '+q.choices.map(c=>c.transcription||c.text).join(' ')+' '+imageSearch(q)+' '+(rv.modernEquivalent||''))};}),
  ...data.questions.filter(q=>q.origin==='authored').map(q=>({id:q.id,search:normalize(q.choices.map(c=>c.text).join(' '))}))

@@ -96,10 +96,13 @@ test('archived questions say why, and a duplicate points to an active question',
   const count = kind => entries.filter(([, rv]) => rv.examRelevance === kind).length;
   assert.deepEqual(data.summary, { retired: count('retired'), current: count('current'), renamed: count('renamed') });
   const home = fs.readFileSync(new URL('../src/app/views/HomeView.jsx', import.meta.url), 'utf8');
-  assert.ok(home.includes(`${count('retired')} archived`) && home.includes(`${count('retired')} archivadas`));
+  const authored = readJson('content/curated.json'), archived = count('retired') + authored.filter(q => q.examRelevance === 'retired').length;
+  const active = authored.filter(q => q.examRelevance !== 'retired').length;
+  assert.ok(home.includes(`${archived} archived`) && home.includes(`${archived} archivadas`));
+  assert.ok(home.includes(`${active} original scenarios`) && home.includes(`${active} escenarios originales`));
   for (const [id, rv] of entries) {
     if (rv.examRelevance === 'retired') assert.ok(rv.retiredReason, id + ' has no reason');
     else assert.ok(!rv.duplicateOf, id + ' is active and marked as a duplicate');
   }
-  for (const id of ['imp-209', 'imp-211', 'imp-258', 'imp-306']) assert.notEqual(data.items[data.items[id].duplicateOf].examRelevance, 'retired');
+  for (const id of ['imp-31', 'imp-209', 'imp-211', 'imp-258', 'imp-306']) assert.notEqual(data.items[data.items[id].duplicateOf].examRelevance, 'retired');
 });

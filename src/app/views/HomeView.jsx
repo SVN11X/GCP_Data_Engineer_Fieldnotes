@@ -84,8 +84,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Banco examen 2026 (${activeQuestions.length} vigentes)` : `2026 Question Bank (${activeQuestions.length} active)`,
       desc: isEs
-        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 93 archivadas.'
-        : '160 original scenarios + current bank with 2026 name bridges, spaced review, and 93 archived.',
+        ? '148 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 109 archivadas.'
+        : '148 original scenarios + current bank with 2026 name bridges, spaced review, and 109 archived.',
     },
     {
       href: '#exam',
@@ -93,8 +93,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/12',
       title: isEs ? 'Simulacro cronometrado' : 'Timed Mock Exam',
       desc: isEs
-        ? 'Grupo oficial de 124 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
-        : 'Preserved 124-question weighted pool (50-question 120-min full mock or 15-question sprint).',
+        ? 'Grupo de 113 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
+        : 'Weighted 113-question pool (50-question 120-min full mock or 15-question sprint).',
     },
     {
       href: '#english',
