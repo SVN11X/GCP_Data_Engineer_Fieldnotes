@@ -59,6 +59,18 @@ The home screen exposes four primary navigation entries, with existing tools ret
 
 The flow has not been evaluated in a user study with the intended audience; no clinical effectiveness claim is made.
 
+## Guessing check of the original questions (2026-12-23)
+
+Two local models saw only the four options, without the question, and picked one. Random choice gives 25%. A high score means that the options give the answer away. Only questions with one right answer count.
+
+| Set | qwen2.5:7b | qwen3.5:4b |
+| --- | ---: | ---: |
+| Original questions before the rewrite | 119 / 143 (83%) | 123 / 143 (86%) |
+| Original questions after the rewrite | 77 / 143 (54%) | 95 / 143 (66%) |
+| Sample of current imported questions, for reference | 21 / 60 (35%) | 21 / 60 (35%) |
+
+The working target was below 45% and it was not reached. These models already know some Google Cloud, so the score is not the score of a person. It does not measure learning or predict an exam result.
+
 ## Payload measurements
 
 | Asset / group | Uncompressed bytes |
