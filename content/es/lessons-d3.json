@@ -5,68 +5,68 @@
    "src": "8ebeba0fef9e"
   },
   "lead": {
-   "es": "Elige el motor de almacenamiento por cómo lee y escribe cada consulta y no solo por el tamaño total.",
-   "src": "ff0f948598de"
+   "es": "Elige dónde guardar los datos por cómo se leen y se escriben, no por cuántos gigabytes ocupan.",
+   "src": "75eb24cfea7b"
   },
   "sections.0.title": {
-   "es": "1. Entiende almacenes analíticos, por clave, relacionales y de objetos",
-   "src": "2be8cde74565"
+   "es": "1. Conoce los servicios de almacenamiento por lo que hacen mejor",
+   "src": "24732169dd9c"
   },
   "sections.0.body": {
-   "es": "BigQuery escanea rápido miles de millones de filas analíticas, mientras Bigtable resuelve en milisegundos lecturas por clave de fila con alto rendimiento. Cloud SQL ejecuta bases MySQL, PostgreSQL y SQL Server, AlloyDB escala cargas PostgreSQL y Spanner aporta transacciones ACID distribuidas globalmente. Cloud Storage guarda objetos y Memorystore actúa como caché rápida en memoria.",
-   "src": "b28293bb862b"
+   "es": "BigQuery suma y compara millones de filas para informes. Bigtable encuentra una fila por su clave en milisegundos, incluso con muchísimo tráfico. Cloud SQL ejecuta bases normales MySQL, PostgreSQL y SQL Server para aplicaciones. AlloyDB atiende cargas exigentes de PostgreSQL. Spanner es una base relacional que puede crecer entre regiones y mantiene transacciones ACID, es decir, los cambios relacionados se guardan juntos o no se guarda ninguno. Cloud Storage guarda archivos. Memorystore guarda copias en memoria para lecturas muy rápidas.",
+   "src": "1d64beda5cb0"
   },
   "sections.1.title": {
-   "es": "2. Elige la base según consultas, consistencia y uniones",
-   "src": "38c2d21abcd1"
+   "es": "2. Deja que la pregunta elija la base de datos",
+   "src": "e7d77bab40a0"
   },
   "sections.1.body": {
-   "es": "Identifica si necesitas agregaciones SQL masivas, búsquedas puntuales de milisegundos, transacciones ACID de pago, documentos JSON o archivos completos. Elige Firestore para documentos jerárquicos y Cloud SQL, AlloyDB o Spanner cuando llaves foráneas y transacciones SQL gobiernen el estado del negocio.",
-   "src": "c89531b1f319"
+   "es": "Traduce la necesidad a una pregunta. \"¿Cuánto se vendió por país?\" lee muchas filas, entonces BigQuery. \"¿Cuál es la última posición del camión 42?\" lee una fila por clave, entonces Bigtable. \"Cobra la tarjeta y reduce el inventario a la vez\" es una transacción, entonces Cloud SQL, AlloyDB o Spanner. \"Muestra los ajustes y listas de este usuario en una app móvil\" es un documento, un registro con campos dentro de campos, entonces Firestore. \"Descarga esta foto\" es un archivo, entonces Cloud Storage.",
+   "src": "a761031ab8cf"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso una plataforma de sensores con dos almacenes",
-   "src": "0212a7cbe462"
+   "es": "3. Recorre una empresa de camiones con dos almacenes",
+   "src": "fb4e7ba3f058"
   },
   "sections.2.body": {
-   "es": "Supón sensores de camiones que requieren lectura en milisegundos en vivo mientras analítica calcula promedios históricos de varios años por la noche. Sirve la lectura puntual por clave desde Bigtable y publica copias curadas en BigQuery para escaneos y joins masivos.",
-   "src": "c2a2467fe9af"
+   "es": "Los camiones envían su posición y combustible cada pocos segundos. Una pantalla en vivo muestra un camión a la vez y debe responder en milisegundos, así que lee de Bigtable por número de camión. Por la noche, los analistas comparan el combustible de toda la flota durante varios años. Eso lee millones de filas, así que los datos también se copian a BigQuery. Los mismos datos viven en dos lugares porque responden dos preguntas muy distintas.",
+   "src": "5f4d84984731"
   },
   "sections.3.title": {
-   "es": "4. Haz seis preguntas de acceso antes de decidir almacenamiento",
-   "src": "b7afd90e9757"
+   "es": "4. Haz seis preguntas antes de decidir",
+   "src": "9cc8d1ab5f2d"
   },
   "sections.3.body": {
-   "es": "Define cómo es una lectura típica, qué escrituras son atómicas juntas, cuánto volumen mueve cada petición, qué consistencia exige el negocio, qué disponibilidad necesita y qué API consumen tus clientes. El volumen total en terabytes nunca decide por sí solo entre base operativa o almacén analítico.",
-   "src": "2697ee5e455f"
+   "es": "¿Qué pide una lectura típica, una fila o muchas? ¿Qué cambios deben guardarse juntos? ¿Cuántos datos mueve cada solicitud? ¿Todos los lectores deben ver el valor más nuevo al instante o se acepta un pequeño retraso? ¿Cuánto tiempo caído es aceptable? ¿Qué lenguaje hablan los programas actuales, por ejemplo PostgreSQL? El tamaño no está en la lista a propósito. Una tabla de muchos terabytes puede servir a una aplicación o a un informe, y el tamaño no te dice a cuál.",
+   "src": "5e481b18a135"
   },
   "sections.4.title": {
-   "es": "5. Separa la fuente oficial de datos de las cachés rápidas",
-   "src": "c3e82f3c5203"
+   "es": "5. Di cuál copia es la verdadera",
+   "src": "1ff91876432b"
   },
   "sections.4.body": {
-   "es": "BigQuery puede custodiar el historial completo mientras Bigtable o Memorystore atiende consultas rápidas de usuarios. Recuerda que cada copia secundaria o caché requiere contrato de actualización, retraso de sincronización asumido y procedimiento de reconstrucción ante fallos.",
-   "src": "cf291f0fd833"
+   "es": "Cuando los mismos datos están en dos lugares, uno debe ser la fuente de verdad, la copia en la que crees si difieren. Por ejemplo, BigQuery guarda toda la historia y Memorystore guarda una copia de los valores de hoy para responder rápido. Esa segunda copia se llama caché. Cada copia extra necesita tres respuestas: cómo se actualiza, qué tan vieja puede ser y cómo la construyes otra vez si se pierde.",
+   "src": "7b950e63b8ad"
   },
   "sections.5.title": {
-   "es": "6. Verifica límites reales de transacción más allá de SQL o NoSQL",
-   "src": "d4716e1c9838"
+   "es": "6. No te fíes de las etiquetas SQL y NoSQL",
+   "src": "6d43aeaace73"
   },
   "sections.5.body": {
-   "es": "No decidas solo por etiquetas genéricas como NoSQL o SQL. Firestore admite transacciones multidocumento, Bigtable limita la atomicidad a una fila y Spanner ejecuta transacciones ACID distribuidas globalmente. Revisa el alcance exacto de consistencia y latencia de cada motor.",
-   "src": "1e6c6a348bd2"
+   "es": "Mucha gente dice que las bases NoSQL no tienen transacciones. No es exacto. Firestore puede cambiar varios documentos en una transacción. Bigtable solo puede garantizar un cambio dentro de una fila. Spanner puede garantizar cambios en muchas filas, incluso en regiones distintas. Así que no decidas por la etiqueta. Pregunta cuántas filas deben cambiar juntas y comprueba que el servicio lo promete.",
+   "src": "e9a15e9afa6a"
   },
   "trap": {
-   "es": "La potencia analítica de BigQuery no lo vuelve apto como base transaccional de cobros en caja.",
-   "src": "b7e3bc1b4877"
+   "es": "BigQuery es rápido para informes, pero no está hecho para procesar miles de compras pequeñas al mismo tiempo.",
+   "src": "fa6b498a8ad3"
   },
   "exercise.prompt": {
-   "es": "Una aplicación requiere lecturas de perfil en 5 milisegundos y joins nocturnos complejos de pedidos. ¿Por qué convienen dos almacenes?",
-   "src": "461af05232e6"
+   "es": "Una aplicación lee el perfil de un cliente en 5 milisegundos. Cada noche, un informe combina todos los pedidos y clientes. ¿Por qué usar dos servicios de almacenamiento?",
+   "src": "fbf838dbec55"
   },
   "exercise.answer": {
-   "es": "Cada patrón optimiza operaciones opuestas. Sirve búsquedas por clave desde Bigtable o Firestore y carga el historial en BigQuery para joins masivos, definiendo retraso de sincronización, borrados y reconstrucción entre ambos.",
-   "src": "ebe4cd1e5436"
+   "es": "Porque cada uno está hecho para un tipo de trabajo. Bigtable o Firestore encuentra un perfil muy rápido. BigQuery combina millones de filas para el informe. Después anota cómo pasan los datos de uno a otro, cuánto retraso se acepta y qué ocurre cuando se borra un cliente.",
+   "src": "55caa408e6fb"
   },
   "exercise.checkpoints.0": {
    "es": "Compara lecturas puntuales en milisegundos frente a escaneos analíticos.",
@@ -81,16 +81,16 @@
    "src": "207adb63b8ad"
   },
   "briefing.context": {
-   "es": "Una aplicación en vivo necesita lecturas de fila en 5 milisegundos mientras los analistas ejecutan joins SQL sobre varios años de datos.",
-   "src": "f575ec9fa3ab"
+   "es": "Una aplicación debe mostrar el perfil de un cliente en 5 milisegundos. A la vez, los analistas hacen preguntas sobre años de ventas.",
+   "src": "18c72946d834"
   },
   "briefing.whyItMatters": {
-   "es": "Forzar una sola base para OLTP rápido y escaneos masivos dispara costos o hunde la latencia.",
-   "src": "1e53be3400af"
+   "es": "Una base de datos buena para encontrar una fila no es buena para sumar millones. Usar una sola para las dos cosas vuelve lenta o cara a una de ellas.",
+   "src": "f6831a0346bd"
   },
   "briefing.takeaway": {
-   "es": "Parte de la consulta crítica, transacciones atómicas y latencia en vez del tamaño bruto.",
-   "src": "ac1dd9153817"
+   "es": "Describe primero la lectura y la escritura más importantes. Esa descripción señala el servicio.",
+   "src": "941fa8d6f21b"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -171,68 +171,68 @@
    "src": "604c94abb452"
   },
   "lead": {
-   "es": "Separa las clases de almacenamiento, las reglas lifecycle y los bloqueos de retención en Cloud Storage.",
-   "src": "297c546c0d73"
+   "es": "Pagar menos por archivos viejos e impedir que se borren son dos ajustes distintos en Cloud Storage.",
+   "src": "e5776e439ede"
   },
   "sections.0.title": {
-   "es": "1. Entiende clases de almacenamiento, ciclo de vida y retención",
-   "src": "ac9fa3060547"
+   "es": "1. Aprende tres herramientas: clase, ciclo de vida y retención",
+   "src": "b29c3a0b695c"
   },
   "sections.0.body": {
-   "es": "Cloud Storage ofrece las clases Standard, Nearline, Coldline y Archive, que bajan el costo mensual por gigabyte a cambio de cargos por lectura y permanencia mínima. Las reglas lifecycle mueven o borran objetos según su edad. Una política de retención impide borrar archivos antes de tiempo, y al bloquearla la retención ya no se puede revocar.",
-   "src": "48aa3363787c"
+   "es": "La clase de almacenamiento fija el precio. Standard cuesta más por guardar y nada extra por leer. Nearline, Coldline y Archive cuestan cada vez menos por guardar, pero pagas por leerlos y tienen un tiempo mínimo de permanencia. Una regla de ciclo de vida (lifecycle) es una acción automática, como \"mueve a Archive los archivos de más de un año\" o \"bórralos\". Una política de retención impide borrar hasta una fecha. Si bloqueas la política, nadie puede quitarla ni acortarla.",
+   "src": "17b8adc4aa94"
   },
   "sections.1.title": {
-   "es": "2. Elige la clase por frecuencia de lectura y no solo por edad",
-   "src": "0f897762db90"
+   "es": "2. Elige la clase por cuántas veces lees",
+   "src": "0788a5445ae6"
   },
   "sections.1.body": {
-   "es": "Calcula cuántas veces leerán los archivos antes de usar Nearline, Coldline o Archive, pues lecturas frecuentes anulan el ahorro por cargos de recuperación. Distingue siempre ubicación geográfica, versionado de objetos, reglas lifecycle y bloqueos legales de retención.",
-   "src": "75cc21453e14"
+   "es": "Un archivo viejo no siempre es un archivo que nadie lee. Si un trabajo de Spark abre cada semana un archivo de hace cinco años, los cargos por lectura de Coldline o Archive pueden costar más de lo que ahorras. Así que cuenta primero las lecturas. Después separa cuatro decisiones: dónde está el bucket, qué clase usa, si se guardan versiones anteriores de un archivo (versionado) y si se impide borrar (retención).",
+   "src": "6ac7ce411d10"
   },
   "sections.2.title": {
-   "es": "3. Recorre un archivo legal de auditoría paso a paso",
-   "src": "ccba37e71152"
+   "es": "3. Recorre unos registros para una auditoría",
+   "src": "e1d1ccc78ff3"
   },
   "sections.2.body": {
-   "es": "Imagina registros de cumplimiento que casi nadie consulta pero deben mantenerse intactos años enteros. Guárdalos en un bucket en clase Archive, configura y bloquea la política de retención exigida y ensaya periódicamente la lectura de restauración sin depender de suposiciones.",
-   "src": "b2e0298ad263"
+   "es": "La ley pide a una empresa conservar sus registros sin cambios durante años. Un auditor puede abrirlos de vez en cuando. La empresa los guarda en un bucket con clase Archive, porque casi no se leen. Después agrega una política de retención por el tiempo exigido y la bloquea, así ni un administrador puede borrarlos antes. Una vez al año, alguien restaura unos archivos para comprobar que el proceso sigue funcionando.",
+   "src": "b4b5ad313449"
   },
   "sections.3.title": {
-   "es": "4. Separa geografía, clase, reglas lifecycle y retención legal",
-   "src": "da4bbe0500f6"
+   "es": "4. Cuatro ajustes, cuatro preguntas",
+   "src": "e79aaac27093"
   },
   "sections.3.body": {
-   "es": "La ubicación del bucket puede ser una región, dos regiones o multirregión y define la disponibilidad, mientras la clase equilibra el costo de almacenar y de recuperar. Las reglas lifecycle automatizan los cambios de clase y el bloqueo de retención impide borrados anticipados. La clase Archive por sí sola no impide que un administrador con privilegios borre objetos.",
-   "src": "a6012ba891b0"
+   "es": "La ubicación responde \"¿dónde están los datos?\": una región, dos regiones (dual-region) o una zona amplia (multirregión). Más lugares dan mejor disponibilidad. La clase responde \"¿cuánto pago por guardar y por leer?\". El ciclo de vida (lifecycle) responde \"¿qué pasa automáticamente cuando el archivo envejece?\". La retención responde \"¿hasta cuándo se impide borrar?\". Solo esta última protege contra el borrado. En la clase Archive, un administrador con permiso todavía puede borrar un archivo.",
+   "src": "34c4c6b47559"
   },
   "sections.4.title": {
-   "es": "5. Modela lecturas, duración mínima y borrados tempranos",
-   "src": "9c71ec53c841"
+   "es": "5. Haz la cuenta completa",
+   "src": "03fba671b790"
   },
   "sections.4.body": {
-   "es": "Mide cuánto permanecen los archivos, cuántos gigabytes recuperas en cada restauración y qué duración mínima se aplica antes de usar clases frías. Leer cada semana desde Archive para machine learning suma cargos de recuperación cada vez, y borrar antes de 365 días suma un cargo por borrado temprano, así que Standard o Autoclass encajan mejor.",
-   "src": "0077eacd3982"
+   "es": "El precio por mes es solo una parte. Suma lo que pagas cada vez que lees y el tiempo mínimo. En Archive el mínimo es de 365 días. Si borras un archivo antes, pagas igual los días que faltan. Supón que un trabajo de machine learning lee los datos cada semana. Entonces Standard probablemente sale más barato que Archive. Si no sabes cuántas veces se leerán los archivos, Autoclass puede mover cada uno entre clases según su uso.",
+   "src": "8dc43c7f7c23"
   },
   "sections.5.title": {
-   "es": "6. Ensaya restauraciones completas más allá de activar versionado",
-   "src": "4c1e2bb103b8"
+   "es": "6. Practica la recuperación de los archivos",
+   "src": "50fa7359bbdc"
   },
   "sections.5.body": {
-   "es": "Guardar versiones antiguas de objetos sirve de poco si faltan permisos IAM, claves CMEK de descifrado o un procedimiento claro de recuperación. Prueba simulacros reales ante borrados accidentales, sobrescrituras de código o pérdidas regionales.",
-   "src": "e741df78f794"
+   "es": "El versionado guarda la copia anterior cuando alguien borra o sobrescribe un archivo. Eso sirve solo si puedes usar la copia. En un mal día puedes descubrir que nadie tiene permiso, que la clave de cifrado (CMEK) estaba desactivada o que nadie conoce los pasos. Así que practica. Prueba tres casos: un archivo borrado por error, un archivo sobrescrito con datos malos y una región que no está disponible. Mide cuánto tarda cada uno.",
+   "src": "a16a56cadf12"
   },
   "trap": {
    "es": "Una regla lifecycle que mueve objetos a la clase Archive no impide borrarlos. Para eso hace falta un control de retención, como una política de retención.",
    "src": "0ac896b4b088"
   },
   "exercise.prompt": {
-   "es": "Alguien propone usar solo la clase Archive de Cloud Storage para impedir borrados durante 7 años. ¿Qué piezas críticas faltan?",
-   "src": "5fcead2b7f63"
+   "es": "Alguien propone usar solo la clase Archive para que nadie pueda borrar los archivos durante 7 años. ¿Qué falta?",
+   "src": "5df0a7cb0f7a"
   },
   "exercise.answer": {
-   "es": "Falta configurar y bloquear una política de retención de Cloud Storage por 7 años junto con permisos IAM estrictos. La clase Archive solo cambia tarifas y permanencia mínima de cobro, nunca impide legalmente el borrado.",
-   "src": "787e1dca8d1e"
+   "es": "Una política de retención de 7 años, bloqueada, para que nadie la acorte. Limita también quién tiene permiso para borrar. La clase Archive solo cambia el precio y el tiempo mínimo que pagas. No impide borrar.",
+   "src": "0709268242be"
   },
   "exercise.checkpoints.0": {
    "es": "Distingue geografía, clase, reglas lifecycle y bloqueo de retención.",
@@ -247,16 +247,16 @@
    "src": "fef80faa94fb"
   },
   "briefing.context": {
-   "es": "Un archivo histórico de 500 TB casi no se consulta pero debe conservarse intacto durante 7 años.",
-   "src": "1dd1de8c19e5"
+   "es": "Una empresa debe conservar 500 TB de registros antiguos durante 7 años. Casi nadie los abre.",
+   "src": "7ce0584fbfa0"
   },
   "briefing.whyItMatters": {
-   "es": "Elegir capas frías sin medir lecturas ni bloquear retención dispara costos o expone datos a borrado.",
-   "src": "c31b6d350aca"
+   "es": "Una clase de almacenamiento barata no impide que alguien borre los archivos. Y si se leen a menudo, tampoco es barata.",
+   "src": "3ec4894492e0"
   },
   "briefing.takeaway": {
-   "es": "Usa clases de Cloud Storage para costos y políticas bloqueadas de retención para inmutabilidad.",
-   "src": "22a980611a48"
+   "es": "Elige la clase por el precio y una política de retención bloqueada por la protección.",
+   "src": "3e022de1a22b"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -337,44 +337,44 @@
    "src": "680ce063f0ce"
   },
   "lead": {
-   "es": "Elige entre BigQuery, Bigtable, Cloud SQL, AlloyDB y Spanner según latencia, consistencia y transacciones.",
-   "src": "7a67a962e9b0"
+   "es": "Pregunta qué tan rápido, qué tan exacto y cuántos cambios a la vez. Las respuestas te dicen qué base de datos usar.",
+   "src": "dff934899736"
   },
   "sections.0.title": {
-   "es": "1. Separa lecturas operativas rápidas de escaneos analíticos",
-   "src": "3d5e3aa4ba7f"
+   "es": "1. Atender una aplicación o responder un informe",
+   "src": "572020e2f684"
   },
   "sections.0.body": {
-   "es": "BigQuery comprime columnas para agregaciones SQL de varios terabytes, no para responder pagos en 10 milisegundos. Cloud Bigtable brilla en búsquedas por clave de perfil o series temporales a enorme caudal con buen diseño de row key. Mide siempre latencia real con cargas representativas.",
-   "src": "712cba4ae134"
+   "es": "Una aplicación hace muchas solicitudes pequeñas: lee este cliente, guarda este pedido. Cada una debe terminar en unos 10 milisegundos. Un informe hace pocas solicitudes grandes que leen millones de filas. BigQuery está hecho para informes, porque guarda los datos por columnas y lee solo las que pides. Bigtable está hecho para solicitudes pequeñas por clave, con muchísimo tráfico, como lecturas de sensores. En Bigtable, el diseño de la row key (el nombre de cada fila) decide si es rápido.",
+   "src": "4b846cbe9d12"
   },
   "sections.1.title": {
-   "es": "2. Elige bases relacionales según motor, escala y consistencia",
-   "src": "46a6d4112d35"
+   "es": "2. Elige entre las bases de datos relacionales",
+   "src": "dd065b70ede2"
   },
   "sections.1.body": {
-   "es": "Usa Cloud SQL para cargas estándar MySQL, PostgreSQL o SQL Server en una región, y AlloyDB cuando cargas exigentes de PostgreSQL requieran mayor rendimiento y motor analítico columnar. Elige Spanner para escalado horizontal de escritura global con consistencia relacional fuerte.",
-   "src": "5726843856ff"
+   "es": "Una base de datos relacional guarda tablas conectadas entre sí, como clientes y pedidos. Cloud SQL es la elección simple para una aplicación existente de MySQL, PostgreSQL o SQL Server en una región. AlloyDB es para aplicaciones PostgreSQL que necesitan más velocidad, y también responde rápido algunos informes. Spanner es para aplicaciones que escriben mucho desde muchos lugares y necesitan que todos vean el mismo valor correcto. Eso se llama consistencia fuerte.",
+   "src": "88966b614167"
   },
   "sections.2.title": {
-   "es": "3. Recorre un diseño separado para pagos en vivo y análisis",
-   "src": "8e5d5f17163b"
+   "es": "3. Recorre una tienda que vende y hace informes",
+   "src": "894f602f8ea5"
   },
   "sections.2.body": {
-   "es": "Imagina una tienda que exige pagos ACID instantáneos y resúmenes horarios globales de ventas. Mantén la verdad transaccional en Cloud SQL o Spanner, replica cambios mediante Datastream o Dataflow hacia BigQuery y acuerda claramente el retraso de sincronización y conciliación.",
-   "src": "1fee4251cdc0"
+   "es": "Cuando alguien paga, la tienda debe guardar el pedido y reducir el inventario a la vez. Eso necesita una transacción ACID, así que los pedidos viven en Cloud SQL o Spanner. Los gerentes quieren las ventas por país cada hora. Leer eso de la misma base haría más lentos los pagos. Por eso Datastream o Dataflow copia los cambios a BigQuery y el informe lee allí. Acuerda el retraso, por ejemplo \"el informe puede ir unos minutos atrás\".",
+   "src": "c120e98aa515"
   },
   "trap": {
-   "es": "Una alta tasa de aciertos en caché nunca sustituye respaldos duraderos ni pruebas de restauración.",
-   "src": "5734d000630d"
+   "es": "Una caché como Redis hace más rápidas las lecturas, pero no reemplaza un respaldo. Si los datos se pierden, la caché no puede recuperarlos.",
+   "src": "e1bb70d920d2"
   },
   "exercise.prompt": {
-   "es": "Un equipo elige BigQuery para un carrito de compras en vivo porque el historial suma 20 TB. ¿Qué requisitos ignoró?",
-   "src": "fb0a2086bc1e"
+   "es": "Un equipo quiere BigQuery para un carrito de compras en vivo porque el historial tiene 20 TB. ¿Qué olvidó preguntar?",
+   "src": "98385352f5ce"
   },
   "exercise.answer": {
-   "es": "Ignoró latencia puntual de 10 milisegundos, alta concurrencia fila a fila, restricciones relacionales y transacciones OLTP ACID que corresponden a Cloud SQL o Spanner y no a un almacén analítico.",
-   "src": "3d0e57dbbb94"
+   "es": "Olvidó preguntar cómo funciona el carrito. Cada clic lee o escribe una fila y debe terminar en unos 10 milisegundos. Mucha gente lo hace a la vez, y el pago y el inventario deben cambiar juntos. Ese es trabajo para una base de aplicaciones (OLTP), como Cloud SQL o Spanner. BigQuery puede guardar los 20 TB de historial para informes.",
+   "src": "3e51003eac42"
   },
   "exercise.checkpoints.0": {
    "es": "Define la latencia y caudal exigidos por cada petición.",
@@ -389,16 +389,16 @@
    "src": "c7361179bd4c"
   },
   "briefing.context": {
-   "es": "Un equipo elige la base del carrito de compras mirando solo los 20 TB de pedidos pasados.",
-   "src": "01a86c3c6b4d"
+   "es": "Un equipo elige la base de datos de un carrito de compras y mira solo un número: 20 TB de pedidos antiguos.",
+   "src": "10fe89aa8513"
   },
   "briefing.whyItMatters": {
-   "es": "El volumen total no describe bloqueos concurrentes ni transacciones ACID en una compra en vivo.",
-   "src": "e5ff72d6cef5"
+   "es": "El tamaño no dice nada de lo que pasa cuando mil personas pagan en el mismo segundo.",
+   "src": "28c2794a576c"
   },
   "briefing.takeaway": {
-   "es": "Decide el motor según alcance transaccional, consistencia y latencia puntual.",
-   "src": "28b598a7349e"
+   "es": "Primero pregunta qué cambios deben ocurrir juntos, si todos deben verlos al instante y qué tan rápida debe ser una lectura.",
+   "src": "c670f7274e36"
   },
   "review.scope": {
    "es": "Las afirmaciones concretas sobre servicios de esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -491,68 +491,68 @@
    "src": "30914629ac9a"
   },
   "lead": {
-   "es": "Modela tablas de BigQuery con campos anidados, particiones y clustering alineados a tus filtros SQL.",
-   "src": "7fb545c1363b"
+   "es": "Construye las tablas de BigQuery según las preguntas que hace la gente, para que cada consulta lea menos datos.",
+   "src": "4bcbe4ad57c3"
   },
   "sections.0.title": {
-   "es": "1. Entiende campos anidados, particionado y clustering",
-   "src": "33cd41bcc45e"
+   "es": "1. Aprende tres ideas: anidar, particionar y agrupar",
+   "src": "7d83610b1228"
   },
   "sections.0.body": {
-   "es": "Las tablas desnormalizadas de BigQuery guardan las líneas dentro de campos ARRAY y STRUCT y evitan joins repetidos. El particionado divide una tabla grande en segmentos por fecha o por rango de números enteros para saltar los que la consulta no necesita, mientras el clustering ordena las filas dentro de cada partición por filtros de alta cardinalidad como el ID de cliente.",
-   "src": "b59f8d323daa"
+   "es": "Anidar significa que un pedido guarda sus productos dentro de la misma fila, como una lista (ARRAY) de pequeños grupos de campos (STRUCT). Así no necesitas unir dos tablas. Particionar divide una tabla en partes, normalmente una por día, como un cajón para cada día. Una consulta sobre ayer abre solo un cajón. El clustering ordena las filas dentro de cada cajón por otra columna, como el ID de cliente, para que BigQuery llegue más rápido al lugar correcto.",
+   "src": "304c6fde8c36"
   },
   "sections.1.title": {
-   "es": "2. Elige columnas de partición y clustering según los filtros",
-   "src": "16b56a0592cf"
+   "es": "2. Mira los filtros que la gente usa de verdad",
+   "src": "35e903d70eef"
   },
   "sections.1.body": {
-   "es": "Particiona por el filtro de fecha principal (evita particiones diarias pequeñas, de menos de unos 10 GB) y ordena hasta cuatro columnas de clustering con el filtro más frecuente primero. Conserva siempre los ID únicos de evento y no fuerces la normalización OLTP estricta en cada tabla analítica.",
-   "src": "e85ab66b2f4a"
+   "es": "Mira la parte WHERE de las consultas comunes. Si casi todas filtran por fecha de pedido, particiona por esa fecha. Si también filtran por cliente, agrupa (clustering) por ID de cliente. Puedes elegir hasta cuatro columnas de clustering y el orden importa, así que pon primero la más usada. No crees partes demasiado pequeñas. Si un día tiene mucho menos de unos 10 GB, particiona por mes o usa solo clustering.",
+   "src": "21c06334fba6"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un modelo de pedidos en BigQuery",
    "src": "b5c3264a3d4a"
   },
   "sections.2.body": {
-   "es": "Imagina analistas filtrando los últimos 30 días de compras por cliente e inspeccionando líneas de artículos. Particiona pedidos por fecha, agrupa por clustering de ID de cliente y anida los artículos en cada pedido para saltar meses antiguos sin duplicar totales.",
-   "src": "809e890a46dc"
+   "es": "Los analistas preguntan a menudo: \"¿Qué compró el cliente 500 en los últimos 30 días?\". El equipo construye una tabla de pedidos. Está particionada por fecha de pedido, así que BigQuery abre solo 30 partes y salta los otros años. Está agrupada por ID de cliente, así que encuentra rápido al cliente 500. Los productos están anidados dentro de cada pedido, así que el total del pedido aparece una vez y nadie lo cuenta dos veces.",
+   "src": "dc1545785d8b"
   },
   "sections.3.title": {
-   "es": "4. Define primero el grano del negocio antes de optimizar",
-   "src": "8a41dfbe7b76"
+   "es": "4. Di qué significa una fila antes de optimizar",
+   "src": "86fa71924c86"
   },
   "sections.3.body": {
-   "es": "Evita unir pedidos con múltiples líneas hijas y sumar luego el total del pedido repetido en cada fila. Ajusta el grano físico a la métrica real o anida las líneas hijas cuando los reportes necesiten importes de pedido y detalle de producto juntos.",
-   "src": "16768edc7082"
+   "es": "Supón que un pedido de 100 tiene tres productos. En una tabla con una fila por producto, el total de 100 se repite en tres filas y la suma da 300. La consulta es rápida y está mal. Por eso decide primero la granularidad (grain), que es lo que representa una fila. Si el informe necesita totales de pedido, usa una fila por pedido. Si también necesita los productos, guárdalos anidados dentro del pedido.",
+   "src": "17de1ebfbeec"
   },
   "sections.4.title": {
-   "es": "5. Escribe filtros WHERE que permitan poda real de bloques",
-   "src": "cbd3b64ddd97"
+   "es": "5. Escribe filtros que dejen a BigQuery saltar datos",
+   "src": "fb70435c79e7"
   },
   "sections.4.body": {
-   "es": "Aplicar funciones como FORMAT_DATE sobre la columna particionada impide a BigQuery podar particiones y fuerza escaneos totales. Deja la columna de partición limpia al comparar, elige columnas específicas en vez de SELECT * y valida bytes estimados con dry run.",
-   "src": "4aa140fab57b"
+   "es": "Saltar las partes que una consulta no necesita se llama poda (pruning). Funciona cuando comparas la columna de fecha directamente, por ejemplo order_date >= una fecha dada. Si metes la columna dentro de una función, como FORMAT_DATE, BigQuery puede tener que leer todas las partes. Nombra también las columnas que necesitas en vez de SELECT *, porque cada columna se lee y se paga. Antes de ejecutar una consulta, un dry run te dice cuántos bytes leerá, sin costo.",
+   "src": "28570a82640a"
   },
   "sections.5.title": {
-   "es": "6. Separa dimensiones de estado actual de tablas históricas",
-   "src": "b7f5d61dbae1"
+   "es": "6. Guarda solo el valor de hoy o toda la historia",
+   "src": "e525db53f465"
   },
   "sections.5.body": {
-   "es": "Define con claridad si cada tabla dimensional actualiza la foto actual mediante MERGE o añade versiones históricas con vigencia. Usa criterios deterministas de desempate por secuencia de origen para que reejecutar procesos nunca altere filas elegidas.",
-   "src": "4a6b6b92af2d"
+   "es": "Un cliente se muda de Lima a Quito. Si la tabla guarda solo el valor actual, MERGE reemplaza Lima por Quito y las ventas del año pasado aparecen ahora en Quito. Si la tabla guarda historia, agregas una fila nueva con su fecha de inicio y las ventas del año pasado siguen en Lima. Las dos son válidas, así que pregunta cuál necesita el informe. Si dos cambios tienen la misma hora, usa un número de secuencia para decidir cuál es más nuevo, así el resultado nunca cambia entre ejecuciones.",
+   "src": "245472d1d963"
   },
   "trap": {
-   "es": "En una tabla sin clustering (non-clustered), LIMIT no reduce por sí solo los bytes que se leen de todas las columnas a las que se hace referencia.",
-   "src": "ab1fb4b802c1"
+   "es": "LIMIT 10 muestra diez filas, pero en una tabla sin clustering BigQuery igual lee las columnas completas y las pagas.",
+   "src": "a25e72c243cd"
   },
   "exercise.prompt": {
-   "es": "Un reporte filtra 30 días y un cliente pero BigQuery escanea años enteros de tabla. ¿Qué inspeccionas primero?",
-   "src": "03176963ca98"
+   "es": "Una consulta pide los últimos 30 días de un cliente, pero BigQuery lee toda la tabla con todos sus años. ¿Qué revisas primero?",
+   "src": "f32d6ff4d9b9"
   },
   "exercise.answer": {
-   "es": "Revisa si la consulta envolvió la columna de partición en funciones impidiendo poda, si usó SELECT *, si el ID de cliente encabeza el orden del clustering y compara los bytes procesados en detalles de ejecución.",
-   "src": "c9bcdbeb6a41"
+   "es": "Revisa si la columna de fecha está dentro de una función, porque eso puede impedir que BigQuery salte partes. Después revisa tres cosas más: si la tabla está particionada por esa fecha, si la consulta usa SELECT * y si el ID de cliente es la primera columna de clustering. Tras el arreglo, compara los bytes leídos antes y después.",
+   "src": "6c0cf34d6fee"
   },
   "exercise.checkpoints.0": {
    "es": "Asegura el grano correcto para evitar multiplicar importes en joins.",
@@ -567,16 +567,16 @@
    "src": "8fb4665226e3"
   },
   "briefing.context": {
-   "es": "Reportes diarios filtran por fechas recientes y cliente escaneando terabytes innecesarios.",
-   "src": "6b82b582368f"
+   "es": "Cada día, los gerentes piden pedidos recientes de algunos clientes. Cada vez, BigQuery lee toda la tabla, con todos sus años.",
+   "src": "7fcdc6bcfd20"
   },
   "briefing.whyItMatters": {
-   "es": "Un mal diseño de grano, joins repetidos y filtros sin poda disparan costos en BigQuery o duplican ingresos.",
-   "src": "8882fa0a337e"
+   "es": "Con el precio por demanda, pagas por los datos que lee una consulta, no por las filas que muestra.",
+   "src": "d75a5491ac3d"
   },
   "briefing.takeaway": {
-   "es": "Alinea grano anidado, particiones sin funciones envolventes y clustering según filtros.",
-   "src": "06e115e212ed"
+   "es": "Divide la tabla por fecha, ordénala por las columnas que la gente filtra y guarda los artículos dentro de su pedido.",
+   "src": "2cb754c5c3d4"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -657,44 +657,44 @@
    "src": "c70300d350f4"
   },
   "lead": {
-   "es": "Vigila el grano de cada fila al cruzar joins, UNNEST y ventanas SQL para nunca multiplicar totales.",
-   "src": "3581c199d4ad"
+   "es": "Antes de sumar en SQL, pregunta qué representa una fila. Un join puede repetir filas e inflar el total.",
+   "src": "6f1c78f02f62"
   },
   "sections.0.title": {
-   "es": "1. Detecta expansión de filas en joins de uno a muchos",
-   "src": "0b1334a1f18d"
+   "es": "1. Mira cómo un join repite filas",
+   "src": "537870a3c139"
   },
   "sections.0.body": {
-   "es": "Unir directamente pedidos con líneas de artículos repite la cabecera del pedido en cada artículo. Aplicar SUM al total del pedido tras ese join multiplica ingresos al instante. Preagrega las líneas al grano del pedido o trabaja con arreglos anidados respetando cada nivel.",
-   "src": "7105d5871d5a"
+   "es": "Un pedido tiene una fila en la tabla de pedidos y una fila por cada producto en la tabla de artículos. Cuando las unes, SQL hace una fila por producto y copia los datos del pedido en cada una. Si ahora sumas el total del pedido, lo cuentas una vez por producto. Hay dos soluciones. Suma primero los productos, para tener una fila por pedido, y luego haz el join. O guarda los productos anidados dentro del pedido.",
+   "src": "e2c60c4b8ad9"
   },
   "sections.1.title": {
-   "es": "2. Usa ROW_NUMBER y QUALIFY para deduplicar de forma determinista",
-   "src": "231f3616c7a8"
+   "es": "2. Quédate con la versión más nueva de cada fila",
+   "src": "6bdf7053e77f"
   },
   "sections.1.body": {
-   "es": "Combinar ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) con QUALIFY row_num = 1 conserva de forma determinista la última versión de cada clave. Indica el marco de la ventana (frame) en los totales acumulados y recuerda que WHERE filtra antes de calcular las ventanas y QUALIFY filtra después.",
-   "src": "0ecf5d8894f8"
+   "es": "Supón que un pedido tiene tres versiones y quieres la más nueva. ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) numera las versiones de cada pedido, de la más nueva a la más vieja. PARTITION BY empieza una cuenta nueva por cada pedido. La columna seq decide cuando dos versiones tienen la misma hora. Después QUALIFY row_num = 1 deja solo la primera. WHERE no puede hacer esto, porque filtra las filas antes de que existan los números. QUALIFY filtra después.",
+   "src": "6b6a9e9dba78"
   },
   "sections.2.title": {
-   "es": "3. Cuida valores NULL y arreglos vacíos en LEFT JOIN y UNNEST",
-   "src": "fc4aab5f67b5"
+   "es": "3. No pierdas los pedidos sin productos",
+   "src": "aef1177c9243"
   },
   "sections.2.body": {
-   "es": "En SQL, NULL indica un dato ausente o desconocido y no equivale a cero. Filtrar en WHERE una columna del lado derecho tras un LEFT JOIN lo convierte en un INNER JOIN y elimina los registros padre sin pareja. Pon ese filtro en la cláusula ON y usa LEFT JOIN con UNNEST cuando los pedidos sin artículos deban conservarse.",
-   "src": "da14ce7b760f"
+   "es": "NULL significa \"sin valor\" y no es cero. Un LEFT JOIN conserva todos los pedidos, y si un pedido no tiene productos, llena esas columnas con NULL. Ahora supón que agregas WHERE item_type = 'book'. Los pedidos sin productos tienen NULL ahí, así que desaparecen, como si hubieras usado un INNER JOIN. Si quieres conservarlos, pon esa condición en la parte ON del join. Con listas anidadas la idea es la misma: usa LEFT JOIN UNNEST para conservar los pedidos con la lista vacía.",
+   "src": "1c3ed97994fe"
   },
   "trap": {
-   "es": "Usar SUM(DISTINCT importe) falla en silencio en cuanto dos pedidos reales distintos tienen exactamente el mismo importe.",
-   "src": "11b8bbf5c183"
+   "es": "SUM(DISTINCT order_total) parece una solución, pero si dos pedidos distintos tienen el mismo precio, cuenta solo uno.",
+   "src": "56dd020da0dc"
   },
   "exercise.prompt": {
-   "es": "El pedido 1 de 100 tiene 2 artículos y el pedido 2 de 80 tiene 1. ¿Cuánto devuelve SUM(total_pedido) tras unir pedidos y artículos?",
-   "src": "3358c639bb55"
+   "es": "El pedido 1 cuesta $100 y tiene 2 artículos. El pedido 2 cuesta $80 y tiene 1 artículo. Unes pedidos con artículos y ejecutas SUM(order_total). ¿Qué número obtienes?",
+   "src": "4c8a450e4cc0"
   },
   "exercise.answer": {
-   "es": "Devuelve 280 (100 + 100 + 80) en lugar de los 180 reales porque los artículos del pedido 1 repitieron su importe. Agrega las líneas por ID de pedido antes del join.",
-   "src": "a94c4b0f6aa7"
+   "es": "Obtienes $280, que es $100 + $100 + $80. El total correcto es $180. El pedido 1 aparece dos veces porque tiene dos artículos. Para corregirlo, reduce los artículos a una fila por pedido antes del join, o suma los totales solo desde la tabla de pedidos.",
+   "src": "129d1c9b64a8"
   },
   "exercise.checkpoints.0": {
    "es": "Anticipa multiplicación de filas padre al cruzar tablas hijas.",
@@ -709,16 +709,16 @@
    "src": "5950dad32ded"
   },
   "briefing.context": {
-   "es": "Una tabla de pedidos se cruza con líneas de detalle y repite el importe total en cada fila hija.",
-   "src": "a5ae63cf9de7"
+   "es": "Unes pedidos con sus productos. Un pedido con tres productos aparece ahora en tres filas, cada una con el total completo del pedido.",
+   "src": "d1b1af6c50a7"
   },
   "briefing.whyItMatters": {
-   "es": "Consultas SQL sin errores de sintaxis inflan ingresos cuando pierden el grano de cada fila.",
-   "src": "9b17b4ab55c2"
+   "es": "La consulta corre sin errores y muestra más dinero del que recibió la tienda.",
+   "src": "e9bb997b311a"
   },
   "briefing.takeaway": {
-   "es": "Confirma qué representa una fila antes de unir o sumar, preagrega los niveles hijos antes del join y prueba con pocos datos de ejemplo.",
-   "src": "19c34631bf72"
+   "es": "Sabe qué significa una fila, suma los productos por pedido antes del join y prueba con pocas filas que puedas revisar a mano.",
+   "src": "8491286b2d4d"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -799,68 +799,68 @@
    "src": "93894564a77c"
   },
   "lead": {
-   "es": "Convierte buckets de Cloud Storage en un lago útil con etapas claras, esquemas, responsables y calidad.",
-   "src": "0439e6c003b1"
+   "es": "Un lago de datos es un lugar para archivos de todo tipo. Sirve solo si la gente sabe qué hay dentro y puede confiar en ello.",
+   "src": "1c31369ef922"
   },
   "sections.0.title": {
-   "es": "1. Entiende zonas del lago, archivos columnares y catálogos",
-   "src": "e871369e326b"
+   "es": "1. Conoce las partes de un lago de datos",
+   "src": "7f0ab783ae71"
   },
   "sections.0.body": {
-   "es": "Un lago en Cloud Storage separa archivos crudos entrantes de capas validadas y curadas para que Spark, Dataflow y BigQuery lean una misma fuente. Formatos como Apache Parquet o Iceberg aceleran lecturas, BigLake gobierna accesos a tablas y Knowledge Catalog (antes Dataplex Universal Catalog) centraliza esquemas y linaje.",
-   "src": "7434b318f9ad"
+   "es": "Un lago de datos en Cloud Storage guarda los archivos crudos y también los limpios, en zonas separadas. Dataflow, Spark y BigQuery pueden leer los mismos archivos limpios. Dos formatos son comunes. Parquet guarda los datos por columnas, así una consulta lee solo lo que necesita. Iceberg hace que muchos archivos funcionen como una tabla. BigLake controla quién puede leer esas tablas. Knowledge Catalog (antes Dataplex Universal Catalog) es el buscador que dice qué es cada tabla y de dónde vino.",
+   "src": "c7b9878efb48"
   },
   "sections.1.title": {
-   "es": "2. Elige etapas claras de llegada, validación y capa curada",
-   "src": "86a3e3e3ec49"
+   "es": "2. Usa tres zonas, como en una cocina",
+   "src": "08519460a70f"
   },
   "sections.1.body": {
-   "es": "Exige contratos claros entre los objetos crudos de llegada, las tablas limpias con esquema comprobado y las salidas curadas listas para el negocio, en lugar de amontonar volcados sin etiquetas en un bucket. Vigila las particiones que llegan incompletas además del descubrimiento de metadatos y confirma la compatibilidad de formatos antes de crear consultas externas.",
-   "src": "4efb108721b3"
+   "es": "Piensa en una cocina. La zona de llegada (landing) es la puerta por donde entran los ingredientes: archivos tal como los enviaron. La zona validada es la mesa donde los revisas: columnas correctas, tipos correctos, sin filas dañadas. La zona curada (curated) es el plato listo para servir: tablas que la gente usa para decidir. No mezcles todo en un bucket. Vigila también las partes que no llegaron, porque un archivo que falta no hace ruido.",
+   "src": "3da44e4cfd1f"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso una zona curada de ventas",
-   "src": "6cbd0d13e475"
+   "es": "3. Recorre los recibos de varias tiendas",
+   "src": "1b3694976631"
   },
   "sections.2.body": {
-   "es": "Supón tiendas subiendo cierres diarios al lago en Cloud Storage. Conserva intactos los crudos en landing para poder reprocesar, transforma filas válidas a Parquet particionado en zona curada y publica responsable, frescura y pruebas de calidad en Knowledge Catalog.",
-   "src": "8ce0c1caf68f"
+   "es": "Cada tienda sube sus recibos a Cloud Storage al final del día. Los archivos originales se quedan en la zona landing sin cambios, para poder procesarlos otra vez si encuentras un error. Un trabajo los revisa y escribe las filas buenas como archivos Parquet, una parte por día, en la zona curada. En Knowledge Catalog, el equipo escribe quién es responsable, cuándo deben estar listos los datos y qué pruebas de calidad pasaron.",
+   "src": "749d74580245"
   },
   "sections.3.title": {
-   "es": "4. Define contratos de paso claros entre cada etapa del lago",
-   "src": "e656e84d38b6"
+   "es": "4. Pon una regla para entrar a cada zona",
+   "src": "9270bca3dbc2"
   },
   "sections.3.body": {
-   "es": "La zona de llegada guarda la evidencia original tal como la entregaron. La zona validada exige una codificación legible, claves obligatorias y tipos de datos, y la zona curada certifica métricas de negocio conciliadas. El valor está en responsables y reglas claras por capa, no en la cantidad de subcarpetas.",
-   "src": "d2cb03b1c926"
+   "es": "Una zona no es solo una carpeta con nombre. Es una promesa. Landing promete \"esto es lo que recibimos y nadie lo cambió\". Validada promete \"el archivo se puede leer, tiene las columnas obligatorias y los tipos son correctos\". Curada promete \"los totales coinciden con el negocio\". Un archivo pasa a la zona siguiente solo cuando cumple la regla. Tres zonas con reglas claras valen más que diez carpetas sin ellas.",
+   "src": "2149a54e832b"
   },
   "sections.4.title": {
-   "es": "5. Prefiere acceso delegado con BigLake sobre IAM amplio en buckets",
-   "src": "f02cef500204"
+   "es": "5. Deja que la gente lea la tabla, no el bucket",
+   "src": "d760712a6c8a"
   },
   "sections.4.body": {
-   "es": "Evita dar permisos directos sobre objetos del bucket de Cloud Storage a decenas de analistas. Con BigLake una identidad de conexión lee archivos Parquet externos mientras el acceso por tabla, fila o columna se gobierna centralmente desde BigQuery.",
-   "src": "3090e3172702"
+   "es": "Si das a un analista permiso sobre un bucket, puede abrir todos sus archivos, con todas sus columnas. BigLake evita esto. Una cuenta especial, llamada conexión, lee los archivos. Los analistas solo reciben permiso sobre la tabla en BigQuery. Allí puedes ocultar algunas filas o columnas a cada grupo. Los archivos siguen en Cloud Storage y nadie necesita acceso directo a ellos.",
+   "src": "ec55d72369d1"
   },
   "sections.5.title": {
-   "es": "6. Monitorea frescura de llegadas aparte del escaneo de catálogo",
-   "src": "b91eb4bebfef"
+   "es": "6. Nota lo que no llegó",
+   "src": "3731632d8653"
   },
   "sections.5.body": {
-   "es": "El descubrimiento de metadatos solo registra qué archivos existen en el bucket. Un escaneo puede terminar sin errores aunque falte el lote nocturno de las 10 PM de varias tiendas. Alerta por ausencia de archivos esperados y pruebas de completitud por separado.",
-   "src": "ef4a7ca9bd3d"
+   "es": "El catálogo mira los archivos que existen y anota sus columnas. No puede decirte que falta uno. Si una tienda no envía su archivo de las 10 PM, el catálogo termina sin errores y el total del día queda bajo. Por eso agrega dos comprobaciones propias: una alerta cuando un archivo esperado no ha llegado a su hora y un conteo de cuántas tiendas enviaron datos.",
+   "src": "c8858846b2f5"
   },
   "trap": {
-   "es": "Registrar archivos en Knowledge Catalog organiza metadatos pero nunca limpia datos rotos dentro del archivo.",
-   "src": "0460a38ce8e7"
+   "es": "Agregar un archivo a Knowledge Catalog lo describe. No repara los valores incorrectos que tiene dentro.",
+   "src": "8b36c04cae63"
   },
   "exercise.prompt": {
-   "es": "Knowledge Catalog detecta la partición de hoy sin errores, pero faltan datos de la mitad de las tiendas. ¿Qué fallo ocurrió?",
-   "src": "51773d29768f"
+   "es": "Knowledge Catalog muestra los datos de hoy sin errores, pero falta la mitad de las tiendas en el informe. ¿Qué falló?",
+   "src": "e135ca4e4588"
   },
   "exercise.answer": {
-   "es": "Falló el contrato de completitud de ingesta y frescura. El catálogo solo inspecciona metadatos de los archivos presentes, así que faltan alertas de llegadas esperadas y conteos completos por tienda.",
-   "src": "25fc7bcd86fd"
+   "es": "Nadie comprobaba que cada tienda enviara su archivo. El catálogo solo describe los archivos que existen. Agrega una alerta para los archivos que no llegan a tiempo y compara el número de tiendas recibidas con el esperado.",
+   "src": "a3f87fdd6b9b"
   },
   "exercise.checkpoints.0": {
    "es": "Define contratos distintos de retención y calidad para las capas cruda y curada.",
@@ -875,16 +875,16 @@
    "src": "1e378567c85c"
   },
   "briefing.context": {
-   "es": "Miles de archivos diarios caen en Cloud Storage sin responsables, esquemas documentados ni validación.",
-   "src": "83ccbe6003c8"
+   "es": "Miles de archivos llegan cada día a Cloud Storage. Nadie sabe quién los envía, qué significan las columnas ni si están completos.",
+   "src": "257999a99bf1"
   },
   "briefing.whyItMatters": {
-   "es": "Un lago sin contratos se vuelve un pantano de datos en el que ningún equipo puede confiar.",
-   "src": "801dea407e36"
+   "es": "Cuando nadie confía en los archivos, cada equipo hace su propia copia y los números dejan de coincidir.",
+   "src": "65c544be670c"
   },
   "briefing.takeaway": {
-   "es": "Divide etapas del lago con formatos abiertos, metadatos en Knowledge Catalog y pruebas de frescura.",
-   "src": "9e04d9f5c4c0"
+   "es": "Separa los archivos crudos de los revisados, da un responsable a cada tabla y comprueba que todo llegó.",
+   "src": "a0a6a8f360b1"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -965,44 +965,44 @@
    "src": "5ed685224161"
   },
   "lead": {
-   "es": "Equilibra tablas nativas de BigQuery frente a tablas externas BigLake usando delegación y caché de metadatos.",
-   "src": "2f4fb897119e"
+   "es": "BigQuery puede leer archivos que siguen en Cloud Storage. BigLake permite consultarlos sin abrir el bucket.",
+   "src": "0ead98aad364"
   },
   "sections.0.title": {
-   "es": "1. Compara almacenamiento nativo en BigQuery frente a tablas externas",
-   "src": "5e7e9cbd401d"
+   "es": "1. Datos dentro de BigQuery o archivos fuera",
+   "src": "355205b6f7d2"
   },
   "sections.0.body": {
-   "es": "Las tablas nativas guardan bloques columnares Capacitor dentro de BigQuery con máxima velocidad, caché de BI Engine y sin costo de listar objetos. Las tablas externas leen Apache Parquet o CSV directo desde Cloud Storage sin copias, a veces con más latencia en tableros muy usados. BigLake ahora se llama Google Cloud Lakehouse, aunque los exámenes y las API aún dicen BigLake.",
-   "src": "d4f771688cf7"
+   "es": "Una tabla nativa guarda sus datos dentro de BigQuery, en su propio formato, llamado Capacitor. Es la opción más rápida y puede usar BI Engine, una memoria que acelera los tableros. Una tabla externa deja los archivos, como Parquet o CSV, en Cloud Storage y los lee cuando preguntas. Evitas una segunda copia, pero las consultas pueden ser más lentas. BigLake es una tabla externa mejorada. Su nombre actual es Google Cloud Lakehouse, pero el examen y las API todavía dicen BigLake.",
+   "src": "3656854ffdf8"
   },
   "sections.1.title": {
-   "es": "2. Entiende el acceso delegado con conexiones de BigLake",
-   "src": "cc473e45d4e9"
+   "es": "2. Una cuenta lee los archivos por todos",
+   "src": "2fa6854be590"
   },
   "sections.1.body": {
-   "es": "Las tablas BigLake enlazan BigQuery con Cloud Storage mediante una conexión con cuenta de servicio propia. Solo esa conexión necesita permiso de lectura en el bucket, permitiendo aplicar etiquetas de columna y seguridad por fila a los analistas sin darles acceso al bucket crudo.",
-   "src": "d4c03f0e78ea"
+   "es": "Piensa en una biblioteca con un depósito cerrado. Pides en el mostrador y la persona encargada trae la página que puedes ver. En BigLake, esa persona es una conexión Cloud Resource, que tiene su propia cuenta de servicio. Solo esa cuenta tiene permiso para leer los archivos en Cloud Storage. Los analistas tienen permiso sobre la tabla en BigQuery. Allí agregas filtros de filas y etiquetas de política para columnas, y se aplican a cada persona que pregunta.",
+   "src": "ef13695e705c"
   },
   "sections.2.title": {
-   "es": "3. Configura la caché de metadatos BigLake y su frescura",
-   "src": "2c76bd977415"
+   "es": "3. Listas de archivos más rápidas, datos algo más viejos",
+   "src": "dcce4053d5a3"
   },
   "sections.2.body": {
-   "es": "Activar metadata caching en tablas BigLake acelera mucho las consultas de BigQuery sobre millones de objetos en Cloud Storage almacenando su índice durante un intervalo de tolerancia configurado. Ajusta ese límite de frescura al ritmo con el que Spark o Dataflow publican archivos nuevos.",
-   "src": "5a0329228c9d"
+   "es": "Antes de leer los archivos, BigQuery debe preguntar a Cloud Storage qué archivos existen. Con millones de archivos, eso tarda. La caché de metadatos (metadata caching) guarda la lista dentro de BigQuery, así la consulta empieza antes. El precio es la frescura: tú fijas qué tan vieja puede ser la lista. Si Spark escribe un archivo nuevo después de la última actualización de la lista, la consulta puede no verlo todavía. Elige el límite preguntando cuánto retraso acepta el informe.",
+   "src": "35db3225e661"
   },
   "trap": {
-   "es": "Una tabla externa clásica en BigQuery sin conexión BigLake obliga a dar permisos IAM directos sobre el bucket de Cloud Storage a cada analista.",
-   "src": "4b1afef332a6"
+   "es": "Con una tabla externa sin BigLake, cada analista necesita permiso de IAM sobre los archivos en Cloud Storage, además del permiso sobre la tabla de BigQuery.",
+   "src": "2227a17c81d9"
   },
   "exercise.prompt": {
-   "es": "Los analistas deben consultar archivos Parquet externos con filtros por fila sin tener permisos IAM en el bucket de Cloud Storage. ¿Qué función evalúas?",
-   "src": "80b0cd088c78"
+   "es": "Los analistas deben consultar archivos Parquet, ver solo algunas filas y no tener permiso en Cloud Storage. ¿Qué creas?",
+   "src": "f925dd1ea1c3"
   },
   "exercise.answer": {
-   "es": "Configura una tabla BigLake con una conexión Cloud Resource, otorga Storage Object Viewer por IAM únicamente a la cuenta de servicio de la conexión y administra los permisos de fila y columna en BigQuery.",
-   "src": "c81f8d068086"
+   "es": "Una tabla BigLake con una conexión Cloud Resource. Da el rol Storage Object Viewer sobre el bucket solo a la cuenta de servicio de la conexión. Da a los analistas permiso de IAM sobre la tabla de BigQuery y agrega una política de filas que decida qué filas ve cada grupo.",
+   "src": "85272f021e6d"
   },
   "exercise.checkpoints.0": {
    "es": "Compara almacenamiento nativo frente a lecturas externas con BigLake.",
@@ -1017,16 +1017,16 @@
    "src": "63b3b87eb9a2"
   },
   "briefing.context": {
-   "es": "Analistas deben consultar archivos Parquet externos con políticas por fila sin permisos directos en Cloud Storage.",
-   "src": "d6962ba1c394"
+   "es": "Los analistas necesitan consultar archivos Parquet en Cloud Storage. Cada uno solo puede ver las filas de su país y ninguno puede abrir los archivos.",
+   "src": "322fe80c079f"
   },
   "briefing.whyItMatters": {
-   "es": "Tablas externas simples exponen objetos completos o impiden controles finos por columna y fila.",
-   "src": "d38283f4d1e5"
+   "es": "Con una tabla externa normal, cada analista necesita permiso sobre los archivos, así que podría abrirlos todos.",
+   "src": "8cd7561973f1"
   },
   "briefing.takeaway": {
-   "es": "Separa permisos con conexiones BigLake y ajusta el intervalo de caché de metadatos.",
-   "src": "24b77b6fd973"
+   "es": "Con BigLake, una cuenta de conexión lee los archivos y los analistas reciben permiso solo sobre la tabla.",
+   "src": "108304ea2f2d"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1107,44 +1107,44 @@
    "src": "5d401ceed40e"
   },
   "lead": {
-   "es": "Distingue en BigQuery las tablas externas BigLake de solo lectura frente a tablas Iceberg administradas escribibles.",
-   "src": "30a247716380"
+   "es": "Dos tipos de tabla se parecen. BigQuery solo puede leer una de ellas, y puede leer y cambiar la otra.",
+   "src": "d59b777a8e99"
   },
   "sections.0.title": {
-   "es": "1. Entiende las tablas externas BigLake de solo lectura",
-   "src": "2083ff42c8a7"
+   "es": "1. Tablas externas BigLake: solo para leer",
+   "src": "e5a384ce6f57"
   },
   "sections.0.body": {
-   "es": "Las tablas externas estándar de BigLake dan lectura SQL gobernada, caché y seguridad por columna sobre archivos Parquet, Avro, ORC o JSON en Cloud Storage o en otras nubes con BigQuery Omni. Ten claro que BigQuery no admite INSERT, UPDATE ni DELETE sobre estas tablas externas.",
-   "src": "0a708d2a8578"
+   "es": "Una tabla externa BigLake apunta a archivos que ya existen, por ejemplo Parquet, Avro, ORC o JSON en Cloud Storage. Con BigQuery Omni, los archivos pueden estar incluso en otra nube. Puedes consultarlos con SQL y controlar quién ve cada columna. Pero BigQuery no puede cambiarlos: INSERT, UPDATE y DELETE no funcionan en estas tablas. Otro programa escribe los archivos y BigQuery solo los lee.",
+   "src": "60d19bfee64f"
   },
   "sections.1.title": {
-   "es": "2. Compara tablas Apache Iceberg administradas en BigQuery",
-   "src": "8953023329ea"
+   "es": "2. Tablas Iceberg administradas: BigQuery también escribe",
+   "src": "862f8ce9bcbc"
   },
   "sections.1.body": {
-   "es": "Las tablas de BigQuery para Apache Iceberg, que la documentación llama ahora Iceberg managed tables, guardan datos abiertos en tu propio bucket de Cloud Storage con DML de BigQuery (INSERT, UPDATE, DELETE, MERGE) y optimización automática del almacenamiento. BigQuery exporta instantáneas de metadatos Iceberg para que motores Spark externos también las lean.",
-   "src": "55e54d91c438"
+   "es": "Apache Iceberg es un formato abierto que hace que muchos archivos se comporten como una tabla. En las tablas de BigQuery para Apache Iceberg, que la documentación llama ahora Iceberg managed tables, los archivos están en tu propio bucket, pero BigQuery los administra. Puedes usar INSERT, UPDATE, DELETE y MERGE, y BigQuery mantiene los archivos en buen orden por ti. También puede exportar una descripción de la tabla (metadatos) para que Spark lea los mismos archivos.",
+   "src": "af7c60f07d0d"
   },
   "sections.2.title": {
-   "es": "3. Recorre cuándo usar BigLake externo frente a Iceberg administrado",
-   "src": "0d04010f3732"
+   "es": "3. Recorre dos equipos",
+   "src": "91f6ab88b3ef"
   },
   "sections.2.body": {
-   "es": "Imagina un equipo que solo lee Parquet externo publicado por un socio frente a otro que requiere hacer MERGE en SQL manteniendo formato abierto en su bucket. Usa tablas externas BigLake en el primer caso y tablas de BigQuery para Apache Iceberg en el segundo.",
-   "src": "8ab41a23e068"
+   "es": "El equipo uno recibe archivos Parquet de un socio. El socio los escribe y el equipo solo hace preguntas. Una tabla externa BigLake basta. El equipo dos es dueño de sus datos. Cada noche corrige filas con MERGE y quiere que Spark lea el resultado desde su propio bucket. Necesita una tabla de BigQuery para Apache Iceberg. La pregunta que los separa es simple: ¿BigQuery tiene que cambiar los datos?",
+   "src": "0a3bfa1aa23e"
   },
   "trap": {
-   "es": "Un formato de tabla abierto no significa que cualquier motor pueda escribir en la tabla. En las tablas Iceberg administradas por BigQuery, las escrituras deben pasar por BigQuery.",
-   "src": "21f849030040"
+   "es": "Formato abierto no significa que cualquier herramienta pueda escribir. En las tablas Iceberg administradas por BigQuery, todos los cambios deben pasar por BigQuery.",
+   "src": "8e3136cfabfb"
   },
   "exercise.prompt": {
-   "es": "Un revisor afirma que ninguna tabla BigLake admite sentencias DML en SQL. ¿Qué distinción aclara el error?",
-   "src": "068df4343920"
+   "es": "Alguien dice: \"Ninguna tabla BigLake acepta INSERT ni UPDATE\". ¿Qué necesitas aclarar?",
+   "src": "f742eebedfa5"
   },
   "exercise.answer": {
-   "es": "Distingue las tablas externas de BigLake, de solo lectura en BigQuery, de las tablas de BigQuery para Apache Iceberg, que admiten DML completo y guardan datos abiertos en Cloud Storage.",
-   "src": "3b51f16a3379"
+   "es": "A qué tipo de tabla se refiere. En las tablas externas BigLake es cierto: BigQuery solo lee. En las tablas de BigQuery para Apache Iceberg no lo es: BigQuery acepta INSERT, UPDATE, DELETE y MERGE, y los archivos abiertos siguen en tu bucket de Cloud Storage.",
+   "src": "dc6a62b4964e"
   },
   "exercise.checkpoints.0": {
    "es": "Precisa siempre el tipo de tabla: externa BigLake frente a Iceberg administrada.",
@@ -1159,16 +1159,16 @@
    "src": "4beeffca24a7"
   },
   "briefing.context": {
-   "es": "Una propuesta supone que la etiqueta abierta Iceberg o BigLake significa que cualquier herramienta puede leer y modificar los archivos.",
-   "src": "aec392a7a28c"
+   "es": "Un proyecto dice \"usaremos un formato abierto, así que cualquier herramienta puede leer y cambiar las tablas\".",
+   "src": "5ae15e78cc62"
   },
   "briefing.whyItMatters": {
-   "es": "Mezclar tablas externas de solo lectura con Iceberg administrado hace fallar cargas con DML.",
-   "src": "b6f5862369db"
+   "es": "Si el equipo elige el tipo de solo lectura, su actualización nocturna falla la primera vez que corre.",
+   "src": "ede6bb03f9fe"
   },
   "briefing.takeaway": {
-   "es": "Especifica el contrato exacto de tabla y su soporte de escritura antes de diseñar.",
-   "src": "94f7523de4b0"
+   "es": "Antes de elegir, pregunta quién escribirá en la tabla y con qué herramienta.",
+   "src": "ffb0216ad04e"
   },
   "review.scope": {
    "es": "Las afirmaciones concretas sobre servicios de esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1257,44 +1257,44 @@
    "src": "ac33cf1bc92f"
   },
   "lead": {
-   "es": "Optimiza tamaño de archivos, particiones de carpetas y clases para que Spark y BigLake lean rápido.",
-   "src": "a0efde605fe0"
+   "es": "El tamaño de los archivos y la forma de organizar las carpetas deciden qué tan rápido los leen Spark y BigLake.",
+   "src": "60408e216230"
   },
   "sections.0.title": {
-   "es": "1. Ajusta tamaño de archivo y carpetas al motor que lee",
-   "src": "2c04232780c1"
+   "es": "1. Ni muy pequeños ni demasiado grandes",
+   "src": "ba4d93dbf443"
   },
   "sections.0.body": {
-   "es": "Guardar la salida de streaming en millones de archivos diminutos de 50 KB satura el listado de metadatos y frena a BigQuery y Spark al abrir cada objeto. Al revés, un solo archivo gigante que no se puede dividir, como un CSV en gzip, limita las tareas en paralelo. Organiza por carpetas de fecha en Parquet y mide el rendimiento de lectura tras compactar.",
-   "src": "86bb868accb4"
+   "es": "Abrir un archivo toma tiempo, aunque sea diminuto. Leer un millón de archivos de 50 KB es mucho más lento que leer los mismos datos en unos cientos de archivos grandes. También existe el problema contrario. Un solo CSV gigante comprimido con gzip no se puede dividir, así que solo una máquina puede leerlo mientras las otras esperan. Los archivos Parquet de buen tamaño evitan los dos problemas. Ponlos en carpetas por fecha, así una consulta de un día abre solo esa carpeta.",
+   "src": "fb135bcc92a2"
   },
   "sections.1.title": {
-   "es": "2. Separa compactación de archivos de clases y retención",
-   "src": "b6f8c43221dc"
+   "es": "2. La compactación acelera la lectura, la clase cambia el precio",
+   "src": "6ca4da986ad2"
   },
   "sections.1.body": {
-   "es": "Compacta lotes pequeños horarios en archivos Parquet óptimos en la capa curada mientras mantienes el historial crudo bajo su regla de ciclo de vida y retención. No bajes archivos activos a clases frías antes de medir con qué frecuencia los leen las consultas.",
-   "src": "288d872c2e98"
+   "es": "Compactar significa unir muchos archivos pequeños en menos archivos grandes. Hazlo en la zona curada, la que la gente consulta. No lo mezcles con otras dos decisiones. La clase de almacenamiento cambia el precio de guardar y leer. La regla de retención dice cuánto tiempo debes conservar los archivos. Antes de pasar archivos a una clase más fría, revisa cuántas veces se leen, porque allí cada lectura tiene un costo.",
+   "src": "a00bf354e673"
   },
   "sections.2.title": {
-   "es": "3. Conserva responsable, historial crudo y validación tras compactar",
-   "src": "98575c17c66a"
+   "es": "3. Revisa los totales después de unir archivos",
+   "src": "4f00aade5951"
   },
   "sections.2.body": {
-   "es": "Supón un trabajo nocturno que compacta eventos JSON diarios en particiones Parquet mensuales. Protege el historial crudo durante la ventana de reproceso, publica dueño y esquema curado, y valida totales exactos tras compactar antes de anunciar disponibilidad.",
-   "src": "a37ac2d6d29e"
+   "es": "Un trabajo nocturno une los archivos JSON pequeños del día en archivos Parquet organizados por mes. Antes de avisar a los analistas que los datos están listos, cuenta las filas antes y después. Si los números difieren, algo se perdió. Los JSON crudos se guardan un tiempo, para poder ejecutar el trabajo otra vez si alguien encuentra un error. La tabla tiene un responsable, así la gente sabe a quién preguntar.",
+   "src": "adedc0b3917b"
   },
   "trap": {
-   "es": "Borrar archivos JSON crudos justo al generar Parquet curado impide reprocesar si aparece un error lógico.",
-   "src": "6c8ce98393d7"
+   "es": "Si borras los JSON crudos justo después de crear los Parquet, no puedes corregir un error procesando los datos otra vez.",
+   "src": "24ed028b92d7"
   },
   "exercise.prompt": {
-   "es": "Las consultas tardan minutos listando 5 millones de archivos diminutos en Cloud Storage. ¿Conviene cambiar primero a clase Coldline?",
-   "src": "da59b51380ea"
+   "es": "Las consultas son lentas porque Cloud Storage tiene 5 millones de archivos diminutos. ¿Debe el equipo pasarlos a la clase Coldline?",
+   "src": "dcee190b0afc"
   },
   "exercise.answer": {
-   "es": "No. Coldline cambia el cobro del almacenamiento sin arreglar la carga de listar archivos pequeños y suma cargos de recuperación en cada lectura. Mide el paralelismo del lector, compacta los archivos diminutos en bloques Parquet más grandes, actualiza las particiones del catálogo y conserva la retención de los datos crudos.",
-   "src": "ec9e0c602d77"
+   "es": "No. Coldline cambia el precio, no la cantidad de archivos, y cobra por cada lectura. Une los archivos pequeños en archivos Parquet más grandes, organizados por la fecha que la gente filtra. Después mide otra vez la consulta y conserva los archivos crudos el tiempo acordado.",
+   "src": "55ba3fac0ada"
   },
   "exercise.checkpoints.0": {
    "es": "Evita tanto millones de archivos diminutos como bloques gigantes indivisibles.",
@@ -1309,16 +1309,16 @@
    "src": "351c9be47b78"
   },
   "briefing.context": {
-   "es": "Los trabajos de Spark y BigQuery pierden minutos solo abriendo millones de archivos diminutos del lago.",
-   "src": "20515681f34f"
+   "es": "Un trabajo escribe un archivo diminuto cada pocos segundos. Tras un año hay millones, y cada consulta gasta minutos solo en abrirlos.",
+   "src": "c0b7bee08a0c"
   },
   "briefing.whyItMatters": {
-   "es": "Cambiar la clase del bucket no arregla archivos pequeños y encima encarece cada lectura.",
-   "src": "ca57ac5d7c51"
+   "es": "Pasar los archivos a una clase más barata no los hace más rápidos. Además suma un cargo por cada lectura.",
+   "src": "bbd648df7135"
   },
   "briefing.takeaway": {
-   "es": "Compacta objetos pequeños en particiones Parquet alineadas a las consultas y protege los datos crudos para reprocesar.",
-   "src": "841e788943e8"
+   "es": "Une los archivos pequeños en archivos Parquet más grandes, organízalos por fecha y guarda los crudos por si debes empezar de nuevo.",
+   "src": "52350609db29"
   },
   "review.scope": {
    "es": "Las afirmaciones concretas sobre servicios de esta lección original se comprobaron con sus referencias primarias. El escenario es ilustrativo.",
@@ -1411,68 +1411,68 @@
    "src": "bb3f558167ae"
   },
   "lead": {
-   "es": "Combina propiedad por equipo de dominio con reglas compartidas de catálogo, calidad y seguridad.",
-   "src": "fe77c91af18f"
+   "es": "Cada equipo cuida sus propios datos y todos siguen las mismas pocas reglas.",
+   "src": "0a164649e384"
   },
   "sections.0.title": {
-   "es": "1. Entiende la propiedad por dominio y gobernanza federada",
-   "src": "76b74088e609"
+   "es": "1. Quién responde por los datos y quién pone las reglas",
+   "src": "b6b60a66d7b7"
   },
   "sections.0.body": {
-   "es": "La gobernanza federada permite que marketing, finanzas y logística construyan y mantengan sus propios productos de datos cumpliendo estándares comunes de seguridad, etiquetas, calidad y catálogo. El linaje automático muestra cómo fluye cada tabla origen hacia los destinos finales.",
-   "src": "369cd4742a47"
+   "es": "En una malla de datos (data mesh), cada área del negocio (llamada dominio) publica y mantiene sus propios datos. Finanzas conoce mejor los datos de finanzas, así que responde por ellos. Pero si cada equipo inventa sus reglas, nadie entiende a los demás. La gobernanza federada resuelve esto: unas pocas reglas son iguales para todos, como cómo marcar datos privados, cómo revisar la calidad y dónde publicar. El linaje, que muestra el camino de los datos, te dice qué tablas alimentan a otras.",
+   "src": "e589a30676c9"
   },
   "sections.1.title": {
-   "es": "2. Prefiere contratos de producto claros a las hojas de cálculo manuales",
-   "src": "cdc016dec604"
+   "es": "2. Pon la información junto a la tabla",
+   "src": "e0f5a40e0889"
   },
   "sections.1.body": {
-   "es": "Asigna un responsable claro, punto oficial de acceso SQL, reglas de calidad y SLA de frescura para cada tabla curada dentro de Knowledge Catalog (antes Dataplex Universal Catalog) en lugar de mantener wikis o planillas manuales que caducan rápido.",
-   "src": "b7c5794dba23"
+   "es": "Muchos equipos describen sus tablas en una hoja de cálculo. Pronto nadie la actualiza. Knowledge Catalog (antes Dataplex Universal Catalog) mantiene esa información conectada con la tabla real. Para cada tabla publica cuatro cosas: el nombre del responsable, el lugar oficial para consultarla con SQL, las pruebas de calidad y un SLA, que es una promesa sobre cuándo se actualiza, por ejemplo antes de las 8 cada mañana.",
+   "src": "67221488b7ad"
   },
   "sections.2.title": {
-   "es": "3. Recorre un caso real entre marketing y finanzas paso a paso",
-   "src": "3c6e0daf889e"
+   "es": "3. Recorre el caso de marketing y finanzas",
+   "src": "ae5a5a835236"
   },
   "sections.2.body": {
-   "es": "Supón que marketing y finanzas publican métricas de clientes curadas en proyectos distintos de Google Cloud. Knowledge Catalog permite buscar términos de negocio y revisar el linaje en un solo lugar, mientras el IAM de cada dataset y las etiquetas de política siguen aplicando los límites reales de lectura.",
-   "src": "7569f1743fcd"
+   "es": "Marketing y finanzas publican tablas de clientes en dos proyectos distintos de Google Cloud. Una persona analista busca \"cliente activo\" en Knowledge Catalog y encuentra las dos. La descripción explica que marketing cuenta a quienes abrieron un correo y finanzas a quienes pagaron. Elige la correcta. Ver la tabla no le permite leerla. Para eso, el responsable le da permiso de IAM sobre el dataset, y las columnas privadas siguen protegidas por etiquetas de política.",
+   "src": "d07412bea566"
   },
   "sections.3.title": {
-   "es": "4. Publica productos de datos completos y confiables",
-   "src": "1e056852fbf7"
+   "es": "4. Qué incluye un buen producto de datos",
+   "src": "b39526ce6312"
   },
   "sections.3.body": {
-   "es": "Un producto de datos completo incluye equipo dueño, definición de negocio de cada métrica, esquema, horario de carga, ruta en BigQuery sharing o tabla y resultados de calidad. Encontrar una tabla sirve de poco si nadie sabe si los ingresos son brutos o netos.",
-   "src": "095e598c274c"
+   "es": "Un producto de datos es una tabla preparada para que otros la usen sin preguntar. Compárala con la comida de una tienda: tiene etiqueta. La etiqueta dice quién la hizo (el equipo), qué contiene (cada columna, y si los ingresos son antes o después de descuentos), cuándo se actualiza, dónde obtenerla (una tabla de BigQuery o BigQuery sharing) y si pasó sus pruebas de calidad. Sin la etiqueta, encontrar la tabla no ayuda mucho.",
+   "src": "7c3b05193fa0"
   },
   "sections.4.title": {
-   "es": "5. Usa el linaje antes de modificar tablas compartidas",
-   "src": "b3304d7193a2"
+   "es": "5. Antes de cambiar una tabla, mira quién la usa",
+   "src": "11b4dbecaad6"
   },
   "sections.4.body": {
-   "es": "El linaje técnico identifica qué tableros o modelos de ML leen una tabla antes de cambiar nombres o lógica. Ten presente que una línea de linaje muestra dependencia estructural, pero no certifica que los datos estén frescos o libres de errores.",
-   "src": "944d17490b1b"
+   "es": "Quieres renombrar una columna. El linaje muestra qué tablas, informes y modelos leen esa tabla, así puedes avisar a sus responsables antes de que algo se rompa. Pero el linaje solo muestra conexiones, como un mapa de carreteras. No dice si los datos que viajan por ellas son correctos o recientes. Para eso necesitas las pruebas de calidad.",
+   "src": "cd00ce22a7e9"
   },
   "sections.5.title": {
-   "es": "6. Conecta Knowledge Catalog en 2026 con Dataplex en el examen",
-   "src": "4a4a01cf46ee"
+   "es": "6. La misma herramienta con varios nombres",
+   "src": "bf371d7731e5"
   },
   "sections.5.body": {
-   "es": "El examen aún menciona Dataplex, Dataplex Universal Catalog o plantillas de Data Catalog, mientras las pantallas de Google Cloud de 2026 dicen Knowledge Catalog. Domina cómo aplican el gobierno el descubrimiento, las taxonomías de etiquetas de política, los escaneos de calidad y las zonas del lago.",
-   "src": "a2d4d49bcaf3"
+   "es": "Google cambió los nombres de estas herramientas. El examen puede decir Dataplex, Dataplex Universal Catalog o Data Catalog. En 2026 la consola de Google Cloud dice Knowledge Catalog. Cuando veas cualquiera, piensa en cuatro tareas: encontrar datos, describirlos, revisar su calidad y organizarlos. Ocultar una columna privada es otra tarea. Eso lo hace una etiqueta de política en BigQuery.",
+   "src": "a14faa6bc9d4"
   },
   "trap": {
-   "es": "Encontrar un activo en Knowledge Catalog nunca otorga permiso de lectura sobre los datos reales.",
-   "src": "9c61bc6cd7b8"
+   "es": "Encontrar una tabla en Knowledge Catalog no te da permiso para leer sus filas.",
+   "src": "a02d2e4ff290"
   },
   "exercise.prompt": {
-   "es": "El rastreador automático catalogó las 200 tablas de la empresa en el buscador. ¿Ya tienen gobernanza federada?",
-   "src": "65a900e7d4ca"
+   "es": "Una herramienta agregó automáticamente las 200 tablas de la empresa al catálogo. ¿Terminó el trabajo de gobernanza?",
+   "src": "9ac12912e42c"
   },
   "exercise.answer": {
-   "es": "No. El descubrimiento automático solo indexa metadatos existentes. Aún faltan dueños asignados por dominio, contratos semánticos, reglas de calidad, taxonomías de seguridad por columna y SLAs claros.",
-   "src": "211602b0f00c"
+   "es": "No. Ahora la gente puede encontrar las tablas, pero todavía no sabe en cuáles confiar. Cada tabla necesita un responsable, una descripción clara, pruebas de calidad, una promesa sobre cuándo se actualiza y protección para sus columnas privadas.",
+   "src": "c668ce4b591c"
   },
   "exercise.checkpoints.0": {
    "es": "Publica dueño, significado métrico y SLA en cada producto.",
@@ -1487,16 +1487,16 @@
    "src": "b10365c617ea"
   },
   "briefing.context": {
-   "es": "Varios equipos de dominio publican datasets y buscan reutilización sin perder control central.",
-   "src": "fc131fe0950e"
+   "es": "Marketing, finanzas y logística tienen sus propias tablas. Todos quieren encontrar y usar las tablas de los demás.",
+   "src": "769ea533b115"
   },
   "briefing.whyItMatters": {
-   "es": "Un catálogo buscable sin dueños, reglas de calidad ni IAM empuja a usar tablas incorrectas.",
-   "src": "d0c55d981b8e"
+   "es": "Sin reglas comunes, la gente encuentra tres tablas llamadas \"clientes\" y no sabe cuál es la correcta.",
+   "src": "eb88b2d00fc3"
   },
   "briefing.takeaway": {
-   "es": "Une propiedad de dominio con contratos, linaje y límites IAM en Knowledge Catalog.",
-   "src": "5d46b01c779a"
+   "es": "El equipo que conoce los datos responde por ellos. La empresa pone reglas comunes de nombres, calidad y acceso.",
+   "src": "5fbf82ae9650"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",

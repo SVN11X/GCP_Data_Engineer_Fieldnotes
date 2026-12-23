@@ -37,8 +37,8 @@
    "src": "3ec3012e5dfb"
   },
   "sections.3.body": {
-   "es": "Una canalización real suele tener cuatro identidades distintas: la persona o automatización que inicia el trabajo, la cuenta de servicio del worker que lee y escribe datos, el agente de servicio (service agent) administrado por Google que crea máquinas virtuales por detrás y el analista que consulta el resultado. Cada identidad necesita su propio rol. Recuerda que una cuenta de servicio es el principal que actúa, mientras que una clave es solo una credencial riesgosa para autenticarse como ella.",
-   "src": "8fc8e139e6af"
+   "es": "En una canalización suele haber cuatro identidades. Primero, la persona o automatización que inicia el trabajo. Segundo, la cuenta de servicio del worker, que lee y escribe los datos. Tercero, el agente de servicio (service agent), una cuenta que Google administra para crear máquinas virtuales por ti. Cuarto, el analista que lee el resultado. Cada una necesita su propio rol. La cuenta de servicio es la identidad. Una clave es solo un archivo que demuestra que eres esa cuenta, así que quien copie el archivo puede actuar como ella.",
+   "src": "1dce58514356"
   },
   "sections.4.title": {
    "es": "5. Revisa los permisos heredados de carpetas y de la organización",
@@ -53,8 +53,8 @@
    "src": "b8b91645c647"
   },
   "sections.5.body": {
-   "es": "Cuando una herramienta externa de CI como GitHub Actions necesita lanzar un trabajo en Google Cloud, usa Workload Identity Federation para cambiar su token externo de confianza por un token de Google de corta duración en lugar de guardar una clave descargada. Para cargas que ya corren dentro de Google Cloud, una cuenta de servicio asociada es la opción más simple. Mantén restringido el permiso de suplantación, porque dejar que alguien actúe como una cuenta de servicio privilegiada le da todo el acceso de datos de esa cuenta.",
-   "src": "53f78644db32"
+   "es": "A veces el programa que necesita acceso corre fuera de Google Cloud, por ejemplo GitHub Actions, una herramienta que prueba y despliega código automáticamente. No le des una clave descargada. Usa Workload Identity Federation, que cambia el token de identidad de la herramienta por un token de Google que vence pronto. Si el programa ya corre dentro de Google Cloud, asóciale una cuenta de servicio. Limita también quién puede suplantar (actuar como) una cuenta de servicio poderosa, porque esa persona recibe todo su acceso.",
+   "src": "7d660901cf6c"
   },
   "trap": {
    "es": "Un rol Editor en todo el proyecto da acceso a todos los buckets y tablas del proyecto, mucho más de lo que necesita un solo proceso de carga.",
@@ -171,44 +171,44 @@
    "src": "a71dedf2906a"
   },
   "lead": {
-   "es": "Rastrea qué cuenta ejecuta cada acción y qué ruta de red privada conecta cada salto.",
-   "src": "aac094cd8aa1"
+   "es": "Cuando un pipeline falla, haz dos preguntas en cada paso. ¿Qué cuenta está actuando y puede llegar al servicio por la red?",
+   "src": "bf8169656ac1"
   },
   "sections.0.title": {
    "es": "1. Mapea cada identidad a lo largo del pipeline",
    "src": "b4036fcfce19"
   },
   "sections.0.body": {
-   "es": "Un pipeline usa varias identidades y no solo la cuenta de una persona. Anota a la persona o sistema de CI (integración continua) que lanza el trabajo, el service agent de Google que crea máquinas, la cuenta de servicio del worker que procesa datos y a los analistas que leen la salida. Cambiar el rol de IAM (Identity and Access Management) de quien lanza el trabajo no corrige a un worker de Dataflow que falla al leer un bucket.",
-   "src": "0bf88fcc2021"
+   "es": "En un pipeline participan varias cuentas. Una persona o un sistema de CI (herramienta que ejecuta código automáticamente) inicia el trabajo. Un service agent, administrado por Google, crea las máquinas. La cuenta de servicio del worker ejecuta tu código y toca los datos. Los analistas leen el resultado. Cada cuenta tiene sus propios roles de IAM (Identity and Access Management). Si un worker de Dataflow no puede leer un bucket, cambiar los roles de quien inició el trabajo no ayuda.",
+   "src": "46369621fc1c"
   },
   "sections.1.title": {
    "es": "2. Traza la ruta de red privada paso a paso",
    "src": "4e5796665855"
   },
   "sections.1.body": {
-   "es": "En cada conexión comprueba resolución de nombres DNS, rutas, reglas de firewall y acceso privado a APIs de Google. Alcanzar la red no da permisos de IAM, y tener permisos de IAM no abre una ruta bloqueada. En una Shared VPC (una red privada compartida entre proyectos), el equipo de red administra subredes en el proyecto host y los ingenieros corren trabajos en proyectos de servicio.",
-   "src": "74526a98747f"
+   "es": "Piensa en un edificio. La red es el camino hasta la puerta e IAM es la llave. Necesitas las dos. Para el camino revisa cuatro cosas: que el nombre del servicio lleve a una dirección (DNS), que exista una ruta, que ningún firewall la bloquee y que el acceso privado a las APIs de Google esté activo. En una Shared VPC, una sola red privada sirve a varios proyectos. El equipo de red la administra en un proyecto host y los ingenieros de datos corren sus trabajos en proyectos de servicio.",
+   "src": "d541b96a79ce"
   },
   "sections.2.title": {
    "es": "3. Diagnostica un fallo real con evidencia mínima",
    "src": "320facdb04e0"
   },
   "sections.2.body": {
-   "es": "Supón que un trabajo de Dataflow arranca y lee archivos en Cloud Storage, pero falla por acceso denegado al escribir en BigQuery. Distingue si el error es denegación de IAM, fallo DNS o tiempo de espera agotado, y revisa los permisos de la cuenta de servicio del worker sobre el dataset de BigQuery. Usa cuentas adjuntas y tokens temporales para evitar secretos en código o logs.",
-   "src": "65f8f9b0fb15"
+   "es": "Supón que un trabajo de Dataflow lee archivos de Cloud Storage pero falla al escribir en BigQuery. Lee primero el error. \"Permiso denegado\" apunta a IAM. Un nombre que no resuelve apunta a DNS. Un tiempo de espera agotado apunta a la red. Aquí el mensaje es permiso denegado, así que revisa si la cuenta de servicio del worker puede escribir en ese dataset de BigQuery. Agrega solo ese rol. Usa cuentas de servicio asociadas para que ninguna contraseña o clave termine en el código o los logs.",
+   "src": "f4c5f6c0c2b1"
   },
   "trap": {
-   "es": "Dar Project Owner oculta qué identidad falló y rompe el mínimo privilegio.",
-   "src": "95db569b712b"
+   "es": "Dar Project Owner puede hacer desaparecer el error, pero oculta qué cuenta no tenía acceso y da mucho más de lo necesario.",
+   "src": "50609b4960a5"
   },
   "exercise.prompt": {
-   "es": "Un trabajo de Dataflow arranca y lee su bucket origen sin problemas, pero falla con error de acceso al escribir en BigQuery. ¿Qué frontera revisas primero?",
-   "src": "d0bef4975116"
+   "es": "Un trabajo de Dataflow arranca y lee su bucket de origen, pero recibe un error de acceso al escribir en BigQuery. ¿Qué revisas primero?",
+   "src": "b9b2f9b4fd69"
   },
   "exercise.answer": {
-   "es": "Revisa primero los permisos de escritura de la cuenta de servicio del worker sobre el dataset y la tabla de BigQuery destino. Como el trabajo ya arrancó y leyó el origen, tanto los permisos de lanzamiento como la lectura ya funcionan.",
-   "src": "b8768736a906"
+   "es": "Revisa si la cuenta de servicio del worker tiene un rol de escritura en el dataset de BigQuery de destino. El trabajo arrancó y leyó el origen, así que esos dos permisos ya funcionan. El único paso que falla es la escritura.",
+   "src": "1cc91b103300"
   },
   "exercise.checkpoints.0": {
    "es": "Asigna el principal exacto que ejecuta cada paso.",
@@ -223,16 +223,16 @@
    "src": "174fab3238a4"
   },
   "briefing.context": {
-   "es": "Un ingeniero lanza un trabajo de datos sin errores, pero los workers en la nube fallan al leer el bucket de entrada.",
-   "src": "7319b394d9a2"
+   "es": "Una persona de ingeniería inicia un trabajo de datos sin errores. Minutos después, las máquinas que hacen el trabajo fallan al leer el bucket de entrada.",
+   "src": "fdac23c405ff"
   },
   "briefing.whyItMatters": {
-   "es": "Dar más permisos a la persona que lanza el trabajo deja roto el permiso real del worker en producción.",
-   "src": "6252a52f5e9c"
+   "es": "Las máquinas usan una cuenta distinta a la de esa persona. Darle más acceso a la persona no arregla el fallo.",
+   "src": "2ebbe0b1037b"
   },
   "briefing.takeaway": {
-   "es": "Sigue la identidad exacta que realiza cada lectura y escritura entre fronteras de red.",
-   "src": "00c8e5cbef95"
+   "es": "Encuentra la cuenta que hace cada lectura y cada escritura, y da el acceso a esa cuenta.",
+   "src": "547fcb58bb4a"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -313,24 +313,24 @@
    "src": "10ebf4e4e775"
   },
   "lead": {
-   "es": "Las claves de cifrado, las reglas de acceso y el enmascaramiento protegen capas distintas de los datos.",
-   "src": "be082cc86844"
+   "es": "El cifrado, las reglas de acceso y el enmascaramiento protegen los datos de formas distintas. Aprende qué hace y qué no hace cada uno.",
+   "src": "9a84e423240a"
   },
   "sections.0.title": {
    "es": "1. Entiende cifrado, control de acceso y enmascaramiento",
    "src": "f087ef75175f"
   },
   "sections.0.body": {
-   "es": "El cifrado protege los bytes almacenados bajo una clave, mientras IAM (Identity and Access Management) decide quién puede leer o escribir un recurso. CMEK (claves gestionadas por el cliente en Cloud KMS) te permite rotar o revocar claves. Sensitive Data Protection (antes Cloud DLP) detecta y oculta o tokeniza campos personales antes de que los analistas los consulten.",
-   "src": "8b148e53b6ee"
+   "es": "El cifrado convierte los datos guardados en bytes ilegibles si no tienes la clave. IAM (Identity and Access Management) decide quién puede leer o escribir. Son cosas distintas. Si IAM te deja consultar una tabla, Google Cloud la descifra por ti. Con CMEK (claves de cifrado gestionadas por el cliente), tu empresa controla la clave en Cloud KMS y puede cambiarla o desactivarla. Sensitive Data Protection (antes Cloud DLP) encuentra datos personales, como documentos de identidad, y los oculta o los reemplaza por un código.",
+   "src": "8e6f3d938d4a"
   },
   "sections.1.title": {
    "es": "2. Elige la protección adecuada para cada requisito",
    "src": "6c4df2fe01e5"
   },
   "sections.1.body": {
-   "es": "Usa políticas de fila para ocultar registros concretos y etiquetas de columna para bloquear campos sensibles. Aplica enmascaramiento dinámico o desidentificación cuando los usuarios necesiten valores parciales en lugar del dato real. Añade un perímetro de VPC Service Controls para frenar la fuga por APIs de Google Cloud, y verifica la residencia geográfica en almacenamiento y procesamiento.",
-   "src": "34abfb6f4044"
+   "es": "Empieza por la necesidad. Para ocultar algunas filas, usa una política de seguridad por filas. Para bloquear una columna, ponle una etiqueta de política (policy tag). Para mostrar parte de un valor, como los últimos dígitos, usa enmascaramiento dinámico. Para quitar el valor real antes de guardarlo, usa desidentificación. Para impedir que se copien datos fuera de tus proyectos por las APIs de Google Cloud, agrega un perímetro de VPC Service Controls, que es una frontera alrededor de esos proyectos. Si la ley fija un país, revisa dónde se guardan los datos y también dónde se procesan.",
+   "src": "2308de56bc4b"
   },
   "sections.2.title": {
    "es": "3. Recorre un ejemplo real de soporte paso a paso",
@@ -345,36 +345,36 @@
    "src": "eaab1801ee1d"
   },
   "sections.3.body": {
-   "es": "Las políticas de fila filtran qué registros ve cada lector y las etiquetas de columna restringen columnas enteras. El enmascaramiento dinámico altera el valor visible al consultar, mientras la desidentificación transforma el dato antes de guardarlo. Las vistas autorizadas exponen resultados SQL curados sin dar acceso a la tabla base. Combina estos controles porque CMEK por sí solo no filtra filas ni columnas.",
-   "src": "0722fd0cc24a"
+   "es": "Los nombres se parecen, así que compáralos. Una política de filas decide qué filas ves. Una etiqueta de política decide si ves una columna. El enmascaramiento dinámico cambia el valor al consultar, y el valor guardado sigue igual. La desidentificación cambia el valor antes de guardarlo. Una vista autorizada comparte el resultado de una consulta sin dar acceso a la tabla original. CMEK no hace nada de esto. Protege los bytes guardados, no las filas o columnas que lee un usuario con permiso.",
+   "src": "6d4460b2f83f"
   },
   "sections.4.title": {
    "es": "5. Separa los permisos de la geografía de residencia",
    "src": "3696d0f3b467"
   },
   "sections.4.body": {
-   "es": "Elegir la región de un dataset en BigQuery y bloquear fugas con VPC Service Controls resuelven problemas distintos. Revisa también buckets temporales de staging, workers de proceso, exportaciones y copias de respaldo para que nada salga de los países permitidos. Elegir una región por sí solo no demuestra el cumplimiento legal ni impide que alguien copie los datos fuera.",
-   "src": "3da0f2f2b65e"
+   "es": "Dos necesidades suenan parecidas. Residencia de datos significa que los datos deben quedarse en un lugar, como un país. Exfiltración significa que alguien saca datos sin permiso. Elegir la ubicación de un dataset de BigQuery ayuda con la primera. VPC Service Controls ayuda con la segunda. Para la residencia, recuerda también las copias que no se ven: archivos temporales, las máquinas que procesan los datos, exportaciones y respaldos. Elegir una región no demuestra por sí solo que cumples la ley.",
+   "src": "e4121bbc292d"
   },
   "sections.5.title": {
    "es": "6. Planifica propiedad, ubicación y recuperación de claves",
    "src": "1ec02eef9713"
   },
   "sections.5.body": {
-   "es": "Al usar CMEK, concede permiso al agente de servicio de Google correspondiente para usar la clave de Cloud KMS en una ubicación compatible. No puedes exportar una clave de Cloud KMS para respaldarla, así que planifica su rotación, desactivación y destrucción junto al plan de continuidad. Como destruir una clave CMEK compartida bloquea toda la tabla, el borrado criptográfico por persona usa claves AEAD (Authenticated Encryption with Associated Data) individuales.",
-   "src": "b620e2e4dfe0"
+   "es": "Con CMEK, un agente de servicio de Google usa tu clave de Cloud KMS por ti, así que dale permiso sobre la clave. La clave debe estar en una ubicación que corresponda a la de los datos. No puedes exportar una clave de Cloud KMS, y si la destruyes, pierdes los datos que protege. Por eso planifica quién puede desactivarla o destruirla. Una clave suele proteger una tabla entera. Para borrar los datos de una persona destruyendo una clave, cifra los valores de cada persona con su propia clave, con las funciones AEAD (Authenticated Encryption with Associated Data) de BigQuery.",
+   "src": "e35da9d2d0db"
   },
   "trap": {
    "es": "Una regla de firewall de red VPC no decide qué columnas de BigQuery puede leer un usuario.",
    "src": "f9cc9588aafa"
   },
   "exercise.prompt": {
-   "es": "Los analistas necesitan todos los pedidos con ID enmascarado, pero fraude necesita ID reales solo en sus casos. ¿Qué debe separar tu diseño?",
-   "src": "6b9f4dfdb719"
+   "es": "Los analistas necesitan todos los pedidos, pero solo con el ID de cliente enmascarado. El equipo de fraude necesita el ID real, pero solo en los casos que tiene asignados. ¿Qué controles usas?",
+   "src": "a6e5127023a1"
   },
   "exercise.answer": {
-   "es": "Separa el filtrado por filas para los casos asignados, el enmascaramiento o desidentificación de columnas para los ID y las identidades de grupo entre analistas y fraude. Audita también permisos heredados de proyecto porque ni el cifrado de bucket ni un rol general expresan estas reglas.",
-   "src": "1788f27bb2ed"
+   "es": "Crea un grupo para analistas y otro para fraude. Usa una política de filas para que fraude vea solo sus casos y los analistas vean todas las filas. Usa enmascaramiento de columna para que los analistas vean el ID enmascarado y fraude vea el real. Después revisa que ningún grupo herede un rol amplio del proyecto. Cifrar el bucket no resuelve esto, porque el cifrado no sabe qué filas o columnas puede ver cada persona.",
+   "src": "2eb48e24237e"
   },
   "exercise.checkpoints.0": {
    "es": "Asocia filtros por fila a restricciones por registro.",
@@ -389,16 +389,16 @@
    "src": "eb553525e4c3"
   },
   "briefing.context": {
-   "es": "Una misma tabla de clientes en BigQuery combina métricas comerciales útiles con documentos de identidad privados.",
-   "src": "ea1ccfc30284"
+   "es": "Una tabla de clientes en BigQuery guarda importes de compra, que muchas personas necesitan, y documentos de identidad, que pocas pueden ver.",
+   "src": "1c6a2f14b26b"
   },
   "briefing.whyItMatters": {
-   "es": "Confundir claves de cifrado, firewalls y políticas expone campos personales aunque la tabla esté cifrada.",
-   "src": "1955cadf58b0"
+   "es": "Una tabla cifrada sigue mostrando sus columnas privadas a cualquiera que tenga permiso para consultarla.",
+   "src": "dc74fe57d195"
   },
   "briefing.takeaway": {
-   "es": "Combina filtros de fila, etiquetas de columna, enmascaramiento, CMEK y perímetros según qué deba ocultarse.",
-   "src": "0c87d5dcb357"
+   "es": "Pregunta qué debe quedar oculto: algunas filas, algunas columnas, parte de un valor o el proyecto entero. Cada respuesta tiene su propio control.",
+   "src": "9861e1617e42"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -475,44 +475,44 @@
    "src": "1523f311a072"
   },
   "lead": {
-   "es": "Planifica residencia geográfica y recuperación ante desastres sobre cada copia, clave y worker.",
-   "src": "8881ca767ffd"
+   "es": "Dos reglas pueden tirar en direcciones opuestas: guardar los datos en un solo lugar y seguir funcionando si ese lugar falla.",
+   "src": "ce134989eab8"
   },
   "sections.0.title": {
    "es": "1. Inventaria cada lugar donde aterrizan datos y claves",
    "src": "de1189470492"
   },
   "sections.0.body": {
-   "es": "Las reglas de residencia abarcan mucho más que la tabla final del almacén. Traza captura de origen, buckets de staging en Cloud Storage, workers de Dataflow, salidas temporales, logs y claves en Cloud KMS. Fijar una sola región en BigQuery no limita automáticamente dónde corren otros servicios del recorrido.",
-   "src": "83587244d422"
+   "es": "Residencia de datos significa que los datos deben quedarse en un lugar permitido. La tabla final es solo una de las copias. Mira también el sistema de origen, los buckets de Cloud Storage que sirven de parada temporal, las máquinas de Dataflow, los resultados temporales de consultas, los logs y las claves de Cloud KMS. Cada uno tiene su propia ubicación. Fijar la región de un dataset de BigQuery no mueve los demás.",
+   "src": "55c7bcdce29d"
   },
   "sections.1.title": {
    "es": "2. Compara los límites de residencia frente a fallos regionales",
    "src": "e171c3a4a7db"
   },
   "sections.1.body": {
-   "es": "Una regla estricta que confina todas las copias en una única región de Google Cloud choca con sobrevivir a la caída completa de esa región. Expón ese conflicto ante negocio y compara alternativas dual-region frente a las normas legales. Un almacenamiento multi-region aporta disponibilidad, pero por sí solo no garantiza failover automático de cómputo ni recuperación instantánea.",
-   "src": "36e771a3a102"
+   "es": "Una región de Google Cloud es un grupo de centros de datos en una zona, como una ciudad. Si todas las copias deben estar en una región, no queda nada cuando esa región cae. No puedes cumplir las dos reglas a la vez. Dilo con claridad y pregunta si se permite una segunda región. Un bucket dual-region guarda copias en dos regiones. Eso protege los archivos, pero todavía necesitas máquinas y un plan para empezar a trabajar en la otra región.",
+   "src": "6dd451fe0cd1"
   },
   "sections.2.title": {
    "es": "3. Valida permisos, claves y totales en simulacros reales",
    "src": "48d9e4b3396b"
   },
   "sections.2.body": {
-   "es": "Antes de confiar en una región secundaria, comprueba que existan cuentas de servicio, permisos de IAM, claves CMEK, cuotas y rutas de clientes. Ejecuta simulacros controlados y concilia los totales de negocio frente al origen. Documenta el RPO (pérdida máxima admisible de datos) y el RTO (tiempo máximo de recuperación) demostrados.",
-   "src": "6675a055972c"
+   "es": "Un plan de recuperación que nadie probó puede no funcionar. En la segunda región revisa que existan las cuentas de servicio, los roles de IAM, las claves CMEK (claves que controla tu empresa) y las cuotas de máquinas. Después practica: restaura los datos y compara los totales con el origen. Anota dos resultados. RPO (Recovery Point Objective) es cuántos datos recientes puedes permitirte perder. RTO (Recovery Time Objective) es cuánto puedes tardar en volver a funcionar.",
+   "src": "5328ad3303b7"
   },
   "trap": {
-   "es": "Residencia legal, disponibilidad regional y retención de respaldos resuelven riesgos distintos y a veces chocan.",
-   "src": "69f3fbb6a684"
+   "es": "Un respaldo en la misma región no ayuda si cae la región entera.",
+   "src": "29980af7582b"
   },
   "exercise.prompt": {
-   "es": "Una política prohíbe copias fuera de una región, pero el plan de desastres exige sobrevivir si cae toda esa región. ¿Cómo respondes?",
-   "src": "6a1ee576f83a"
+   "es": "La política de la empresa prohíbe copias fuera de una región. El plan de desastres dice que el sistema debe sobrevivir a la pérdida de toda esa región. ¿Qué haces?",
+   "src": "dab22041e0b6"
   },
   "exercise.answer": {
-   "es": "Expón la contradicción ante los responsables de riesgo y obtén aprobación formal para replicar entre regiones o aceptar el riesgo de caída regional. Nunca crees copias ocultas fuera ni finjas que un respaldo en la misma región sobrevive a una pérdida regional.",
-   "src": "be2cb53328e9"
+   "es": "Explica que no se pueden cumplir las dos reglas a la vez y pide a los responsables del riesgo que elijan. Pueden permitir una copia en otra región o aceptar que el sistema se detenga durante una caída regional. Pide la decisión por escrito. No crees una copia prohibida en secreto ni digas que un respaldo en la misma región basta.",
+   "src": "4ae9fb0ff3cb"
   },
   "exercise.checkpoints.0": {
    "es": "Rastrea buckets de staging, workers y logs por residencia.",
@@ -527,16 +527,16 @@
    "src": "34e1452fbc68"
   },
   "briefing.context": {
-   "es": "Las leyes exigen conservar datos en una sola región mientras continuidad operativa pide sobrevivir a la caída de esa región.",
-   "src": "31324ed11515"
+   "es": "La ley dice que los registros de clientes deben quedarse en una región. El negocio también quiere que el sistema siga funcionando si cae toda esa región.",
+   "src": "61c557217ed3"
   },
   "briefing.whyItMatters": {
-   "es": "Elegir regiones por costumbre incumple normativas legales o deja respaldos inutilizables ante una caída real.",
-   "src": "cbd7c25670a5"
+   "es": "Si nadie nota el conflicto, la empresa puede incumplir la ley o descubrir durante una caída que su respaldo también se perdió.",
+   "src": "5e3d930a9ed2"
   },
   "briefing.takeaway": {
-   "es": "Mapea cada copia y resuelve de forma explícita los choques entre residencia y recuperación.",
-   "src": "c6c5f4f24477"
+   "es": "Haz una lista de cada copia de los datos y dónde está. Si las dos reglas chocan, pide a las personas responsables que decidan.",
+   "src": "616bb7290d5a"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -617,60 +617,60 @@
    "src": "4e3206cd4f0e"
   },
   "lead": {
-   "es": "Un pipeline puede terminar en verde mientras publica totales erróneos o filas duplicadas.",
-   "src": "023f573ebc65"
+   "es": "Un pipeline puede terminar sin errores y aun así publicar totales incorrectos o filas duplicadas.",
+   "src": "3b804710e259"
   },
   "sections.0.title": {
    "es": "1. Entiende contratos de datos y escrituras idempotentes",
    "src": "f25efc23418b"
   },
   "sections.0.body": {
-   "es": "Un pipeline fiable impone un contrato de datos con columnas obligatorias, rangos válidos, claves únicas y frescura máxima. Una operación idempotente (idempotent) produce el mismo resultado final tanto si se ejecuta una vez como si se repite tras un reintento. En bases operativas, las transacciones ACID (Atomicity, Consistency, Isolation, Durability) garantizan que los cambios relacionados se guarden juntos o se reviertan por completo.",
-   "src": "96ed3e2504f8"
+   "es": "Un contrato de datos es un acuerdo sobre los datos: qué columnas deben existir, qué valores son válidos, qué hace única a cada fila y qué tan reciente debe ser. Idempotente (idempotent) significa que hacer algo dos veces deja el mismo resultado que hacerlo una vez. Fijar un precio en 10 es idempotente. Sumarle 10 no lo es. En bases de datos, una transacción ACID (Atomicity, Consistency, Isolation, Durability) guarda juntos un grupo de cambios relacionados o no guarda ninguno.",
+   "src": "b4ff5f8b4da3"
   },
   "sections.1.title": {
    "es": "2. Elige controles sobre totales de negocio y no solo esquemas",
    "src": "28dbd483b911"
   },
   "sections.1.body": {
-   "es": "Comprueba conteos de filas, tasas de nulos y sumas clave como ingresos diarios además de tipos de columna. Envía registros defectuosos a una tabla de cuarentena (dead-letter) con el motivo del fallo en lugar de descartarlos en silencio. Valida cada cambio de código contra un conjunto fijo de prueba antes de pasar a producción.",
-   "src": "708694bf4157"
+   "es": "Comprobar que una columna tiene números no basta. Revisa también la cantidad de filas, cuántos valores están vacíos y un total de negocio, como los ingresos del día. Si un registro está dañado, no lo descartes en silencio. Envíalo a una tabla dead-letter, un lugar aparte para registros fallidos, con el motivo. Antes de cambiar el código en producción, pruébalo con un conjunto pequeño y fijo de datos cuyo resultado correcto conoces.",
+   "src": "55843a731c9a"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un reintento duplicado de pago",
    "src": "7315535c0af4"
   },
   "sections.2.body": {
-   "es": "Imagina que un reintento de red entrega dos veces el mismo evento de compra en Pub/Sub. Incluye un ID de evento único en origen, haz que la escritura en BigQuery combine o deduplice por esa clave y concilia los ingresos totales con la fuente de pagos. Recuerda que exactly-once en el flujo no protege llamadas externas HTTP.",
-   "src": "210dfe3683f5"
+   "es": "Supón que Pub/Sub recibe la misma compra dos veces por un reintento de red. Primero, la tienda da un ID a cada compra cuando ocurre, así las dos copias llevan el mismo ID. Segundo, BigQuery guarda una fila por ID, por ejemplo con una sentencia MERGE, que actualiza la fila si existe y la inserta si no. Tercero, compara el total de ingresos con el sistema de pagos. Si tu código también llama a un servicio externo, esa llamada aún puede ocurrir dos veces.",
+   "src": "aca08cbd76ed"
   },
   "sections.3.title": {
-   "es": "4. Define la granularidad y las invariantes de cada tabla",
-   "src": "871dc63ea403"
+   "es": "4. Define qué significa una fila",
+   "src": "94379c5fef99"
   },
   "sections.3.body": {
-   "es": "La granularidad (grain) define qué representa una fila, como una cabecera de pedido, una línea o una lectura de sensor. Elige una clave única acorde y vigila unicidad, campos obligatorios y rangos válidos. Revisa siempre los importes además del conteo de filas. Unir pedidos con sus líneas repite cada pedido una vez por línea, así que el conteo puede parecer normal para una tabla de líneas mientras el total del pedido se suma varias veces.",
-   "src": "d697c5c231eb"
+   "es": "La granularidad (grain) es lo que representa una fila: un pedido, un producto dentro de un pedido o una lectura de sensor. Elígela primero y luego define la clave que hace única a cada fila. Mezclar granularidades da totales incorrectos. Si un pedido de 100 tiene tres productos y unes pedidos con productos, el 100 aparece tres veces. La cantidad de filas parece correcta para una tabla de productos, pero la suma dice 300. Por eso revisa los totales de dinero y no solo la cantidad de filas.",
+   "src": "239aedf2542d"
   },
   "sections.4.title": {
-   "es": "5. Separa garantías de transporte, proceso y efectos externos",
-   "src": "0dabaa73e79b"
+   "es": "5. Pregunta qué garantiza cada paso",
+   "src": "5d8fef63db6e"
   },
   "sections.4.body": {
-   "es": "Sistemas como Pub/Sub entregan por defecto al menos una vez (at-least-once), así que pueden llegar duplicados. Dataflow deduplica su estado interno en el flujo, pero puede repetir llamadas externas del código del usuario si reinicia un lote de elementos (bundle). Define la garantía exacta en cada frontera en vez de confiar en una etiqueta general de exactly-once.",
-   "src": "5b88fe3befb0"
+   "es": "Cada parte de un pipeline promete algo distinto. Pub/Sub entrega cada mensaje al menos una vez por defecto, así que puede llegar un duplicado. Dataflow puede contar cada mensaje una vez en sus propios resultados. Pero si una máquina falla, Dataflow puede volver a ejecutar tu código, y entonces se repite la llamada a un servicio externo, como una empresa de pagos. \"Exactamente una vez\" en una parte no cubre todo el camino. Anota la promesa de cada paso.",
+   "src": "2971dfe2092f"
   },
   "sections.5.title": {
-   "es": "6. Diseña reprocesos seguros antes de sufrir un incidente",
-   "src": "327564b6a288"
+   "es": "6. Prepárate para volver a procesar datos antiguos",
+   "src": "6003a8d11b29"
   },
   "sections.5.body": {
-   "es": "Conserva los eventos crudos inmutables y los registros rechazados para poder corregir fallos y reejecutar histórico. Usa marcas de versión o secuencia para que una actualización antigua no pise una reciente. Define si el reproceso reemplaza particiones, aplica MERGE por clave o añade versiones nuevas, pues añadir a ciegas duplica totales.",
-   "src": "48baad7f5483"
+   "es": "Tarde o temprano corregirás un error y tendrás que procesar datos antiguos otra vez. Esto se llama replay o backfill. Conserva los eventos originales sin cambios y también los rechazados. Guarda un número de versión o secuencia para que una actualización antigua no reemplace a una más nueva. Decide antes cómo escribe la nueva ejecución: reemplazar un día completo, combinar por clave o agregar versiones nuevas. Si solo agregas las filas otra vez, cada total se cuenta dos veces.",
+   "src": "15e6bfab6e55"
   },
   "trap": {
-   "es": "Confirmar (ack) un mensaje en Pub/Sub no garantiza que una llamada a una API externa o una transacción de base de datos se haya completado correctamente.",
-   "src": "7205ddcd1f31"
+   "es": "Confirmar (ack) un mensaje de Pub/Sub solo significa \"lo recibí\". No demuestra que una llamada de pago o una escritura en la base de datos haya terminado bien.",
+   "src": "4b1547c9958a"
   },
   "exercise.prompt": {
    "es": "Un informe financiero muestra una fila por línea de pedido y el número esperado de líneas, pero el doble de ingresos esperados. ¿Qué dos controles aíslan el fallo?",
@@ -693,16 +693,16 @@
    "src": "d47f0d609362"
   },
   "briefing.context": {
-   "es": "Un reintento de red duplica un evento de cobro y amenaza con mostrar ingresos dobles en los tableros.",
-   "src": "08d7b19498b2"
+   "es": "La red falla un segundo y una tienda envía la misma compra dos veces. El informe de ventas puede contar ese dinero dos veces.",
+   "src": "97f5b3f68943"
   },
   "briefing.whyItMatters": {
-   "es": "Un trabajo de Dataflow en verde engaña a negocio si los reintentos duplican métricas o rompen la granularidad.",
-   "src": "65a3342fe3d9"
+   "es": "El trabajo de Dataflow aparece en verde porque sí se ejecutó. Solo una revisión de los totales muestra que el número está mal.",
+   "src": "dcad3f4022c8"
   },
   "briefing.takeaway": {
-   "es": "Protege claves de negocio estables, escribe de forma idempotente y concilia los totales finales.",
-   "src": "b93f0d01f6f7"
+   "es": "Da a cada evento un ID fijo, haz que repetir una escritura no cause daño y compara el total final con el origen.",
+   "src": "99d82f9e8954"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -771,68 +771,68 @@
    "src": "4fd1e91804cf"
   },
   "lead": {
-   "es": "Mantén los archivos almacenados independientes del motor de cómputo para cambiar herramientas sin reescribir todo.",
-   "src": "8b2d62193a27"
+   "es": "Guarda los archivos en un formato abierto que muchas herramientas puedan leer. Así puedes cambiar de herramienta sin reescribir todo.",
+   "src": "33f2795e5615"
   },
   "sections.0.title": {
    "es": "1. Entiende almacenamiento separado, formatos abiertos y catálogos",
    "src": "2b4acaa048aa"
   },
   "sections.0.body": {
-   "es": "Guardar datos duraderos en Cloud Storage con formatos abiertos como Apache Parquet o Apache Iceberg permite que BigQuery, Spark y otros motores compartan una sola fuente. Un catálogo de metadatos registra esquemas, responsables y definiciones de negocio. El linaje (lineage), una vez activado, rastrea qué trabajos de servicios compatibles crearon cada tabla derivada.",
-   "src": "e0e287a24a13"
+   "es": "Un formato abierto es un formato de archivo que muchas herramientas entienden. Apache Parquet guarda los archivos por columnas, lo que hace rápido el análisis. Apache Iceberg agrega una capa que hace que muchos archivos se comporten como una sola tabla. Si guardas estos archivos en Cloud Storage, BigQuery y Spark pueden leer la misma copia. Un catálogo de metadatos registra qué contiene cada tabla y quién responde por ella. El linaje (lineage), cuando lo activas, muestra qué trabajo de un servicio compatible creó cada tabla.",
+   "src": "66fe1206e1d9"
   },
   "sections.1.title": {
-   "es": "2. Elige límites deliberados de portabilidad entre datos y código",
-   "src": "da2f9969661f"
+   "es": "2. Conoce lo que un formato abierto no se lleva",
+   "src": "1ff0c4015565"
   },
   "sections.1.body": {
-   "es": "Elige formatos abiertos de archivo y tabla, regiones e interfaces SQL según necesidades reales de múltiples motores o nubes. Ten en cuenta que exportar archivos en Apache Parquet garantiza la legibilidad de los bytes, pero nunca transfiere automáticamente permisos de IAM, programaciones de Managed Airflow (antes Cloud Composer) ni sintaxis SQL específica.",
-   "src": "294544c6f24a"
+   "es": "Portable significa fácil de mover. Los archivos Apache Parquet son portables porque otras herramientas pueden leerlos. El resto de la plataforma no va incluido. Los roles de IAM, los horarios de Managed Airflow (antes Cloud Composer) y el SQL escrito para un producto se deben rehacer. Elige formatos abiertos cuando de verdad esperas varias herramientas o varias nubes. Si no, el trabajo extra puede no valer la pena.",
+   "src": "34367e35b81b"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un ejemplo compartido entre Spark y BigQuery",
    "src": "1da6b6ed3eb6"
   },
   "sections.2.body": {
-   "es": "Supón que ciencia de datos procesa atributos en Spark mientras los analistas consultan las mismas tablas curadas en BigQuery. Mantén los archivos limpios en Cloud Storage gestionados mediante Lakehouse (antes BigLake) y Knowledge Catalog (antes Dataplex Universal Catalog) en lugar de copiar archivos CSV sin catalogar para cada equipo.",
-   "src": "7f805ebbc097"
+   "es": "Supón que ciencia de datos usa Spark y los analistas usan BigQuery, y los dos necesitan la misma tabla de clientes. Un error común es exportar una copia CSV para cada equipo. Pronto las copias muestran números distintos. En su lugar, guarda un solo grupo de archivos en Cloud Storage. Lakehouse (antes BigLake) permite que las dos herramientas lo lean con acceso controlado. Knowledge Catalog (antes Dataplex Universal Catalog) ayuda a encontrar la tabla y a entenderla.",
+   "src": "b8e5d2b1a6b4"
   },
   "sections.3.title": {
-   "es": "4. Separa los contratos duraderos del cómputo reemplazable",
-   "src": "438ec4cd9d7f"
+   "es": "4. Escribe las reglas de los datos",
+   "src": "0c669a5c688a"
   },
   "sections.3.body": {
-   "es": "Los formatos abiertos hacen portables los archivos, pero IAM, conectividad VPC, orquestación y SQL siguen ligados a la plataforma. Documenta particionado, reglas de evolución de esquema y responsables como un contrato duradero. Desacoplar contratos de almacenamiento de los motores de ejecución facilita migrar en el futuro.",
-   "src": "36129d6bb0c0"
+   "es": "Escribe las reglas que deben cumplirse aunque cambie la herramienta. Di cómo se particiona la tabla (se divide en partes, por ejemplo por día), cómo se puede agregar una columna y quién responde por los datos. Mantén estas reglas aparte del programa que ejecuta el trabajo. Después puedes reemplazar ese programa, y los datos y sus reglas se quedan. Recuerda que IAM, las conexiones de red privada (VPC), los horarios y el SQL todavía requieren trabajo al moverte.",
+   "src": "3b1453be8370"
   },
   "sections.4.title": {
-   "es": "5. Une el descubrimiento de datos con gobernanza aplicable",
-   "src": "9e668d4c6a66"
+   "es": "5. Encontrar una tabla no es lo mismo que tener permiso para leerla",
+   "src": "f17d770b899b"
   },
   "sections.4.body": {
-   "es": "Knowledge Catalog (antes Dataplex Universal Catalog) centraliza búsqueda, reglas de calidad y linaje, aunque los roles de IAM siguen controlando el acceso real. Publica contratos de producto de datos con responsable, definición, SLA (acuerdo de nivel de servicio) de frescura y pruebas de calidad para evitar tablas inutilizables.",
-   "src": "5309940ef2f0"
+   "es": "Knowledge Catalog (antes Dataplex Universal Catalog) es un buscador de datos. También guarda reglas de calidad y muestra el linaje, el camino que siguieron los datos. No da acceso. Los roles de IAM siguen decidiendo quién puede leer cada tabla. Para que la gente confíe en una tabla que encuentra, publica cuatro cosas con ella: su responsable, qué significa, un SLA (acuerdo de nivel de servicio, una promesa como \"actualizada antes de las 8\") y sus pruebas de calidad.",
+   "src": "ee931b7fcf93"
   },
   "sections.5.title": {
-   "es": "6. Separa en fases la migración y la modernización SQL",
-   "src": "799fa8c1fa60"
+   "es": "6. Primero mueve, después mejora",
+   "src": "004c3a27fbd7"
   },
   "sections.5.body": {
-   "es": "Cuando un plazo estricto impida reescribir código, lleva primero las cargas de Spark existentes a Managed Service for Apache Spark (antes Dataproc). Reescribir lotes estables a SQL nativo de BigQuery o Dataform puede esperar a una segunda fase. En cambio, evita mantener clústeres Spark ociosos solo para consultas pequeñas.",
-   "src": "483b653522b3"
+   "es": "Cuando el plazo está cerca, mueve los trabajos de Spark con pocos cambios a Managed Service for Apache Spark (antes Dataproc). Reescribirlos como SQL de BigQuery o Dataform puede esperar a una segunda fase, cuando haya tiempo para probar. También existe el error contrario: no mantengas un clúster de Spark encendido todo el día para unas pocas consultas pequeñas, porque pagas por él aunque no haga nada.",
+   "src": "824f91fff194"
   },
   "trap": {
-   "es": "Las preguntas del examen mencionan Dataplex y la documentación de 2026 también usa Knowledge Catalog. Domina la función de gobierno con ambos nombres.",
-   "src": "e7426939a288"
+   "es": "El examen puede decir Dataplex y la documentación de 2026 también dice Knowledge Catalog. Los dos nombres se refieren a la herramienta para encontrar y gobernar datos.",
+   "src": "a24267755be8"
   },
   "exercise.prompt": {
-   "es": "Un equipo afirma que exportar tablas en Parquet hace portable toda su plataforma analítica. ¿Qué piezas olvidaron?",
-   "src": "1280229517f8"
+   "es": "Un equipo dice: \"Exportamos las tablas en Parquet, así que toda nuestra plataforma es portable\". ¿Qué olvidaron?",
+   "src": "9ecc3584d174"
   },
   "exercise.answer": {
-   "es": "Parquet resuelve leer los archivos, no portar la plataforma entera. Deben trasladar también evolución de esquemas, políticas de IAM, catálogos de gobierno, rutas privadas de red, semántica SQL y programación de flujos.",
-   "src": "4d114feb98a3"
+   "es": "Parquet solo hace que otras herramientas puedan leer los archivos. Todavía deben rehacer las reglas de acceso (IAM), el catálogo, la red privada, los horarios y el SQL que use funciones de un solo producto. También deben acordar cómo puede cambiar la tabla con el tiempo.",
+   "src": "a8d93aafdafd"
   },
   "exercise.checkpoints.0": {
    "es": "Distingue portabilidad de datos de portabilidad de código.",
@@ -847,16 +847,16 @@
    "src": "a1a242c72c76"
   },
   "briefing.context": {
-   "es": "El próximo año otro motor analítico o departamento deberá consultar con seguridad los mismos datasets curados.",
-   "src": "95711942ab7b"
+   "es": "Hoy solo BigQuery lee las tablas de ventas. El próximo año otro equipo quiere leer los mismos datos con otra herramienta.",
+   "src": "1d9b49e3b60d"
   },
   "briefing.whyItMatters": {
-   "es": "Acoplar datos a formatos cerrados y copias sin documentar convierte cualquier cambio futuro en un rediseño costoso.",
-   "src": "e9e45c795675"
+   "es": "Si los datos están en un formato cerrado o copiados en lugares que nadie anotó, cambiar de herramienta se vuelve un trabajo de meses.",
+   "src": "997e06888737"
   },
   "briefing.takeaway": {
-   "es": "Mantén contratos de datos abiertos separados de las herramientas temporales de ejecución.",
-   "src": "17f610c5ef11"
+   "es": "Los datos duran años y las herramientas cambian. Mantén los datos y sus reglas separados de la herramienta que los procesa.",
+   "src": "f33adc7820a8"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -937,68 +937,68 @@
    "src": "0f5cfe799022"
   },
   "lead": {
-   "es": "Calcula primero los tiempos de red y elige el plan correcto de carga inicial, captura de cambios y corte.",
-   "src": "67b25b7fe470"
+   "es": "Primero calcula cuánto tarda la copia. Después planifica cómo llevar los cambios que ocurren durante la copia y cuándo hacer el cambio final.",
+   "src": "d1a4ddf0c5e5"
   },
   "sections.0.title": {
    "es": "1. Entiende carga inicial, captura de cambios y conciliación",
    "src": "32e3d290a897"
   },
   "sections.0.body": {
-   "es": "Antes de mover datos, inventaría formatos de origen, cambios diarios, ancho de banda, dependencias y parada admisible. Un backfill (carga completa inicial) copia registros existentes, mientras CDC (Change Data Capture) transmite actualizaciones y borrados posteriores. Antes de conmutar lectores, concilia conteos, sumas de verificación y totales clave.",
-   "src": "260093c1c826"
+   "es": "Una migración tiene tres momentos. Primero, el backfill copia todo lo que ya existe. Segundo, CDC (Change Data Capture) lleva cada inserción, actualización o borrado que ocurre después. Tercero, el corte (cutover) es cuando la gente deja el sistema viejo y empieza a usar el nuevo. Antes del corte compara los dos lados: cantidad de filas, checksums (un código corto que cambia si los datos cambian) y totales importantes, como los ingresos. Pregunta también cuánto tiempo puede estar detenido el sistema.",
+   "src": "473b59a02eae"
   },
   "sections.1.title": {
    "es": "2. Elige la herramienta administrada según el tipo de origen",
    "src": "c2674d9733af"
   },
   "sections.1.body": {
-   "es": "Usa Datastream para capturar cambios en bases relacionales compatibles hacia BigQuery o Cloud Storage. Elige Storage Transfer Service para mover archivos recurrentes locales o entre nubes, y BigQuery Data Transfer Service para conectores de almacén o SaaS. Cuando los petabytes superan tu enlace, solicita Transfer Appliance físico sin conexión.",
-   "src": "3264a99496a4"
+   "es": "Pregunta qué estás moviendo. Para los cambios de una base de datos (Oracle, MySQL, PostgreSQL, SQL Server) hacia BigQuery o Cloud Storage, usa Datastream. Para archivos que se copian una y otra vez, usa Storage Transfer Service. Para datos de otro almacén o de aplicaciones de negocio hacia BigQuery, usa BigQuery Data Transfer Service. Si hay demasiados datos para tu red, usa Transfer Appliance, un equipo que llenas de datos y envías a Google.",
+   "src": "a7ca565cbdd5"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un cálculo real de ancho de banda",
    "src": "18b15378969f"
   },
   "sections.2.body": {
-   "es": "Supón que debes migrar 1 petabyte (1,000 TB decimales) en seis meses por un enlace de 20 megabits por segundo. A 20 megabits por segundo, la transferencia continua ideal tarda unos 12.7 años sin contar sobrecargas. Ningún ajuste de red cubre ese vacío, así que debes usar envío físico con Transfer Appliance.",
-   "src": "1ec56b41fb2b"
+   "es": "Supón que debes mover 1 petabyte (1,000 TB) en seis meses y tu conexión lleva 20 megabits por segundo. Trabajando día y noche sin pausa, la copia tardaría unos 12.7 años. Ningún ajuste de red arregla una diferencia tan grande. Por eso copias los datos a un Transfer Appliance y lo envías.",
+   "src": "95aaea946bec"
   },
   "sections.3.title": {
-   "es": "4. Valida la compatibilidad del motor antes de elegir conectores",
-   "src": "3bb0c96d0bfd"
+   "es": "4. Comprueba que la herramienta admite tu base de datos",
+   "src": "343b2bccce17"
   },
   "sections.3.body": {
-   "es": "Anota versiones exactas del motor, claves primarias, actualizaciones, borrados y ventanas de mantenimiento. Los servicios administrados no leen automáticamente cualquier formato binario propietario heredado. Distingue también que Database Migration Service lleva bases operativas OLTP hacia Cloud SQL o AlloyDB, mientras Datastream replica cambios hacia BigQuery.",
-   "src": "66b7a9fbd2d2"
+   "es": "Antes de elegir, anota la versión exacta de tu base de datos, qué columna identifica cada fila, cómo se actualizan o borran las filas y cuándo puedes detener el sistema. No todos los formatos antiguos son compatibles. Distingue también dos herramientas. Database Migration Service mueve la base de datos en uso de una aplicación (OLTP, Online Transaction Processing) a Cloud SQL o AlloyDB, y la aplicación sigue usándola allí. Datastream copia los cambios a BigQuery para analizarlos.",
+   "src": "025915d325b1"
   },
   "sections.4.title": {
-   "es": "5. Conecta la instantánea inicial con los cambios continuos",
-   "src": "521df783358e"
+   "es": "5. Une la primera copia con los cambios posteriores",
+   "src": "51ce0f9da102"
   },
   "sections.4.body": {
-   "es": "La carga masiva copia el estado en un punto de instantánea mientras CDC registra transacciones ocurridas durante esa copia. Verifica que la retención de logs cubra toda la carga para no perder cambios ni invertir su orden. Define cómo tratar los borrados y mantén un plan de reversión hasta validar todo.",
-   "src": "24463140c4ea"
+   "es": "La primera copia muestra los datos en un momento. Esto se llama snapshot o instantánea. CDC debe empezar en ese mismo momento o faltarán cambios. CDC lee el registro de cambios (log) de la base de datos, una lista con cada cambio. Las bases de datos borran las entradas antiguas del log, así que asegúrate de que se guarde más tiempo del que tarda la copia. Decide qué hacer con las filas borradas y conserva una forma de volver al sistema viejo hasta que los totales coincidan.",
+   "src": "d9c419d733c3"
   },
   "sections.5.title": {
-   "es": "6. Calcula límites inferiores de transferencia con unidades exactas",
-   "src": "2812f0914936"
+   "es": "6. Calcula el tiempo mínimo posible",
+   "src": "e7f501373bc0"
   },
   "sections.5.body": {
-   "es": "Usa segundos = bytes × 8 ÷ bits por segundo, y añade margen amplio por tráfico compartido, sobrecarga y reintentos. La velocidad contratada del enlace nunca equivale al rendimiento neto sostenido de una migración. En envíos offline con hardware añade los días de transporte, copia local e ingesta a Cloud Storage.",
-   "src": "f755c8a92f91"
+   "es": "La fórmula es segundos = bytes × 8 ÷ bits por segundo. Multiplicas por 8 porque los archivos se miden en bytes, la red en bits, y un byte tiene 8 bits. El resultado es el mejor caso. Las copias reales tardan más porque otras personas comparten la conexión y algunas partes se envían de nuevo. Si envías un equipo físico, suma los días para llenarlo, transportarlo y cargar los datos en Cloud Storage.",
+   "src": "6ecfffe4c0e7"
   },
   "trap": {
-   "es": "Un formato binario propietario local no se carga en BigQuery sin exportación previa o un conector compatible.",
-   "src": "089c7a49ed32"
+   "es": "BigQuery no puede leer directamente un formato antiguo y cerrado. Primero debes exportarlo o usar una herramienta que lo admita.",
+   "src": "29efd40fcb46"
   },
   "exercise.prompt": {
-   "es": "Terminó la copia limpia de una instantánea de 10 TB mientras el origen seguía recibiendo pedidos. ¿Puedes cambiar ya los lectores de producción?",
-   "src": "3b4cf88670f0"
+   "es": "Una copia de 10 TB acaba de terminar. Durante la copia, la base de datos vieja siguió recibiendo pedidos. ¿Puedes enviar ya a todos al sistema nuevo?",
+   "src": "0a96b01a7618"
   },
   "exercise.answer": {
-   "es": "No. Verifica cobertura CDC durante la copia, confirma que el retraso de sincronización cayó casi a cero, comprueba actualizaciones y borrados, concilia totales de negocio frente al origen, prueba las consultas destino y ten lista la reversión antes del corte.",
-   "src": "3668cacbff71"
+   "es": "No. Al sistema nuevo le faltan los pedidos hechos durante la copia. Primero, CDC debe aplicar esos cambios hasta que el retraso sea casi cero. Después comprueba que llegaron las actualizaciones y los borrados, y que los totales coinciden. Prueba los informes en el sistema nuevo y conserva una forma de volver atrás. Solo entonces haz el cambio.",
+   "src": "3a8fa94a3354"
   },
   "exercise.checkpoints.0": {
    "es": "Distingue carga inicial de instantánea frente a CDC.",
@@ -1017,12 +1017,12 @@
    "src": "9ea8e8a26bf9"
   },
   "briefing.whyItMatters": {
-   "es": "Cambiar los lectores tras la copia inicial sin capturar cambios simultáneos pierde pedidos recientes.",
-   "src": "cf15344f0170"
+   "es": "La copia es una foto del pasado. Si cambias apenas termina, faltan los pedidos hechos durante la copia.",
+   "src": "fbda5d69a460"
   },
   "briefing.takeaway": {
-   "es": "Haz el cálculo de red primero, une snapshot con CDC y concilia totales antes del traspaso.",
-   "src": "364373ab9aaa"
+   "es": "Calcula el tiempo, copia los datos existentes, agrega los cambios posteriores y compara los totales antes de cambiar.",
+   "src": "be7ecc426146"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1099,44 +1099,44 @@
    "src": "cb9773756893"
   },
   "lead": {
-   "es": "Coordina consistencia de instantánea, actualizaciones desordenadas, borrados y reversión bajo un solo contrato.",
-   "src": "50aae3b60d6c"
+   "es": "Copia una base de datos que sigue cambiando sin perder cambios, repetirlos ni aplicarlos en el orden equivocado.",
+   "src": "270ac04f7274"
   },
   "sections.0.title": {
-   "es": "1. Ancla la instantánea a una posición exacta del log",
-   "src": "7435fd14adf5"
+   "es": "1. Empieza los cambios justo donde termina la copia",
+   "src": "55d0057f0369"
   },
   "sections.0.body": {
-   "es": "Una instantánea coherente fija el origen en una posición exacta del registro de transacciones (como LSN o binlog), no en una hora aproximada del reloj. CDC (Change Data Capture) debe capturar cada confirmación desde esa marca para no omitir ni duplicar transacciones ocurridas durante la carga inicial.",
-   "src": "9699bbc8e644"
+   "es": "Una base de datos escribe cada cambio en un registro (log), en orden. Cada entrada tiene una posición, como un número de página. Su nombre depende de la base de datos, por ejemplo LSN o posición del binlog. Cuando tomas la instantánea (la primera copia), anota esa posición. CDC (Change Data Capture) lee el log desde ahí. No uses la hora del reloj, porque varios cambios pueden ocurrir en el mismo segundo y algunos se perderían o repetirían.",
+   "src": "d9859684e1d8"
   },
   "sections.1.title": {
    "es": "2. Aplica actualizaciones y borrados según el orden del origen",
    "src": "ad76fa5f5e23"
   },
   "sections.1.body": {
-   "es": "Una tabla de historial añade cada evento, mientras una tabla de estado actual aplica MERGE por clave primaria y número de secuencia de origen. Marca los borrados de origen de forma explícita y deduplica versiones antes del MERGE para que un reintento viejo nunca sobrescriba una versión más reciente.",
-   "src": "7b1d6cdb4fda"
+   "es": "Puedes construir dos tipos de tabla. Una tabla de historial agrega una fila por cada cambio. Una tabla de estado actual guarda solo la última versión de cada fila y la actualizas con MERGE. En la segunda, compara el número de versión del origen: aplica un cambio solo si es más nuevo que la fila que tienes. Si un lote trae varias versiones de la misma fila, quédate con la más nueva antes del MERGE. Marca también las filas borradas o parecerá que existen para siempre.",
+   "src": "8a13de8d0a74"
   },
   "sections.2.title": {
-   "es": "3. Decide el corte midiendo retraso e invariantes de negocio",
-   "src": "612dc17d8499"
+   "es": "3. Haz el cambio solo cuando los números coincidan",
+   "src": "76c9e1e53976"
   },
   "sections.2.body": {
-   "es": "Vigila que el retraso (lag) de replicación baje de forma estable por debajo del umbral antes de pausar las escrituras en el origen o cambiar las aplicaciones lectoras. Compara conteos y totales de negocio contra la base principal, prueba los dashboards de producción con el nuevo esquema y define una reversión automática si el destino deja de coincidir con el origen.",
-   "src": "64bfefc02ce4"
+   "es": "El retraso (lag) es cuánto va el sistema nuevo por detrás del viejo. Vigílalo hasta que sea pequeño y estable. Después detén un momento las escrituras en el sistema viejo para que los dos lados lleguen al mismo punto. Compara cantidad de filas y totales, y prueba los informes reales. Decide antes del cambio qué resultado te haría volver atrás, por ejemplo un total de ingresos que no coincide. Así nadie tiene que improvisar.",
+   "src": "6b897707e702"
   },
   "trap": {
-   "es": "El orden de llegada al destino puede invertirse frente al orden real de confirmación en la base origen.",
-   "src": "7e7325734e01"
+   "es": "Los cambios pueden llegar en un orden distinto al que ocurrieron.",
+   "src": "189658c556d5"
   },
   "exercise.prompt": {
-   "es": "Por un reintento de red, la versión 4 de una fila llega a BigQuery después de haberse aplicado la versión 5. ¿Qué debe hacer el MERGE?",
-   "src": "c0d361c0d6e6"
+   "es": "La versión 5 de la fila de un cliente ya está en BigQuery. Por un reintento de red, ahora llega la versión 4. ¿Qué debe hacer el MERGE?",
+   "src": "d620d9a38ad4"
   },
   "exercise.answer": {
-   "es": "Debe descartar la versión 4 comparando la columna de secuencia de origen en la condición del MERGE y conservar la versión 5. Además, deduplica el lote de staging quedándote con la secuencia más alta por clave antes de actualizar.",
-   "src": "fc24037c7306"
+   "es": "Ignorar la versión 4 y conservar la versión 5. La condición del MERGE compara el número de versión del origen y actualiza solo cuando el que llega es mayor. Además, antes del MERGE, deja solo la versión más alta de cada fila en el lote que llega.",
+   "src": "b37097a7e848"
   },
   "exercise.checkpoints.0": {
    "es": "Vincula el inicio CDC al marcador exacto del snapshot.",
@@ -1151,16 +1151,16 @@
    "src": "b445d450c3d7"
   },
   "briefing.context": {
-   "es": "Se exporta una instantánea a mediodía mientras actualizaciones y borrados siguen llegando en tiempo real por CDC.",
-   "src": "d067e7d6c54d"
+   "es": "Copias una base de datos a mediodía. Mientras la copia avanza, los clientes siguen cambiando y cancelando pedidos.",
+   "src": "811cdfd2f37b"
   },
   "briefing.whyItMatters": {
-   "es": "Reintentos desordenados sobrescriben silenciosamente filas más nuevas si el MERGE ignora la secuencia de origen.",
-   "src": "0fdb73a592d2"
+   "es": "Un reintento de red puede entregar un cambio antiguo después de uno más nuevo. Sin un control, el valor viejo reemplaza al correcto.",
+   "src": "3210b4d395f1"
   },
   "briefing.takeaway": {
-   "es": "Ancla instantáneas al log de transacciones, protege el MERGE por versión y valida antes del corte.",
-   "src": "c59e4dc3457d"
+   "es": "Anota el punto exacto en que se tomó la copia, usa números de versión para ignorar cambios viejos y compara totales antes de cambiar.",
+   "src": "326fa0570a7b"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -1241,44 +1241,44 @@
    "src": "808018f0a1da"
   },
   "lead": {
-   "es": "Elige la herramienta de traslado según volumen, ancho de banda y si mueves archivos o cambios de base de datos.",
-   "src": "a1e271ea8903"
+   "es": "Elige la herramienta con tres preguntas: ¿muevo archivos o una base de datos en uso, cuántos datos hay y qué tan rápida es la red?",
+   "src": "451fe6aae45a"
   },
   "sections.0.title": {
-   "es": "1. Separa movimiento de archivos de replicación de bases vivas",
-   "src": "812046ac0f6a"
+   "es": "1. Separa los archivos de las bases de datos en uso",
+   "src": "c08881a61916"
   },
   "sections.0.body": {
-   "es": "Elige Storage Transfer Service para mover archivos recurrentes hacia Cloud Storage, gcloud storage cp para copias puntuales rápidas y Transfer Appliance si el volumen supera tu enlace WAN. Ninguna herramienta de archivos lee logs transaccionales. Usa Datastream para CDC analítico hacia BigQuery o Database Migration Service para migrar bases operativas OLTP.",
-   "src": "5a531b79384c"
+   "es": "Para archivos hay tres opciones. Usa el comando gcloud storage cp para una copia pequeña que haces una vez. Usa Storage Transfer Service para copias que se repiten, como cada noche. Usa Transfer Appliance, un equipo que envías, cuando la red es muy lenta. Ninguna sigue una base de datos en uso. Para eso, Datastream envía los cambios a BigQuery para analizarlos (esto es CDC, Change Data Capture), y Database Migration Service mueve la propia base de la aplicación (OLTP, Online Transaction Processing).",
+   "src": "d200648e9eb1"
   },
   "sections.1.title": {
-   "es": "2. Haz cálculos de ancho de banda antes de optar por envíos físicos",
-   "src": "98c0286d15bb"
+   "es": "2. Haz la cuenta antes de elegir red o envío físico",
+   "src": "77ed81f3d4cb"
   },
   "sections.1.body": {
-   "es": "Convierte el tamaño decimal a bits: segundos = bytes × 8 ÷ bits por segundo. Con 100 TB sobre un enlace de 1 Gbit/s sostenido, la transferencia pura tarda unos 9.26 días antes de reintentos y tráfico compartido. Compara ese tiempo real frente al envío y carga de un dispositivo offline.",
-   "src": "721e489b07a6"
+   "es": "Usa segundos = bytes × 8 ÷ bits por segundo. Ejemplo: 100 TB por una conexión de 1 Gbit/s tardan unos 9.26 días en el mejor caso. Los reintentos, el resto del tráfico y las comprobaciones lo alargan. Compáralo con los días que hacen falta para recibir un equipo, llenarlo, enviarlo y cargar los datos. La red no siempre es la opción lenta.",
+   "src": "004264279b1c"
   },
   "sections.2.title": {
-   "es": "3. Valida cada lote movido antes de cambiar a quienes lo consumen",
-   "src": "9be65d1b3ad3"
+   "es": "3. Comprueba lo que llegó antes de que la gente lo use",
+   "src": "8f9f162ebf35"
   },
   "sections.2.body": {
-   "es": "Al migrar objetos, concilia conteo, tamaño, rutas, permisos de IAM y checksums antes de apagar el origen. Al migrar bases de datos, comprueba consistencia de instantánea, retraso de replicación y borrados antes de redirigir aplicaciones. Confirma siempre la matriz oficial origen-destino de cada servicio.",
-   "src": "669ff88f726b"
+   "es": "Para archivos, compara cuántos hay, su tamaño, sus carpetas y sus checksums (un código que muestra si un archivo cambió). Revisa también los roles de IAM en el lugar nuevo. Solo entonces borra el bucket viejo. Para bases de datos, comprueba que la primera copia está completa, que el retraso es pequeño y que llegaron los borrados. Antes de todo esto, confirma en la documentación que la herramienta admite tu origen y tu destino exactos.",
+   "src": "59d236322f5e"
   },
   "trap": {
-   "es": "Copiar una exportación estática deja fuera todas las inserciones, cambios y borrados posteriores al inicio.",
-   "src": "480eb380247b"
+   "es": "Un archivo exportado de una base de datos no incluye nada de lo que cambió después de empezar la exportación.",
+   "src": "bf25bd90e03d"
   },
   "exercise.prompt": {
-   "es": "Un equipo debe subir una sola vez una carpeta de 50 GB y además automatizar envíos nocturnos a Cloud Storage. ¿Debe usar la misma herramienta?",
-   "src": "718b3f82b6bf"
+   "es": "Un equipo debe copiar una vez una carpeta de 50 GB y también enviar archivos nuevos desde sus servidores a Cloud Storage cada noche. ¿Debe usar una sola herramienta para las dos cosas?",
+   "src": "2e4e75af15f5"
   },
   "exercise.answer": {
-   "es": "No. Usa gcloud storage cp para la copia puntual de 50 GB desde consola y configura un trabajo programado con agentes de Storage Transfer Service para el envío nocturno continuo. En ambos casos valida permisos, red y sumas de verificación.",
-   "src": "18ebcd2346ee"
+   "es": "No necesariamente. Para la copia única de 50 GB basta el comando gcloud storage cp. Para la copia de cada noche, configura un trabajo programado en Storage Transfer Service, que usa agentes (programas pequeños instalados en tus servidores) para leer los archivos. En los dos casos revisa permisos, acceso de red y checksums.",
+   "src": "3290248f0bce"
   },
   "exercise.checkpoints.0": {
    "es": "Distingue copias de archivos de flujos CDC.",
@@ -1293,16 +1293,16 @@
    "src": "169a5565367f"
   },
   "briefing.context": {
-   "es": "Se acerca una fecha límite de migración y copiar archivos, usar hardware físico o replicar cambios parecen lo mismo.",
-   "src": "b1ff6315f359"
+   "es": "El plazo está cerca. El equipo puede copiar archivos, enviar un equipo físico o replicar una base de datos, y las opciones parecen iguales.",
+   "src": "424c45d676a8"
   },
   "briefing.whyItMatters": {
-   "es": "Usar herramientas de archivos para bases activas o ignorar los cálculos de red bloquea la migración.",
-   "src": "208e62e9d084"
+   "es": "Una herramienta que copia archivos no ve los cambios de una base de datos en uso. Elegirla por error hace perder datos.",
+   "src": "30747317c636"
   },
   "briefing.takeaway": {
-   "es": "Distingue archivos de CDC, calcula el tiempo real en red y valida checksums antes del corte.",
-   "src": "c7ad1951945f"
+   "es": "Usa herramientas de archivos para archivos y de bases de datos para bases de datos. Calcula el tiempo antes de prometer una fecha.",
+   "src": "bbb02d104852"
   },
   "review.scope": {
    "es": "Las afirmaciones concretas sobre servicios de esta lección original se comprobaron con sus referencias principales. El escenario es un ejemplo.",
