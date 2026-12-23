@@ -12,7 +12,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dist=
 const pack=JSON.parse(fs.readFileSync(path.join(dist,'data/study-pack.json'),'utf8'));
 assert.equal(pack.version,2);assert.equal(pack.lessons.length,52);assert.equal(pack.questions.length,509);
 assert.equal(pack.questions.filter(q=>q.origin==='authored').length,160);assert.equal(pack.questions.filter(q=>q.origin==='authored'&&q.timed!==false).length,113,'the timed pool keeps its 113 questions');
-assert.equal(pack.glossary.length,316);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
+assert.equal(pack.glossary.length,328);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
 for(const key of ['lessons','questions','glossary','services','architectures','workshops'])assert.equal(new Set(pack[key].map(x=>x.id)).size,pack[key].length,'Duplicate '+key+' identity');
 assert.equal(pack.domains.reduce((n,d)=>n+d.weight,0),100);
 const objectives=pack.domains.flatMap(d=>Object.keys(d.objectives));assert.equal(objectives.length,19);
@@ -114,4 +114,4 @@ const gz=buf=>zlib.gzipSync(buf,{level:9}).length;
 const initialBytes=Buffer.byteLength(html)+initialAssets.reduce((n,file)=>n+fs.statSync(path.join(dist,file)).size,0);
 const initialGzipBytes=gz(Buffer.from(html))+initialAssets.reduce((n,file)=>n+gz(fs.readFileSync(path.join(dist,file))),0);
 assert.ok(initialGzipBytes<174080,`Initial gzipped critical path ${initialGzipBytes} B exceeds 170 KB budget`);
-console.log(`Validated: 52 lessons / 19 objectives, 509 questions (349 imported + 160 original), 25 unchanged images, 11 readable image alternatives, 316 terms, 28 services, 12 workshops, 4 architectures, 115 source mappings. Catalog ${metrics.bootBytes} B; initial critical path ${initialGzipBytes} B gzipped (${initialBytes} B raw); no full lessons, question answers or search index at startup.`);
+console.log(`Validated: 52 lessons / 19 objectives, 509 questions (349 imported + 160 original), 25 unchanged images, 11 readable image alternatives, 328 terms, 28 services, 12 workshops, 4 architectures, 115 source mappings. Catalog ${metrics.bootBytes} B; initial critical path ${initialGzipBytes} B gzipped (${initialBytes} B raw); no full lessons, question answers or search index at startup.`);
