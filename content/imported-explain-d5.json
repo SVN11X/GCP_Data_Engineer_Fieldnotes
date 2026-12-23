@@ -45,7 +45,7 @@
     }
   },
   "imp-57": {
-    "studySummary": "A window splits a never ending stream into time chunks, so data can be grouped. By default, everything falls into one global window that never closes. Grouping a stream then fails unless you set a non-global window or a trigger, a rule for emitting results. Today, BigQuery Storage Write API replaces the old streaming inserts.",
+    "studySummary": "A window splits a never ending stream into time chunks, so data can be grouped. By default, everything falls into one global window that never closes. Grouping a stream then fails unless you set a non-global window or a trigger, a rule for emitting results. Today, Google recommends the BigQuery Storage Write API over the old streaming inserts.",
     "choiceWhy": {
       "A": "Incorrect. Pub/Sub already gives each message a timestamp. A missing timestamp is not why the job fails.",
       "B": "Incorrect. Settings for late data change what happens to delayed records while the job runs. They do not stop the job from being created.",
@@ -90,7 +90,7 @@
     }
   },
   "imp-86": {
-    "studySummary": "Mirroring means one Kafka cluster copies topics, its message channels, to another Kafka cluster. The question forbids Kafka Connect plugins, which are add-on connectors. So run a target Kafka on Compute Engine virtual machines (VMs) and read it with Dataflow or Dataproc. Without that limit, Managed Service for Apache Kafka could replace those servers.",
+    "studySummary": "Mirroring means one Kafka cluster copies topics, its message channels, to another Kafka cluster. The question forbids Kafka Connect plugins, which are add-on connectors. So run a target Kafka on Compute Engine virtual machines (VMs) and read it with Dataflow or Dataproc. Today, Managed Service for Apache Kafka can also be the mirroring target.",
     "choiceWhy": {
       "A": "Correct. Mirroring copies the topics to Kafka on Compute Engine with no Connect plugins. Dataflow or Dataproc then writes the data to Cloud Storage.",
       "B": "Incorrect. The Pub/Sub Kafka connector is a Kafka Connect plugin. The question says to avoid those plugins.",
@@ -121,7 +121,7 @@
     "studySummary": "RPO (recovery point objective) is the most data you can afford to lose, measured in time. This question is disputed because it mixes RPO with keeping 30 days of history. A multi-region location does not add regional redundancy. Time travel, which reads past versions, covers only 7 days. So neither A nor C recovers 30 days without snapshots or scheduled copies.",
     "choiceWhy": {
       "A": "Incorrect. A regional dataset does not survive the loss of its region. A single snapshot, a copy of one moment, does not keep 30 days of history.",
-      "B": "Incorrect. This is not the imported key. Dated copies kept for 30 days would give 30 days of history, which time travel cannot. The key prefers the multi-region dataset.",
+      "B": "Incorrect. This is not the imported key. Dated copies kept for 30 days would give 30 days of history, which time travel cannot. The imported key prefers the multi-region dataset.",
       "C": "Correct. This is only the imported key and it is disputed. A multi-region location does not copy data to a second region, and it does not give 30 days of recovery.",
       "D": "Incorrect. It is not the key, though it handles 30 days of history better if you keep the copies 30 days. Full daily copies cost more than table snapshots, which store only changes."
     }
@@ -136,7 +136,7 @@
     }
   },
   "imp-109": {
-    "studySummary": "In Pub/Sub, a subscriber must acknowledge (ack) each message to say it is done. If it does not, Pub/Sub sends the message again, so the processing count grows. Cloud Run functions (once Cloud Functions) can do this without logging errors, for example when the code does not catch failures properly.",
+    "studySummary": "In Pub/Sub, a subscriber must acknowledge (ack) each message to say it is done. If it does not, Pub/Sub sends the message again, so the processing count grows. Code in Cloud Run functions (once Cloud Functions) can skip the ack without logging errors. This happens when it does not catch failures properly.",
     "choiceWhy": {
       "A": "Incorrect. A small publisher quota would limit the messages going in. That lowers traffic instead of raising the processing rate.",
       "B": "Incorrect. When unconfirmed messages reach the 10 MB limit, delivery pauses. That slows processing instead of multiplying it.",
@@ -167,7 +167,7 @@
     "studySummary": "Cloud Datastore is now called Firestore in Datastore mode. Its managed export writes a copy to Cloud Storage that you can import for recovery or into another project. A normal export does not reflect one exact instant. For that, export from point-in-time recovery (PITR) data. Nearline or Coldline are cheap storage classes for archives.",
     "choiceWhy": {
       "A": "Correct. The export is a copy you can restore. Nearline or Coldline keep it for a long time at low cost.",
-      "B": "Correct. Importing the export into another project creates a separate clone. A namespace, a named partition of the data, keeps each export apart.",
+      "B": "Correct. This is the imported key, and importing into another project creates a separate clone. However, managed import keeps the original namespaces, or data partitions. It cannot rename them.",
       "C": "Incorrect. After deleting the export files, you have nothing to import back into Datastore. BigQuery tables are not a restorable Datastore backup.",
       "D": "Incorrect. You would write your own program and pay for streaming inserts, which add rows one by one. That data cannot be imported straight back into Datastore.",
       "E": "Incorrect. Cloud Source Repositories is for source code, not for large backups. A custom JSON file also cannot be imported directly into Datastore."
@@ -346,7 +346,7 @@
     }
   },
   "imp-231": {
-    "studySummary": "A pod is the container unit where an Airflow worker runs tasks. It gets evicted, or removed, when it uses more memory than it has. Give workers more memory, or run fewer tasks in each one and allow more workers. The imported key listed only C, but the complete fix combines C and D.",
+    "studySummary": "A pod is the container unit where an Airflow worker runs tasks. It gets evicted, or removed, when it uses more memory than it has. Give workers more memory, or run fewer tasks in each one and allow more workers. The imported key is C and D, so you apply both changes.",
     "choiceWhy": {
       "A": "Incorrect. This setting controls how often Airflow reads the DAG files, the task definitions. It does not change worker memory.",
       "B": "Incorrect. A larger environment size mainly enlarges the managed Airflow infrastructure. It does not directly give each worker more memory or fewer tasks.",
@@ -410,12 +410,12 @@
     }
   },
   "imp-256": {
-    "studySummary": "None of the four options works today exactly as written. A private IP environment has no public address for its Airflow web server. Google docs say Cloud Run functions (once Cloud Functions) cannot reach it. The documented way is a function that publishes to Pub/Sub and a DAG that pulls the messages.",
+    "studySummary": "None of the four options works today exactly as written. The environment uses private IP, so its parts have no public addresses. Google docs say Cloud Run functions (once Cloud Functions) cannot reach its Airflow web server. The documented way is a function that publishes to Pub/Sub and a DAG that pulls the messages.",
     "choiceWhy": {
-      "A": "Incorrect. A push subscription cannot deliver to this private web server as described. Private Google Access only lets the subnetwork reach Google services.",
-      "B": "Incorrect. Serverless VPC Access, a bridge from the function into your network, is not the path of the imported key. That key expects Private Service Connect.",
-      "C": "Correct. This is the imported key, but be careful. Current docs say a Cloud Run function cannot reach a private IP web server. They suggest Pub/Sub instead.",
-      "D": "Incorrect. It uses Serverless VPC Access without a Private Service Connect endpoint, a private entry point. The imported key uses that endpoint."
+      "A": "Incorrect. A push subscription, where Pub/Sub sends messages to a URL, does not work with this private setup. Private Google Access only lets the subnetwork reach Google services.",
+      "B": "Incorrect. Serverless VPC Access is a bridge from the function into your network. Google docs say functions still cannot reach this private web server.",
+      "C": "Correct. This is only the imported key, so be careful. Current docs say a Cloud Run function cannot reach a private IP web server. They suggest Pub/Sub instead.",
+      "D": "Incorrect. This is not the imported key, which adds a Private Service Connect endpoint, a private entry point. This option relies only on Serverless VPC Access."
     }
   },
   "imp-260": {
@@ -423,7 +423,7 @@
     "choiceWhy": {
       "A": "Incorrect. One shared reservation makes the ad-hoc project pay by slots. The question wants it billed by data scanned.",
       "B": "Correct. The production jobs get 300 slots always and 500 extra for spikes. Ad-hoc users keep paying per data scanned.",
-      "C": "Incorrect. A reservation, even with a baseline of 0, charges for slots. The ad-hoc project would no longer be billed by data scanned.",
+      "C": "Incorrect. A project assigned to a reservation pays for capacity, even with a baseline of 0. It would no longer be billed by data scanned.",
       "D": "Incorrect. A fixed 800 slots pays for spare capacity most of the time. It also puts the ad-hoc queries on slot billing."
     }
   },
@@ -437,11 +437,11 @@
     }
   },
   "imp-264": {
-    "studySummary": "A reservation replaces on-demand billing, paid per data scanned, with a predictable price for slots (compute units). You normally assign it to a project, folder or organization, and the imported key expects the project. Newer features can also target a user, a service account or a single job.",
+    "studySummary": "A reservation replaces on-demand billing, paid per data scanned, with a predictable price for slots (compute units). You normally assign it to a project, folder or organization, and the imported key picks the project. Newer features can also target a user, a service account or a single job.",
     "choiceWhy": {
       "A": "Incorrect. A reservation is not assigned to a dataset. Assignments go to projects, folders or organizations.",
       "B": "Incorrect. You do not create one reservation per job. A single job can only be pointed to a reservation that already exists.",
-      "C": "Incorrect. This is not the imported key. BigQuery now lets an assignment match a service account inside a project, but the imported key expects a project assignment.",
+      "C": "Incorrect. This is not the imported key. BigQuery now lets an assignment match a service account inside a project. The imported key still assigns the whole project.",
       "D": "Correct. The CDC process runs in your project, so its 10 TB scans use the reserved slots. The cost becomes predictable."
     }
   },
@@ -563,7 +563,7 @@
     }
   },
   "imp-326": {
-    "studySummary": "On-demand billing uses a shared pool of compute with limits per query and project. A very heavy query can fail with \"Resources exceeded\". Slot reservations give you dedicated compute units, which is the fix the imported key expects.",
+    "studySummary": "On-demand billing uses a shared pool of compute with limits per query and project. A very heavy query can fail with \"Resources exceeded\". The imported key is slot reservations, which give you dedicated compute units. In practice, read the error first, because some memory errors need a rewritten query.",
     "choiceWhy": {
       "A": "Correct. Reserved slots give the daily query its own capacity. That helps a terabyte-scale query finish.",
       "B": "Incorrect. A syntax error would fail at once. This query ran for 20 minutes before running out of resources.",

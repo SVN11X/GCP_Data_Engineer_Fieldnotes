@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { gcpIconFor } from '../store.js';
+import { RichText } from './Terms.jsx';
 
 /* 1. Visual 300-block BigQuery Partition & Cluster Storage Matrix (360px safe) */
 export function BigQueryBlockPlayground({ lang }) {
@@ -637,19 +638,19 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
                   <div className="text-[11px] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
                     {isEs ? 'Cuándo elegirlo' : 'Best fit'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.fit}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.fit} /></p>
                 </div>
                 <div className="rounded-xl bg-blue-500/10 p-3">
                   <div className="text-[11px] font-bold tracking-wide text-blue-800 uppercase dark:text-blue-300">
                     {isEs ? 'Señal en la pregunta' : 'Exam signal'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.signal}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.signal} /></p>
                 </div>
                 <div className="rounded-xl bg-amber-500/10 p-3">
                   <div className="text-[11px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
                     {isEs ? 'Cuidado / trampa' : 'Watch out'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.caution}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.caution} /></p>
                 </div>
               </div>
             )}
@@ -670,7 +671,7 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">{c.question || c.summary}</p>
                 {c.quickRule && (
                   <p className="mt-2 rounded-lg bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-900 dark:text-blue-200">
-                    {c.quickRule}
+                    <RichText text={c.quickRule} />
                   </p>
                 )}
                 {Array.isArray(c.options) && (
@@ -679,11 +680,11 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
                       <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 text-xs">
                         <div className="font-bold text-[var(--fg)]">{opt.name}</div>
                         {(opt.chooseWhen || opt.when || opt.choose) && (
-                          <div className="mt-0.5 text-[var(--fg-muted)]">{opt.chooseWhen || opt.when || opt.choose}</div>
+                          <div className="mt-0.5 text-[var(--fg-muted)]"><RichText text={opt.chooseWhen || opt.when || opt.choose} /></div>
                         )}
                         {opt.beCarefulWhen && (
                           <div className="mt-1 text-[11px] text-amber-900 dark:text-amber-300">
-                            {isEs ? 'Cuidado:' : 'Watch out:'} {opt.beCarefulWhen}
+                            {isEs ? 'Cuidado:' : 'Watch out:'} <RichText text={opt.beCarefulWhen} />
                           </div>
                         )}
                       </div>

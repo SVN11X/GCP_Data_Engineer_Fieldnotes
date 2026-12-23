@@ -72,17 +72,17 @@ function DecisionTableCard({ lesson, comparisons, copy }) {
           <div key={cmp.id} className="space-y-2.5 border-t border-[var(--border)] pt-3 first:border-t-0 first:pt-0">
             <div>
               <div className="text-sm font-bold text-[var(--fg)]">{cmp.title}</div>
-              <p className="mt-0.5 text-xs text-[var(--fg-muted)]">{cmp.quickRule}</p>
+              <p className="mt-0.5 text-xs text-[var(--fg-muted)]"><RichText text={cmp.quickRule} /></p>
             </div>
             <div className="grid gap-2.5 md:grid-cols-3">
               {cmp.options.map(opt => (
                 <div key={opt.name} className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
                   <div className="font-bold text-[var(--fg)]">{opt.name}</div>
                   <p className="leading-relaxed text-[var(--fg)]">
-                    <strong className="text-emerald-800 dark:text-emerald-300">{copy.learn.chooseWhen}:</strong> {opt.chooseWhen}
+                    <strong className="text-emerald-800 dark:text-emerald-300">{copy.learn.chooseWhen}:</strong> <RichText text={opt.chooseWhen} />
                   </p>
                   <p className="leading-relaxed text-[var(--fg-muted)]">
-                    <strong className="text-amber-900 dark:text-amber-300">{copy.learn.beCarefulWhen}:</strong> {opt.beCarefulWhen}
+                    <strong className="text-amber-900 dark:text-amber-300">{copy.learn.beCarefulWhen}:</strong> <RichText text={opt.beCarefulWhen} />
                   </p>
                 </div>
               ))}

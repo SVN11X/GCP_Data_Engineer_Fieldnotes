@@ -1,309 +1,309 @@
 [
   {
     "name": "BigQuery",
-    "fit": "Large analytical scans, aggregations and joins.",
-    "signal": "Warehouse queries across many records.",
-    "caution": "Per-request point lookups need a separate latency assessment.",
+    "fit": "Answering SQL questions over huge tables, such as total sales per month.",
+    "signal": "The question talks about reports, dashboards or analysis over many rows.",
+    "caution": "An app that needs one row in milliseconds should use another database.",
     "reference": "compute",
     "category": "Storage",
     "id": "service-1",
-    "strength": "Large analytical scans, aggregations and joins.",
+    "strength": "Answering SQL questions over huge tables, such as total sales per month.",
     "limitations": [
-      "Per-request point lookups need a separate latency assessment."
+      "An app that needs one row in milliseconds should use another database."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Bigtable",
-    "fit": "High-throughput keyed and time-series serving.",
-    "signal": "Read a sensor or entity by a designed row-key range.",
-    "caution": "Do not assume arbitrary warehouse-style joins are its main access path.",
+    "fit": "Reading and writing one row by its key very fast, even with billions of rows.",
+    "signal": "The question mentions sensors, clicks or time series, and answers in milliseconds.",
+    "caution": "It is not made for combining tables with joins. A badly designed row key makes it slow.",
     "reference": "bigtable",
     "category": "Storage",
     "id": "service-2",
-    "strength": "High-throughput keyed and time-series serving.",
+    "strength": "Reading and writing one row by its key very fast, even with billions of rows.",
     "limitations": [
-      "Do not assume arbitrary warehouse-style joins are its main access path."
+      "It is not made for combining tables with joins. A badly designed row key makes it slow."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Cloud SQL",
-    "fit": "Managed MySQL, PostgreSQL or SQL Server applications.",
-    "signal": "Relational transactions with existing engine compatibility.",
-    "caution": "Size, connection limits and availability still need a deliberate design.",
+    "fit": "Running a common MySQL, PostgreSQL or SQL Server database without managing the server.",
+    "signal": "An existing app uses one of those databases and must change as little as possible.",
+    "caution": "All writes go to one main machine. Check its size, its connection limit and its standby copy.",
     "reference": "cloudsql",
     "category": "Storage",
     "id": "service-3",
-    "strength": "Managed MySQL, PostgreSQL or SQL Server applications.",
+    "strength": "Running a common MySQL, PostgreSQL or SQL Server database without managing the server.",
     "limitations": [
-      "Size, connection limits and availability still need a deliberate design."
+      "All writes go to one main machine. Check its size, its connection limit and its standby copy."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Spanner",
-    "fit": "Distributed relational transactions and strong consistency.",
-    "signal": "Scale transactional data while preserving the required consistency model.",
-    "caution": "Model keys and transaction scope; the service name alone is not the schema.",
+    "fit": "Tables with SQL and transactions that must grow over many machines or regions.",
+    "signal": "The question asks for transactions, a very large scale and reads that always show the last change.",
+    "caution": "Choose the primary key with care. Keys that always increase send all the writes to one place.",
     "reference": "spanner",
     "category": "Storage",
     "id": "service-4",
-    "strength": "Distributed relational transactions and strong consistency.",
+    "strength": "Tables with SQL and transactions that must grow over many machines or regions.",
     "limitations": [
-      "Model keys and transaction scope; the service name alone is not the schema."
+      "Choose the primary key with care. Keys that always increase send all the writes to one place."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "AlloyDB",
-    "fit": "Demanding PostgreSQL-compatible workloads.",
-    "signal": "Preserve PostgreSQL tooling while using a managed database architecture.",
-    "caution": "Verify compatibility and workload economics rather than assuming a free migration.",
+    "fit": "Demanding apps built on PostgreSQL that need more speed than a common database gives.",
+    "signal": "The question asks to keep PostgreSQL and to have high performance, sometimes with analysis on the same data.",
+    "caution": "Test the extensions your app uses and compare the price before moving.",
     "reference": "alloydb",
     "category": "Storage",
     "id": "service-5",
-    "strength": "Demanding PostgreSQL-compatible workloads.",
+    "strength": "Demanding apps built on PostgreSQL that need more speed than a common database gives.",
     "limitations": [
-      "Verify compatibility and workload economics rather than assuming a free migration."
+      "Test the extensions your app uses and compare the price before moving."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Firestore",
-    "fit": "Document-oriented application data.",
-    "signal": "Read and update application entities through a document model.",
-    "caution": "Design indexes and transactions against the actual document access pattern.",
+    "fit": "Saving app data as documents, such as a user profile with its settings.",
+    "signal": "A mobile or web app saves flexible data and needs it on many devices.",
+    "caution": "Each query needs an index. Plan the queries before you decide the shape of the documents.",
     "reference": "firestore",
     "category": "Storage",
     "id": "service-6",
-    "strength": "Document-oriented application data.",
+    "strength": "Saving app data as documents, such as a user profile with its settings.",
     "limitations": [
-      "Design indexes and transactions against the actual document access pattern."
+      "Each query needs an index. Plan the queries before you decide the shape of the documents."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Cloud Storage",
-    "fit": "Durable objects and reusable lake files.",
-    "signal": "Keep files independent of the processing cluster.",
-    "caution": "Object storage alone is not a relational transaction engine.",
+    "fit": "Keeping files of any type and size for a long time at a low price.",
+    "signal": "The files must stay when the machines that process them are turned off.",
+    "caution": "It stores files, not tables. It cannot change several rows in one transaction.",
     "reference": "classes",
     "category": "Storage",
     "id": "service-7",
-    "strength": "Durable objects and reusable lake files.",
+    "strength": "Keeping files of any type and size for a long time at a low price.",
     "limitations": [
-      "Object storage alone is not a relational transaction engine."
+      "It stores files, not tables. It cannot change several rows in one transaction."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "BigLake tables",
-    "fit": "Governed queries over supported external objects.",
-    "signal": "Delegate storage access through a connection and enforce table-level controls.",
-    "caution": "A catalog entry alone does not create this delegated access model.",
+    "fit": "Querying files in Cloud Storage as tables, with permissions by row and column.",
+    "signal": "People must query the table but must not open the files directly.",
+    "caution": "Listing the table in a catalog is not enough. A connection with its own service account must read the files.",
     "reference": "biglake",
     "category": "Storage",
     "id": "service-8",
-    "strength": "Governed queries over supported external objects.",
+    "strength": "Querying files in Cloud Storage as tables, with permissions by row and column.",
     "limitations": [
-      "A catalog entry alone does not create this delegated access model."
+      "Listing the table in a catalog is not enough. A connection with its own service account must read the files."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Memorystore",
-    "fit": "In-memory cache for a Redis or Valkey workload.",
-    "signal": "Serve frequently reused application state with a suitable availability tier.",
-    "caution": "Decide explicitly whether cached values are recoverable from a durable source.",
+    "fit": "Keeping data in memory, with Redis or Valkey, to answer in very little time.",
+    "signal": "The app reads the same values again and again, such as a session or a ranking.",
+    "caution": "Treat it as a fast copy. Decide where the original data lives if the memory is lost.",
     "reference": "redis",
     "category": "Storage",
     "id": "service-9",
-    "strength": "In-memory cache for a Redis or Valkey workload.",
+    "strength": "Keeping data in memory, with Redis or Valkey, to answer in very little time.",
     "limitations": [
-      "Decide explicitly whether cached values are recoverable from a durable source."
+      "Treat it as a fast copy. Decide where the original data lives if the memory is lost."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Dataflow",
     "category": "Processing",
-    "fit": "Managed Beam execution for bounded and streaming pipelines.",
-    "signal": "Custom transforms, event-time processing and controlled error outputs.",
-    "caution": "Check runner behavior, source/sink limits and stateful update compatibility.",
+    "fit": "Running data pipelines written with Apache Beam, for files or for events that never stop.",
+    "signal": "The question needs to transform events as they arrive, group them by time or set aside the bad ones.",
+    "caution": "Before updating a running job, check that the new version can read its saved state.",
     "reference": "dataflow",
     "id": "service-10",
-    "strength": "Managed Beam execution for bounded and streaming pipelines.",
+    "strength": "Running data pipelines written with Apache Beam, for files or for events that never stop.",
     "limitations": [
-      "Check runner behavior, source/sink limits and stateful update compatibility."
+      "Before updating a running job, check that the new version can read its saved state."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Pub/Sub",
     "category": "Ingestion",
-    "fit": "Decoupled event transport and subscription delivery.",
-    "signal": "Producers and consumers need independent scaling and availability.",
-    "caution": "Delivery, per-key ordering, replay and external side effects are different contracts.",
+    "fit": "Receiving messages from some systems and delivering them to others, without the two sides waiting for each other.",
+    "signal": "Many events arrive at once, and the systems that read them may be slow or stopped.",
+    "caution": "A message can arrive twice or out of order. The program that reads it must be ready for that.",
     "reference": "psdocs",
     "id": "service-11",
-    "strength": "Decoupled event transport and subscription delivery.",
+    "strength": "Receiving messages from some systems and delivering them to others, without the two sides waiting for each other.",
     "limitations": [
-      "Delivery, per-key ordering, replay and external side effects are different contracts."
+      "A message can arrive twice or out of order. The program that reads it must be ready for that."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Managed Spark (Dataproc)",
     "category": "Processing",
-    "fit": "Existing Spark and Hadoop ecosystems.",
-    "signal": "Preserve execution compatibility during a short migration.",
-    "caution": "Separate durable objects from temporary cluster storage and compare idle compute.",
+    "fit": "Running Spark and Hadoop jobs that you already have, on a cluster managed by Google.",
+    "signal": "The question says there are Spark or Hadoop jobs and little time to change the code.",
+    "caution": "Keep the data in Cloud Storage, not inside the cluster. A cluster with no work still costs money.",
     "reference": "spark",
     "id": "service-12",
-    "strength": "Existing Spark and Hadoop ecosystems.",
+    "strength": "Running Spark and Hadoop jobs that you already have, on a cluster managed by Google.",
     "limitations": [
-      "Separate durable objects from temporary cluster storage and compare idle compute."
+      "Keep the data in Cloud Storage, not inside the cluster. A cluster with no work still costs money."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Dataform",
     "category": "Transformation",
-    "fit": "Versioned BigQuery SQL dependency graphs and assertions.",
-    "signal": "Warehouse ELT, incremental models and quality gates.",
-    "caution": "Test that the required assertion is a true dependency of publication.",
+    "fit": "Transforming tables inside BigQuery with SQL files that have versions and quality checks.",
+    "signal": "The team works in SQL and one table must be built after another.",
+    "caution": "A failed check only stops the next table when that table depends on the check.",
     "reference": "dataform",
     "id": "service-13",
-    "strength": "Versioned BigQuery SQL dependency graphs and assertions.",
+    "strength": "Transforming tables inside BigQuery with SQL files that have versions and quality checks.",
     "limitations": [
-      "Test that the required assertion is a true dependency of publication."
+      "A failed check only stops the next table when that table depends on the check."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Cloud Data Fusion",
     "category": "Transformation",
-    "fit": "Visual integration and data preparation pipelines.",
-    "signal": "A team needs supported connectors and a graphical transformation interface.",
-    "caution": "A format conversion alone does not cleanse invalid values.",
+    "fit": "Building pipelines by joining boxes on a screen, with little or no code.",
+    "signal": "The team prefers a visual tool and ready-made connectors.",
+    "caution": "Changing the format of a file does not fix wrong values. Add a cleaning step.",
     "reference": "fusion",
     "id": "service-14",
-    "strength": "Visual integration and data preparation pipelines.",
+    "strength": "Building pipelines by joining boxes on a screen, with little or no code.",
     "limitations": [
-      "A format conversion alone does not cleanse invalid values."
+      "Changing the format of a file does not fix wrong values. Add a cleaning step."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Managed Airflow (Cloud Composer)",
     "category": "Orchestration",
-    "fit": "Multi-step dependency graphs, schedules and task-level recovery.",
-    "signal": "Workflows need independently observable retries and reruns.",
-    "caution": "Use logical run intervals and idempotent task effects. An Airflow environment costs money even when it runs no tasks.",
+    "fit": "Running many tasks in order, at fixed times, and repeating only the one that failed.",
+    "signal": "The question describes many steps that depend on each other, with retries and past dates to run again.",
+    "caution": "Each task must be safe to repeat. The environment costs money even when it runs no tasks.",
     "reference": "composer",
     "id": "service-15",
-    "strength": "Multi-step dependency graphs, schedules and task-level recovery.",
+    "strength": "Running many tasks in order, at fixed times, and repeating only the one that failed.",
     "limitations": [
-      "Use logical run intervals and idempotent task effects. An Airflow environment costs money even when it runs no tasks."
+      "Each task must be safe to repeat. The environment costs money even when it runs no tasks."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Workflows",
     "category": "Orchestration",
-    "fit": "Lightweight serverless service-call coordination.",
-    "signal": "A sequence of API calls and conditions should run without an Airflow environment.",
-    "caution": "The orchestration layer does not perform every large data transformation itself.",
+    "fit": "Calling several services one after another, with simple conditions and no server.",
+    "signal": "You need a short chain of calls and do not want to pay for an Airflow environment.",
+    "caution": "It gives the orders but does not process the data. Another service must do the heavy work.",
     "reference": "workflows",
     "id": "service-16",
-    "strength": "Lightweight serverless service-call coordination.",
+    "strength": "Calling several services one after another, with simple conditions and no server.",
     "limitations": [
-      "The orchestration layer does not perform every large data transformation itself."
+      "It gives the orders but does not process the data. Another service must do the heavy work."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Datastream",
     "category": "Migration",
-    "fit": "Supported database change capture and replication.",
-    "signal": "Backfill plus ongoing updates should feed a supported target.",
-    "caution": "Verify the source engine, change semantics, connectivity and cutover contract.",
+    "fit": "Copying each change of a database, such as Oracle or MySQL, to BigQuery or Cloud Storage as it happens.",
+    "signal": "The question asks for the current data first and then every new change, with little delay.",
+    "caution": "Check that your database version is supported and that the network lets Datastream reach it.",
     "reference": "stream",
     "id": "service-17",
-    "strength": "Supported database change capture and replication.",
+    "strength": "Copying each change of a database, such as Oracle or MySQL, to BigQuery or Cloud Storage as it happens.",
     "limitations": [
-      "Verify the source engine, change semantics, connectivity and cutover contract."
+      "Check that your database version is supported and that the network lets Datastream reach it."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Storage Transfer Service",
     "category": "Migration",
-    "fit": "Managed movement of supported object and file data.",
-    "signal": "Recurring file transfer is the requirement.",
-    "caution": "It does not automatically replace a database CDC extractor or transform arbitrary proprietary formats.",
+    "fit": "Moving many files to Cloud Storage from another cloud, the internet or your own servers.",
+    "signal": "The files must be copied again every day or every week, without writing a program.",
+    "caution": "It moves files as they are. It does not copy the changes of a database or transform the data.",
     "reference": "transfer",
     "id": "service-18",
-    "strength": "Managed movement of supported object and file data.",
+    "strength": "Moving many files to Cloud Storage from another cloud, the internet or your own servers.",
     "limitations": [
-      "It does not automatically replace a database CDC extractor or transform arbitrary proprietary formats."
+      "It moves files as they are. It does not copy the changes of a database or transform the data."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Knowledge Catalog / guide: Dataplex",
     "category": "Governance",
-    "fit": "Metadata discovery, lineage and governed data context.",
-    "signal": "Domain products need discoverability and shared guardrails.",
-    "caution": "Catalog entries are not a substitute for underlying data permissions or quality evidence.",
+    "fit": "Finding which data exists, who owns it and where it came from.",
+    "signal": "Many teams have data and nobody knows which table to trust.",
+    "caution": "Seeing a table in the catalog does not give permission to read it. It also does not prove the data is good.",
     "reference": "catalog",
     "id": "service-19",
-    "strength": "Metadata discovery, lineage and governed data context.",
+    "strength": "Finding which data exists, who owns it and where it came from.",
     "limitations": [
-      "Catalog entries are not a substitute for underlying data permissions or quality evidence."
+      "Seeing a table in the catalog does not give permission to read it. It also does not prove the data is good."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Sensitive Data Protection",
     "category": "Security",
-    "fit": "Finding sensitive values and removing or transforming what identifies a person.",
-    "signal": "Data must be inspected or transformed under a privacy contract.",
-    "caution": "Masking, irreversible transformations and reversible tokenization have different requirements.",
+    "fit": "Finding personal data, such as names or card numbers, and hiding or replacing it.",
+    "signal": "The question asks to share or analyze data without showing who each person is.",
+    "caution": "Decide first if someone must recover the original value. Some methods allow it and others do not.",
     "reference": "dlp",
     "id": "service-20",
-    "strength": "Finding sensitive values and removing or transforming what identifies a person.",
+    "strength": "Finding personal data, such as names or card numbers, and hiding or replacing it.",
     "limitations": [
-      "Masking, irreversible transformations and reversible tokenization have different requirements."
+      "Decide first if someone must recover the original value. Some methods allow it and others do not."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Cloud Monitoring",
     "category": "Operations",
-    "fit": "Metrics and actionable alert policies.",
-    "signal": "Detect data freshness, backlog or resource symptoms with an owner and runbook.",
-    "caution": "A healthy CPU chart does not prove business data completeness.",
+    "fit": "Watching numbers over time and sending an alert when something goes wrong.",
+    "signal": "You want to know that messages are piling up or that a job is late, before users complain.",
+    "caution": "A machine can look healthy while the data is incomplete. Also watch the data itself.",
     "reference": "alerts",
     "id": "service-21",
-    "strength": "Metrics and actionable alert policies.",
+    "strength": "Watching numbers over time and sending an alert when something goes wrong.",
     "limitations": [
-      "A healthy CPU chart does not prove business data completeness."
+      "A machine can look healthy while the data is incomplete. Also watch the data itself."
     ],
     "reviewStatus": "retained-review"
   },
   {
     "name": "Cloud Logging / Audit Logs",
     "category": "Operations",
-    "fit": "Operational logs and evidence of relevant access or administration.",
-    "signal": "Investigate who did what and correlate processing failures.",
-    "caution": "Check applicable log type, configuration, retention and sensitive payload handling.",
+    "fit": "Reading what the systems wrote about their work, and who did each action.",
+    "signal": "The question asks why a job failed, or who read or deleted something.",
+    "caution": "Some audit logs must be turned on first. Logs are deleted after a time, and they can hold private data.",
     "reference": "auditlogs",
     "id": "service-22",
-    "strength": "Operational logs and evidence of relevant access or administration.",
+    "strength": "Reading what the systems wrote about their work, and who did each action.",
     "limitations": [
-      "Check applicable log type, configuration, retention and sensitive payload handling."
+      "Some audit logs must be turned on first. Logs are deleted after a time, and they can hold private data."
     ],
     "reviewStatus": "retained-review"
   },
@@ -311,13 +311,13 @@
     "id": "service-23",
     "name": "Managed Service for Apache Kafka",
     "category": "Ingestion",
-    "fit": "Managed Kafka clusters for Kafka clients and consumer groups.",
-    "signal": "Kafka ecosystem compatibility is an explicit application requirement.",
-    "caution": "Retention, client behavior and the business event contract still need design.",
+    "fit": "Using Apache Kafka on Google Cloud without installing it on your own machines.",
+    "signal": "The programs already use Kafka and the code must stay almost the same.",
+    "caution": "You still choose the size of the cluster and how long messages are kept.",
     "reference": "kafka",
-    "strength": "Managed Kafka clusters for Kafka clients and consumer groups.",
+    "strength": "Using Apache Kafka on Google Cloud without installing it on your own machines.",
     "limitations": [
-      "Retention, client behavior and the business event contract still need design."
+      "You still choose the size of the cluster and how long messages are kept."
     ],
     "reviewStatus": "official-checked"
   },
@@ -325,13 +325,13 @@
     "id": "service-24",
     "name": "Managed Spark serverless",
     "category": "Processing",
-    "fit": "Submitted Spark batch workloads and interactive sessions.",
-    "signal": "Intermittent Spark processing without a user-provisioned cluster.",
-    "caution": "Test the runtime version, dependencies, network and workload economics.",
+    "fit": "Running a Spark job without creating a cluster. You pay while the job runs.",
+    "signal": "There are Spark jobs that run only from time to time.",
+    "caution": "Test your Spark version and libraries first. For work that never stops, compare the price with a cluster.",
     "reference": "spark-serverless",
-    "strength": "Submitted Spark batch workloads and interactive sessions.",
+    "strength": "Running a Spark job without creating a cluster. You pay while the job runs.",
     "limitations": [
-      "Test the runtime version, dependencies, network and workload economics."
+      "Test your Spark version and libraries first. For work that never stops, compare the price with a cluster."
     ],
     "reviewStatus": "official-checked"
   },
@@ -339,13 +339,13 @@
     "id": "service-25",
     "name": "Transfer Appliance",
     "category": "Migration",
-    "fit": "Physical shipment of large datasets into Cloud Storage.",
+    "fit": "Sending a very large amount of data on a physical device that Google lends you.",
     "signal": "Sending the data over the network would take longer than the migration plan allows.",
-    "caution": "Include shipping, upload, availability and reconciliation in the plan.",
+    "caution": "Count the days for shipping and loading. Then check that all the files arrived.",
     "reference": "appliance",
-    "strength": "Physical shipment of large datasets into Cloud Storage.",
+    "strength": "Sending a very large amount of data on a physical device that Google lends you.",
     "limitations": [
-      "Include shipping, upload, availability and reconciliation in the plan."
+      "Count the days for shipping and loading. Then check that all the files arrived."
     ],
     "reviewStatus": "official-checked"
   },
@@ -353,13 +353,13 @@
     "id": "service-26",
     "name": "gcloud storage cp",
     "category": "Migration",
-    "fit": "Ad hoc object and file copy from the command line.",
-    "signal": "An operator needs a direct supported copy operation.",
-    "caution": "A copy command alone is not a recurring orchestration or database CDC contract.",
+    "fit": "Copying files to or from Cloud Storage by typing one command.",
+    "signal": "One person needs to copy some files now, one time.",
+    "caution": "For copies that repeat every day, use a service with a schedule and retries.",
     "reference": "gcloud-cp",
-    "strength": "Ad hoc object and file copy from the command line.",
+    "strength": "Copying files to or from Cloud Storage by typing one command.",
     "limitations": [
-      "A copy command alone is not a recurring orchestration or database CDC contract."
+      "For copies that repeat every day, use a service with a schedule and retries."
     ],
     "reviewStatus": "official-checked"
   },
@@ -367,13 +367,13 @@
     "id": "service-27",
     "name": "Apache Iceberg managed tables",
     "category": "Storage",
-    "fit": "BigQuery-managed open-format tables in customer-owned Cloud Storage.",
-    "signal": "Need documented BigQuery writes and open-format interoperability.",
-    "caution": "Validate exact table capabilities and the supported mutation path.",
+    "fit": "Tables in the open Iceberg format that BigQuery manages and that live in your own bucket.",
+    "signal": "BigQuery must change the rows, and other tools must also read the same table.",
+    "caution": "Change the data only through BigQuery. Check which features these tables support.",
     "reference": "iceberg-managed",
-    "strength": "BigQuery-managed open-format tables in customer-owned Cloud Storage.",
+    "strength": "Tables in the open Iceberg format that BigQuery manages and that live in your own bucket.",
     "limitations": [
-      "Validate exact table capabilities and the supported mutation path."
+      "Change the data only through BigQuery. Check which features these tables support."
     ],
     "reviewStatus": "official-checked"
   },
@@ -381,13 +381,13 @@
     "id": "service-28",
     "name": "Database Migration Service",
     "category": "Migration",
-    "fit": "Supported operational database migration paths.",
-    "signal": "Move a supported source database to a supported operational destination.",
-    "caution": "Confirm the source and target features and the cutover. Do not assume it copies changes into a data warehouse.",
+    "fit": "Moving the database of an app to Cloud SQL or AlloyDB with a short stop.",
+    "signal": "The app will use the new database, for example a move from PostgreSQL to Cloud SQL.",
+    "caution": "Check the versions and plan the moment of the change. It does not copy changes into BigQuery.",
     "reference": "dms",
-    "strength": "Supported operational database migration paths.",
+    "strength": "Moving the database of an app to Cloud SQL or AlloyDB with a short stop.",
     "limitations": [
-      "Confirm the source and target features and the cutover. Do not assume it copies changes into a data warehouse."
+      "Check the versions and plan the moment of the change. It does not copy changes into BigQuery."
     ],
     "reviewStatus": "official-checked"
   }
