@@ -100,7 +100,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Palabras técnicas (454)' : 'Technical words (454)',
+      title: isEs ? 'Palabras técnicas (458)' : 'Technical words (458)',
       desc: isEs
         ? 'Tarjetas con el significado, un ejemplo y la pronunciación en inglés.'
         : 'Cards with the meaning, an example and the pronunciation.',
@@ -172,6 +172,14 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
               >
                 {copy.home.ctaDiagnostic}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('#sql')}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
+              >
+                {copy.learn.sql}
               </button>
             </div>
 

@@ -1,0 +1,1820 @@
+{
+  "tables": {
+    "customers": {
+      "about": {
+        "en": "One row per customer. We do not know the city of Iván.",
+        "es": "Una fila por cliente. No sabemos la ciudad de Iván."
+      },
+      "columns": [
+        "customer_id",
+        "name",
+        "city"
+      ],
+      "rows": [
+        [
+          1,
+          "Ana",
+          "Lima"
+        ],
+        [
+          2,
+          "Luis",
+          "Quito"
+        ],
+        [
+          3,
+          "Marta",
+          "Lima"
+        ],
+        [
+          4,
+          "Iván",
+          null
+        ]
+      ]
+    },
+    "orders": {
+      "about": {
+        "en": "One row per order. Total is the full price of the order in dollars.",
+        "es": "Una fila por pedido. Total es el precio completo del pedido en dólares."
+      },
+      "columns": [
+        "order_id",
+        "customer_id",
+        "order_date",
+        "total"
+      ],
+      "rows": [
+        [
+          101,
+          1,
+          "2026-03-01",
+          50
+        ],
+        [
+          102,
+          2,
+          "2026-03-01",
+          30
+        ],
+        [
+          103,
+          1,
+          "2026-03-02",
+          20
+        ],
+        [
+          104,
+          3,
+          "2026-03-03",
+          100
+        ]
+      ]
+    },
+    "order_items": {
+      "about": {
+        "en": "One row per product inside an order.",
+        "es": "Una fila por cada producto de un pedido."
+      },
+      "columns": [
+        "order_id",
+        "product",
+        "amount"
+      ],
+      "rows": [
+        [
+          101,
+          "shoes",
+          30
+        ],
+        [
+          101,
+          "socks",
+          20
+        ],
+        [
+          102,
+          "cap",
+          30
+        ],
+        [
+          103,
+          "socks",
+          20
+        ],
+        [
+          104,
+          "coat",
+          70
+        ],
+        [
+          104,
+          "gloves",
+          30
+        ]
+      ]
+    },
+    "order_status": {
+      "about": {
+        "en": "One row each time an order changes. seq goes up by one with every change of the order.",
+        "es": "Una fila cada vez que cambia un pedido. seq sube uno con cada cambio del pedido."
+      },
+      "columns": [
+        "order_id",
+        "status",
+        "changed_at",
+        "seq"
+      ],
+      "rows": [
+        [
+          101,
+          "paid",
+          "2026-03-01 10:00:00",
+          1
+        ],
+        [
+          101,
+          "shipped",
+          "2026-03-02 09:00:00",
+          2
+        ],
+        [
+          102,
+          "paid",
+          "2026-03-01 11:00:00",
+          1
+        ],
+        [
+          102,
+          "cancelled",
+          "2026-03-01 11:00:00",
+          2
+        ],
+        [
+          103,
+          "paid",
+          "2026-03-02 08:00:00",
+          1
+        ]
+      ]
+    },
+    "new_orders": {
+      "about": {
+        "en": "The file of today. Order 103 has a corrected total and order 105 is new.",
+        "es": "El archivo de hoy. El pedido 103 trae el total corregido y el 105 es nuevo."
+      },
+      "columns": [
+        "order_id",
+        "customer_id",
+        "order_date",
+        "total"
+      ],
+      "rows": [
+        [
+          103,
+          1,
+          "2026-03-02",
+          25
+        ],
+        [
+          105,
+          2,
+          "2026-03-04",
+          40
+        ]
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "select",
+      "title": {
+        "en": "Choose columns",
+        "es": "Elige columnas"
+      },
+      "tables": [
+        "customers"
+      ],
+      "references": [
+        "bqsql",
+        "bqcost"
+      ],
+      "intro": {
+        "en": "A table is a grid. Each row is one thing, here a customer. Each column is one fact about it, such as the city. A query asks the table a question and returns another table. The original does not change.",
+        "es": "Una tabla es una cuadrícula. Cada fila es una cosa, aquí un cliente. Cada columna es un dato, como la ciudad. Una consulta le hace una pregunta a la tabla y devuelve otra tabla. La original no cambia."
+      },
+      "question": {
+        "en": "What is the name and the city of each customer?",
+        "es": "¿Cómo se llama cada cliente y en qué ciudad vive?"
+      },
+      "lines": [
+        {
+          "code": "SELECT name, city",
+          "en": "SELECT lists the columns you want to see, separated by commas.",
+          "es": "SELECT enumera las columnas que quieres ver, separadas por comas."
+        },
+        {
+          "code": "FROM shop.customers",
+          "en": "FROM says which table to read. shop is the dataset, the folder that holds the table.",
+          "es": "FROM dice qué tabla leer. shop es el dataset, la carpeta que contiene la tabla."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "What does the result look like?",
+          "es": "¿Cómo es el resultado?"
+        },
+        "options": [
+          {
+            "en": "4 rows and 3 columns",
+            "es": "4 filas y 3 columnas"
+          },
+          {
+            "en": "4 rows and 2 columns",
+            "es": "4 filas y 2 columnas"
+          },
+          {
+            "en": "2 rows and 2 columns",
+            "es": "2 filas y 2 columnas"
+          }
+        ],
+        "answer": 1,
+        "why": {
+          "en": "Nothing filters the rows, so all 4 customers appear. You asked for 2 columns, so customer_id is left out.",
+          "es": "Nada filtra las filas, así que aparecen los 4 clientes. Pediste 2 columnas, por eso customer_id no sale."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Asking for every column",
+            "es": "Pedir todas las columnas"
+          },
+          "sql": "SELECT *\nFROM shop.customers",
+          "body": {
+            "en": "The star means \"all the columns\". BigQuery stores data by columns, so a query reads only the columns it names. With the star it reads all of them. When you pay by data processed, a wide table costs much more. Name the columns you need.",
+            "es": "El asterisco significa \"todas las columnas\". BigQuery guarda los datos por columnas, así que una consulta lee solo las que nombra. Con el asterisco las lee todas. Cuando pagas por datos procesados, una tabla ancha cuesta mucho más. Nombra las columnas que necesitas."
+          },
+          "result": {
+            "columns": [
+              "customer_id",
+              "name",
+              "city"
+            ],
+            "rows": [
+              [
+                1,
+                "Ana",
+                "Lima"
+              ],
+              [
+                2,
+                "Luis",
+                "Quito"
+              ],
+              [
+                3,
+                "Marta",
+                "Lima"
+              ],
+              [
+                4,
+                "Iván",
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "Lima"
+          ],
+          [
+            "Luis",
+            "Quito"
+          ],
+          [
+            "Marta",
+            "Lima"
+          ],
+          [
+            "Iván",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "where",
+      "title": {
+        "en": "Filter rows",
+        "es": "Filtra filas"
+      },
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "references": [
+        "bqsql"
+      ],
+      "intro": {
+        "en": "SELECT chooses columns. WHERE chooses rows. It checks a condition on every row and keeps the rows where the condition is true.",
+        "es": "SELECT elige columnas. WHERE elige filas. Revisa una condición en cada fila y conserva las filas donde la condición es verdadera."
+      },
+      "question": {
+        "en": "Which orders cost 50 dollars or more?",
+        "es": "¿Qué pedidos cuestan 50 dólares o más?"
+      },
+      "lines": [
+        {
+          "code": "SELECT order_id, total",
+          "en": "Show the order number and its total.",
+          "es": "Muestra el número del pedido y su total."
+        },
+        {
+          "code": "FROM shop.orders",
+          "en": "Read the orders table.",
+          "es": "Lee la tabla de pedidos."
+        },
+        {
+          "code": "WHERE total >= 50",
+          "en": "Keep a row only if its total is 50 or more. >= means \"greater than or equal to\".",
+          "es": "Conserva la fila solo si su total es 50 o más. >= significa \"mayor o igual que\"."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "Which orders stay?",
+          "es": "¿Qué pedidos quedan?"
+        },
+        "options": [
+          {
+            "en": "101 and 104",
+            "es": "El 101 y el 104"
+          },
+          {
+            "en": "Only 104",
+            "es": "Solo el 104"
+          },
+          {
+            "en": "102 and 103",
+            "es": "El 102 y el 103"
+          }
+        ],
+        "answer": 0,
+        "why": {
+          "en": "Order 104 costs 100 and order 101 costs exactly 50. With > in place of >=, order 101 would be left out.",
+          "es": "El 104 cuesta 100 y el 101 cuesta exactamente 50. Con > en lugar de >=, el 101 quedaría fuera."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Comparing with NULL using =",
+            "es": "Comparar con NULL usando ="
+          },
+          "sql": "SELECT name\nFROM shop.customers\nWHERE city = NULL",
+          "body": {
+            "en": "NULL means \"no value\". It is not zero and it is not empty text. SQL cannot say that an unknown value equals something, so the condition is never true and no row comes back.",
+            "es": "NULL significa \"sin valor\". No es cero ni un texto vacío. SQL no puede afirmar que un valor desconocido sea igual a algo, así que la condición nunca es verdadera y no vuelve ninguna fila."
+          },
+          "result": {
+            "columns": [
+              "name"
+            ],
+            "rows": []
+          }
+        },
+        {
+          "kind": "also",
+          "title": {
+            "en": "The right way to look for NULL",
+            "es": "La forma correcta de buscar NULL"
+          },
+          "sql": "SELECT name\nFROM shop.customers\nWHERE city IS NULL",
+          "body": {
+            "en": "Use IS NULL to find the rows without a value, and IS NOT NULL to find the rows that have one.",
+            "es": "Usa IS NULL para encontrar las filas sin valor, e IS NOT NULL para las que sí tienen uno."
+          },
+          "result": {
+            "columns": [
+              "name"
+            ],
+            "rows": [
+              [
+                "Iván"
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "order_id",
+          "total"
+        ],
+        "rows": [
+          [
+            101,
+            50
+          ],
+          [
+            104,
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order-limit",
+      "title": {
+        "en": "Sort and cut",
+        "es": "Ordena y recorta"
+      },
+      "tables": [
+        "orders"
+      ],
+      "references": [
+        "bqsql",
+        "bqcost"
+      ],
+      "intro": {
+        "en": "A table has no fixed order. If the order matters, you must ask for it with ORDER BY. LIMIT then keeps the first rows.",
+        "es": "Una tabla no tiene un orden fijo. Si el orden importa, tienes que pedirlo con ORDER BY. Después, LIMIT conserva las primeras filas."
+      },
+      "question": {
+        "en": "What are the two most expensive orders?",
+        "es": "¿Cuáles son los dos pedidos más caros?"
+      },
+      "lines": [
+        {
+          "code": "SELECT order_id, total",
+          "en": "Show the order number and its total.",
+          "es": "Muestra el número del pedido y su total."
+        },
+        {
+          "code": "FROM shop.orders",
+          "en": "Read the orders table.",
+          "es": "Lee la tabla de pedidos."
+        },
+        {
+          "code": "ORDER BY total DESC",
+          "en": "Sort by total. DESC goes from highest to lowest. Without DESC it goes from lowest to highest.",
+          "es": "Ordena por total. DESC va de mayor a menor. Sin DESC va de menor a mayor."
+        },
+        {
+          "code": "LIMIT 2",
+          "en": "Return only the first 2 rows of the sorted list.",
+          "es": "Devuelve solo las 2 primeras filas de la lista ordenada."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "Which orders come back, and in which order?",
+          "es": "¿Qué pedidos vuelven y en qué orden?"
+        },
+        "options": [
+          {
+            "en": "101 and then 102",
+            "es": "El 101 y luego el 102"
+          },
+          {
+            "en": "103 and then 102",
+            "es": "El 103 y luego el 102"
+          },
+          {
+            "en": "104 and then 101",
+            "es": "El 104 y luego el 101"
+          }
+        ],
+        "answer": 2,
+        "why": {
+          "en": "The totals sorted from highest to lowest are 100, 50, 30 and 20. The first two belong to orders 104 and 101.",
+          "es": "Los totales de mayor a menor son 100, 50, 30 y 20. Los dos primeros son de los pedidos 104 y 101."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Using LIMIT to spend less",
+            "es": "Usar LIMIT para gastar menos"
+          },
+          "sql": "SELECT order_id, total\nFROM shop.orders\nLIMIT 2",
+          "body": {
+            "en": "LIMIT cuts the answer, not the reading. In a table without clustering, BigQuery reads the same data with or without LIMIT. Also, without ORDER BY nobody promises which 2 rows you get. To read less, name fewer columns or filter by the partition column.",
+            "es": "LIMIT recorta la respuesta, no la lectura. En una tabla sin clustering, BigQuery lee los mismos datos con LIMIT o sin él. Además, sin ORDER BY nadie garantiza qué 2 filas recibes. Para leer menos, nombra menos columnas o filtra por la columna de partición."
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "order_id",
+          "total"
+        ],
+        "rows": [
+          [
+            104,
+            100
+          ],
+          [
+            101,
+            50
+          ]
+        ]
+      }
+    },
+    {
+      "id": "group-by",
+      "title": {
+        "en": "Summarize with GROUP BY",
+        "es": "Resume con GROUP BY"
+      },
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "references": [
+        "bqsql"
+      ],
+      "intro": {
+        "en": "GROUP BY puts rows with the same value in one group. A function such as COUNT or SUM then turns each group into one row.",
+        "es": "GROUP BY junta en un grupo las filas con el mismo valor. Después, una función como COUNT o SUM convierte cada grupo en una sola fila."
+      },
+      "question": {
+        "en": "How many orders does each customer have, and how much did they spend?",
+        "es": "¿Cuántos pedidos tiene cada cliente y cuánto gastó?"
+      },
+      "lines": [
+        {
+          "code": "SELECT customer_id,",
+          "en": "The column that names each group.",
+          "es": "La columna que da nombre a cada grupo."
+        },
+        {
+          "code": "  COUNT(*) AS order_count,",
+          "en": "COUNT(*) counts the rows of the group. AS gives the new column a name.",
+          "es": "COUNT(*) cuenta las filas del grupo. AS le pone nombre a la columna nueva."
+        },
+        {
+          "code": "  SUM(total) AS total_spent",
+          "en": "SUM adds the totals of the group.",
+          "es": "SUM suma los totales del grupo."
+        },
+        {
+          "code": "FROM shop.orders",
+          "en": "Read the orders table.",
+          "es": "Lee la tabla de pedidos."
+        },
+        {
+          "code": "GROUP BY customer_id",
+          "en": "Make one group per customer.",
+          "es": "Forma un grupo por cliente."
+        },
+        {
+          "code": "ORDER BY customer_id",
+          "en": "Sort the result by customer.",
+          "es": "Ordena el resultado por cliente."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "How many rows does the result have?",
+          "es": "¿Cuántas filas tiene el resultado?"
+        },
+        "options": [
+          {
+            "en": "3, one per customer with orders",
+            "es": "3, una por cada cliente con pedidos"
+          },
+          {
+            "en": "4, one per order",
+            "es": "4, una por cada pedido"
+          },
+          {
+            "en": "1, with the grand total",
+            "es": "1, con el total general"
+          }
+        ],
+        "answer": 0,
+        "why": {
+          "en": "Before, one row was one order. Now one row is one customer. Ana has two orders, so her row says 2 orders and 70 dollars. Iván has no orders, so he is not in this table.",
+          "es": "Antes, una fila era un pedido. Ahora, una fila es un cliente. Ana tiene dos pedidos, así que su fila dice 2 pedidos y 70 dólares. Iván no tiene pedidos, por eso no aparece."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Grouping by one column too many",
+            "es": "Agrupar por una columna de más"
+          },
+          "sql": "SELECT customer_id, order_date, SUM(total) AS total_spent\nFROM shop.orders\nGROUP BY customer_id, order_date\nORDER BY customer_id, order_date",
+          "body": {
+            "en": "Now one row is one customer on one day, so Ana appears twice. The query runs without errors, but it no longer answers the question. Before you read a total, say out loud what one row represents.",
+            "es": "Ahora una fila es un cliente en un día, por eso Ana aparece dos veces. La consulta no da error, pero ya no responde la pregunta. Antes de leer un total, di en voz alta qué representa una fila."
+          },
+          "result": {
+            "columns": [
+              "customer_id",
+              "order_date",
+              "total_spent"
+            ],
+            "rows": [
+              [
+                1,
+                "2026-03-01",
+                50
+              ],
+              [
+                1,
+                "2026-03-02",
+                20
+              ],
+              [
+                2,
+                "2026-03-01",
+                30
+              ],
+              [
+                3,
+                "2026-03-03",
+                100
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "also",
+          "title": {
+            "en": "COUNT and the missing values",
+            "es": "COUNT y los valores que faltan"
+          },
+          "sql": "SELECT COUNT(*) AS customer_count, COUNT(city) AS with_city\nFROM shop.customers",
+          "body": {
+            "en": "COUNT(*) counts every row. COUNT(city) skips the rows where city is NULL. That is why the numbers differ.",
+            "es": "COUNT(*) cuenta todas las filas. COUNT(city) se salta las filas donde city es NULL. Por eso los números no coinciden."
+          },
+          "result": {
+            "columns": [
+              "customer_count",
+              "with_city"
+            ],
+            "rows": [
+              [
+                4,
+                3
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "customer_id",
+          "order_count",
+          "total_spent"
+        ],
+        "rows": [
+          [
+            1,
+            2,
+            70
+          ],
+          [
+            2,
+            1,
+            30
+          ],
+          [
+            3,
+            1,
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "join",
+      "title": {
+        "en": "Join two tables",
+        "es": "Une dos tablas"
+      },
+      "tables": [
+        "orders",
+        "customers",
+        "order_items"
+      ],
+      "references": [
+        "bqsql"
+      ],
+      "intro": {
+        "en": "The orders table has the customer number but not the name. A JOIN matches rows of two tables that share a value and puts them side by side.",
+        "es": "La tabla de pedidos tiene el número del cliente, pero no el nombre. Un JOIN empareja filas de dos tablas que comparten un valor y las pone una al lado de la otra."
+      },
+      "question": {
+        "en": "Who made each order?",
+        "es": "¿Quién hizo cada pedido?"
+      },
+      "lines": [
+        {
+          "code": "SELECT c.name, o.order_id, o.total",
+          "en": "c.name means \"the name column of the table I call c\".",
+          "es": "c.name significa \"la columna name de la tabla que llamo c\"."
+        },
+        {
+          "code": "FROM shop.orders AS o",
+          "en": "Read the orders and give the table the short name o.",
+          "es": "Lee los pedidos y dale a la tabla el nombre corto o."
+        },
+        {
+          "code": "JOIN shop.customers AS c",
+          "en": "Bring the customers, with the short name c.",
+          "es": "Trae los clientes, con el nombre corto c."
+        },
+        {
+          "code": "  ON c.customer_id = o.customer_id",
+          "en": "ON is the rule to match them: the same customer number.",
+          "es": "ON es la regla para emparejar: el mismo número de cliente."
+        },
+        {
+          "code": "ORDER BY o.order_id",
+          "en": "Sort by order number.",
+          "es": "Ordena por número de pedido."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "Which customer does not appear?",
+          "es": "¿Qué cliente no aparece?"
+        },
+        "options": [
+          {
+            "en": "Marta",
+            "es": "Marta"
+          },
+          {
+            "en": "Iván",
+            "es": "Iván"
+          },
+          {
+            "en": "Everyone appears",
+            "es": "Aparecen todos"
+          }
+        ],
+        "answer": 1,
+        "why": {
+          "en": "A plain JOIN keeps only the rows that find a match. Iván has no orders, so he disappears. Ana has two orders, so she appears twice.",
+          "es": "Un JOIN simple conserva solo las filas que encuentran pareja. Iván no tiene pedidos, así que desaparece. Ana tiene dos pedidos, así que aparece dos veces."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Counting the same order twice",
+            "es": "Contar dos veces el mismo pedido"
+          },
+          "sql": "SELECT SUM(o.total) AS total_sold\nFROM shop.orders AS o\nJOIN shop.order_items AS i\n  ON i.order_id = o.order_id",
+          "body": {
+            "en": "The shop sold 200 dollars, but this says 350. Orders 101 and 104 have two products each, so the join repeats them and SUM adds their total twice. If you only need totals of orders, do not join the products. If you need both, first reduce the products to one row per order.",
+            "es": "La tienda vendió 200 dólares, pero esto dice 350. Los pedidos 101 y 104 tienen dos productos cada uno, así que el JOIN los repite y SUM suma su total dos veces. Si solo necesitas totales de pedidos, no unas los productos. Si necesitas ambos, reduce antes los productos a una fila por pedido."
+          },
+          "result": {
+            "columns": [
+              "total_sold"
+            ],
+            "rows": [
+              [
+                350
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "also",
+          "title": {
+            "en": "Keep the customers without orders",
+            "es": "Conserva los clientes sin pedidos"
+          },
+          "sql": "SELECT c.name, o.order_id\nFROM shop.customers AS c\nLEFT JOIN shop.orders AS o\n  ON o.customer_id = c.customer_id\nORDER BY c.customer_id, o.order_id",
+          "body": {
+            "en": "LEFT JOIN keeps every row of the first table. When there is no match, it fills the columns of the second table with NULL. Now Iván stays in the list.",
+            "es": "LEFT JOIN conserva todas las filas de la primera tabla. Cuando no hay pareja, llena con NULL las columnas de la segunda. Ahora Iván sigue en la lista."
+          },
+          "result": {
+            "columns": [
+              "name",
+              "order_id"
+            ],
+            "rows": [
+              [
+                "Ana",
+                101
+              ],
+              [
+                "Ana",
+                103
+              ],
+              [
+                "Luis",
+                102
+              ],
+              [
+                "Marta",
+                104
+              ],
+              [
+                "Iván",
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "name",
+          "order_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "Ana",
+            101,
+            50
+          ],
+          [
+            "Luis",
+            102,
+            30
+          ],
+          [
+            "Ana",
+            103,
+            20
+          ],
+          [
+            "Marta",
+            104,
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "with-views",
+      "title": {
+        "en": "Work in parts with WITH and views",
+        "es": "Trabaja por partes con WITH y vistas"
+      },
+      "tables": [
+        "orders",
+        "customers"
+      ],
+      "references": [
+        "bqsql",
+        "bqviews"
+      ],
+      "intro": {
+        "en": "A long query is easier to read in parts. WITH gives a name to a first query, and the next query uses that name as if it were a table. The name exists only while the query runs.",
+        "es": "Una consulta larga se entiende mejor por partes. WITH le pone nombre a una primera consulta, y la siguiente usa ese nombre como si fuera una tabla. El nombre existe solo mientras corre la consulta."
+      },
+      "question": {
+        "en": "Which customers spent more than 50 dollars in all their orders?",
+        "es": "¿Qué clientes gastaron más de 50 dólares entre todos sus pedidos?"
+      },
+      "lines": [
+        {
+          "code": "WITH per_customer AS (",
+          "en": "Start the first part and call it per_customer.",
+          "es": "Empieza la primera parte y llámala per_customer."
+        },
+        {
+          "code": "  SELECT customer_id, SUM(total) AS total_spent",
+          "en": "Add the totals, as in step 4.",
+          "es": "Suma los totales, como en el paso 4."
+        },
+        {
+          "code": "  FROM shop.orders",
+          "en": "Read the orders.",
+          "es": "Lee los pedidos."
+        },
+        {
+          "code": "  GROUP BY customer_id",
+          "en": "One row per customer.",
+          "es": "Una fila por cliente."
+        },
+        {
+          "code": ")",
+          "en": "The first part ends here.",
+          "es": "Aquí termina la primera parte."
+        },
+        {
+          "code": "SELECT c.name, p.total_spent",
+          "en": "Second part: show the name and the sum.",
+          "es": "Segunda parte: muestra el nombre y la suma."
+        },
+        {
+          "code": "FROM per_customer AS p",
+          "en": "Read the result of the first part.",
+          "es": "Lee el resultado de la primera parte."
+        },
+        {
+          "code": "JOIN shop.customers AS c",
+          "en": "Bring the customers.",
+          "es": "Trae los clientes."
+        },
+        {
+          "code": "  ON c.customer_id = p.customer_id",
+          "en": "Match by customer number.",
+          "es": "Empareja por número de cliente."
+        },
+        {
+          "code": "WHERE p.total_spent > 50",
+          "en": "Filter by the sum, which already exists at this point.",
+          "es": "Filtra por la suma, que en este punto ya existe."
+        },
+        {
+          "code": "ORDER BY p.total_spent DESC",
+          "en": "From highest to lowest.",
+          "es": "De mayor a menor."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "Who is in the result?",
+          "es": "¿Quién está en el resultado?"
+        },
+        "options": [
+          {
+            "en": "Only Marta",
+            "es": "Solo Marta"
+          },
+          {
+            "en": "Marta, Ana and Luis",
+            "es": "Marta, Ana y Luis"
+          },
+          {
+            "en": "Marta and Ana",
+            "es": "Marta y Ana"
+          }
+        ],
+        "answer": 2,
+        "why": {
+          "en": "No single order of Ana is above 50, but her two orders add up to 70. The sum happens in the first part and the filter in the second.",
+          "es": "Ningún pedido de Ana pasa de 50, pero sus dos pedidos suman 70. La suma ocurre en la primera parte y el filtro en la segunda."
+        }
+      },
+      "variants": [
+        {
+          "kind": "also",
+          "title": {
+            "en": "Save the query as a view",
+            "es": "Guarda la consulta como vista"
+          },
+          "sql": "CREATE VIEW shop.customer_totals AS\n  SELECT customer_id, SUM(total) AS total_spent\n  FROM shop.orders\n  GROUP BY customer_id",
+          "then": "SELECT customer_id, total_spent\nFROM shop.customer_totals\nORDER BY customer_id",
+          "body": {
+            "en": "A view is a saved query with a name. Other people read it like a table and do not need to repeat the SQL.",
+            "es": "Una vista es una consulta guardada con un nombre. Otras personas la leen como una tabla y no tienen que repetir el SQL."
+          },
+          "result": {
+            "columns": [
+              "customer_id",
+              "total_spent"
+            ],
+            "rows": [
+              [
+                1,
+                70
+              ],
+              [
+                2,
+                30
+              ],
+              [
+                3,
+                100
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Thinking that a view stores the data",
+            "es": "Creer que una vista guarda los datos"
+          },
+          "body": {
+            "en": "A normal view stores only the SQL. BigQuery runs that SQL every time someone reads the view, so it shows new orders and it also reads the data again. A materialized view is different. It does store the result and BigQuery keeps it up to date.",
+            "es": "Una vista normal guarda solo el SQL. BigQuery ejecuta ese SQL cada vez que alguien lee la vista, así que muestra los pedidos nuevos y también vuelve a leer los datos. Una vista materializada es distinta. Sí guarda el resultado y BigQuery lo mantiene al día."
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "name",
+          "total_spent"
+        ],
+        "rows": [
+          [
+            "Marta",
+            100
+          ],
+          [
+            "Ana",
+            70
+          ]
+        ]
+      }
+    },
+    {
+      "id": "row-number",
+      "title": {
+        "en": "Keep the latest version",
+        "es": "Quédate con la última versión"
+      },
+      "tables": [
+        "order_status"
+      ],
+      "references": [
+        "bqwindow",
+        "bqsql"
+      ],
+      "intro": {
+        "en": "Data often arrives as a history of changes. GROUP BY would squash the rows. ROW_NUMBER keeps them and numbers them inside each group, so you can pick the first one.",
+        "es": "Los datos suelen llegar como un historial de cambios. GROUP BY aplastaría las filas. ROW_NUMBER las conserva y las numera dentro de cada grupo, así puedes elegir la primera."
+      },
+      "question": {
+        "en": "What is the current status of each order?",
+        "es": "¿Cuál es el estado actual de cada pedido?"
+      },
+      "lines": [
+        {
+          "code": "WITH numbered AS (",
+          "en": "First part: number the changes.",
+          "es": "Primera parte: numera los cambios."
+        },
+        {
+          "code": "  SELECT order_id, status,",
+          "en": "Keep the order and its status.",
+          "es": "Conserva el pedido y su estado."
+        },
+        {
+          "code": "    ROW_NUMBER() OVER (",
+          "en": "Give each row a number. The parentheses say how to count.",
+          "es": "Dale un número a cada fila. Los paréntesis dicen cómo contar."
+        },
+        {
+          "code": "      PARTITION BY order_id",
+          "en": "Start again from 1 for each order.",
+          "es": "Empieza otra vez en 1 para cada pedido."
+        },
+        {
+          "code": "      ORDER BY changed_at DESC, seq DESC",
+          "en": "The newest change gets number 1. If two have the same time, the higher seq wins.",
+          "es": "El cambio más nuevo recibe el número 1. Si dos tienen la misma hora, gana el seq más alto."
+        },
+        {
+          "code": "    ) AS row_num",
+          "en": "Call that number row_num.",
+          "es": "Llama row_num a ese número."
+        },
+        {
+          "code": "  FROM shop.order_status",
+          "en": "Read the history of changes.",
+          "es": "Lee el historial de cambios."
+        },
+        {
+          "code": ")",
+          "en": "The first part ends here.",
+          "es": "Aquí termina la primera parte."
+        },
+        {
+          "code": "SELECT order_id, status",
+          "en": "Second part: show the order and its status.",
+          "es": "Segunda parte: muestra el pedido y su estado."
+        },
+        {
+          "code": "FROM numbered",
+          "en": "Read the numbered rows.",
+          "es": "Lee las filas numeradas."
+        },
+        {
+          "code": "WHERE row_num = 1",
+          "en": "Keep only the newest change of each order.",
+          "es": "Conserva solo el cambio más nuevo de cada pedido."
+        },
+        {
+          "code": "ORDER BY order_id",
+          "en": "Sort by order number.",
+          "es": "Ordena por número de pedido."
+        }
+      ],
+      "predict": {
+        "question": {
+          "en": "What status does order 102 show?",
+          "es": "¿Qué estado muestra el pedido 102?"
+        },
+        "options": [
+          {
+            "en": "paid",
+            "es": "paid (pagado)"
+          },
+          {
+            "en": "cancelled",
+            "es": "cancelled (cancelado)"
+          },
+          {
+            "en": "Both, in two rows",
+            "es": "Los dos, en dos filas"
+          }
+        ],
+        "answer": 1,
+        "why": {
+          "en": "The two changes of order 102 have the same time, so seq decides. The change with seq 2 is cancelled, and it gets number 1.",
+          "es": "Los dos cambios del pedido 102 tienen la misma hora, así que decide seq. El cambio con seq 2 es cancelled y recibe el número 1."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Leaving a tie without a rule",
+            "es": "Dejar un empate sin regla"
+          },
+          "body": {
+            "en": "If you sort only by changed_at, order 102 has a tie. SQL may give number 1 to either row, so the result can change from one run to the next. Always add a column that breaks the tie.",
+            "es": "Si ordenas solo por changed_at, el pedido 102 queda empatado. SQL puede darle el número 1 a cualquiera de las dos filas, así que el resultado puede cambiar entre una ejecución y otra. Agrega siempre una columna que rompa el empate."
+          }
+        },
+        {
+          "kind": "also",
+          "title": {
+            "en": "The short form in BigQuery",
+            "es": "La forma corta en BigQuery"
+          },
+          "sql": "SELECT order_id, status\nFROM shop.order_status\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY order_id\n  ORDER BY changed_at DESC, seq DESC\n) = 1\nORDER BY order_id",
+          "body": {
+            "en": "QUALIFY filters by the number without a WITH. The result is the same. You will see it in the lessons.",
+            "es": "QUALIFY filtra por el número sin usar WITH. El resultado es el mismo. Lo verás en las lecciones."
+          },
+          "result": {
+            "columns": [
+              "order_id",
+              "status"
+            ],
+            "rows": [
+              [
+                101,
+                "shipped"
+              ],
+              [
+                102,
+                "cancelled"
+              ],
+              [
+                103,
+                "paid"
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "order_id",
+          "status"
+        ],
+        "rows": [
+          [
+            101,
+            "shipped"
+          ],
+          [
+            102,
+            "cancelled"
+          ],
+          [
+            103,
+            "paid"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "merge",
+      "title": {
+        "en": "Change the data",
+        "es": "Cambia los datos"
+      },
+      "tables": [
+        "orders",
+        "new_orders"
+      ],
+      "references": [
+        "bqmerge"
+      ],
+      "intro": {
+        "en": "Until now you only read. Three commands write. INSERT adds rows, UPDATE changes rows that exist, and MERGE does both in one step.",
+        "es": "Hasta ahora solo leíste. Tres comandos escriben. INSERT agrega filas, UPDATE cambia filas que ya existen y MERGE hace las dos cosas en un solo paso."
+      },
+      "question": {
+        "en": "How do you load the file of today without repeating orders?",
+        "es": "¿Cómo cargas el archivo de hoy sin repetir pedidos?"
+      },
+      "lines": [
+        {
+          "code": "MERGE shop.orders AS t",
+          "en": "The table that will change. t is for target.",
+          "es": "La tabla que va a cambiar. t viene de \"target\", destino."
+        },
+        {
+          "code": "USING shop.new_orders AS n",
+          "en": "The table with the new data.",
+          "es": "La tabla con los datos nuevos."
+        },
+        {
+          "code": "  ON t.order_id = n.order_id",
+          "en": "How to know if an order already exists: the same number.",
+          "es": "Cómo saber si un pedido ya existe: el mismo número."
+        },
+        {
+          "code": "WHEN MATCHED THEN",
+          "en": "If the order exists...",
+          "es": "Si el pedido ya existe..."
+        },
+        {
+          "code": "  UPDATE SET total = n.total",
+          "en": "...correct its total.",
+          "es": "...corrige su total."
+        },
+        {
+          "code": "WHEN NOT MATCHED THEN",
+          "en": "If it does not exist...",
+          "es": "Si no existe..."
+        },
+        {
+          "code": "  INSERT (order_id, customer_id, order_date, total)",
+          "en": "...add a row with these columns...",
+          "es": "...agrega una fila con estas columnas..."
+        },
+        {
+          "code": "  VALUES (n.order_id, n.customer_id, n.order_date, n.total)",
+          "en": "...and these values from the file.",
+          "es": "...y estos valores del archivo."
+        }
+      ],
+      "then": "SELECT order_id, total\nFROM shop.orders\nORDER BY order_id",
+      "predict": {
+        "question": {
+          "en": "You run it twice by accident. How many orders does the table have?",
+          "es": "Lo ejecutas dos veces por error. ¿Cuántos pedidos tiene la tabla?"
+        },
+        "options": [
+          {
+            "en": "5",
+            "es": "5"
+          },
+          {
+            "en": "6",
+            "es": "6"
+          },
+          {
+            "en": "8",
+            "es": "8"
+          }
+        ],
+        "answer": 0,
+        "why": {
+          "en": "The first run corrects order 103 and adds 105, so 4 orders become 5. In the second run both already exist, so nothing is added. Repeating it leaves the same result. That is called idempotent.",
+          "es": "La primera vez corrige el 103 y agrega el 105, así que 4 pedidos pasan a ser 5. La segunda vez los dos ya existen, así que no se agrega nada. Repetirlo deja el mismo resultado. Eso se llama idempotente."
+        }
+      },
+      "variants": [
+        {
+          "kind": "mistake",
+          "title": {
+            "en": "Loading with INSERT every time",
+            "es": "Cargar siempre con INSERT"
+          },
+          "sql": "INSERT INTO shop.orders (order_id, customer_id, order_date, total)\nSELECT order_id, customer_id, order_date, total\nFROM shop.new_orders",
+          "then": "SELECT order_id, total\nFROM shop.orders\nORDER BY order_id, total",
+          "body": {
+            "en": "INSERT does not check if the order exists. After one run, order 103 is there twice, with two totals. Each repeated run adds two more rows. BigQuery does not stop you, even if order_id is declared as the primary key.",
+            "es": "INSERT no revisa si el pedido ya existe. Tras una sola ejecución, el 103 aparece dos veces, con dos totales. Cada repetición agrega dos filas más. BigQuery no lo impide, aunque order_id esté declarada como clave primaria."
+          },
+          "result": {
+            "columns": [
+              "order_id",
+              "total"
+            ],
+            "rows": [
+              [
+                101,
+                50
+              ],
+              [
+                102,
+                30
+              ],
+              [
+                103,
+                20
+              ],
+              [
+                103,
+                25
+              ],
+              [
+                104,
+                100
+              ],
+              [
+                105,
+                40
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "also",
+          "title": {
+            "en": "Correct a single row",
+            "es": "Corrige una sola fila"
+          },
+          "sql": "UPDATE shop.orders\nSET total = 35\nWHERE order_id = 102",
+          "then": "SELECT order_id, total\nFROM shop.orders\nORDER BY order_id",
+          "body": {
+            "en": "UPDATE changes the rows that WHERE chooses. BigQuery requires a WHERE. Check it with a SELECT first, because a wrong condition changes the wrong rows.",
+            "es": "UPDATE cambia las filas que elige WHERE. BigQuery exige un WHERE. Pruébalo antes con un SELECT, porque una condición equivocada cambia las filas equivocadas."
+          },
+          "result": {
+            "columns": [
+              "order_id",
+              "total"
+            ],
+            "rows": [
+              [
+                101,
+                50
+              ],
+              [
+                102,
+                35
+              ],
+              [
+                103,
+                20
+              ],
+              [
+                104,
+                100
+              ]
+            ]
+          }
+        }
+      ],
+      "result": {
+        "columns": [
+          "order_id",
+          "total"
+        ],
+        "rows": [
+          [
+            101,
+            50
+          ],
+          [
+            102,
+            30
+          ],
+          [
+            103,
+            25
+          ],
+          [
+            104,
+            100
+          ],
+          [
+            105,
+            40
+          ]
+        ]
+      }
+    }
+  ],
+  "review": [
+    {
+      "id": "r1",
+      "step": "select",
+      "tables": [
+        "order_items"
+      ],
+      "sql": "SELECT product\nFROM shop.order_items",
+      "question": {
+        "en": "How many rows come back?",
+        "es": "¿Cuántas filas vuelven?"
+      },
+      "options": [
+        {
+          "en": "5, because socks appears once",
+          "es": "5, porque socks sale una sola vez"
+        },
+        {
+          "en": "6, one per row of the table",
+          "es": "6, una por cada fila de la tabla"
+        },
+        {
+          "en": "4, one per order",
+          "es": "4, una por cada pedido"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "SELECT does not remove repeated values. The word socks appears twice.",
+        "es": "SELECT no quita los valores repetidos. La palabra socks aparece dos veces."
+      },
+      "result": {
+        "columns": [
+          "product"
+        ],
+        "rows": [
+          [
+            "shoes"
+          ],
+          [
+            "socks"
+          ],
+          [
+            "cap"
+          ],
+          [
+            "socks"
+          ],
+          [
+            "coat"
+          ],
+          [
+            "gloves"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r2",
+      "step": "where",
+      "tables": [
+        "customers"
+      ],
+      "sql": "SELECT name\nFROM shop.customers\nWHERE city <> 'Lima'",
+      "question": {
+        "en": "<> means \"different from\". Who comes back?",
+        "es": "<> significa \"distinto de\". ¿Quién vuelve?"
+      },
+      "options": [
+        {
+          "en": "Luis and Iván",
+          "es": "Luis e Iván"
+        },
+        {
+          "en": "Ana and Marta",
+          "es": "Ana y Marta"
+        },
+        {
+          "en": "Only Luis",
+          "es": "Solo Luis"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "The city of Iván is NULL. SQL does not know if it is different from Lima, so the condition is not true and the row is left out.",
+        "es": "La ciudad de Iván es NULL. SQL no sabe si es distinta de Lima, así que la condición no es verdadera y la fila queda fuera."
+      },
+      "result": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Luis"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r3",
+      "step": "order-limit",
+      "tables": [
+        "orders"
+      ],
+      "sql": "SELECT order_id\nFROM shop.orders\nORDER BY order_date DESC\nLIMIT 1",
+      "question": {
+        "en": "Which order comes back?",
+        "es": "¿Qué pedido vuelve?"
+      },
+      "options": [
+        {
+          "en": "104, the most recent",
+          "es": "El 104, el más reciente"
+        },
+        {
+          "en": "101, the oldest",
+          "es": "El 101, el más antiguo"
+        },
+        {
+          "en": "It can be any of them",
+          "es": "Puede ser cualquiera"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "DESC on a date goes from newest to oldest, and only one order has the newest date.",
+        "es": "DESC en una fecha va de la más nueva a la más antigua, y solo un pedido tiene la fecha más nueva."
+      },
+      "result": {
+        "columns": [
+          "order_id"
+        ],
+        "rows": [
+          [
+            104
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r4",
+      "step": "group-by",
+      "tables": [
+        "customers"
+      ],
+      "sql": "SELECT city, COUNT(*) AS customer_count\nFROM shop.customers\nGROUP BY city\nORDER BY city",
+      "question": {
+        "en": "How many rows does the result have?",
+        "es": "¿Cuántas filas tiene el resultado?"
+      },
+      "options": [
+        {
+          "en": "2, Lima and Quito",
+          "es": "2, Lima y Quito"
+        },
+        {
+          "en": "4, one per customer",
+          "es": "4, una por cliente"
+        },
+        {
+          "en": "3, because NULL also forms a group",
+          "es": "3, porque NULL también forma un grupo"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "GROUP BY puts the rows without a city in a group of their own. A total by city often has a row like this, and it should not be ignored.",
+        "es": "GROUP BY pone las filas sin ciudad en un grupo aparte. Un total por ciudad suele tener una fila así, y no conviene ignorarla."
+      },
+      "result": {
+        "columns": [
+          "city",
+          "customer_count"
+        ],
+        "rows": [
+          [
+            null,
+            1
+          ],
+          [
+            "Lima",
+            2
+          ],
+          [
+            "Quito",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r5",
+      "step": "join",
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "sql": "SELECT COUNT(*) AS row_count\nFROM shop.orders AS o\nJOIN shop.order_items AS i\n  ON i.order_id = o.order_id",
+      "question": {
+        "en": "What number comes back?",
+        "es": "¿Qué número vuelve?"
+      },
+      "options": [
+        {
+          "en": "4",
+          "es": "4"
+        },
+        {
+          "en": "6",
+          "es": "6"
+        },
+        {
+          "en": "10",
+          "es": "10"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "Each product finds its order, so there is one row per product. Orders with two products are repeated.",
+        "es": "Cada producto encuentra su pedido, así que hay una fila por producto. Los pedidos con dos productos se repiten."
+      },
+      "result": {
+        "columns": [
+          "row_count"
+        ],
+        "rows": [
+          [
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r6",
+      "step": "with-views",
+      "tables": [],
+      "question": {
+        "en": "You create the view shop.customer_totals. Then Ana makes a new order. What does the view show the next time you read it?",
+        "es": "Creas la vista shop.customer_totals. Después Ana hace un pedido nuevo. ¿Qué muestra la vista la próxima vez que la lees?"
+      },
+      "options": [
+        {
+          "en": "The old sum, until you create the view again",
+          "es": "La suma anterior, hasta que crees la vista otra vez"
+        },
+        {
+          "en": "An error, because the table changed",
+          "es": "Un error, porque la tabla cambió"
+        },
+        {
+          "en": "The sum with the new order",
+          "es": "La suma con el pedido nuevo"
+        }
+      ],
+      "answer": 2,
+      "why": {
+        "en": "A normal view stores the SQL, not the data. It runs again each time you read it.",
+        "es": "Una vista normal guarda el SQL, no los datos. Se ejecuta otra vez cada vez que la lees."
+      }
+    },
+    {
+      "id": "r7",
+      "step": "row-number",
+      "tables": [
+        "orders"
+      ],
+      "sql": "WITH numbered AS (\n  SELECT customer_id, order_id,\n    ROW_NUMBER() OVER (\n      PARTITION BY customer_id\n      ORDER BY order_date DESC, order_id DESC\n    ) AS row_num\n  FROM shop.orders\n)\nSELECT customer_id, order_id\nFROM numbered\nWHERE row_num = 1\nORDER BY customer_id",
+      "question": {
+        "en": "What does each row of the result represent?",
+        "es": "¿Qué representa cada fila del resultado?"
+      },
+      "options": [
+        {
+          "en": "The latest order of each customer",
+          "es": "El último pedido de cada cliente"
+        },
+        {
+          "en": "The latest order of the whole shop",
+          "es": "El último pedido de toda la tienda"
+        },
+        {
+          "en": "The most expensive order of each customer",
+          "es": "El pedido más caro de cada cliente"
+        }
+      ],
+      "answer": 0,
+      "why": {
+        "en": "PARTITION BY customer_id counts again for each customer, and the newest date gets number 1. For Ana that is order 103, although 101 was more expensive.",
+        "es": "PARTITION BY customer_id vuelve a contar con cada cliente, y la fecha más nueva recibe el número 1. Para Ana es el pedido 103, aunque el 101 fue más caro."
+      },
+      "result": {
+        "columns": [
+          "customer_id",
+          "order_id"
+        ],
+        "rows": [
+          [
+            1,
+            103
+          ],
+          [
+            2,
+            102
+          ],
+          [
+            3,
+            104
+          ]
+        ]
+      }
+    },
+    {
+      "id": "r8",
+      "step": "merge",
+      "tables": [
+        "orders",
+        "new_orders"
+      ],
+      "question": {
+        "en": "A job loads the file of the day and sometimes runs twice. The file brings new orders and corrections. Which command do you choose?",
+        "es": "Un proceso carga el archivo del día y a veces corre dos veces. El archivo trae pedidos nuevos y correcciones. ¿Qué comando eliges?"
+      },
+      "options": [
+        {
+          "en": "INSERT, and remove the repeated rows by hand",
+          "es": "INSERT, y quitar a mano las filas repetidas"
+        },
+        {
+          "en": "MERGE, matching by order_id",
+          "es": "MERGE, emparejando por order_id"
+        },
+        {
+          "en": "UPDATE, matching by order_id",
+          "es": "UPDATE, emparejando por order_id"
+        }
+      ],
+      "answer": 1,
+      "why": {
+        "en": "MERGE corrects the orders that exist and adds the ones that do not, and a second run changes nothing. UPDATE alone cannot add new orders.",
+        "es": "MERGE corrige los pedidos que existen y agrega los que no, y una segunda ejecución no cambia nada. UPDATE solo no puede agregar pedidos nuevos."
+      }
+    }
+  ],
+  "practice": {
+    "references": [
+      "bqsandbox",
+      "bqcost"
+    ],
+    "intro": {
+      "en": "The BigQuery sandbox is free and does not ask for a credit card. You need a Google account. Use a public table with bike trips in New York.",
+      "es": "El sandbox de BigQuery es gratis y no pide tarjeta de crédito. Necesitas una cuenta de Google. Usa una tabla pública con viajes en bicicleta de Nueva York."
+    },
+    "limit": {
+      "en": "The sandbox does not allow INSERT, UPDATE or MERGE, so step 8 cannot be practiced there. It also has a free limit of data per month. Check the current limits in the official page.",
+      "es": "El sandbox no permite INSERT, UPDATE ni MERGE, así que el paso 8 no se puede practicar ahí. También tiene un límite gratuito de datos por mes. Consulta los límites vigentes en la página oficial."
+    },
+    "tasks": [
+      {
+        "title": {
+          "en": "Open the editor",
+          "es": "Abre el editor"
+        },
+        "body": {
+          "en": "Follow the official guide to turn on the sandbox. Then open a new SQL query in BigQuery Studio.",
+          "es": "Sigue la guía oficial para activar el sandbox. Después abre una consulta SQL nueva en BigQuery Studio."
+        }
+      },
+      {
+        "title": {
+          "en": "Look before you run",
+          "es": "Mira antes de ejecutar"
+        },
+        "sql": "SELECT start_station_name\nFROM `bigquery-public-data.new_york.citibike_trips`\nLIMIT 10",
+        "body": {
+          "en": "Paste the query but do not run it yet. The editor shows how much data it will process. Write that number down. Remove the LIMIT line and look again. Did it change? Step 3 explains why.",
+          "es": "Pega la consulta, pero no la ejecutes todavía. El editor muestra cuántos datos va a procesar. Anota ese número. Quita la línea de LIMIT y mira otra vez. ¿Cambió? El paso 3 explica por qué."
+        }
+      },
+      {
+        "title": {
+          "en": "Answer a question",
+          "es": "Responde una pregunta"
+        },
+        "sql": "SELECT start_station_name, COUNT(*) AS trip_count\nFROM `bigquery-public-data.new_york.citibike_trips`\nGROUP BY start_station_name\nORDER BY trip_count DESC\nLIMIT 10",
+        "body": {
+          "en": "Before you run it, say what one row represents. Then run it and find the station where most trips start.",
+          "es": "Antes de ejecutarla, di qué representa una fila. Después ejecútala y busca la estación donde empiezan más viajes."
+        }
+      },
+      {
+        "title": {
+          "en": "Check the missing values",
+          "es": "Revisa los valores que faltan"
+        },
+        "sql": "SELECT COUNT(*) AS trip_count,\n  COUNT(start_station_name) AS with_station\nFROM `bigquery-public-data.new_york.citibike_trips`",
+        "body": {
+          "en": "If the two numbers differ, some trips have NULL in the station. Which step explains this difference?",
+          "es": "Si los dos números no coinciden, algunos viajes tienen NULL en la estación. ¿Qué paso explica esa diferencia?"
+        }
+      }
+    ]
+  }
+}

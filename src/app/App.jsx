@@ -25,6 +25,7 @@ import CommandPalette from './components/CommandPalette.jsx';
 import HomeView from './views/HomeView.jsx';
 const LearnView = lazy(() => import('./views/LearnView.jsx'));
 const BasicsView = lazy(() => import('./views/BasicsView.jsx'));
+const SqlView = lazy(() => import('./views/SqlView.jsx'));
 const TermProvider = lazy(() => import('./components/Terms.jsx').then(m => ({ default: m.TermProvider })));
 const LessonView = lazy(() => import('./views/LessonView.jsx'));
 const LabView = lazy(() => import('./views/LabView.jsx'));
@@ -38,7 +39,7 @@ const ResourcesView = lazy(() => import('./views/ToolsViews.jsx').then(m => ({ d
 const SourcesView = lazy(() => import('./views/ToolsViews.jsx').then(m => ({ default: m.SourcesView })));
 
 const KNOWN_VIEWS = new Set([
-  '', 'home', 'basics', 'learn', 'lab', 'architectures', 'workshops', 'compare',
+  '', 'home', 'basics', 'sql', 'learn', 'lab', 'architectures', 'workshops', 'compare',
   'practice', 'exam', 'diagnostic', 'review', 'english', 'progress', 'resources', 'sources',
 ]);
 const TOOL_VIEWS = new Set(['review', 'diagnostic', 'english', 'progress', 'resources', 'sources']);
@@ -237,7 +238,7 @@ export default function App() {
 
   const activeNavId = ['architectures', 'workshops', 'compare'].includes(route.view)
     ? 'lab'
-    : route.view === 'basics'
+    : ['basics', 'sql'].includes(route.view)
     ? 'learn'
     : primaryNav.some(n => n.id === route.view)
       ? route.view
@@ -472,6 +473,12 @@ export default function App() {
             )}
 
             {route.view === 'basics' && <BasicsView catalog={catalog} lang={lang} onNavigate={navigate} />}
+
+            {route.view === 'sql' && (
+              <TermProvider lang={lang} onNavigate={navigate}>
+                <SqlView catalog={catalog} lang={lang} param={route.param} onNavigate={navigate} />
+              </TermProvider>
+            )}
 
             {route.view === 'learn' && !route.param && (
               <LearnView
