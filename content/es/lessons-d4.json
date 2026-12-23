@@ -45,8 +45,8 @@
    "src": "f861c13e8520"
   },
   "sections.4.body": {
-   "es": "Una vista lógica guarda la consulta SQL sin almacenar datos, mientras una vista materializada precalcula agregados elegibles incrementalmente. BigQuery BI Engine acelera en memoria tablas y vistas para Looker y Looker Studio sin saltar permisos por fila o columna.",
-   "src": "2ebcd3c06bbe"
+   "es": "Una vista lógica guarda la consulta SQL sin almacenar datos, mientras una vista materializada precalcula agregados elegibles de forma incremental. BigQuery BI Engine mantiene en memoria tablas y vistas materializadas muy consultadas para acelerar Looker y Data Studio (antes Looker Studio). No acelera tablas con seguridad por fila.",
+   "src": "f29d77fc519c"
   },
   "sections.5.title": {
    "es": "6. Verifica la frescura real desde origen hasta pantalla",
@@ -61,11 +61,11 @@
    "src": "d9b34a93a18c"
   },
   "exercise.prompt": {
-   "es": "Un tablero en Looker Studio refresca cada 60 segundos pero muestra ventas de hace 2 horas. ¿Conviene comprar más slots de BigQuery primero?",
-   "src": "50e897a47d5f"
+   "es": "Un tablero en Data Studio (antes Looker Studio) se actualiza cada 60 segundos pero muestra ventas de hace 2 horas. ¿Conviene comprar más slots de BigQuery primero?",
+   "src": "e56812f61f42"
   },
   "exercise.answer": {
-   "es": "No. Verifica primero cuándo acabó la ingesta previa, el lag de Dataflow, el refresco de vistas materializadas y el tiempo de caché visual antes de tocar slots.",
+   "es": "No. Verifica primero cuándo terminó la ingesta de origen, el lag (retraso) de Dataflow, el historial de refresco de las vistas materializadas y el tiempo de vida de la caché visual antes de tocar slots. Consultar más seguido desde el tablero no arregla datos de origen atrasados.",
    "src": "d4c1b422bd64"
   },
   "exercise.checkpoints.0": {
@@ -81,7 +81,7 @@
    "src": "7c9377e55616"
   },
   "briefing.context": {
-   "es": "Un tablero de Looker refresca muy rápido pero enseña cifras de hace horas o consume demasiados bytes.",
+   "es": "Un tablero de Looker refresca muy rápido pero muestra las ventas de ayer o se atasca con escaneos pesados.",
    "src": "0482b10a231e"
   },
   "briefing.whyItMatters": {
@@ -179,16 +179,16 @@
    "src": "20e1fd7506d9"
   },
   "sections.0.body": {
-   "es": "Una vista lógica ejecuta el SQL cada vez sin gastar almacenamiento, salvo que BI Engine la cachee. Una vista materializada persiste agregados precalculados de forma automática en BigQuery, mientras Looker guarda tarjetas en caché de presentación durante minutos u horas.",
-   "src": "dc0140e034f9"
+   "es": "Una vista lógica guarda solo SQL, así que no gasta almacenamiento y cada ejecución lee las tablas base, salvo que la caché de consultas devuelva un resultado anterior idéntico. Una vista materializada persiste agregados precalculados de forma automática en BigQuery, mientras Looker guarda tarjetas en caché de presentación durante minutos u horas.",
+   "src": "5dec0541a5e7"
   },
   "sections.1.title": {
    "es": "2. Comprueba elegibilidad SQL y refresco incremental",
    "src": "1f78cb0c7e3f"
   },
   "sections.1.body": {
-   "es": "Las vistas materializadas incrementales de BigQuery solo admiten agregaciones y patrones SQL concretos (como SUM, COUNT, MIN, MAX y uniones internas compatibles). Las opciones no incrementales se refrescan de forma periódica completa. Revisa reglas oficiales antes de asumir actualización continua.",
-   "src": "17a4c85a3067"
+   "es": "Las vistas materializadas incrementales de BigQuery solo admiten patrones SQL concretos, como SUM, COUNT, MIN y MAX sobre una tabla o sobre uniones internas (inner joins) compatibles. Las no incrementales se recalculan completas de forma periódica. Revisa las reglas oficiales antes de asumir actualización continua.",
+   "src": "82e6fb123d7e"
   },
   "sections.2.title": {
    "es": "3. Mide velocidad visual por separado de frescura real",
@@ -207,8 +207,8 @@
    "src": "e0d9c408940b"
   },
   "exercise.answer": {
-   "es": "No. La caché automática de 24 horas en BigQuery o BI Engine responde rápido ante SQL idéntico sin tablas sin cambios. Verifica siempre el tipo de objeto en el catálogo.",
-   "src": "f7c05fc4a02d"
+   "es": "No. La caché de consultas de BigQuery (unas 24 horas) puede devolver el resultado guardado de una consulta idéntica si los datos no cambiaron, y BI Engine puede acelerarla en memoria. Verifica siempre el tipo de objeto en los metadatos.",
+   "src": "b31ea2eede30"
   },
   "exercise.checkpoints.0": {
    "es": "Distingue vistas SQL, vistas materializadas en BigQuery y caché de BI.",
@@ -219,7 +219,7 @@
    "src": "413348b98b03"
   },
   "exercise.checkpoints.2": {
-   "es": "Configura max_staleness alineado con la tolerancia del tablero.",
+   "es": "Vigila el límite de max_staleness junto con la latencia de respuesta del tablero.",
    "src": "89f5a5e7e951"
   },
   "briefing.context": {
@@ -279,8 +279,8 @@
    "src": "b40e5cce1b43"
   },
   "block.check.choices.0.text": {
-   "es": "Están en capas distintas, así que una no repara las otras",
-   "src": "a61d5ca89475"
+   "es": "La vista y la caché del reporte son capas distintas, así que actualizar una no actualiza la otra",
+   "src": "74634b7b3c25"
   },
   "block.check.choices.0.why": {
    "es": "Cambiar una capa no repara de forma automática los datos viejos de las otras.",
@@ -329,7 +329,7 @@
    "src": "576e3544ae4c"
   },
   "sections.1.body": {
-   "es": "Separa entrenamiento y evaluación imitando el uso real sin mezclar fechas futuras ni entidades repetidas. Revisa nulos y valores extremos, y frena el sobreajuste (overfitting) con regularización, dropout o más datos representativos medidos con métricas reales de negocio.",
+   "es": "Separa entrenamiento y evaluación imitando el uso real sin mezclar fechas futuras ni entidades repetidas. Revisa nulos y valores extremos, y frena el sobreajuste (overfitting, memorizar detalles del entrenamiento que fallan en vivo) con características más simples, dropout o regularización, junto con métricas reales de negocio.",
    "src": "70ed94d32667"
   },
   "sections.2.title": {
@@ -337,7 +337,7 @@
    "src": "6c6508f7d923"
   },
   "sections.2.body": {
-   "es": "Supón un modelo que normaliza precios con la media de entrenamiento en pruebas, pero en producción calcula la media sobre cada lote pequeño entrante distorsionando predicciones. Fija parámetros usando solo datos de entrenamiento y aplícalos dentro de BigQuery ML TRANSFORM o un artefacto compartido.",
+   "es": "Supón modelos de demanda que dividen el precio por la media de entrenamiento en notebooks de Python, pero en producción recalculan la media con cada solicitud suelta y distorsionan las predicciones. Calcula las estadísticas solo con datos de entrenamiento y aplícalas dentro de BigQuery ML TRANSFORM o un preprocesamiento compartido.",
    "src": "bb4d31bbb2d0"
   },
   "sections.3.title": {
@@ -345,8 +345,8 @@
    "src": "2ec02f777830"
   },
   "sections.3.body": {
-   "es": "Los límites de escalado y vocabularios aprendidos al entrenar forman parte fija del modelo, nunca valores que recalcular al evaluar o predecir. BigQuery ML TRANSFORM los aplica automático en ML.PREDICT, mientras Vertex AI requiere exportar el mismo preprocesador entrenado.",
-   "src": "f171720af810"
+   "es": "Los límites de escalado y los vocabularios aprendidos al entrenar son una parte fija del modelo, nunca valores que recalcular al evaluar o predecir. BigQuery ML TRANSFORM los aplica de forma automática en ML.PREDICT, mientras Vertex AI requiere exportar el mismo preprocesador entrenado.",
+   "src": "4b769bd68c5c"
   },
   "sections.4.title": {
    "es": "5. Elige métricas según el daño real y no exactitud global",
@@ -373,7 +373,7 @@
    "src": "251a222fdf8b"
   },
   "exercise.answer": {
-   "es": "Revisa balance de clases, matriz de confusión, recall de la clase fraude y costo operativo de fraudes omitidos frente a falsas alarmas, comparando contra una línea base sencilla.",
+   "es": "Revisa el desbalance de clases, la matriz de confusión completa, el recall de fraude y las curvas de precisión y recall, junto con el dinero perdido por fraudes omitidos frente a revisar alertas a mano, comparando contra una línea base sencilla.",
    "src": "6cae461fa30a"
   },
   "exercise.checkpoints.0": {
@@ -381,7 +381,7 @@
    "src": "a6d116fb636d"
   },
   "exercise.checkpoints.1": {
-   "es": "Mide precisión y recall en conjuntos desbalanceados.",
+   "es": "Distingue precisión, recall y métricas ponderadas por costo en clases desbalanceadas.",
    "src": "1d3b3f9ec9f7"
   },
   "exercise.checkpoints.2": {
@@ -389,12 +389,12 @@
    "src": "b98492e39496"
   },
   "briefing.context": {
-   "es": "Un modelo rinde excelente en pruebas locales pero falla tras desplegarse en Vertex AI Endpoints.",
+   "es": "Un modelo de predicción de ventas brilla en las pruebas offline pero predice mal tras desplegarse en Vertex AI.",
    "src": "41333f496470"
   },
   "briefing.whyItMatters": {
-   "es": "Desajustes al escalar variables y fugas futuras arruinan decisiones automáticas en producción.",
-   "src": "61922793aa01"
+   "es": "Las transformaciones desiguales y las fugas en la validación dañan sin avisar los ingresos que dependen de un modelo en producción.",
+   "src": "9d5273b963db"
   },
   "briefing.takeaway": {
    "es": "Encapsula transformaciones en BigQuery ML TRANSFORM o artefactos únicos y protege los cortes.",
@@ -487,8 +487,8 @@
    "src": "8256a159a574"
   },
   "sections.0.body": {
-   "es": "Antes de aprobar un modelo complejo, revisa frecuencias de clase y compáralo contra una regla básica. En clasificación analiza la matriz de confusión completa en lugar de la exactitud global, y en regresión elige MAE o RMSE según cuánto penalice el negocio los fallos grandes.",
-   "src": "49e71dc3fdaa"
+   "es": "Antes de aprobar un modelo complejo, revisa frecuencias de clase y compáralo contra una regla básica. En clasificación analiza la matriz de confusión (positivos y negativos, verdaderos y falsos) en lugar de la exactitud global. En regresión elige MAE (error medio) o RMSE (castiga más los fallos grandes).",
+   "src": "f40f1713bf27"
   },
   "sections.1.title": {
    "es": "2. Diseña conjuntos de prueba fieles al despliegue real",
@@ -503,8 +503,8 @@
    "src": "a1e965681f18"
   },
   "sections.2.body": {
-   "es": "Subir el umbral de decisión aumenta precisión reduciendo falsas alertas para analistas, pero baja el recall y deja escapar fraudes. Bajarlo detecta más casos a costa de mayor revisión manual. Ajusta el umbral midiendo capacidad humana y pérdida financiera.",
-   "src": "cdf40351cdd9"
+   "es": "Subir el umbral de decisión suele aumentar la precisión al reducir falsas alertas para analistas, pero tiende a bajar el recall y deja escapar fraudes. Bajarlo detecta más casos a costa de mayor revisión manual. Ajusta el umbral midiendo capacidad humana y pérdida financiera.",
+   "src": "8728d950b16a"
   },
   "trap": {
    "es": "Un buen puntaje en validación previa no garantiza estabilidad cuando cambia el comportamiento en vivo.",
@@ -527,8 +527,8 @@
    "src": "2691602bd884"
   },
   "exercise.checkpoints.2": {
-   "es": "Evita ajustar escaladores antes de dividir entrenamiento y prueba.",
-   "src": "c8dd2f41182d"
+   "es": "Evita ajustar escaladores antes de dividir los datos en las particiones de validación cruzada.",
+   "src": "e16efe397d62"
   },
   "briefing.context": {
    "es": "Un modelo antifraude equilibra compras robadas omitidas frente a saturar analistas con falsas alarmas.",
@@ -551,7 +551,7 @@
    "src": "621c559fb25e"
   },
   "block.diagram.description": {
-   "es": "Una línea base de clase mayoritaria puede tener una exactitud alta, así que compara la precisión y la exhaustividad con un umbral elegido.",
+   "es": "Una línea base de clase mayoritaria puede tener una exactitud alta, así que compara la precisión y el recall con un umbral elegido.",
    "src": "d7a15069deeb"
   },
   "block.diagram.nodes.0.lines.0": {
@@ -571,7 +571,7 @@
    "src": "aced381d4207"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Precisión y exhaustividad",
+   "es": "Precisión y recall",
    "src": "f95010e587a3"
   },
   "block.diagram.nodes.2.lines.1": {
@@ -595,11 +595,11 @@
    "src": "16fa61d30798"
   },
   "block.check.choices.1.text": {
-   "es": "Que la exhaustividad ya no importa",
+   "es": "Que el recall ya no importa",
    "src": "c987fe0a6ff3"
   },
   "block.check.choices.1.why": {
-   "es": "La precisión y la exhaustividad cambian con el umbral y tienen un costo operativo.",
+   "es": "La precisión y el recall cambian con el umbral y tienen un costo operativo.",
    "src": "455002c9d7ed"
   },
   "block.check.choices.2.text": {
@@ -611,7 +611,7 @@
    "src": "38baadfaedbb"
   },
   "verification.note": {
-   "es": "Se confirmó que BigQuery ML reporta precisión, exhaustividad, exactitud y una matriz de confusión, y que evalúa con un umbral personalizado en los modelos binarios. Los consejos sobre la clase mayoritaria y el diseño de la división son de ML general y no se comprobaron.",
+   "es": "Se confirmó que BigQuery ML reporta precisión, recall, exactitud y una matriz de confusión, y que evalúa con un umbral personalizado en los modelos binarios. Los consejos sobre la clase mayoritaria y el diseño de la división son de ML general y no se comprobaron.",
    "src": "75ca1f6cd39b"
   }
  },
@@ -629,8 +629,8 @@
    "src": "1ffc9153e80e"
   },
   "sections.0.body": {
-   "es": "Un embedding traduce el significado de un texto a un vector numérico para buscar párrafos por sentido y no solo palabras clave. En RAG (Retrieval-Augmented Generation) divides políticas en fragmentos, calculas vectores con Vertex AI o BigQuery ML.GENERATE_EMBEDDING, recuperas contexto con VECTOR_SEARCH y respondes con Gemini.",
-   "src": "c9bedc586211"
+   "es": "Un embedding traduce el significado de un texto a un vector numérico para buscar párrafos por sentido y no solo palabras clave. En RAG (Retrieval-Augmented Generation) divides políticas en fragmentos, calculas vectores con Vertex AI o BigQuery AI.GENERATE_EMBEDDING (forma anterior ML.GENERATE_EMBEDDING), recuperas contexto con VECTOR_SEARCH y respondes con Gemini.",
+   "src": "93e7d7af76bb"
   },
   "sections.1.title": {
    "es": "2. Elige modelo de embeddings, cortes limpios y filtros de acceso",
@@ -769,7 +769,7 @@
    "src": "355d52183280"
   },
   "verification.note": {
-   "es": "Se confirmó que la búsqueda con índice es aproximada y con menor exhaustividad, que la fuerza bruta (brute force) es exacta, que la cobertura del índice es visible y que el flujo RAG divide, crea embeddings y recupera. No se comprobaron el cambio de modelo de embeddings ni la aplicación del acceso.",
+   "es": "Se confirmó que la búsqueda con índice es aproximada y con menor recall, que la fuerza bruta (brute force) es exacta, que la cobertura del índice es visible y que el flujo RAG divide, crea embeddings y recupera. No se comprobaron el cambio de modelo de embeddings ni la aplicación del acceso.",
    "src": "5cc5eefd67fb"
   }
  },
@@ -807,7 +807,7 @@
    "src": "ae66dc84a984"
   },
   "trap": {
-   "es": "Un embedding viejo nunca se borra solo al restringir permisos en la carpeta original si falta sincronización.",
+   "es": "Pulir la redacción del prompt del sistema no sirve si la búsqueda vectorial devuelve pasajes obsoletos o no autorizados.",
    "src": "5ee856cdaf42"
   },
   "exercise.prompt": {
@@ -883,7 +883,7 @@
    "src": "96c97b854b5c"
   },
   "block.check.question": {
-   "es": "Un documento se elimina o pierde el acceso. ¿Qué debe pasar?",
+   "es": "Se elimina un documento o se revoca el acceso a él. ¿Qué debe pasar?",
    "src": "5f03a0a042c4"
   },
   "block.check.choices.0.text": {
@@ -945,8 +945,8 @@
    "src": "1f5401c10ce1"
   },
   "sections.2.body": {
-   "es": "Imagina socios que solo deben ver ventas agregadas por región sin correos privados de compradores. Resume ventas en una vista autorizada o conjunto limpio sin claves CMEK privadas, publícalo en un intercambio privado de BigQuery sharing y detalla definiciones y horario.",
-   "src": "08faf0a41ed5"
+   "es": "Imagina socios que solo deben ver ventas agregadas por región sin correos privados de compradores. Resume las ventas en una vista autorizada o un conjunto de datos compartido y depurado, publícalo mediante un listado privado de BigQuery sharing y detalla las definiciones de métricas y el horario de actualización.",
+   "src": "aee321250acd"
   },
   "sections.3.title": {
    "es": "4. Adjunta definiciones semánticas y modelo de cobro al listado",
@@ -961,8 +961,8 @@
    "src": "6d6115750d10"
   },
   "sections.4.body": {
-   "es": "No entregues tablas crudas completas cuando el socio solo necesita resúmenes o columnas protegidas. Combina conjuntos autorizados, filtros por fila o etiquetas de columna, recordando que clientes sin tu CMEK necesitan copias o vistas sin esa clave.",
-   "src": "04f8177c531b"
+   "es": "No entregues tablas crudas completas cuando el socio solo necesita resúmenes o columnas protegidas. Combina conjuntos autorizados, filtros por fila o etiquetas de columna. CMEK (tu propia clave de cifrado) no cambia esto: el socio necesita permiso sobre los datos y no sobre la clave.",
+   "src": "4c1c4ebcf994"
   },
   "sections.5.title": {
    "es": "6. Planifica evolución de esquemas y revocación desde el inicio",
@@ -985,7 +985,7 @@
    "src": "5b8af8b06bb5"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue vistas autorizadas frente a intercambios BigQuery sharing.",
+   "es": "Elige entre vistas autorizadas y listados de BigQuery sharing según la audiencia.",
    "src": "98e6bb374ac1"
   },
   "exercise.checkpoints.1": {
@@ -1005,7 +1005,7 @@
    "src": "e9eee641c6f3"
   },
   "briefing.takeaway": {
-   "es": "Publica intercambios BigQuery sharing y vistas autorizadas con definiciones claras y dueños.",
+   "es": "Publica listados de BigQuery sharing y vistas autorizadas con contratos, cobro y responsables claros.",
    "src": "5e2dd25e5972"
   },
   "review.scope": {
@@ -1077,8 +1077,8 @@
    "src": "81fed77702ec"
   },
   "verification.note": {
-   "es": "Se confirmó que BigQuery sharing es el antiguo Analytics Hub, que los suscriptores reciben datasets vinculados (linked datasets) de solo lectura y que las vistas autorizadas ocultan los datasets de origen. La lección dice también conocido como. No se comprobó el acceso mediante el enlace a un reporte.",
-   "src": "aa5bb2f424d0"
+   "es": "Se confirmó que BigQuery sharing es el antiguo Analytics Hub, que los suscriptores reciben datasets vinculados (linked datasets) de solo lectura y que las vistas autorizadas ocultan los datasets de origen. No se comprobó el acceso mediante el enlace a un reporte.",
+   "src": "fc3278d5bf89"
   }
  }
 }

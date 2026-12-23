@@ -84,8 +84,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Banco examen 2026 (${activeQuestions.length} vigentes)` : `2026 Question Bank (${activeQuestions.length} active)`,
       desc: isEs
-        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 78 archivadas.'
-        : '160 original scenarios + current bank with 2026 name bridges, spaced review, and 78 archived.',
+        ? '148 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 109 archivadas.'
+        : '148 original scenarios + current bank with 2026 name bridges, spaced review, and 109 archived.',
     },
     {
       href: '#exam',
@@ -93,14 +93,14 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/12',
       title: isEs ? 'Simulacro cronometrado' : 'Timed Mock Exam',
       desc: isEs
-        ? 'Grupo oficial de 124 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
-        : 'Preserved 124-question weighted pool (50-question 120-min full mock or 15-question sprint).',
+        ? 'Grupo de 113 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
+        : 'Weighted 113-question pool (50-question 120-min full mock or 15-question sprint).',
     },
     {
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Estudio de inglés técnico (173)' : 'Technical English Studio (173)',
+      title: isEs ? 'Estudio de inglés técnico (316)' : 'Technical English Studio (316)',
       desc: isEs
         ? 'Tarjetas interactivas con pronunciación y contexto real del examen en inglés.'
         : 'Interactive flashcards with pronunciation and real exam phrasing.',
@@ -138,7 +138,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                 onClick={() => {
                   savePath('new');
                   setSavedEntry('new');
-                  onNavigate(nextLesson ? `#learn/${nextLesson.id}` : '#learn');
+                  onNavigate(completedSet.size === 0 ? '#basics' : `#learn/${nextLesson.id}`);
                 }}
                 aria-pressed={savedEntry === 'new'}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"

@@ -33,7 +33,7 @@ export function validateExplain(domain,en,questions,review){
    if(typeof text!=='string'||text.length<20){errors.push(id+':'+p+': shorter than 20 characters');continue;}
    if(BAD.test(text))errors.push(id+':'+p+': contains a semicolon or a long dash');
    if(p.startsWith('choiceWhy.')){
-    const right=q.answer.includes(p.slice(10)),want=right?EN_OK:EN_NO;
+    const right=(review[id]?.reviewedAnswer||q.answer).includes(p.slice(10)),want=right?EN_OK:EN_NO;
     if(!text.startsWith(want))errors.push(id+':'+p+': must start with "'+want+'"');
    }
   }

@@ -72,3 +72,37 @@ test('build emits all 10 demand-loaded imported-explain JSON files into dist/dat
     assert.ok(fs.existsSync(new URL(`../dist/data/es/imported-explain/domain-${d}.json`, import.meta.url)), `dist ES d${d}`);
   }
 });
+
+test('a reviewed answer replaces the shown answer, keeps the source key and has a matching note', () => {
+  const imported = readJson('content/imported.json').questions;
+  const review = readJson('content/imported-review.json').items;
+  const reviewed = Object.entries(review).filter(([, rv]) => rv.reviewedAnswer);
+  assert.deepEqual(Object.fromEntries(reviewed.map(([id, rv]) => [id, rv.reviewedAnswer])), { 'imp-270': ['B'], 'imp-328': ['B'], 'imp-342': ['D'] });
+  for (const [id, rv] of reviewed) {
+    const orig = imported.find(q => q.id === id);
+    const note = readExplain(orig.domain)[id];
+    const merged = applyImportedReview(orig, { ...rv, ...note }, esStudyNote(readExplainEs(orig.domain)[id]), true);
+    assert.deepEqual(merged.answer, rv.reviewedAnswer);
+    assert.deepEqual(merged.sourceAnswer, orig.sourceAnswer);
+    assert.notDeepEqual(merged.answer, merged.sourceAnswer);
+    assert.deepEqual(merged.choices.filter(c => c.why.startsWith('Correcta. ')).map(c => c.letter), rv.reviewedAnswer);
+    assert.ok(rv.evidence.length && rv.evidence.every(u => /^https:\/\/(docs\.)?cloud\.google\.com\//.test(u)));
+  }
+});
+
+test('archived questions say why, and a duplicate points to an active question', () => {
+  const data = readJson('content/imported-review.json');
+  const entries = Object.entries(data.items);
+  const count = kind => entries.filter(([, rv]) => rv.examRelevance === kind).length;
+  assert.deepEqual(data.summary, { retired: count('retired'), current: count('current'), renamed: count('renamed') });
+  const home = fs.readFileSync(new URL('../src/app/views/HomeView.jsx', import.meta.url), 'utf8');
+  const authored = readJson('content/curated.json'), archived = count('retired') + authored.filter(q => q.examRelevance === 'retired').length;
+  const active = authored.filter(q => q.examRelevance !== 'retired').length;
+  assert.ok(home.includes(`${archived} archived`) && home.includes(`${archived} archivadas`));
+  assert.ok(home.includes(`${active} original scenarios`) && home.includes(`${active} escenarios originales`));
+  for (const [id, rv] of entries) {
+    if (rv.examRelevance === 'retired') assert.ok(rv.retiredReason, id + ' has no reason');
+    else assert.ok(!rv.duplicateOf, id + ' is active and marked as a duplicate');
+  }
+  for (const id of ['imp-31', 'imp-209', 'imp-211', 'imp-258', 'imp-306']) assert.notEqual(data.items[data.items[id].duplicateOf].examRelevance, 'retired');
+});

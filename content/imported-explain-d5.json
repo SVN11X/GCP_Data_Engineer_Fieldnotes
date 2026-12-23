@@ -76,7 +76,7 @@
     "choiceWhy": {
       "A": "Incorrect. Storage Transfer Service copies object files between storage systems rather than ingesting managed YouTube channel reports.",
       "B": "Incorrect. Storage Transfer Service lacks a managed YouTube channel connector and targets object backups rather than ANSI SQL warehousing.",
-      "C": "Correct. Partially matches imported key only, it correctly picks BigQuery Data Transfer Service for YouTube, but wrongly names a Cloud Storage bucket instead of a BigQuery dataset as the destination.",
+      "C": "Correct. This is only the imported key and it is disputed. BigQuery Data Transfer Service is right for YouTube, but the destination should be a BigQuery dataset, not a Cloud Storage bucket.",
       "D": "Incorrect. BigQuery Data Transfer Service loads YouTube reports into a BigQuery dataset, not a regional Cloud Storage bucket."
     }
   },
@@ -118,11 +118,11 @@
     }
   },
   "imp-103": {
-    "studySummary": "This question is disputed because it confuses RPO (maximum acceptable data loss window) with a 30-day retention horizon. BigQuery multi-region location improves availability, formerly termed Multi-Regional storage, but time travel covers only 7 days, so neither A nor C provides 30-day point-in-time recovery without retained snapshots or scheduled backups.",
+    "studySummary": "This question is disputed because it confuses RPO (the most data you can afford to lose) with keeping history for 30 days. In BigQuery a multi-region location does not add regional redundancy, and time travel covers only 7 days. So neither A nor C gives 30-day recovery without snapshots or scheduled copies.",
     "choiceWhy": {
       "A": "Incorrect. A regional dataset with one ad hoc point-in-time snapshot neither survives regional outages nor automatically retains 30 days of history.",
-      "B": "Incorrect. For high availability across regions, yet scheduled timestamped table copies retained 30 days actually deliver a 30-day retention window unlike bare time travel.",
-      "C": "Correct. Imported key only and disputed, multi-region location raises availability, but does not grant 30 days of point-in-time recovery automatically.",
+      "B": "Incorrect. This is not the exam key. Dated copies kept for 30 days would give 30 days of history, which time travel cannot. The key prefers the multi-region dataset.",
+      "C": "Correct. This is only the imported key and it is disputed. A multi-region location does not copy data to a second region, and it does not give 30 days of recovery.",
       "D": "Incorrect. Technically stronger for 30-day history if backups are kept 30 days, though copying full tables daily costs more than incremental BigQuery table snapshots."
     }
   },
@@ -164,7 +164,7 @@
     }
   },
   "imp-122": {
-    "studySummary": "For Firestore in Datastore mode (formerly Cloud Datastore), managed exports create restorable snapshots for point-in-time recovery and cross-project cloning. Store archives in Nearline or Coldline Cloud Storage to control cost, and note BigQuery Storage Write API replaces legacy streaming inserts in 2026.",
+    "studySummary": "For Firestore in Datastore mode (formerly Cloud Datastore), managed exports create restorable copies for recovery and cross-project cloning. A normal export is not from one exact instant. That needs an export from PITR data. Store archives in Nearline or Coldline to control cost.",
     "choiceWhy": {
       "A": "Correct. Managed exports written to Nearline or Coldline Cloud Storage deliver low-cost long-term snapshots for recovery.",
       "B": "Correct. Importing a managed export into a separate project and unique namespace clones the dataset cleanly across environments.",
@@ -224,7 +224,7 @@
     "choiceWhy": {
       "A": "Correct. Transfer Appliance copies large on-premises datasets offline and ships them to Google, fitting 2 PB within six months over a 20 Mb/sec link.",
       "B": "Incorrect. Uploading over a 20 Mb/sec link with gcloud storage (formerly gsutil) and compression still takes many years for 2 PB.",
-      "C": "Incorrect. Storage Transfer Service still transfers over your 20 Mb/sec outbound link, so 2 PB cannot finish in six months, and public URLs do not fit private data.",
+      "C": "Incorrect. Storage Transfer Service still uses your 20 Mb/sec outbound link, so 2 PB cannot finish in six months.",
       "D": "Incorrect. Throttling gsutil below 20 Mb/sec makes the transfer even slower, taking decades to copy 2 PB."
     }
   },
@@ -247,9 +247,9 @@
     }
   },
   "imp-154": {
-    "studySummary": "Cloud SQL regional high availability pairs a primary instance with a standby failover replica in another zone of the same region. Read replicas and cross-region replicas require manual promotion or handle read scaling rather than automatic zonal failover.",
+    "studySummary": "Today Cloud SQL high availability uses a primary and a standby instance in two zones of one region, with synchronous disk replication. The failover replica in the answer is the old MySQL method, deprecated since January 2025. Read replicas do not give automatic zone failover.",
     "choiceWhy": {
-      "A": "Correct. Placing a primary and a failover replica across two zones in the same region provides automatic high availability if a zone fails.",
+      "A": "Correct. It puts a second copy in another zone for automatic failover. Note that the failover replica is the old method, and Cloud SQL now uses a standby instance.",
       "B": "Incorrect. A read replica scales read traffic and does not perform automatic failover when the primary zone goes down.",
       "C": "Incorrect. An external read replica in another region is not a managed automatic zonal high-availability standby.",
       "D": "Incorrect. Automated backups in Cloud Storage protect durability, not continuous availability without downtime during a zone outage."
@@ -274,9 +274,9 @@
     }
   },
   "imp-199": {
-    "studySummary": "BigQuery BI Engine combined with materialized views delivers sub-second cached aggregations for Looker Studio (formerly Google Data Studio) under heavy concurrent dashboard traffic. Logical views and unindexed authorized views recompute large aggregations.",
+    "studySummary": "BigQuery BI Engine combined with materialized views delivers sub-second cached aggregations for Looker Studio (called Data Studio again since 2026) under heavy concurrent dashboard traffic. Logical views and unindexed authorized views recompute large aggregations.",
     "choiceWhy": {
-      "A": "Correct. BI Engine caches materialized view results in memory, giving Looker Studio (formerly Data Studio) fast sub-second responses for many concurrent users.",
+      "A": "Correct. BI Engine caches materialized view results in memory, giving Looker Studio (now Data Studio) fast sub-second responses for many concurrent users.",
       "B": "Incorrect. Logical views run the underlying SQL aggregation repeatedly and miss precomputed materialized storage benefits.",
       "C": "Incorrect. BI Engine accelerates analytical queries and materialized views rather than optimizing raw unaggregated streaming buffers.",
       "D": "Incorrect. Authorized views enforce access control, not pre-aggregated query acceleration for high concurrency."
@@ -312,17 +312,17 @@
   "imp-214": {
     "studySummary": "To test failover accurately without risking production, create a matching Standard Tier Memorystore for Redis instance in development and run manual failover with force-data-loss mode, which mirrors an unexpected outage.",
     "choiceWhy": {
-      "A": "Incorrect. Limited-data-loss mode syncs replicas cleanly first and does not simulate an abrupt real-world Redis crash.",
+      "A": "Incorrect. Limited-data-loss mode only fails over if the replica is less than 30 MB behind, so it does not simulate an abrupt crash.",
       "B": "Correct. Using a development Standard Tier instance with force-data-loss failover protects production while accurately exercising crash recovery.",
       "C": "Incorrect. Running force-data-loss failover directly on the production instance risks dropping uncommitted production writes.",
       "D": "Incorrect. Triggering any manual failover on production creates customer interruption even in limited-data-loss mode."
     }
   },
   "imp-218": {
-    "studySummary": "After Region 1 fails and you promote the Region 2 read replica to primary, only Region 3 keeps a replica. Creating 2 new read replicas from the new primary (1 in Region 3 plus 1 in another region) restores full read capacity before switching traffic.",
+    "studySummary": "After Region 1 fails and you promote the Region 2 replica, the Region 3 replica still points to the failed primary. Create 2 new read replicas from the new primary, 1 in Region 3 and 1 in another region, to restore capacity before you switch traffic.",
     "choiceWhy": {
       "A": "Incorrect. Adding zonal HA on the failed Region 1 primary plus 1 replica does not replace the missing second read replica under the new Region 2 primary.",
-      "B": "Incorrect. A cascading replica from Region 3 still leaves only one top-level read replica path if you need balanced capacity before cutover.",
+      "B": "Incorrect. The Region3 replica still copies from the failed primary. A replica cascading from it gets no new changes from the new primary.",
       "C": "Correct. Creating 2 new read replicas directly under the promoted Region 2 primary restores pre-outage read capacity before switching connections.",
       "D": "Incorrect. Creating a replica back in Region 1 and promoting it cannot work while Region 1 is unavailable."
     }
@@ -339,7 +339,7 @@
   "imp-227": {
     "studySummary": "Memorystore for Redis Standard Tier supports read replicas (minimum 5 GB per shard or instance with replicas) to offload hundreds of read-only clients while adding high availability. Basic Tier lacks replicas and Memcached requires code changes.",
     "choiceWhy": {
-      "A": "Incorrect. Basic vs Standard Tier with 4 GB and zero read replicas does not scale read-only throughput across hundreds of clients.",
+      "A": "Incorrect. Moving to Standard Tier with 4 GB and no read replicas adds high availability but does not scale reads for hundreds of clients.",
       "B": "Correct. Standard Tier at 5 GB with multiple read replicas scales read-only capacity rapidly without rewriting Dataflow or clients.",
       "C": "Incorrect. Switching to Memorystore for Memcached breaks Redis client compatibility and forces pipeline and application rewrites.",
       "D": "Incorrect. Sharding manually across separate Basic Tier Redis instances complicates client routing and still lacks managed HA replicas."
@@ -410,19 +410,19 @@
     }
   },
   "imp-256": {
-    "studySummary": "In Cloud Composer 2, Private Service Connect (PSC) lets a Cloud Run function (formerly Cloud Function) reach the Airflow REST API inside a no-internet private subnet without exposing the webserver publicly.",
+    "studySummary": "None of the four options works as written today. Google docs say Cloud Run functions (formerly Cloud Functions) cannot reach the Airflow web server of a private IP environment. The documented path is a function that publishes to Pub/Sub and a DAG that pulls the messages.",
     "choiceWhy": {
       "A": "Incorrect. Pushing Pub/Sub messages directly to a private Airflow webserver URL fails without private routing and proper REST API authentication.",
       "B": "Incorrect. Serverless VPC Access alone targets older Cloud Composer 1 GKE webserver topologies rather than the Composer 2 PSC integration pattern.",
-      "C": "Correct. Enabling the Airflow REST API and connecting the Cloud Storage triggered function through a Private Service Connect endpoint works privately in Composer 2.",
+      "C": "Correct. This is the exam key, but be careful. Current docs say a Cloud Run function cannot reach the web server of a private IP environment and suggest Pub/Sub instead.",
       "D": "Incorrect. Using Serverless VPC Access to hit a web server URL without PSC does not follow the recommended Composer 2 private architecture."
     }
   },
   "imp-260": {
-    "studySummary": "BigQuery Editions let you assign one Enterprise reservation with a 300-slot baseline and autoscaling up to 500 extra slots (or ceiling) to SLA jobs while leaving the ad-hoc project unreserved on on-demand byte billing.",
+    "studySummary": "Assign the SLA project one Enterprise reservation with a 300-slot baseline and autoscaling of up to 500 extra slots, 800 in total. Leave the ad-hoc project without a reservation, on on-demand billing by bytes scanned.",
     "choiceWhy": {
       "A": "Incorrect. Sharing one reservation across both projects breaks the requirement to bill the ad-hoc project per scanned bytes.",
-      "B": "Correct. A dedicated Enterprise Edition reservation (300 baseline, 500 max or autoscaling slots) protects SLA workloads while leaving ad-hoc queries on demand.",
+      "B": "Correct. A dedicated Enterprise reservation (300 baseline slots plus up to 500 autoscaling slots) protects the SLA jobs, and the ad-hoc project stays on demand.",
       "C": "Incorrect. Putting the ad-hoc project on a reservation switches it to slot billing instead of paying by bytes scanned.",
       "D": "Incorrect. Paying a flat 800-slot baseline wastes money during normal 300-slot usage and shifts ad-hoc queries off on-demand billing."
     }
@@ -437,11 +437,11 @@
     }
   },
   "imp-264": {
-    "studySummary": "BigQuery reservations are assigned at the project (or folder/organization) level, not per job or service account. Assigning the project running the 10 TB scans to a slot reservation replaces per-terabyte billing with predictable slot pricing.",
+    "studySummary": "BigQuery reservations are usually assigned to a project, folder or organization, and the exam expects the project. Newer features can also match a user or service account, or set a reservation on one job. A reservation replaces per-terabyte billing with predictable slot pricing.",
     "choiceWhy": {
       "A": "Incorrect. Reservations bind to projects, folders or organizations rather than individual BigQuery datasets.",
-      "B": "Incorrect. BigQuery does not assign slot reservations directly to single query jobs.",
-      "C": "Incorrect. Reservations apply to projects running jobs, not directly to individual IAM service accounts.",
+      "B": "Incorrect. You do not create one reservation per job. A single job can only be pointed to a reservation that already exists.",
+      "C": "Incorrect. This is not the exam key. BigQuery now lets an assignment match a service account inside a project, but the exam expects a project assignment.",
       "D": "Correct. Assigning a BigQuery slot reservation to the project puts all its 10 TB MERGE scans under predictable capacity pricing."
     }
   },
@@ -455,12 +455,12 @@
     }
   },
   "imp-270": {
-    "studySummary": "BigQuery scheduled queries natively publish completion and failure status to a Pub/Sub topic every 2 hours, where a Cloud Run function (formerly Cloud Function) can count 3 consecutive failures and send an email. Built-in query email alerts fire on single failures without Cloud Composer overhead.",
+    "studySummary": "In Airflow, the retries setting repeats a failed task, and email_on_failure sends a message only when no retries are left. A BigQuery scheduled query reports each failed run but has no setting to retry it a chosen number of times.",
     "choiceWhy": {
       "A": "Incorrect. Deploying Cloud Composer just for one SQL query adds continuous environment cost, and BigQueryUpsertTableOperator creates or updates metadata rather than running SQL.",
-      "B": "Incorrect. BigQueryInsertJobOperator with 3 retries handles retries in Airflow, but email_on_failure sends on every task failure and runs a full Airflow cluster for one query.",
+      "B": "Correct. BigQueryInsertJobOperator runs the SQL and appends the result, the retries setting repeats a failed task, and email_on_failure sends the email only after the retries run out.",
       "C": "Incorrect. Standard scheduled query email notifications alert immediately on every failure rather than waiting for 3 consecutive failures.",
-      "D": "Correct. Publishing scheduled query notifications to Pub/Sub and counting 3 failures in a Cloud Run function (formerly Cloud Function) meets retry and threshold alerting without Composer."
+      "D": "Incorrect. This was the imported key. It can count failures with Pub/Sub and a function, but it never configures the retry that the question asks for, and it needs custom code."
     }
   },
   "imp-271": {
@@ -485,7 +485,7 @@
     "studySummary": "Once a Dataflow DoFn acknowledges the Pub/Sub message, Pub/Sub dead-lettering never triggers on business-logic exceptions. Catching errors inside the DoFn and routing failed items via side output to an alert topic with Cloud Monitoring solves this.",
     "choiceWhy": {
       "A": "Incorrect. Retaining acked messages in Pub/Sub keeps history for Seek but does not detect business-logic failures inside Dataflow.",
-      "B": "Correct. Catching DoFn exceptions to emit failed records to a side output and alert Pub/Sub topic monitored via num_unacked_messages_by_region captures logic failures.",
+      "B": "Correct. Catch exceptions in the DoFn, send failed records through a side output to a new Pub/Sub topic, and monitor it with num_unacked_messages_by_region.",
       "C": "Incorrect. Pub/Sub dead-letter queues only trigger on unacknowledged delivery timeouts, not after Dataflow has already acked and read the message.",
       "D": "Incorrect. Pub/Sub snapshots save subscription acknowledgement positions and never automatically collect records rejected by DoFn code."
     }
@@ -494,7 +494,7 @@
     "studySummary": "Exporting 100 GB of cold historical data to Archive class Cloud Storage with Bucket Lock (a locked retention policy) satisfies 3-year immutability at minimal cost, while an external table keeps SQL analytics available once or twice a year.",
     "choiceWhy": {
       "A": "Incorrect. BigQuery table clones share underlying active or long-term storage but are mutable tables and do not give WORM compliance.",
-      "B": "Incorrect. BigQuery table snapshots preserve point-in-time state, yet cost more than Archive storage and must be restored before SQL queries.",
+      "B": "Incorrect. A table snapshot is read-only and you can query it, but it can be deleted and it does not move the data to cheaper Archive storage.",
       "C": "Incorrect. Bucket object versioning preserves history against overwrites, but allows version deletion without a locked retention policy.",
       "D": "Correct. Exporting to Archive Cloud Storage with a locked retention policy enforces 3-year immutability cheaply and supports BigQuery external SQL queries."
     }
@@ -530,7 +530,7 @@
     "studySummary": "Storing high-frequency metrics every 30 seconds in a separate timestamp-partitioned table appended via INSERT avoids rewriting the 500 MB sensors metadata table and limits weekly scan costs via partition pruning.",
     "choiceWhy": {
       "A": "Incorrect. Running UPDATE every 30 seconds on an array column rewrites table storage constantly and fails scale and cost goals.",
-      "B": "Incorrect. Inserting full repeated sensor rows every 30 seconds duplicates static metadata or breaks array updates without clean partitioning.",
+      "B": "Incorrect. INSERT cannot add items to a repeated column of an existing row. It adds a new sensor row each time, which duplicates the sensor data.",
       "C": "Correct. A separate metrics table partitioned by timestamp with INSERT appends and a sensorId foreign key minimizes write cost and enables weekly partition pruning.",
       "D": "Incorrect. Using UPDATE every 30 seconds on a metrics table instead of INSERT triggers costly DML row rewrites."
     }
@@ -590,11 +590,11 @@
     }
   },
   "imp-340": {
-    "studySummary": "BigQuery cross-region dataset replication natively copies the dataset from us-central1 to us-east1 automatically with minimal operational setup, keeping within the 24-hour RPO and 4-hour RTO without custom pipelines. Multi-regional classes refer to Standard storage.",
+    "studySummary": "BigQuery cross-region dataset replication copies the dataset from us-central1 to us-east1 automatically. During a total us-central1 outage you can read the copy but cannot promote it. For real disaster recovery Google offers managed disaster recovery.",
     "choiceWhy": {
       "A": "Incorrect. Building continuous queries and Pub/Sub streams for every table adds ongoing infrastructure complexity and cost for a 24-hour RPO.",
       "B": "Incorrect. Manual daily CSV exports to Cloud Storage plus bq load adds manual toil and risks missing the 4-hour RTO.",
-      "C": "Correct. BigQuery cross-region dataset replication from us-central1 to us-east1 keeps the replica automatically synced at low complexity and meets the 24-hour RPO and 4-hour RTO.",
+      "C": "Correct. It is the best of the four, with a limit. While us-central1 is down you can read the copy in us-east1 but cannot promote it or write to it. Full failover needs BigQuery managed disaster recovery, which is not an option here.",
       "D": "Incorrect. BigQuery table snapshots stay inside us-central1 and cannot restore if the us-central1 region is down."
     }
   },

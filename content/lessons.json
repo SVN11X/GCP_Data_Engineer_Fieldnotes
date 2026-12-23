@@ -17,7 +17,7 @@
       },
       {
         "title": "3. Walk through a real example step by step",
-        "body": "Suppose a midnight loader reads daily sales CSV files from one Cloud Storage bucket and saves clean rows into one BigQuery dataset. Give the loader its own service account with Storage Object Viewer on that bucket and BigQuery Data Editor on that dataset. The engineer who set up the job does not need to remain Project Owner."
+        "body": "Suppose a midnight loader reads daily sales CSV files from one Cloud Storage bucket and saves clean rows into one BigQuery dataset. Give the loader its own service account with Storage Object Viewer on that bucket, BigQuery Data Editor on that dataset and BigQuery Job User on the project so it can run load jobs. The engineer who set up the job does not need to remain Project Owner."
       },
       {
         "title": "4. Separate the four identities in a pipeline",
@@ -74,7 +74,7 @@
     "briefing": {
       "context": "Every night at midnight, an automated script reads daily sales files from one Cloud Storage bucket and loads clean rows into one BigQuery dataset.",
       "whyItMatters": "If that script has full project access and fails or gets stolen, it can delete or expose every table in the company.",
-      "takeaway": "Give the program its own service account with read access on that one bucket and write access on that one dataset.",
+      "takeaway": "Give the program its own service account that can read that one bucket, write to that one dataset and run BigQuery jobs.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -82,7 +82,7 @@
       "minutes": 2,
       "diagram": {
         "title": "Least privilege for a nightly loader",
-        "description": "Data flows from one read-only Cloud Storage bucket through the loader's dedicated service account into one write-only BigQuery dataset.",
+        "description": "Data flows from one read-only Cloud Storage bucket through the loader's dedicated service account into the one BigQuery dataset it can write to.",
         "width": 280,
         "height": 196,
         "nodes": [
@@ -112,7 +112,7 @@
             "id": "d",
             "lines": [
               "3. Clean sales dataset",
-              "(write only)"
+              "(write access)"
             ],
             "x": 20,
             "y": 144,
@@ -136,9 +136,9 @@
         "question": "A nightly loader reads one Cloud Storage bucket and writes one BigQuery dataset. Which permission setup fits best?",
         "choices": [
           {
-            "text": "Bucket read and dataset write roles for its own service account",
+            "text": "Bucket read, dataset write and BigQuery job roles for its own service account",
             "correct": true,
-            "why": "The program gets only the two permissions it needs, and unrelated tables stay protected."
+            "why": "The program gets only what it needs to read, write and run its load jobs, and unrelated tables stay protected."
           },
           {
             "text": "Project Owner for the engineer who deployed it",
@@ -187,7 +187,7 @@
         ]
       }
     ],
-    "trap": "Project Owner grants mask which identity actually failed and violate least privilege.",
+    "trap": "Granting Project Owner hides which identity actually failed and breaks least privilege.",
     "references": [
       "iam",
       "dfiam",
@@ -312,7 +312,7 @@
       },
       {
         "title": "3. Walk through a real customer support example step by step",
-        "body": "Suppose support agents need only active customers while analysts need every customer without national IDs. Apply a row policy restricting support agents to active customer rows, and attach column security with Sensitive Data Protection masking on national IDs for analysts. Each team queries the same shared BigQuery table cleanly without copying sensitive fields."
+        "body": "Suppose support agents should see only active customers, while analysts should see all customers but not their national IDs. Add a row policy that limits support agents to active rows, and a second policy with a TRUE filter so analysts keep every row. Then use BigQuery column security and dynamic data masking to hide national IDs from analysts. Both teams query the same table without copies."
       },
       {
         "title": "4. Match row policies, column policies, masking and keys",
@@ -326,7 +326,7 @@
       },
       {
         "title": "5. Keep access controls separate from geographic residency",
-        "body": "Choosing where a BigQuery dataset lives and blocking exfiltration via VPC Service Controls solve different problems. Also trace temporary staging buckets, processing workers, exports and disaster recovery backups so no copy leaves allowed countries. A regional setting alone does not verify every legal compliance rule or prevent copying through an unrestricted perimeter.",
+        "body": "Choosing where a BigQuery dataset lives and blocking exfiltration via VPC Service Controls solve different problems. Also trace temporary staging buckets, processing workers, exports and disaster recovery backups so no copy leaves allowed countries. A regional setting alone does not prove legal compliance and does not stop someone from copying data out.",
         "references": [
           "locations",
           "vpcsc"
@@ -335,7 +335,7 @@
       },
       {
         "title": "6. Plan key ownership, location and recovery",
-        "body": "When enabling CMEK, grant the Google-managed service agent permission to use the Cloud KMS key in a matching supported location. Plan key backups and revocation carefully with disaster recovery so data remains recoverable. Because destroying a single shared CMEK locks the entire table, per-person cryptographic deletion uses individual AEAD (Authenticated Encryption with Associated Data) keys instead.",
+        "body": "When enabling CMEK, grant the Google-managed service agent permission to use the Cloud KMS key in a matching supported location. You cannot export a key from Cloud KMS to back it up, so plan rotation, disabling and destruction with disaster recovery in mind. Because destroying a single shared CMEK locks the entire table, per-person cryptographic deletion uses individual AEAD (Authenticated Encryption with Associated Data) keys instead.",
         "references": [
           "cmek",
           "dlp"
@@ -441,7 +441,7 @@
           {
             "text": "Column policies",
             "correct": true,
-            "why": "Column policies restrict fields, so protected columns can hold sensitive values."
+            "why": "Column policies restrict fields, so they can protect the columns that hold sensitive values."
           },
           {
             "text": "A firewall rule",
@@ -613,7 +613,7 @@
       },
       {
         "title": "4. Define table grain and business invariants",
-        "body": "Grain defines what a single row represents, such as one order header, one line item or one sensor reading. Choose a stable primary key matching that grain and test uniqueness, non-null invariants and valid ranges continuously. Always check summed monetary totals alongside row counts because an accidental join multiplication keeps row counts close while doubling revenue.",
+        "body": "Grain defines what a single row represents, such as one order header, one line item or one sensor reading. Choose a stable primary key matching that grain and test uniqueness, non-null invariants and valid ranges continuously. Always check summed monetary totals alongside row counts. Joining orders to their items repeats each order once per item, so the row count can look normal for an items table while the order total is counted several times.",
         "references": [
           "dataform",
           "bqsql"
@@ -649,8 +649,8 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "A finance report shows the expected row count yet double the expected revenue. Which two checks isolate the bug?",
-      "answer": "Check table grain plus join key cardinality, and reconcile revenue totals directly against the payment source. A one-to-many join can double financial rows without shifting unrelated summary counts, so stable unique keys and rerun reconciliation tests catch it quickly.",
+      "prompt": "A finance report lists one row per order line and shows the expected number of lines, yet double the expected revenue. Which two checks isolate the bug?",
+      "answer": "Check what one row represents and how many lines match each order in the join, then compare the revenue total with the payment source. The join repeats the order total on every line, so summing that column counts the same money more than once even though the number of lines is right. Sum the order total once per order, or sum the line amounts.",
       "checkpoints": [
         "State exact row grain before picking unique keys.",
         "Separate messaging delivery from external side effects.",
@@ -737,7 +737,7 @@
           {
             "text": "A stable event ID and an idempotent write",
             "correct": true,
-            "why": "Then reconcile the final totals to confirm the result."
+            "why": "A repeated retry changes nothing, and reconciling the final totals confirms the result."
           }
         ]
       }
@@ -753,15 +753,15 @@
     "sections": [
       {
         "title": "1. Understand separated storage, open formats and catalogs",
-        "body": "Keeping durable data in Cloud Storage using open columnar formats like Apache Parquet or Apache Iceberg lets BigQuery, Spark and other engines share one source of truth. A metadata catalog stores table schemas, owners and business glossary definitions centrally. Data lineage automatically tracks which upstream jobs created each downstream asset."
+        "body": "Keeping durable data in Cloud Storage using open columnar formats like Apache Parquet or Apache Iceberg lets BigQuery, Spark and other engines share one source of truth. A metadata catalog stores table schemas, owners and business glossary definitions centrally. Data lineage, once enabled, tracks which jobs in supported services created each downstream asset."
       },
       {
         "title": "2. Choose deliberate portability boundaries for formats and code",
-        "body": "Pick open table and file formats, regions and SQL interfaces based on real multi-engine or multi-cloud needs rather than hype. Remember that storing files in Apache Parquet ensures other tools can read the bytes, yet it never automatically transfers IAM roles, Cloud Composer schedules or proprietary SQL dialects."
+        "body": "Pick open table and file formats, regions and SQL interfaces based on real multi-engine or multi-cloud needs rather than hype. Remember that storing files in Apache Parquet ensures other tools can read the bytes, yet it never automatically transfers IAM roles, Managed Airflow (formerly Cloud Composer) schedules or proprietary SQL dialects."
       },
       {
         "title": "3. Walk through a shared warehouse and Spark example step by step",
-        "body": "Suppose data scientists run feature prep in Spark while business analysts query the same curated tables in BigQuery. Keep clean objects in Cloud Storage managed through BigLake and Knowledge Catalog (formerly Dataplex Universal Catalog) instead of exporting uncataloged CSV copies into separate silos for each team."
+        "body": "Suppose data scientists run feature prep in Spark while business analysts query the same curated tables in BigQuery. Keep clean objects in Cloud Storage managed through Lakehouse (formerly BigLake) and Knowledge Catalog (formerly Dataplex Universal Catalog) instead of exporting uncataloged CSV copies into separate silos for each team."
       },
       {
         "title": "4. Separate durable data contracts from replaceable compute",
@@ -783,7 +783,7 @@
       },
       {
         "title": "6. Time migration and SQL modernization deliberately",
-        "body": "Lift existing Spark workloads onto Managed Service for Apache Spark or Dataproc first when tight deadlines demand minimal code rewrites. Converting stable batch jobs to native BigQuery SQL or Dataform can wait for a planned second optimization pass. Conversely, avoid keeping idle Spark clusters alive for small queries.",
+        "body": "Move existing Spark workloads to Managed Service for Apache Spark (formerly Dataproc) first when tight deadlines demand minimal code rewrites. Converting stable batch jobs to native BigQuery SQL or Dataform can wait for a planned second optimization pass. Conversely, avoid keeping idle Spark clusters alive for small queries.",
         "references": [
           "spark",
           "framework"
@@ -791,7 +791,7 @@
         "expansion": true
       }
     ],
-    "trap": "Exam topics mention Dataplex while current 2026 docs also say Knowledge Catalog. Master the governance role under both names.",
+    "trap": "Exam questions mention Dataplex while current 2026 docs also say Knowledge Catalog. Master the governance role under both names.",
     "references": [
       "spark",
       "catalog",
@@ -807,7 +807,7 @@
       "checkpoints": [
         "Separate open file formats from pipeline portability.",
         "List owners, SLAs and quality checks in data contracts.",
-        "Phase SQL modernization after urgent lift-and-shift."
+        "Plan SQL modernization as a later phase, after the urgent move."
       ]
     },
     "reviewed": "2026-11-03",
@@ -827,7 +827,7 @@
       "minutes": 2,
       "diagram": {
         "title": "Decoupled open storage and multi-engine access",
-        "description": "Open files in Cloud Storage sit behind BigLake and Dataplex so BigQuery and Spark read one source of truth.",
+        "description": "Open files in Cloud Storage sit behind Lakehouse (formerly BigLake) and Knowledge Catalog so BigQuery and Spark read one source of truth.",
         "width": 280,
         "height": 196,
         "nodes": [
@@ -845,7 +845,7 @@
           {
             "id": "n2",
             "lines": [
-              "2. BigLake and Dataplex",
+              "2. Lakehouse and Knowledge Catalog",
               "(shared schemas and IAM)"
             ],
             "x": 20,
@@ -888,12 +888,12 @@
           {
             "text": "Store Parquet tables in Cloud Storage only without any catalog or access layer",
             "correct": false,
-            "why": "Raw files alone leave schemas, lineage, and row-level IAM policies unmanaged across engines."
+            "why": "Raw files alone leave schemas, lineage, and row access policies unmanaged across engines."
           },
           {
-            "text": "Keep open Parquet or Iceberg files in Cloud Storage governed through BigLake and Dataplex",
+            "text": "Keep open Parquet or Iceberg files in Cloud Storage governed through Lakehouse (formerly BigLake) and Knowledge Catalog",
             "correct": true,
-            "why": "BigLake and Dataplex expose one governed open-format source of truth to both BigQuery and Spark."
+            "why": "Lakehouse and Knowledge Catalog expose one governed open-format source of truth to both BigQuery and Spark."
           }
         ]
       }
@@ -1080,7 +1080,7 @@
       },
       {
         "title": "3. Gate production cutover on lag and business invariants",
-        "body": "Watch source-to-target replication lag drop steadily under your target threshold before pausing source writes or switching readers. Compare row counts and business totals against the primary database, test production dashboards on the new schema and define an automatic rollback trigger if dual writes diverge.",
+        "body": "Watch source-to-target replication lag drop steadily under your target threshold before pausing source writes or switching readers. Compare row counts and business totals against the primary database, test production dashboards on the new schema and define an automatic rollback trigger if the target stops matching the source.",
         "references": [
           "stream",
           "mysql"
@@ -1275,7 +1275,7 @@
       "minutes": 2,
       "diagram": {
         "title": "Choose file transfer versus live database CDC",
-        "description": "Match Storage Transfer Service or Transfer Appliance for files against Datastream or Database Migration Service for databases.",
+        "description": "Use Storage Transfer Service or Transfer Appliance for files, and Datastream or Database Migration Service for databases.",
         "width": 280,
         "height": 196,
         "nodes": [
@@ -1326,7 +1326,7 @@
       },
       "keyFact": "Separate static file movement from live database CDC and calculate transfer time before picking online or offline.",
       "check": {
-        "question": "You must migrate an active Cloud SQL transactional database to BigQuery for analytics with minimal source downtime. Which tool fits?",
+        "question": "You must replicate an active Cloud SQL transactional database to BigQuery for analytics with minimal impact on the source. Which tool fits?",
         "choices": [
           {
             "text": "Storage Transfer Service scheduled daily",
@@ -1491,7 +1491,7 @@
           {
             "text": "IAM roles on source and sink plus a route to Google Cloud APIs",
             "correct": true,
-            "why": "Workers run in their own subnet using a worker service account, so they need both permissions and network reachability."
+            "why": "Workers run in a VPC subnet and use a worker service account, so they need both permissions and network reachability."
           },
           {
             "text": "A new message bridge for every external database",
@@ -1513,7 +1513,7 @@
     "sections": [
       {
         "title": "1. Separate message delivery from business deduplication",
-        "body": "A publisher retry can send the same customer order twice as two different Pub/Sub messages with unique message IDs. Enabling exactly-once delivery on a pull subscription only stops Pub/Sub from redelivering the same message ID inside one region. Always include a stable business order ID and make downstream database writes idempotent.",
+        "body": "A publisher retry can send the same customer order as two Pub/Sub messages with different message IDs. Exactly-once delivery on a pull subscription only stops redelivery of a message ID that is still being processed or was successfully acknowledged, inside one region. Always include a stable business order ID and make downstream writes idempotent.",
         "references": [
           "psexact",
           "exactly"
@@ -1692,7 +1692,7 @@
         ]
       }
     ],
-    "trap": "Managed Kafka or Pub/Sub clusters still pass through duplicate business events sent twice by upstream apps.",
+    "trap": "Neither Managed Service for Apache Kafka nor Pub/Sub removes duplicate business events that an upstream app sent twice.",
     "references": [
       "kafka",
       "psdocs",
@@ -1802,7 +1802,7 @@
           {
             "text": "Cloud Storage buckets polled every minute by Dataflow",
             "correct": false,
-            "why": "Polling object storage adds unnecessary latency instead of push or pull event delivery."
+            "why": "Polling object storage adds latency that push or pull event delivery avoids."
           },
           {
             "text": "Pub/Sub with serverless topics and subscriptions",
@@ -1823,15 +1823,15 @@
     "sections": [
       {
         "title": "1. Understand Dataflow, Dataproc, Data Fusion and Dataform",
-        "body": "Dataflow runs unified batch and streaming pipelines built with the Apache Beam SDK without managing servers. Dataproc (plus Managed Service for Apache Spark) preserves existing Apache Spark and Hive workloads. Cloud Data Fusion offers a visual drag-and-drop ETL interface, while Dataform runs versioned ELT SQL transforms directly inside BigQuery."
+        "body": "Dataflow runs unified batch and streaming pipelines built with the Apache Beam SDK without managing servers. Managed Service for Apache Spark (formerly Dataproc) preserves existing Apache Spark and Hive workloads on clusters or serverless. Cloud Data Fusion offers a visual drag-and-drop ETL interface, while Dataform runs versioned ELT SQL transforms directly inside BigQuery."
       },
       {
         "title": "2. Choose ETL versus ELT and match the workload",
-        "body": "Keep existing Spark or Hadoop code on Dataproc or Managed Service for Apache Spark under tight deadlines instead of forcing full rewrites. Choose Dataform for warehouse ELT (Extract, Load, Transform) when SQL works best, unless strict privacy rules forbid raw sensitive data from ever entering BigQuery before masking in ETL."
+        "body": "Keep existing Spark or Hadoop code on Managed Service for Apache Spark (formerly Dataproc) under tight deadlines instead of forcing full rewrites. Choose Dataform for warehouse ELT (Extract, Load, Transform) when SQL works best, unless strict privacy rules forbid raw sensitive data from ever entering BigQuery before masking in ETL."
       },
       {
         "title": "3. Walk through a multi-hundred Spark job migration step by step",
-        "body": "Suppose a team must move 300 PySpark jobs in eight weeks before data-center contracts expire. Move input files to Cloud Storage, run the Spark code on Dataproc or Managed Service for Apache Spark immediately, and schedule selective rewrites into BigQuery Dataform later only where maintenance drops cleanly."
+        "body": "Suppose a team must move 300 PySpark jobs in eight weeks before data-center contracts expire. Move input files to Cloud Storage, run the Spark code on Managed Service for Apache Spark immediately, and later rewrite into BigQuery Dataform only the jobs that would clearly become easier to maintain."
       },
       {
         "title": "4. Match execution model before comparing buzzwords",
@@ -1875,7 +1875,7 @@
     "level": "Core",
     "exercise": {
       "prompt": "A company runs both a daily BigQuery revenue summary and an existing complex Spark ML feature job. Should both move onto one engine?",
-      "answer": "No. Keep daily analytical aggregates in BigQuery SQL with Dataform and run the existing feature pipeline on Dataproc or Managed Service for Apache Spark. Coordinate both via Cloud Composer and validate the shared BigQuery or Cloud Storage contract.",
+      "answer": "No. Keep daily analytical aggregates in BigQuery SQL with Dataform and run the existing feature pipeline on Managed Service for Apache Spark. Coordinate both via Cloud Composer and validate the shared BigQuery or Cloud Storage contract.",
       "checkpoints": [
         "Separate workflow orchestration from data processing engines.",
         "Name a privacy reason preferring pre-load ETL over ELT.",
@@ -2089,7 +2089,7 @@
             "id": "n3",
             "lines": [
               "3. External API or BigQuery sink",
-              "(fix skew or Reshuffle)"
+              "(check for write throttling)"
             ],
             "x": 20,
             "y": 144,
@@ -2149,7 +2149,7 @@
       },
       {
         "title": "3. Walk through a delayed mobile tap example step by step",
-        "body": "Suppose a mobile app logs a purchase at 09:59 offline and syncs at 10:02 after an event from 10:01 already closed the hour bucket. Keeping the 09:59 timestamp with 5 minutes of allowed lateness routes the delayed event back into the 09:00 hour window instead of misreporting it inside 10:00."
+        "body": "Suppose a mobile app logs a purchase at 09:59 offline and syncs at 10:02, when the watermark has already passed 10:00 and the 09:00 hour window has published its first result. Keeping the 09:59 timestamp with 5 minutes of allowed lateness routes the delayed event back into the 09:00 hour window instead of misreporting it inside 10:00."
       },
       {
         "title": "4. Match window types to what reports expect",
@@ -2180,7 +2180,7 @@
         "expansion": true
       }
     ],
-    "trap": "The first auction bid reaching Dataflow is rarely the earliest bid created on global devices.",
+    "trap": "The first auction bid reaching Dataflow is not necessarily the earliest bid created on global devices.",
     "references": [
       "beam",
       "ordering",
@@ -2191,7 +2191,7 @@
     "level": "Core",
     "exercise": {
       "prompt": "An executive dashboard requires immediate preliminary totals every minute plus corrected hourly finals. Is raising allowed lateness enough?",
-      "answer": "No. You also need an early-firing trigger plus late firing behavior, an accumulation or retracting mode contract, and a BigQuery merge or replacement table design so preliminary counts update instead of doubling.",
+      "answer": "No. You also need an early-firing trigger plus late firing behavior, a choice between accumulating and discarding panes, and a BigQuery merge or replacement table design so preliminary counts update instead of doubling.",
       "checkpoints": [
         "Preserve true event timestamps before workers process events.",
         "Pick fixed, sliding or session windows matching report logic.",
@@ -2298,7 +2298,7 @@
     "sections": [
       {
         "title": "1. Assign timestamps and keys before windowing",
-        "body": "Extract each record's event timestamp from its business payload before window transforms apply. Group metrics by an entity key plus window boundary so late arrivals know which exact group to update. Dropping out-of-order records silently alters revenue and requires explicit allowed-lateness bounds.",
+        "body": "Extract each record's event timestamp from its business payload before window transforms apply. Group metrics by an entity key plus window boundary so late arrivals know which exact group to update. Records that arrive later than the allowed lateness are dropped silently and change revenue totals, so set allowed lateness on purpose.",
         "references": [
           "beammodel",
           "windowapi"
@@ -2344,7 +2344,7 @@
       "scope": "Retained original lesson and prior editorial references. Only claims listed in the current verification ledger were rechecked in this update."
     },
     "briefing": {
-      "context": "A real-time counter publishes 3 events early, then recalculates 5 after two mobile devices reconnect.",
+      "context": "A real-time counter publishes an early count of 3, then recalculates it to 5 after two mobile devices reconnect.",
       "whyItMatters": "Appending both cumulative snapshots without overwriting turns 5 real orders into 8 reported orders.",
       "takeaway": "Align Dataflow pane accumulation mode strictly with how your destination updates or appends rows.",
       "minutes": 5,
@@ -2436,11 +2436,11 @@
     "sections": [
       {
         "title": "1. Understand dead-letter routing and error separation",
-        "body": "Schema mismatches, missing IDs or out-of-range prices break strict typed loads into BigQuery. In Dataflow, use a ParDo with tagged side outputs (or TupleTag) to send clean rows forward while capturing bad payloads, error messages and timestamps into a dead-letter quarantine bucket or table."
+        "body": "Schema mismatches or missing required IDs break strict typed loads into BigQuery, and out-of-range prices break business rules. In Dataflow, use a ParDo with tagged outputs (TupleTag in Java) to send clean rows forward while capturing bad payloads, error messages and timestamps into a dead-letter quarantine bucket or table."
       },
       {
         "title": "2. Choose bounded retries for transient errors and quarantine for bad data",
-        "body": "Retrying corrupt JSON never repairs missing fields and burns infinite compute. Reserve exponential backoff retries for transient API limits, and configure Pub/Sub dead-letter topics to catch unacked poison messages after maximum delivery attempts (an approximate threshold, not exact retry counter). Monitor dead-letter volume constantly."
+        "body": "Retrying corrupt JSON never repairs missing fields and wastes compute. Reserve backoff retries for temporary API limits. In Dataflow, send bad records to a dead-letter output inside the pipeline, because Google advises against Pub/Sub dead-letter topics with Dataflow. Those topics suit other subscribers, and their attempt limit is approximate. Monitor dead-letter volume."
       },
       {
         "title": "3. Walk through a dirty address feed example step by step",
@@ -2466,7 +2466,7 @@
       },
       {
         "title": "6. Close the loop with an explicit repair and replay workflow",
-        "body": "Quarantine without replay loses revenue just as silently as dropping rows. Assign an owning team to fix upstream bugs, patch failed records and re-inject corrected events using idempotent business keys. Alert when main errors drop only because dead-letter backlog stopped being drained.",
+        "body": "Quarantine without replay loses revenue just as silently as dropping rows. Assign an owning team to fix upstream bugs, patch failed records and re-inject corrected events using idempotent business keys. Alert on new errors and also on a dead-letter backlog that nobody is reviewing.",
         "references": [
           "replay",
           "bqmerge",
@@ -2617,7 +2617,7 @@
         ]
       }
     ],
-    "trap": "Storage Write API default streams lack the exact-once offset guarantees of application-created committed streams.",
+    "trap": "Storage Write API default streams lack the exactly-once offset guarantees of application-created committed streams.",
     "references": [
       "bqload",
       "offset",
@@ -2711,7 +2711,7 @@
             "why": "The default stream offers at-least-once delivery and still leaves duplicate keys in staging."
           },
           {
-            "text": "Keep arbitrary duplicates by disabling primary key checks on the target table",
+            "text": "Keep arbitrary duplicates and expect the target primary key to reject the extra rows",
             "correct": false,
             "why": "Ignoring duplicate keys in MERGE corrupts target state rather than picking the latest version."
           },
@@ -2734,7 +2734,7 @@
     "sections": [
       {
         "title": "1. Understand inline model calls and generative enrichment",
-        "body": "An Apache Beam pipeline can enrich streaming records with Vertex AI model predictions or generative labels via RunInference or API calls. Unlike local math, remote AI models introduce API latency, token quotas and schema drift. Validate every returned label and redact unneeded personal text first."
+        "body": "An Apache Beam pipeline can enrich streaming records with model predictions or generative labels from Vertex AI (now Gemini Enterprise Agent Platform) via RunInference or API calls. Unlike local math, remote AI models introduce API latency, token quotas and schema drift. Validate every returned label and redact unneeded personal text first."
       },
       {
         "title": "2. Choose batching, concurrency caps and verified adapters",
@@ -2755,7 +2755,7 @@
       },
       {
         "title": "5. Minimize sensitive inputs and track model lineage",
-        "body": "Strip personal names and account keys before calling prompts, and isolate untrusted customer text cleanly from developer system instructions against prompt injection. Log model name, endpoint version and prompt template ID alongside predictions so teams can audit or re-score records cleanly later.",
+        "body": "Strip personal names and account keys before sending prompts, and keep untrusted customer text separate from developer system instructions to limit prompt injection. Log model name, endpoint version and prompt template ID alongside predictions so teams can audit or re-score records later.",
         "references": [
           "dlp",
           "ai"
@@ -2890,14 +2890,14 @@
     "sections": [
       {
         "title": "1. Pick Dataflow exactly-once or at-least-once mode deliberately",
-        "body": "Dataflow streaming defaults to exactly-once internal state and shuffle processing, deduplicating transport redeliveries automatically. Switching Dataflow to at-least-once mode trades duplicate tolerance for lower cost and lower latency when downstream metrics accept small variance. Choose the mode based on business accuracy rules first.",
+        "body": "Dataflow streaming defaults to exactly-once internal state and shuffle processing, deduplicating transport redeliveries automatically. Switching Dataflow to at-least-once mode accepts some duplicates in exchange for lower cost and lower latency, which works when downstream metrics tolerate small variance. Choose the mode based on business accuracy rules first.",
         "references": [
           "stream-modes"
         ]
       },
       {
         "title": "2. Follow the stable business event ID across hops",
-        "body": "Even with Pub/Sub pull deduplication and Dataflow exactly-once enabled, an upstream web app that retries an HTTP request publishes two separate messages with different message IDs. Neither transport nor Dataflow merges distinct messages automatically without a Beam Deduplicate transform or BigQuery key based on your business order ID.",
+        "body": "Even with Pub/Sub pull deduplication and Dataflow exactly-once enabled, a web app that retries an HTTP request publishes two messages with different message IDs. By default neither merges them. Use your business order ID with a Beam Deduplicate transform, a keyed MERGE in BigQuery, or the connector ID attribute, which only covers messages published within 10 minutes.",
         "references": [
           "pubsub-dataflow"
         ]
@@ -3036,11 +3036,11 @@
     "objective": "2.2",
     "title": "Choose a Spark execution environment",
     "minutes": 14,
-    "lead": "Choose between ephemeral Dataproc clusters and serverless Managed Service for Apache Spark by dependency and runtime.",
+    "lead": "Choose between ephemeral clusters and serverless in Managed Service for Apache Spark (formerly Dataproc) by dependency and runtime.",
     "sections": [
       {
         "title": "1. Compare cluster-managed Dataproc and serverless Spark",
-        "body": "Exam questions say Dataproc Serverless while 2026 Google Cloud docs also name Managed Service for Apache Spark. Serverless Spark executes submitted batch jobs and notebooks without creating or sizing a persistent cluster, billing only during active execution. Standard Dataproc still runs full Hadoop or Hive clusters.",
+        "body": "Exam questions say Dataproc Serverless, while 2026 Google Cloud docs use Managed Service for Apache Spark for both serverless and clusters. Serverless Spark runs batch jobs and notebooks without creating or sizing a persistent cluster, billing only during active execution. Cluster mode (formerly Dataproc) still runs full Hadoop or Hive clusters.",
         "references": [
           "spark",
           "spark-serverless"
@@ -3056,7 +3056,7 @@
       },
       {
         "title": "3. Walk through a nightly PySpark batch decision step by step",
-        "body": "Suppose an isolated nightly PySpark ETL reads Parquet from Cloud Storage and writes clean tables to BigQuery with zero HDFS dependencies. Choose Managed Service for Apache Spark (Dataproc Serverless) so compute disappears right after finishing. Keep custom Hadoop ecosystem clusters only for persistent Hive, Presto or specialized native daemons.",
+        "body": "Suppose an isolated nightly PySpark ETL reads Parquet from Cloud Storage and writes clean tables to BigQuery with zero HDFS dependencies. Choose Managed Service for Apache Spark (Dataproc Serverless) so compute disappears right after finishing. Keep custom Hadoop ecosystem clusters only for persistent Hive, Trino or specialized native daemons.",
         "references": [
           "spark",
           "spark-serverless"
@@ -3309,7 +3309,7 @@
           }
         ]
       },
-      "keyFact": "Pure Apache Beam logic is portable, yet switching from batch to unbounded Pub/Sub requires explicit windows and triggers.",
+      "keyFact": "Pure Apache Beam logic is portable, yet aggregating an unbounded Pub/Sub stream requires you to set windows or a trigger.",
       "check": {
         "question": "You move a working batch aggregation in Apache Beam from Cloud Storage files to live Pub/Sub messages on Dataflow. What must you add?",
         "choices": [
@@ -3342,7 +3342,7 @@
     "sections": [
       {
         "title": "1. Check which schema changes BigQuery allows in place",
-        "body": "BigQuery lets pipelines append new NULLABLE or REPEATED columns safely and relax REQUIRED fields into NULLABLE without recreating tables. Changing a column data type from STRING to INT64, renaming fields directly or tightening NULLABLE into REQUIRED demands creating a new table or projection. Always match schema update options to the ingestion API.",
+        "body": "BigQuery lets pipelines append new NULLABLE or REPEATED columns safely and relax REQUIRED fields into NULLABLE without recreating tables. ALTER TABLE RENAME COLUMN renames a column in place, yet every query that uses the old name breaks. Changing a type from STRING to INT64 or tightening NULLABLE into REQUIRED demands creating a new table. Always match schema update options to the ingestion method.",
         "references": [
           "schema"
         ]
@@ -3495,11 +3495,11 @@
       },
       {
         "title": "2. Choose drain versus cancel using source retention contracts",
-        "body": "Draining a running Dataflow job stops reading new Pub/Sub messages while cleanly finishing every element already in flight and closing windows without data loss. Canceling stops workers immediately and drops in-flight work. Always enable Pub/Sub message retention or snapshots before risky cutovers."
+        "body": "Draining a running Dataflow job stops reading new Pub/Sub messages and finishes the data already in flight. It closes open windows immediately, so their totals can be partial. Canceling stops workers at once and can lose in-flight data. Always enable Pub/Sub message retention or snapshots before risky cutovers."
       },
       {
         "title": "3. Walk through an incompatible window change step by step",
-        "body": "Suppose engineers change a live 5-minute window into a 15-minute session window, breaking in-place update compatibility. Verify Pub/Sub retention covers your overlap, drain the old pipeline cleanly until complete, launch the new version from the subscription or seek point, and reconcile final table totals."
+        "body": "Suppose engineers change a live 5-minute fixed window into session windows with a 15-minute gap, breaking in-place update compatibility. Verify Pub/Sub retention covers your overlap, drain the old pipeline until complete, launch the new version from the subscription or seek point, and reconcile final table totals."
       },
       {
         "title": "4. Version IAM identities, VPC subnets and runtime configs together",
@@ -3665,7 +3665,7 @@
       },
       {
         "title": "2. Block broken downstream refreshes with real dependencies",
-        "body": "Merely adding assertions to a Dataform project leaves broken tables exposed unless downstream executive views declare those assertions as upstream dependencies. Wire critical assertions explicitly inside the dependencies configuration of downstream tables and verify in staging that a failing check cleanly halts publication.",
+        "body": "Merely adding assertions to a Dataform project leaves broken tables exposed unless downstream executive tables declare those assertions as upstream dependencies. Wire critical assertions explicitly inside the dependencies configuration of downstream tables and verify in staging that a failing check halts publication. A logical view is not protected this way, because it always shows the current data of its source.",
         "references": [
           "dependencies"
         ]
@@ -3713,7 +3713,7 @@
       "minutes": 2,
       "diagram": {
         "title": "Dataform assertions blocking bad BigQuery releases",
-        "description": "Dataform builds BigQuery tables, runs assertions returning zero bad rows, and blocks executive views on failure.",
+        "description": "Dataform builds BigQuery tables, runs assertions that look for zero bad rows, and blocks executive tables on failure.",
         "width": 280,
         "height": 196,
         "nodes": [
@@ -3742,7 +3742,7 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery executive view",
+              "3. BigQuery executive table",
               "(runs only after check passes)"
             ],
             "x": 20,
@@ -3762,12 +3762,12 @@
           }
         ]
       },
-      "keyFact": "A Dataform assertion only blocks broken BigQuery tables when downstream views list that assertion as a dependency.",
+      "keyFact": "A Dataform assertion only blocks downstream BigQuery tables when they list that assertion as a dependency.",
       "check": {
-        "question": "A Dataform assertion failed on duplicate order IDs, yet the executive BigQuery view still refreshed with duplicate rows. Why?",
+        "question": "A Dataform assertion failed on duplicate order IDs, yet the executive BigQuery table still refreshed with duplicate rows. Why?",
         "choices": [
           {
-            "text": "The executive view did not declare the assertion as an upstream dependency",
+            "text": "The executive table did not declare the assertion as an upstream dependency",
             "correct": true,
             "why": "Standalone assertions report failure without halting downstream tables unless wired into their dependencies."
           },
@@ -3969,7 +3969,7 @@
       },
       {
         "title": "4. Separate location, storage class, lifecycle and retention controls",
-        "body": "Bucket location sets multi-region or dual-region availability, whereas storage class adjusts storage versus retrieval cost. Object lifecycle policies automate tier transitions cleanly, while retention locks enforce compliance immutability. Choosing Archive class alone never stops privileged admins from deleting objects.",
+        "body": "Bucket location sets single region, dual-region or multi-region availability, whereas storage class adjusts storage versus retrieval cost. Object lifecycle policies automate tier transitions, while retention locks enforce compliance immutability. Choosing Archive class alone never stops privileged admins from deleting objects.",
         "references": [
           "classes",
           "lifecycle",
@@ -3979,7 +3979,7 @@
       },
       {
         "title": "5. Model reads, minimum durations and early-deletion penalties",
-        "body": "Check how long files stay stored, how many gigabytes are pulled per restore and how minimum storage windows apply before picking cold tiers. Using Archive for weekly machine-learning reads costs more due to retrieval fees and 365-day minimum commitments than Standard or Autoclass.",
+        "body": "Check how long files stay stored, how many gigabytes are pulled per restore and how minimum storage durations apply before picking cold tiers. Weekly machine learning reads from Archive add retrieval fees every time, and deleting before 365 days adds an early deletion charge, so Standard or Autoclass fit better.",
         "references": [
           "classes"
         ],
@@ -3995,7 +3995,7 @@
         "expansion": true
       }
     ],
-    "trap": "An Archive lifecycle transition rule never prevents deletion until a compliance retention policy is enforced.",
+    "trap": "An Archive lifecycle transition rule does not prevent deletion. Only a retention control such as a retention policy does.",
     "references": [
       "classes",
       "lifecycle",
@@ -4269,11 +4269,11 @@
     "sections": [
       {
         "title": "1. Understand nested fields, partitioning and clustering",
-        "body": "Denormalized BigQuery tables store line items inside ARRAY and STRUCT fields cleanly, removing repetitive multi-table joins. Time-unit or integer-range partitioning divides a large table into date buckets so queries prune unseen days, while clustering sorts rows inside each partition by high-cardinality filters like customer ID."
+        "body": "Denormalized BigQuery tables store line items inside ARRAY and STRUCT fields, removing repetitive multi-table joins. Partitioning divides a large table into segments by date or by integer range so queries skip segments they do not need, while clustering sorts rows inside each partition by high-cardinality filters like customer ID."
       },
       {
         "title": "2. Choose partition dates and clustering columns from filters",
-        "body": "Partition on your primary time filter (avoid creating tiny daily partitions under a few gigabytes) and order up to four clustering columns with the most common filter first. Always preserve unique event IDs and avoid forcing strict OLTP normalization into every analytical table."
+        "body": "Partition on your primary time filter (avoid tiny daily partitions below about 10 GB) and order up to four clustering columns with the most common filter first. Always preserve unique event IDs and avoid forcing strict OLTP normalization into every analytical table."
       },
       {
         "title": "3. Walk through an order reporting model step by step",
@@ -4322,7 +4322,7 @@
       "answer": "Inspect whether the SQL predicate wrapped the partition column in a function preventing pruning, whether SELECT * scanned unused columns, whether customer ID matches the leading cluster key, and confirm bytes read in query execution details.",
       "checkpoints": [
         "Confirm table grain prevents revenue duplication during item joins.",
-        "Write sargable partition filters that trigger block and partition pruning.",
+        "Filter the partition column without functions so BigQuery can prune partitions and blocks.",
         "Deduplicate dimension updates deterministically on tie timestamps."
       ]
     },
@@ -4462,7 +4462,7 @@
       },
       {
         "title": "3. Handle NULL columns and empty arrays in LEFT JOINs",
-        "body": "In SQL, NULL marks missing or unknown data rather than zero. Filtering a right-side column inside WHERE after a LEFT JOIN quietly converts it into an INNER JOIN, dropping unmatched parent records. Use LEFT JOIN predicates or UNNEST with LEFT JOIN carefully when zero-item orders must survive.",
+        "body": "In SQL, NULL marks missing or unknown data rather than zero. Filtering a right-side column inside WHERE after a LEFT JOIN quietly turns it into an INNER JOIN and drops unmatched parent records. Put that filter in the ON clause, and use LEFT JOIN with UNNEST when orders with zero items must survive.",
         "references": [
           "bqsql",
           "bqnested"
@@ -4494,7 +4494,7 @@
     "briefing": {
       "context": "An order table joins to its items and repeats order amounts on every matching child item row.",
       "whyItMatters": "Valid SQL silently doubles revenue metrics whenever developers forget what one row represents.",
-      "takeaway": "Verify row grain before joining or summing, pre-aggregate child levels and test small fixtures.",
+      "takeaway": "Verify row grain before joining or summing, pre-aggregate child levels before the join and test with small sample data.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
     },
@@ -4588,7 +4588,7 @@
       },
       {
         "title": "2. Choose clear landing, validated and curated stages",
-        "body": "Enforce clear contracts between raw landing objects, cleaned schema-checked tables and business-ready curated outputs instead of piling unlabeled dumps into one bucket. Monitor broken partition drops alongside metadata discovery and verify format compatibility before building external queries."
+        "body": "Enforce clear contracts between raw landing objects, cleaned schema-checked tables and business-ready curated outputs instead of piling unlabeled dumps into one bucket. Monitor incomplete partition arrivals as well as metadata discovery, and verify format compatibility before building external queries."
       },
       {
         "title": "3. Walk through publishing a curated retail lake zone",
@@ -4741,7 +4741,7 @@
     "sections": [
       {
         "title": "1. Compare BigQuery native storage with external lake queries",
-        "body": "Native BigQuery tables store managed columnar Capacitor blocks directly inside BigQuery for maximum speed, BI Engine caching and zero object-listing overhead. External tables read Apache Parquet or CSV straight from Cloud Storage, avoiding data ingestion copies yet sometimes trading higher scan latency on frequently queried dashboards.",
+        "body": "Native BigQuery tables store managed columnar Capacitor blocks inside BigQuery for maximum speed, BI Engine caching and no object listing overhead. External tables read Apache Parquet or CSV straight from Cloud Storage without copies, sometimes with higher latency on busy dashboards. BigLake is now called Google Cloud Lakehouse, though exams and APIs still say BigLake.",
         "references": [
           "biglake",
           "bqload"
@@ -4880,14 +4880,14 @@
     "sections": [
       {
         "title": "1. Understand read-only BigLake external tables",
-        "body": "Standard BigLake external tables give governed SQL reads, caching and column security over Parquet, Avro, ORC or JSON files sitting in Cloud Storage or cross-cloud object stores via BigQuery Omni. Remember BigQuery cannot run INSERT, UPDATE or DELETE mutations against plain external object tables.",
+        "body": "Standard BigLake external tables give governed SQL reads, caching and column security over Parquet, Avro, ORC or JSON files in Cloud Storage or in other clouds via BigQuery Omni. Remember BigQuery cannot run INSERT, UPDATE or DELETE against these external tables.",
         "references": [
           "biglake"
         ]
       },
       {
         "title": "2. Compare BigQuery managed Apache Iceberg tables",
-        "body": "BigQuery tables for Apache Iceberg combine open Iceberg table formats stored inside your own Cloud Storage bucket with full BigQuery SQL DML (INSERT, UPDATE, DELETE, MERGE) and automatic storage optimization. BigQuery exports Iceberg metadata snapshots so external Spark engines can also interoperate.",
+        "body": "BigQuery tables for Apache Iceberg, now documented as Iceberg managed tables, keep open Iceberg data in your own Cloud Storage bucket with BigQuery SQL DML (INSERT, UPDATE, DELETE, MERGE) and automatic storage optimization. BigQuery exports Iceberg metadata snapshots so external Spark engines can also read them.",
         "references": [
           "iceberg-managed"
         ]
@@ -4901,7 +4901,7 @@
         ]
       }
     ],
-    "trap": "Saying open table format never grants unlimited simultaneous multi-engine write access without writer coordination.",
+    "trap": "An open table format does not mean every engine may write the table. For BigQuery managed Iceberg tables, writes must go through BigQuery.",
     "references": [
       "biglake",
       "iceberg-managed"
@@ -4910,11 +4910,11 @@
     "level": "Applied",
     "exercise": {
       "prompt": "An architecture review claims all BigLake tables forbid SQL DML statements. What missing distinction clarifies this?",
-      "answer": "Distinguish read-only BigLake external object tables from BigQuery tables for Apache Iceberg. Standard external object tables forbid DML mutations in BigQuery, whereas BigQuery managed Apache Iceberg tables support full SQL DML while storing open data in Cloud Storage.",
+      "answer": "Distinguish read-only BigLake external tables from BigQuery tables for Apache Iceberg. Standard external tables forbid DML in BigQuery, whereas BigQuery managed Apache Iceberg tables support full SQL DML while storing open data in Cloud Storage.",
       "checkpoints": [
-        "Specify exact table flavor: external object BigLake versus managed Iceberg.",
+        "Specify the exact table type: external BigLake versus managed Iceberg.",
         "Separate storage ownership in Cloud Storage from catalog mutation rights.",
-        "Check single-writer locks before combining BigQuery and external Spark writes."
+        "Never let external Spark change files of BigQuery managed Iceberg tables directly."
       ]
     },
     "reviewed": "2026-11-07",
@@ -5027,7 +5027,7 @@
     "sections": [
       {
         "title": "1. Align file size distribution and folder layout to readers",
-        "body": "Storing streaming output as millions of tiny 50 KB files swamps metadata listing and slows BigQuery and Spark down with per-object open overhead. Conversely, one giant uncompressed file limits parallel tasks. Group objects into query-aligned date folders in Parquet and measure reader throughput under compaction.",
+        "body": "Storing streaming output as millions of tiny 50 KB files swamps metadata listing and slows BigQuery and Spark with per-object open overhead. Conversely, one giant file that cannot be split, such as a gzip CSV, limits parallel tasks. Group objects into query-aligned date folders in Parquet and measure reader throughput after compaction.",
         "references": [
           "biglake",
           "spark"
@@ -5357,7 +5357,7 @@
       },
       {
         "title": "5. Pick logical views, materialized views or BI Engine cleanly",
-        "body": "A logical view saves a reusable SQL query without storing data, whereas a materialized view precomputes eligible aggregates incrementally inside storage. BigQuery BI Engine caches hot tables and materialized views in memory for sub-second Looker or Looker Studio dashboards alongside proper row and column security.",
+        "body": "A logical view saves a reusable SQL query without storing data, whereas a materialized view precomputes eligible aggregates incrementally inside storage. BigQuery BI Engine caches hot tables and materialized views in memory for fast Looker or Data Studio (formerly Looker Studio) dashboards. It does not accelerate tables with row-level security.",
         "references": [
           "views",
           "mv",
@@ -5386,7 +5386,7 @@
     "code": "",
     "level": "Core",
     "exercise": {
-      "prompt": "An executive Looker Studio dashboard refreshes every 60 seconds yet displays sales from 2 hours ago. Is buying more BigQuery slots the first move?",
+      "prompt": "An executive Data Studio (formerly Looker Studio) dashboard refreshes every 60 seconds yet displays sales from 2 hours ago. Is buying more BigQuery slots the first move?",
       "answer": "No. Check upstream ingestion completion, Dataflow lag, materialized view refresh history and visualization cache TTL before touching slots. Rapid dashboard polling never fixes stale upstream loads.",
       "checkpoints": [
         "Locate the slowest shuffle or scan stage inside execution graphs.",
@@ -5494,7 +5494,7 @@
     "sections": [
       {
         "title": "1. Compare logical views, materialized views and BI caches",
-        "body": "Logical views run underlying SQL fresh every query, costing zero storage yet scanning base tables repeatedly unless BI Engine caches results. Materialized views persist precomputed aggregates automatically in BigQuery, while Looker caches dashboard tiles inside the presentation layer for minutes or hours.",
+        "body": "Logical views store only SQL, so they add no storage and each run reads the base tables unless the query cache returns an identical earlier result. Materialized views persist precomputed aggregates automatically in BigQuery, while Looker caches dashboard tiles inside the presentation layer for minutes or hours.",
         "references": [
           "mv",
           "views"
@@ -5502,7 +5502,7 @@
       },
       {
         "title": "2. Verify SQL eligibility and incremental refresh limits",
-        "body": "BigQuery materialized views only enable incremental low-latency rewrites for supported aggregates (SUM, COUNT, MIN, MAX, single-table or approved inner joins). Non-incremental materialized views refresh periodically instead of updating smoothly row by row. Check official SQL eligibility rules before designing.",
+        "body": "BigQuery materialized views only enable incremental low-latency rewrites for supported SQL patterns, such as SUM, COUNT, MIN and MAX over one table or over supported inner joins. Non-incremental materialized views refresh periodically instead of updating smoothly row by row. Check official SQL eligibility rules before designing.",
         "references": [
           "mv"
         ]
@@ -5527,7 +5527,7 @@
     "reviewed": "2026-11-03",
     "exercise": {
       "prompt": "A query against a plain SQL logical view runs in 0.4 seconds the second time. Does that prove BigQuery converted it into a materialized view?",
-      "answer": "No. BigQuery's automatic 24-hour per-user query cache or BI Engine may return cached bytes for identical queries over unchanged data. Always check table metadata DDL directly.",
+      "answer": "No. The BigQuery query cache (about 24 hours) can return the saved result of an identical query over unchanged data, and BI Engine can speed it up in memory. Always check the object type in the table metadata.",
       "checkpoints": [
         "Separate SQL definitions, BigQuery materialized views and BI caches.",
         "Validate incremental SQL support before expecting live auto-updates.",
@@ -5604,7 +5604,7 @@
         "question": "A materialized view is refreshed but the report still looks stale. Why?",
         "choices": [
           {
-            "text": "They sit at different layers, so one does not repair the others",
+            "text": "The view and the report cache are separate layers, so refreshing one does not refresh the other",
             "correct": true,
             "why": "Changing one layer does not automatically repair stale data in the others."
           },
@@ -5644,7 +5644,7 @@
       },
       {
         "title": "4. Reuse fitted training statistics for live Vertex AI inference",
-        "body": "Scaling parameters like min-max bounds or vocabulary maps learned during training are fixed model weights, not values to recompute on validation or single live requests. BigQuery ML TRANSFORM applies them seamlessly during ML.PREDICT, while Vertex AI pipelines must export the identical fitted preprocessor artifact.",
+        "body": "Scaling parameters like min-max bounds or vocabulary maps learned during training are a fixed part of the model, not values to recompute on validation or single live requests. BigQuery ML TRANSFORM applies them during ML.PREDICT, while Vertex AI pipelines must export the identical fitted preprocessor artifact.",
         "references": [
           "transform",
           "evaluation"
@@ -5694,7 +5694,7 @@
     },
     "briefing": {
       "context": "A sales prediction model shines during offline tests yet predicts poorly after deployment to Vertex AI.",
-      "whyItMatters": "Mismatched feature transformations and validation leakage silently break live ML model revenue.",
+      "whyItMatters": "Mismatched feature transformations and validation leakage silently hurt the revenue that depends on a live ML model.",
       "takeaway": "Bind preprocessing inside BigQuery ML TRANSFORM or shared pipelines and block future leakage.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
@@ -5786,7 +5786,7 @@
     "sections": [
       {
         "title": "1. Benchmark against an honest baseline and confusion matrix",
-        "body": "Before celebrating a complex model, inspect class counts and compare against a trivial baseline rule. For classification, examine the confusion matrix (true positives, false positives, false negatives) rather than overall accuracy. For numeric regression forecasts, pick MAE (median-friendly) or RMSE (heavy penalty for large misses) cleanly.",
+        "body": "Before celebrating a complex model, inspect class counts and compare against a trivial baseline rule. For classification, examine the confusion matrix (true and false positives, true and false negatives) rather than overall accuracy. For numeric regression forecasts, pick MAE (average miss) or RMSE (heavy penalty for large misses).",
         "references": [
           "evaluation"
         ]
@@ -5801,7 +5801,7 @@
       },
       {
         "title": "3. Tune decision thresholds around real human review cost",
-        "body": "Raising probability thresholds increases precision (fewer wasted investigator alerts) yet lowers recall (catching fewer true fraud cases). Lowering thresholds catches more fraud at higher manual review load. Benchmark operational workload at realistic probability cutoffs and monitor drift after deployment.",
+        "body": "Raising probability thresholds usually increases precision (fewer wasted investigator alerts) yet tends to lower recall (catching fewer true fraud cases). Lowering thresholds catches more fraud at higher manual review load. Benchmark operational workload at realistic probability cutoffs and monitor drift after deployment.",
         "references": [
           "evaluation"
         ]
@@ -5820,7 +5820,7 @@
       "checkpoints": [
         "Compute precision and recall accurately from confusion matrices.",
         "Use time-based or entity-grouped splits matching live serving.",
-        "Detect scaler fitting leakage before cross-validation folds."
+        "Avoid fitting scalers before splitting the data into cross-validation folds."
       ]
     },
     "review": {
@@ -5921,7 +5921,7 @@
     "sections": [
       {
         "title": "1. Understand embeddings, chunking and RAG workflows",
-        "body": "An embedding maps text meaning into a dense numeric vector so queries can match semantically related paragraphs. RAG (Retrieval-Augmented Generation) splits source policies into chunks, generates vectors with Vertex AI or BigQuery ML.GENERATE_EMBEDDING, finds nearest passages via VECTOR_SEARCH and feeds grounded context to Gemini."
+        "body": "An embedding maps text meaning into a dense numeric vector so queries can match semantically related paragraphs. RAG (Retrieval-Augmented Generation) splits source policies into chunks, generates vectors with Vertex AI or BigQuery AI.GENERATE_EMBEDDING (older form ML.GENERATE_EMBEDDING), finds nearest passages via VECTOR_SEARCH and feeds grounded context to Gemini."
       },
       {
         "title": "2. Choose consistent embedding models, chunk borders and access controls",
@@ -6233,7 +6233,7 @@
       },
       {
         "title": "3. Walk through publishing a partner regional sales listing",
-        "body": "Suppose retail partners need daily regional category totals without ever seeing raw shopper emails. Aggregate sales into a clean authorized view or non-CMEK sharing dataset, publish it through a private BigQuery sharing listing, and document metric formulas and update schedules explicitly."
+        "body": "Suppose retail partners need daily regional category totals without ever seeing raw shopper emails. Aggregate sales into a clean authorized view or curated shared dataset, publish it through a private BigQuery sharing listing, and document metric formulas and update schedules explicitly."
       },
       {
         "title": "4. Attach semantic definitions and query billing rules to listings",
@@ -6246,7 +6246,7 @@
       },
       {
         "title": "5. Enforce minimum data exposure before sharing externally",
-        "body": "Never share full base tables when consumers only need summaries or masked columns. Combine authorized datasets, row-level access policies or column security tags, remembering that partners without access to your CMEK keys require a decrypted clean sharing view or copy.",
+        "body": "Never share full base tables when consumers only need summaries or masked columns. Combine authorized datasets, row-level access policies or column security tags. CMEK (your own encryption key) does not change this: partners need permission on the data, not on the key.",
         "references": [
           "views",
           "row",
@@ -6381,7 +6381,7 @@
     "sections": [
       {
         "title": "1. Understand serverless, ephemeral and query-scan cost drivers",
-        "body": "Always-on Dataproc clusters fit steady 24/7 pipelines, whereas ephemeral clusters or Managed Service for Apache Spark run once and shut down cleanly to eliminate idle billing. In BigQuery on-demand billing, reducing bytes scanned lowers bills directly, while capacity reservations shift focus to slot utilization and concurrency."
+        "body": "Always-on Dataproc clusters fit steady 24/7 pipelines, whereas ephemeral clusters or serverless Spark run the job and then shut down to remove idle billing. In BigQuery on-demand billing, reading fewer bytes lowers the bill directly, while capacity reservations shift the focus to slot use and concurrency."
       },
       {
         "title": "2. Choose lifecycle and compute sizes by total run cost",
@@ -6389,11 +6389,11 @@
       },
       {
         "title": "3. Walk through a 30-minute weekly Spark job step by step",
-        "body": "Suppose a weekly PySpark billing cleanup runs for 30 minutes every Sunday over Cloud Storage files. Keep files durable in Cloud Storage and execute via Managed Service for Apache Spark (or ephemeral Dataproc workflow clusters) instead of paying 168 weekly hours for an idle cluster."
+        "body": "Suppose a weekly PySpark billing cleanup runs for 30 minutes every Sunday over Cloud Storage files. Keep the files in Cloud Storage and run the job with serverless Spark or an ephemeral Dataproc workflow cluster instead of paying 168 weekly hours for an idle cluster."
       },
       {
         "title": "4. Measure total runtime work, retries and idle hours together",
-        "body": "Always calculate end-to-end cost per successful business output including Cloud Storage reads, cross-region egress, failed Spot VM retries and operator time. Using Spot VMs cuts compute rates nicely on fault-tolerant tasks, yet fails if driver nodes vanish mid-run.",
+        "body": "Always calculate end-to-end cost per successful business output, including Cloud Storage reads, cross-region egress, failed Spot VM retries and operator time. Spot VMs lower compute rates on fault-tolerant tasks, but never put master or driver nodes on them, because losing one can fail the whole job.",
         "references": [
           "spark",
           "classes",
@@ -6448,7 +6448,7 @@
     },
     "briefing": {
       "context": "A 30-minute weekly Apache Spark cleanup runs on a cluster left running all 7 days.",
-      "whyItMatters": "Idle clusters burn budget around the clock while wrong optimizations slow deadlines.",
+      "whyItMatters": "Idle clusters burn budget around the clock, while wrong optimizations make jobs miss deadlines.",
       "takeaway": "Keep storage durable in Cloud Storage and spin compute only when jobs actually run.",
       "minutes": 5,
       "scope": "Original learning scenario and short-session guidance; primary references belong to the full lesson."
@@ -6535,11 +6535,11 @@
     "objective": "5.1",
     "title": "Control query cost with the correct pricing model",
     "minutes": 14,
-    "lead": "Manage BigQuery on-demand scan budgets, edition slots and query costs cleanly without breaking alerts.",
+    "lead": "Manage BigQuery on-demand scan budgets, edition slots and real query costs.",
     "sections": [
       {
         "title": "1. Read cost signals: dry run, maximum bytes billed and LIMIT",
-        "body": "In BigQuery on-demand pricing, costs scale per terabyte scanned rather than row count displayed. Check estimated bytes with a dry run before launching queries and set maximum_bytes_billed caps to reject runaway scans. Remember LIMIT 100 never reduces bytes scanned on non-clustered tables because full selected columns still read.",
+        "body": "In BigQuery on-demand pricing, you pay for the data scanned, not for the number of rows displayed. Check estimated bytes with a dry run before launching queries and set maximum_bytes_billed to reject runaway scans. Remember that LIMIT 100 does not reduce bytes scanned on non-clustered tables because the selected columns are still read in full.",
         "references": [
           "bqcost",
           "partition"
@@ -6547,7 +6547,7 @@
       },
       {
         "title": "2. Separate slot capacity queues from per-byte scan spend",
-        "body": "BigQuery Editions reserve compute slots inside pools supporting baseline capacity and autoscaling caps. Tune heavy SQL queries anyway so wasteful cross-joins do not exhaust shared slots or force other analysts into slow job queues.",
+        "body": "BigQuery Editions assign slots through reservations with an autoscaling maximum, and Enterprise editions can add a baseline. Tune heavy SQL queries anyway so wasteful cross-joins do not exhaust shared slots or push other analysts into slow job queues.",
         "references": [
           "slots",
           "reservations"
@@ -6864,7 +6864,7 @@
       },
       {
         "title": "3. Walk through a failed notification step after BigQuery load",
-        "body": "Suppose a daily DAG loads curated BigQuery sales cleanly yet fails sending an external webhook alert, triggering automatic task retries. Because the BigQuery step used overwrite partition mode (`WRITE_TRUNCATE`) or deterministic MERGE per interval date, rerunning upstream steps safely yields exact totals.",
+        "body": "Suppose a daily DAG loads BigQuery sales correctly but fails to send an external webhook alert, so that task retries automatically. The retry repeats only the failed task. If someone also reruns the load, overwriting the date partition (WRITE_TRUNCATE) or a deterministic MERGE per interval keeps totals exact.",
         "references": [
           "airflow-practices",
           "bqmerge"
@@ -6883,7 +6883,7 @@
     "level": "Applied",
     "exercise": {
       "prompt": "A retried Airflow task uses current wall-clock time to pick its latest Cloud Storage input file. What breaks on next-day retries?",
-      "answer": "A delayed retry after midnight reads tomorrow's file or misses yesterday's partition completely. Bind input paths and BigQuery write targets strictly to the DAG logical execution interval, and enforce quality gates before downstream publication.",
+      "answer": "A delayed retry after midnight reads the next day's file or misses yesterday's partition completely. Bind input paths and BigQuery write targets to the DAG logical execution interval, and pass quality checks before publishing downstream.",
       "checkpoints": [
         "Bind every DAG operator cleanly to its Airflow logical data interval.",
         "Make BigQuery, Dataflow and storage outputs idempotent per run.",
@@ -7002,7 +7002,7 @@
     "sections": [
       {
         "title": "1. Understand BigQuery reservations, baselines and autoscaling",
-        "body": "BigQuery Editions allocate slot pools via reservations with an optional guaranteed baseline capacity plus autoscaling ceiling up to a maximum slot count. Assigning separate reservations to analytics projects and ETL batch projects keeps heavy night transformations from starving executive dashboards."
+        "body": "BigQuery Editions allocate slots through reservations that autoscale up to a maximum slot count. Enterprise and Enterprise Plus can also set a guaranteed baseline, while Standard only autoscales. Separate reservations for dashboard projects and ETL projects keep heavy night transformations from starving executive dashboards."
       },
       {
         "title": "2. Choose reservation pools alongside interactive versus batch priority",
@@ -7320,13 +7320,13 @@
       },
       {
         "title": "2. Interpret Resources exceeded errors accurately",
-        "body": "A Resources exceeded error points to execution memory limits inside massive sorts, cross joins or wide ungrouped analytic windows, rather than API request-per-second rate quotas. Moving to slot reservations adds capacity headroom on heavy scans, yet poorly structured SQL plans still require query rewrites.",
+        "body": "A Resources exceeded error usually points to execution limits, such as memory in huge sorts or windows, or shuffle space in large joins, rather than API request rate quotas. More slots can help a shuffle error, but memory errors in the SQL plan usually need a query rewrite.",
         "references": [
           "errors"
         ]
       },
       {
-        "title": "3. Check dry-run estimates and billing metrics with precision",
+        "title": "3. Check dry-run estimates and billing metrics carefully",
         "body": "A dry run estimates bytes read before clustering pruning occurs, while runtime job metadata reports exact slot milliseconds and actual billed bytes. Separate per-query byte caps, project slot reservations and billing alert emails so you diagnose performance cleanly under the active billing tier.",
         "references": [
           "bqcost",
@@ -7449,7 +7449,7 @@
     "sections": [
       {
         "title": "1. Separate system latency, data freshness and subscription backlog age",
-        "body": "In Dataflow, system latency tracks maximum time items spend processing or buffered between fused steps, while data freshness reflects event-time lag behind real wall time. In Pub/Sub, oldest unacked message age flags stuck unread messages. Inspect all three together because each illuminates a different failure.",
+        "body": "In Dataflow, system latency is the longest time an item has been processing or waiting to be processed, including the wait at the source. Data freshness reflects how far event time lags behind real time. In Pub/Sub, oldest unacked message age flags stuck messages. Inspect all three together because each shows a different failure.",
         "references": [
           "dfmetrics",
           "psmetrics"
@@ -7473,7 +7473,7 @@
         ]
       }
     ],
-    "trap": "A streaming DAG showing running green status never proves business tables are fresh or complete.",
+    "trap": "A streaming job showing a green running status never proves business tables are fresh or complete.",
     "references": [
       "dfmetrics",
       "psmetrics",
@@ -7604,7 +7604,7 @@
     "sections": [
       {
         "title": "1. Understand RPO, RTO, time travel and cross-region replication",
-        "body": "RPO (Recovery Point Objective) bounds maximum tolerable lost data age, while RTO (Recovery Time Objective) caps downtime until service resumes. BigQuery time travel recovers accidental drops within 7 days inside the region, snapshots pin table history longer, and cross-region dataset replication protects against entire regional outages."
+        "body": "RPO (Recovery Point Objective) is the maximum age of data you accept losing, while RTO (Recovery Time Objective) caps downtime until service resumes. BigQuery time travel recovers accidental changes within 7 days inside the region, and snapshots keep a table state longer. Cross-region dataset replication keeps a readable copy in another region, but alone it cannot take over writes while the primary region is down."
       },
       {
         "title": "2. Choose backup intervals with margin below your RPO target",
@@ -7612,7 +7612,7 @@
       },
       {
         "title": "3. Walk through a daily export versus sub-24h RPO calculation",
-        "body": "Suppose an organization runs one export job daily at midnight yet promises an RPO strictly under 24 hours. Including 24 hours between runs plus job export time leaves almost 25 hours at risk before the outage, demanding more frequent incremental copies or dataset replication."
+        "body": "Suppose an organization runs one export job daily at midnight yet promises an RPO strictly under 24 hours. If the export takes about one hour, the 24 hours between runs plus that hour leave almost 25 hours of data at risk, so it needs more frequent incremental copies or dataset replication."
       },
       {
         "title": "4. Separate bad-write corruption from infrastructure outages",
@@ -7643,7 +7643,7 @@
         "expansion": true
       }
     ],
-    "trap": "Storing daily backups for 30 days sets retention duration rather than guaranteeing a 30-day RPO or fast RTO.",
+    "trap": "Keeping daily backups for 30 days sets how long you keep them. It does not set your RPO or guarantee a fast RTO.",
     "references": [
       "time",
       "snapshot",
@@ -7743,9 +7743,9 @@
             "why": "A multi-region label alone is not a complete disaster recovery plan."
           },
           {
-            "text": "Not without a safety margin or different replication",
+            "text": "Not safely without more frequent copies or replication",
             "correct": true,
-            "why": "A daily export can leave nearly a day of changes unavailable."
+            "why": "A daily export can lose nearly a day of changes."
           }
         ]
       }
@@ -7770,7 +7770,7 @@
       },
       {
         "title": "2. Measure recoverable data age and end-to-end restore time cleanly",
-        "body": "Track RPO strictly from the last confirmed snapshot timestamp, and track total RTO across incident alert detection, IAM restoration, table rebuild, revenue reconciliation and application traffic cutover. Fast storage copies alone mislead if analysts wait hours for broken service accounts.",
+        "body": "Measure RPO from the last confirmed snapshot timestamp, and measure total RTO across incident detection, IAM restoration, table rebuild, revenue reconciliation and application cutover. A fast data copy alone is misleading if analysts still wait hours because service accounts are broken.",
         "references": [
           "snapshot",
           "sqlha"
@@ -7796,10 +7796,10 @@
     "code": "",
     "reviewed": "2026-11-03",
     "exercise": {
-      "prompt": "A backup dataset restores cleanly in staging within 20 minutes, yet customer dashboards stay blocked by IAM errors for 2 hours. Was RTO met?",
+      "prompt": "A backup dataset restores cleanly within 20 minutes, yet customer dashboards stay blocked by IAM errors for 2 hours. Was RTO met?",
       "answer": "No. Business RTO measures total time until verified data serves live users again. Update the runbook explicitly to automate or pre-provision consumer IAM bindings, KMS decryption grants and endpoint cutover checks.",
       "checkpoints": [
-        "Name detection signals, owners, IAM keys and target queries per failure type.",
+        "Name detection signals, owners, IAM roles, KMS keys and target queries per failure type.",
         "Separate storage copy time from verified end-to-end consumer RTO.",
         "Document pass/fail observations after live recovery drills."
       ]

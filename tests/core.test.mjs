@@ -47,7 +47,7 @@ test('progress restore preserves a running deadline and rejects unknown identiti
 test('all 349 supplied questions and their source keys remain alongside the original scenarios',()=>{
  assert.equal(questions.filter(q=>q.origin==='imported').length,349);assert.equal(questions.length,509);
  assert.equal(questions.filter(q=>q.origin==='authored'&&q.number<=100).length,100);
- assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,24);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false).length,36);
+ assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,19);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false&&q.examRelevance!=='retired').length,35);
  assert.deepEqual(map['imp-217'].sourceAnswer,['B']);assert.deepEqual(map['imp-217'].answer,['B','E']);
  for(const n of [54,69,103,326]){assert.equal(map['imp-'+n].gradable,false);assert.equal(map['imp-'+n].status,'disputed');}
 });
@@ -86,13 +86,13 @@ test('dependency and recovery rules include blocked output and incomplete snapsh
  const empty=C.runWorkshop({type:'metrics',truePositives:0,falsePositives:0,falseNegatives:0});
  assert.equal(empty.precisionPercent,null);assert.equal(empty.recallPercent,null);
 });
-test('both question levels support every session length and Applied includes multiple-select',()=>{
- for(const level of ['Foundation','Applied','mixed'])for(const n of [10,20,40,50]){
+test('mixed sessions support every length, each level supports 20 questions and Applied includes multiple-select',()=>{
+ for(const level of ['Foundation','Applied','mixed'])for(const n of level==='mixed'?[10,20,40,50]:[10,20]){
   const ids=C.makeExam(questions,n,pack.domains,()=>.417,level),counts=C.quotas(n,pack.domains);
   assert.equal(ids.length,n);assert.equal(new Set(ids).size,n);
   assert.ok(ids.every(id=>map[id].origin==='authored'&&(level==='mixed'||map[id].difficulty===level)));
   for(const d of pack.domains)assert.equal(ids.filter(id=>map[id].domain===d.id).length,counts[d.id]);
-  if(level==='Applied'&&n===50)assert.ok(ids.some(id=>map[id].required>1));
+  if(level==='mixed'&&n===50)assert.ok(ids.some(id=>map[id].required>1));
  }
  const multiple=pack.questions.find(q=>q.difficulty==='Applied'&&q.required===2);
  assert.equal(C.scoreExam([multiple.id],{[multiple.id]:[multiple.answer[0]]},map).correct,0);
@@ -106,14 +106,17 @@ test('expanded progress preserves old records and validates workshop steps',()=>
  const resumed=C.validateProgress({...s,exam:{ids:['lab-51','lab-52'],answers:{'lab-51':['A','C']},index:1,startedAt:100,deadline:9999999999999,difficulty:'Applied'}},...ids,pack.workshops);
  assert.equal(resumed.exam.difficulty,'Applied');assert.deepEqual(resumed.exam.answers['lab-51'],['A','C']);
 });
-test('the 36 added scenarios cover every lesson with at least two questions and never enter a timed or diagnostic pool',()=>{
+test('the 35 added scenarios cover every lesson with at least two questions and never enter a timed or diagnostic pool',()=>{
  const authored=questions.filter(q=>q.origin==='authored');
  const per={};for(const q of authored)per[q.objective]=(per[q.objective]||0)+1;
  for(const [o,n] of Object.entries(per))assert.ok(n>=5,'objective '+o+' has '+n);
  const perLesson={};for(const q of authored)perLesson[q.lesson]=(perLesson[q.lesson]||0)+1;
  for(const l of pack.lessons)assert.ok((perLesson[l.id]||0)>=2,'lesson '+l.id+' needs at least 2 authored questions, got '+(perLesson[l.id]||0));
  const extra=authored.filter(q=>q.timed===false);
- assert.equal(extra.length,36);
+ const archived=authored.filter(q=>q.examRelevance==='retired');
+ assert.equal(archived.length,12);assert.equal(extra.length,35+archived.length);
+ for(const q of archived)assert.ok(q.timed===false&&q.retiredReason&&q.retiredReasonEs,q.id);
+ for(const l of pack.lessons)if(l.id!=='ml-evaluation')assert.ok(authored.some(q=>q.lesson===l.id&&q.examRelevance!=='retired'),'lesson '+l.id+' has no active original question');
  for(let i=0;i<20;i++){
   const ids=new Set(C.makeExam(questions,50,pack.domains).map(q=>q.id));
   for(const q of extra)assert.ok(!ids.has(q.id),q.id);

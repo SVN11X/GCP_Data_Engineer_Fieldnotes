@@ -71,12 +71,12 @@
       "src": "ffbce353181b"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Aunque el fragmento YAML no aparece en el texto importado, esta opción representa definir índices compuestos manuales separados en index.yaml para actors con date_released y tags con date_released.",
-      "src": "5cee6cdea12f"
+      "es": "Correcta. La imagen define dos índices separados, uno con actors y date_released y otro con tags y date_released. Cada consulta típica tiene su índice y las listas nunca se multiplican entre sí.",
+      "src": "fc4e047d9278"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Aunque el fragmento YAML no aparece en el texto importado, este distractor no corresponde a las definiciones separadas necesarias para evitar la explosión de índices en Datastore.",
-      "src": "0ff19da6ac02"
+      "es": "Incorrecta. La imagen pone actors y tags en el mismo índice, así que Datastore guarda una entrada por cada par de actor y etiqueta. Esa es la explosión que quieres evitar.",
+      "src": "4942cc8f170b"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Exclude_from_indexes en actors y tags impide a Datastore indexar esas propiedades y rompe las consultas que filtran por actor o etiqueta.",
@@ -311,8 +311,8 @@
       "src": "61eb15231c7f"
     },
     "choiceWhy.E": {
-      "es": "Incorrecta. Las vistas materializadas de BigQuery no admiten funciones de ventana de deduplicación como ROW_NUMBER() ni lógica de borrado CDC directamente.",
-      "src": "6d52a1358a19"
+      "es": "Incorrecta. Las vistas materializadas incrementales no admiten funciones como ROW_NUMBER(). Una no incremental repite toda la consulta en cada actualización sobre un registro de cambios que crece, lo que suma cómputo.",
+      "src": "fb5b02e4626e"
     }
   },
   "imp-123": {
@@ -391,8 +391,8 @@
       "src": "4d8c9f19d22b"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Cloud SQL amplía el almacenamiento automáticamente pero no escala CPU y memoria de la primaria de forma horizontal sin redimensionamiento vertical.",
-      "src": "1008852e5116"
+      "es": "Incorrecta. Cloud SQL amplía el almacenamiento automáticamente, pero no añade por sí solo CPU ni memoria a la instancia primaria. Eso requiere redimensionarla.",
+      "src": "c18b45df4996"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. Cloud Bigtable es una base NoSQL de columnas anchas sin transacciones ACID relacionales estándar ni SQL completo.",
@@ -431,8 +431,8 @@
   },
   "imp-161": {
     "studySummary": {
-      "es": "Cloud Bigtable evita cargos por cada consulta escaneada (a diferencia de BigQuery bajo demanda) y se adapta bien a telemetría de servidores cada segundo. Un esquema estrecho (narrow table) con una fila por ID de equipo y timestamp mantiene filas compactas por debajo del límite recomendado de 10 MB en Bigtable y simplifica lecturas por rango.",
-      "src": "35bb4408be18"
+      "es": "Cloud Bigtable evita cargos por cada consulta escaneada (a diferencia de BigQuery bajo demanda) y se adapta bien a telemetría de servidores cada segundo. Un esquema estrecho (narrow table) con una fila por ID de equipo y timestamp mantiene filas compactas, muy por debajo del límite recomendado de 100 MB por fila en Bigtable, y simplifica lecturas por rango.",
+      "src": "32de2718a0bf"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. BigQuery bajo demanda cobra por bytes escaneados en cada consulta ad hoc, incumpliendo el requisito de evitar cargos por ejecución.",
@@ -509,8 +509,8 @@
       "src": "12cb6983ec84"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Sin partición por tiempo de transacción se pierde el partition pruning determinístico de 30 días que reduce escaneos y costos en BigQuery.",
-      "src": "8ed4cd77f854"
+      "es": "Incorrecta. Sin partición por tiempo, BigQuery no puede limitar con seguridad el escaneo a los últimos 30 días, así que estas consultas pueden leer y costar más.",
+      "src": "598ea2a7910a"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Omitir la partición temporal obliga a escanear más datos en ventanas de 30 días y empezar el clustering por tienda perjudica agregaciones por estado y ciudad.",
@@ -531,8 +531,8 @@
       "src": "5da728d4c41e"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las vistas no materializadas sobre dimensiones no reducen físicamente los bytes escaneados de la tabla de hechos en BigQuery.",
-      "src": "97b2b5266f0a"
+      "es": "Incorrecta. Poner los datos de dimensiones en vistas no particiona la tabla de hechos, así que las consultas de los últimos 30 días la siguen escaneando entera.",
+      "src": "819300fcc14b"
     },
     "choiceWhy.D": {
       "es": "Correcta. Particionar por fecha de transacción permite a BigQuery omitir particiones antiguas en consultas de 30 días sin costo extra de almacenamiento.",
@@ -545,8 +545,8 @@
       "src": "f26fceb41c58"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Como el diseño listado más cercano porque una tabla única con prefijo de índice evita proliferación de tablas y hotspots, aunque usar timestamp invertido tras el índice facilita leer el precio más reciente.",
-      "src": "2ed5a6a02123"
+      "es": "Correcta. Es el diseño más cercano de la lista. Una sola tabla con el índice al inicio de la clave evita tener muchas tablas y hotspots. Un timestamp invertido después del índice facilitaría aún más leer el precio más reciente.",
+      "src": "27cf88daccb0"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. Iniciar con un timestamp invertido sin prefijo de índice concentra todas las escrituras recientes de todos los índices en la primera tablet y genera un hotspot en Bigtable.",
@@ -619,8 +619,8 @@
       "src": "5cee034893b0"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Hacer clustering solo por create_date pierde el partition pruning garantizado y la precisión en la estimación de bytes escaneados para consultas recientes.",
-      "src": "ef5907b4ce80"
+      "es": "Incorrecta. Usar solo clustering, aun con create_date primero, pierde el partition pruning garantizado y la estimación fiable de costos en consultas recientes.",
+      "src": "fa29f66eec64"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. BigQuery no puede particionar por dos columnas de atributo simultáneamente y el tiempo debe ir en la clave de partición.",
@@ -853,8 +853,8 @@
       "src": "a2f6034b2cb2"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un esquema normalizado obliga a hacer joins entre múltiples tablas y guardar snapshots completos incrementa almacenamiento y gestión.",
-      "src": "f19870d9dbe2"
+      "es": "Incorrecta. Un esquema normalizado obliga a hacer joins entre varias tablas, y un historial repartido en muchos snapshots es más difícil de consultar y gestionar.",
+      "src": "182699db5be8"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. Mantener el historial solo como archivos en Cloud Storage obliga a lecturas externas más lentas y conciliaciones frente a las tablas de BigQuery.",

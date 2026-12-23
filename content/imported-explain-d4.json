@@ -104,7 +104,7 @@
   "imp-70": {
     "studySummary": "Converting large text files into compressed, block-splittable Avro with Dataflow enables parallel ingestion and ANSI SQL querying through BigQuery permanent external (linked) tables backed by Cloud Storage. In 2026, Parquet or native BigQuery storage is also preferred when peak analytical query speed matters more than keeping files decoupled in Cloud Storage.",
     "choiceWhy": {
-      "A": "Incorrect. Importing compressed Avro directly into native BigQuery storage works well for speed, though the keyed legacy exam choice favors Cloud Storage external tables to keep raw storage decoupled.",
+      "A": "Incorrect. Loading Avro into BigQuery storage is fast, but the marked exam answer keeps the files in Cloud Storage and queries them from there.",
       "B": "Correct. Converting text to compressed, splittable Avro via Dataflow and querying it from Cloud Storage via BigQuery permanent external tables supports ANSI SQL and parallel reads.",
       "C": "Incorrect. Gzip files are not splittable for parallel loading in BigQuery, and Grid Computing Tools is not a standard managed Google Cloud ETL option here.",
       "D": "Incorrect. Cloud Bigtable is a low-latency NoSQL key-value database that does not provide native ANSI SQL warehouse querying over large text archives."
@@ -323,7 +323,7 @@
       "A": "Incorrect. This query replaces nulls in feature1 but forgets to compute price_per_sqft and omits dropping raw price and square_feet columns.",
       "B": "Incorrect. This query calculates price_per_sqft but adds WHERE feature1 IS NOT NULL, dropping rows instead of replacing nulls with zeros.",
       "C": "Correct. This query derives price_per_sqft, imputes null feature1 values to zero with IFNULL, and excludes raw columns to avoid duplicates or leakage.",
-      "D": "Incorrect. This query keeps all raw columns unfiltered for nulls and uses WHERE feature1 IS NOT NULL, discarding valid training rows."
+      "D": "Incorrect. This query keeps all the raw columns, does not replace the nulls, and filters with WHERE feature1 IS NOT NULL, which drops valid training rows."
     }
   },
   "imp-244": {
@@ -350,7 +350,7 @@
       "A": "Incorrect. Vertical Autoscaling resizes individual worker machines upward but does not unlock parallelism across more workers when fusion pins work to 10 tasks.",
       "B": "Correct. Adding a Reshuffle step breaks Dataflow stage fusion after reading each CSV file, letting line-level elements redistribute across autoscaled workers.",
       "C": "Incorrect. Raising max workers above 1000 does nothing because the pipeline is only using 10 workers due to fused execution bottlenecks.",
-      "D": "Incorrect. Fitting in Dataflow Prime tailors resource pools per stage, but it still requires breaking fusion with Reshuffle to scale out file-line fan-out."
+      "D": "Incorrect. Right Fitting in Dataflow Prime adjusts worker resources for each stage, but it does not break fusion. A Reshuffle is still needed to spread the file lines."
     }
   },
   "imp-261": {
@@ -381,10 +381,10 @@
     }
   },
   "imp-282": {
-    "studySummary": "BigQuery Storage Write API (replacing legacy streaming inserts) provides exactly-once delivery semantics through committed streams and offset management. In the legacy exam scenario, multi-region tables were selected to clear the 1.5 GB/s default streaming quota (versus lower regional caps), though in 2026 actual throughput depends on regional quotas and reservations.",
+    "studySummary": "BigQuery Storage Write API (replacing legacy streaming inserts) provides exactly-once delivery through committed streams and offsets. Its default quota is 3 GB per second in the US and EU multi-regions and 300 MB per second in other regions, so 1.5 GB per second points to a multi-region table.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery Storage Write API gives exactly-once delivery, but legacy regional table quotas historically capped default ingestion below 1.5 GB/s compared to multi-region tables.",
-      "B": "Correct. BigQuery Storage Write API enforces exactly-once semantics, and multi-region tables offered the higher default throughput limit needed for 1.5 GB/s in the legacy exam baseline.",
+      "A": "Incorrect. The Storage Write API gives exactly-once delivery, but the default quota in a single region is 300 MB per second, below the 1.5 GB per second needed.",
+      "B": "Correct. The Storage Write API supports exactly-once delivery, and the US and EU multi-regions have a default quota of 3 GB per second, enough for 1.5 GB per second.",
       "C": "Incorrect. The legacy BigQuery Streaming API only provides best-effort at-least-once delivery rather than exactly-once guarantees, and regional caps are tighter.",
       "D": "Incorrect. Even on a multi-region table, the legacy BigQuery Streaming API lacks the exactly-once commit semantics provided by the BigQuery Storage Write API."
     }
@@ -465,7 +465,7 @@
     "studySummary": "Under BigQuery on-demand pricing, hundreds of daily aggregations over a 50 TB fact table inflate scanned-byte charges and latency. Materialized views at day and month grains automatically store and refresh those rollups, lowering cost, query time, and operational maintenance.",
     "choiceWhy": {
       "A": "Incorrect. Authorized views remain virtual and do not cache data, so every BI query still scans the full 50 TB sales fact table at full on-demand cost.",
-      "B": "Incorrect. BI Engine accelerates hot interactive subsets in RAM, but putting a raw 50 TB table in BI Engine fails to minimize large-scale storage/scan economics like pre-aggregated materialized views.",
+      "B": "Incorrect. BI Engine keeps data in memory for fast dashboards, but it does not shrink a 50 TB scan the way pre-aggregated materialized views do.",
       "C": "Correct. Materialized views at day and month levels automatically maintain small precomputed rollups, cutting latency, scanned bytes, and maintenance effort.",
       "D": "Incorrect. Hourly scheduled queries add custom job monitoring and keep rollups stale for up to an hour compared to auto-maintaining materialized views."
     }
@@ -489,10 +489,10 @@
     }
   },
   "imp-328": {
-    "studySummary": "This item is disputed because both SQL-driven external table loads (A) and managed BigQuery Data Transfer Service for Cloud Storage (B) work well for daily compressed JSON batches. A fits a pure SQL programmatic step, while B avoids manual scheduling glue for recurring loads. Note that legacy BigQuery streaming inserts referenced in C are replaced by BigQuery Storage Write API.",
+    "studySummary": "BigQuery Data Transfer Service loads compressed JSON from Cloud Storage on a schedule. The Cloud Storage connector and the load into native tables have no charge, and you can create the transfer with the bq tool. Reading an external table with a query is billed by bytes read or by slots.",
     "choiceWhy": {
-      "A": "Correct. The preserved key chooses an external table plus INSERT INTO ... SELECT for programmatic SQL loading, though managed Cloud Storage transfer jobs (B) are equally strong for recurring batches.",
-      "B": "Incorrect. BigQuery Data Transfer Service from Cloud Storage is a low-cost, managed option for recurring compressed JSON loads and is a valid alternative not disproved by the prompt.",
+      "A": "Incorrect. This was the imported key and it does load the data, but the query over the external table is billed each day for terabytes read, and you still have to schedule it.",
+      "B": "Correct. BigQuery Data Transfer Service runs recurring loads from Cloud Storage with no transfer or load charge, accepts compressed JSON and can be created from code or with the bq tool.",
       "C": "Incorrect. Parsing terabytes of compressed JSON in a Cloud Run function and calling legacy streaming inserts (now Storage Write API) wastes compute and incurs unnecessary streaming charges.",
       "D": "Incorrect. Cloud Data Fusion adds unnecessary visual pipeline overhead and cost when straightforward batch loads populate BigQuery directly."
     }
@@ -543,12 +543,12 @@
     }
   },
   "imp-342": {
-    "studySummary": "The TRANSFORM clause inside BigQuery ML CREATE MODEL bundles SQL feature engineering directly into the model so training and serving apply identical transformations automatically. In 2026 practice, window or rolling history features also need the matching historical input context supplied at prediction time (or served via Vertex AI Feature Store for real-time online scoring).",
+    "studySummary": "Google docs say the TRANSFORM clause of BigQuery ML cannot contain aggregation functions, ordinary analytic functions or subqueries. A 24 hour average therefore has to be computed in SQL before the model. Training and prediction must read it from the same feature table or the same query.",
     "choiceWhy": {
       "A": "Incorrect. Building a Cloud Run function feeding a separate online feature store adds significant operational complexity when BigQuery ML batch workflows use SQL natively.",
       "B": "Incorrect. Exporting BigQuery data to Cloud Storage for custom Python Dataflow preprocessing introduces extra movement and risks skew if serving uses different code.",
-      "C": "Correct. Embedding SQL feature logic inside the CREATE MODEL TRANSFORM clause reapplies the same transformations consistently during training and prediction.",
-      "D": "Incorrect. Joining a separate precomputed feature table manually forces custom synchronization during both training and serving and risks stale or mismatched features."
+      "C": "Incorrect. This was the imported key. TRANSFORM rejects aggregations and ordinary analytic functions, so it cannot compute the average or the time since the last transaction.",
+      "D": "Correct. SQL can compute both history features in one table, and training and prediction read the same values from it. Schedule the query that refreshes the table so nobody does it by hand."
     }
   },
   "imp-346": {

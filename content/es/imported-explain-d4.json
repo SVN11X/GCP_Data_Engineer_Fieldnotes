@@ -259,8 +259,8 @@
       "src": "93cc201d5c34"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Cargar Avro comprimido en almacenamiento nativo de BigQuery ofrece mejor rendimiento, pero la clave heredada prioriza tablas externas en Cloud Storage para desacoplar el almacenamiento.",
-      "src": "3a72755efd86"
+      "es": "Incorrecta. Cargar Avro en el almacenamiento de BigQuery es rápido, pero la respuesta marcada del examen conserva los archivos en Cloud Storage y los consulta desde allí.",
+      "src": "a2bb7d960379"
     },
     "choiceWhy.B": {
       "es": "Correcta. Transformar el texto a Avro comprimido con Dataflow y consultarlo en Cloud Storage mediante tablas externas permanentes de BigQuery habilita ANSI SQL y lectura paralela.",
@@ -799,8 +799,8 @@
       "src": "164178b82a53"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Esta consulta devuelve todas las columnas sin imputar nulos y filtra con WHERE feature1 IS NOT NULL, descartando registros de entrenamiento.",
-      "src": "3d83ec8280d6"
+      "es": "Incorrecta. Esta consulta conserva todas las columnas originales, no reemplaza los nulos y filtra con WHERE feature1 IS NOT NULL, lo que descarta filas de entrenamiento válidas.",
+      "src": "5c6912bcb78b"
     }
   },
   "imp-244": {
@@ -865,8 +865,8 @@
       "src": "1b5fc1e3c12d"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Right Fitting en Dataflow Prime ajusta recursos por etapa, pero no sustituye romper la fusión mediante Reshuffle para distribuir cada línea.",
-      "src": "63c789db4a38"
+      "es": "Incorrecta. Right Fitting en Dataflow Prime ajusta los recursos de cada etapa, pero no rompe la fusión. Sigue haciendo falta un Reshuffle para repartir las líneas.",
+      "src": "3adc8987947f"
     }
   },
   "imp-261": {
@@ -937,16 +937,16 @@
   },
   "imp-282": {
     "studySummary": {
-      "es": "BigQuery Storage Write API (que reemplaza las inserciones de streaming heredadas) ofrece entrega exactamente una vez mediante flujos confirmados y control de offsets. En el escenario histórico del examen, las tablas multirregión cubrían la cuota predeterminada para 1.5 GB/s, aunque en 2026 la capacidad real depende de las cuotas y reservas vigentes de cada región.",
-      "src": "675f1751f835"
+      "es": "BigQuery Storage Write API (que reemplaza las inserciones de streaming heredadas) ofrece entrega exactamente una vez mediante flujos confirmados y offsets. Su cuota predeterminada es de 3 GB por segundo en las multirregiones US y EU y de 300 MB por segundo en otras regiones, así que 1.5 GB por segundo apunta a una tabla multirregional.",
+      "src": "a20512735c01"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. BigQuery Storage Write API ofrece entrega exactamente una vez, pero en el escenario clásico las tablas regionales tenían un límite por defecto menor a 1.5 GB/s.",
-      "src": "e6bdb4f15728"
+      "es": "Incorrecta. La Storage Write API ofrece entrega exactamente una vez, pero la cuota predeterminada en una sola región es de 300 MB por segundo, menos que los 1.5 GB por segundo necesarios.",
+      "src": "8d6152afd38b"
     },
     "choiceWhy.B": {
-      "es": "Correcta. BigQuery Storage Write API garantiza entrega exactamente una vez y las tablas multirregión daban la cuota predeterminada superior para sostener 1.5 GB/s.",
-      "src": "7a64b8004add"
+      "es": "Correcta. La Storage Write API admite entrega exactamente una vez, y las multirregiones US y EU tienen una cuota predeterminada de 3 GB por segundo, suficiente para 1.5 GB por segundo.",
+      "src": "2e6255e8bbfb"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. La antigua API de streaming de BigQuery solo ofrece entrega al menos una vez sin garantía exactamente una vez y además tiene cuotas regionales menores.",
@@ -1143,8 +1143,8 @@
       "src": "36878cd25eb2"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BI Engine acelera subconjuntos interactivos en memoria, pero no reemplaza reducir el escaneo de 50 TB mediante agregaciones materializadas compactas.",
-      "src": "6af0143dabc2"
+      "es": "Incorrecta. BI Engine guarda datos en memoria para paneles rápidos, pero no reduce un escaneo de 50 TB como lo hacen las vistas materializadas con datos ya agregados.",
+      "src": "f8bc1010dc79"
     },
     "choiceWhy.C": {
       "es": "Correcta. Las vistas materializadas por día y mes mantienen resúmenes compactos de forma automática, reduciendo latencia, bytes leídos y operación.",
@@ -1201,16 +1201,16 @@
   },
   "imp-328": {
     "studySummary": {
-      "es": "Esta pregunta está en disputa porque tanto la carga mediante tabla externa con SQL (A) como BigQuery Data Transfer Service desde Cloud Storage (B) son válidas para lotes diarios de JSON comprimido. A encaja en un paso programático en SQL y B simplifica la programación recurrente. Las inserciones de streaming citadas en C hoy se sustituyen por BigQuery Storage Write API.",
-      "src": "8690b912d7dc"
+      "es": "BigQuery Data Transfer Service carga JSON comprimido desde Cloud Storage con un horario. El conector de Cloud Storage y la carga en tablas nativas no tienen costo, y puedes crear la transferencia con la herramienta bq. Leer una tabla externa con una consulta se cobra por bytes leídos o por slots.",
+      "src": "d6b53c4797f8"
     },
     "choiceWhy.A": {
-      "es": "Correcta. La clave conservada usa una tabla externa con INSERT INTO ... SELECT para carga programática en SQL, aunque las transferencias administradas desde Cloud Storage (B) también son sólidas para lotes recurrentes.",
-      "src": "3a57350df6e5"
+      "es": "Incorrecta. Era la clave importada y sí carga los datos, pero la consulta sobre la tabla externa se cobra cada día por los terabytes leídos, y además tienes que programarla.",
+      "src": "3a3019ea226d"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BigQuery Data Transfer Service desde Cloud Storage es gestionado, económico y escalable para cargas recurrentes de JSON comprimido, por lo que no queda descartado técnicamente.",
-      "src": "c1b68850c92a"
+      "es": "Correcta. BigQuery Data Transfer Service ejecuta cargas recurrentes desde Cloud Storage sin cobro de transferencia ni de carga, acepta JSON comprimido y se puede crear desde código o con la herramienta bq.",
+      "src": "212fc374afb5"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Leer terabytes de JSON comprimido en una Cloud Run function usando inserciones de streaming heredadas (hoy Storage Write API) encarece la ingesta frente a carga batch.",
@@ -1333,8 +1333,8 @@
   },
   "imp-342": {
     "studySummary": {
-      "es": "La cláusula TRANSFORM dentro de CREATE MODEL en BigQuery ML empaqueta la ingeniería de características en SQL dentro del modelo para aplicar la misma lógica en entrenamiento y predicción. En 2026, las métricas móviles o de ventana también requieren proveer el contexto histórico al predecir (o usar Vertex AI Feature Store en inferencia en línea).",
-      "src": "7e43d1c17af8"
+      "es": "La documentación de Google dice que la cláusula TRANSFORM de BigQuery ML no puede contener funciones de agregación, funciones analíticas comunes ni subconsultas. Por eso un promedio de 24 horas se calcula en SQL antes del modelo. El entrenamiento y la predicción deben leerlo de la misma tabla de características o de la misma consulta.",
+      "src": "990894392a28"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Mantener una Cloud Run function y un feature store externo agrega complejidad operativa innecesaria cuando el flujo batch usa BigQuery ML con SQL.",
@@ -1345,12 +1345,12 @@
       "src": "9962f0cb88d0"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Incluir la lógica SQL dentro de la cláusula TRANSFORM de CREATE MODEL reaplica las mismas transformaciones en entrenamiento y predicción.",
-      "src": "61c6bb10e442"
+      "es": "Incorrecta. Era la clave importada. TRANSFORM rechaza las agregaciones y las funciones analíticas comunes, así que no puede calcular el promedio ni el tiempo desde la última transacción.",
+      "src": "97663f72f2c8"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Unir manualmente una tabla aparte de características precalculadas obliga a sincronizar ambos flujos y arriesga valores desactualizados o inconsistentes.",
-      "src": "979a16f1fabf"
+      "es": "Correcta. SQL puede calcular las dos características históricas en una tabla, y el entrenamiento y la predicción leen de ella los mismos valores. Programa la consulta que actualiza la tabla para que nadie lo haga a mano.",
+      "src": "0062d23deff2"
     }
   },
   "imp-346": {

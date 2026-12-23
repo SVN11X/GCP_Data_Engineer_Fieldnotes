@@ -13,7 +13,7 @@
    "src": "2be8cde74565"
   },
   "sections.0.body": {
-   "es": "BigQuery escanea miles de millones de filas analíticas rápido, mientras Bigtable resuelve lecturas por clave en milisegundos con alto rendimiento. Cloud SQL ejecuta bases relacionales administradas, AlloyDB escala cargas PostgreSQL y Spanner aporta transacciones ACID globales. Cloud Storage guarda objetos y Memorystore actúa como caché rápida en memoria.",
+   "es": "BigQuery escanea rápido miles de millones de filas analíticas, mientras Bigtable resuelve en milisegundos lecturas por clave de fila con alto rendimiento. Cloud SQL ejecuta bases MySQL, PostgreSQL y SQL Server, AlloyDB escala cargas PostgreSQL y Spanner aporta transacciones ACID distribuidas globalmente. Cloud Storage guarda objetos y Memorystore actúa como caché rápida en memoria.",
    "src": "b28293bb862b"
   },
   "sections.1.title": {
@@ -25,7 +25,7 @@
    "src": "c89531b1f319"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso una plataforma real con dos almacenes",
+   "es": "3. Recorre paso a paso una plataforma de sensores con dos almacenes",
    "src": "0212a7cbe462"
   },
   "sections.2.body": {
@@ -81,7 +81,7 @@
    "src": "207adb63b8ad"
   },
   "briefing.context": {
-   "es": "Una aplicación pide lecturas de 5 milisegundos por clave mientras analítica ejecuta joins históricos diarios.",
+   "es": "Una aplicación en vivo necesita lecturas de fila en 5 milisegundos mientras los analistas ejecutan joins SQL sobre varios años de datos.",
    "src": "f575ec9fa3ab"
   },
   "briefing.whyItMatters": {
@@ -179,7 +179,7 @@
    "src": "ac9fa3060547"
   },
   "sections.0.body": {
-   "es": "Cloud Storage ofrece clases Standard, Nearline, Coldline y Archive que rebajan el costo mensual por gigabyte a cambio de cargos por lectura y permanencia mínima. Las reglas lifecycle mueven o borran objetos según edad, mientras una política de retención bloqueada impide borrar datos antes de tiempo de forma irreversible.",
+   "es": "Cloud Storage ofrece las clases Standard, Nearline, Coldline y Archive, que bajan el costo mensual por gigabyte a cambio de cargos por lectura y permanencia mínima. Las reglas lifecycle mueven o borran objetos según su edad. Una política de retención impide borrar archivos antes de tiempo, y al bloquearla la retención ya no se puede revocar.",
    "src": "48aa3363787c"
   },
   "sections.1.title": {
@@ -203,16 +203,16 @@
    "src": "da4bbe0500f6"
   },
   "sections.3.body": {
-   "es": "La región del bucket define disponibilidad geográfica y la clase equilibra almacenamiento frente a recuperación. Las reglas lifecycle automatizan cambios de clase y el bloqueo de retención impide borrados anticipados. Guardar en clase Archive sin política de retención no vuelve inmutable un archivo.",
-   "src": "5068094b1d25"
+   "es": "La ubicación del bucket puede ser una región, dos regiones o multirregión y define la disponibilidad, mientras la clase equilibra el costo de almacenar y de recuperar. Las reglas lifecycle automatizan los cambios de clase y el bloqueo de retención impide borrados anticipados. La clase Archive por sí sola no impide que un administrador con privilegios borre objetos.",
+   "src": "a6012ba891b0"
   },
   "sections.4.title": {
    "es": "5. Modela lecturas, duración mínima y borrados tempranos",
    "src": "9c71ec53c841"
   },
   "sections.4.body": {
-   "es": "Mide cuánto permanecen los archivos y cuántos gigabytes recuperas cada mes antes de usar capas frías. Leer cada semana archivos guardados en Archive cuesta cargos de recuperación y penalizaciones por la ventana mínima de 365 días frente a Standard o Autoclass.",
-   "src": "f78cbe714fde"
+   "es": "Mide cuánto permanecen los archivos, cuántos gigabytes recuperas en cada restauración y qué duración mínima se aplica antes de usar clases frías. Leer cada semana desde Archive para machine learning suma cargos de recuperación cada vez, y borrar antes de 365 días suma un cargo por borrado temprano, así que Standard o Autoclass encajan mejor.",
+   "src": "0077eacd3982"
   },
   "sections.5.title": {
    "es": "6. Ensaya restauraciones completas más allá de activar versionado",
@@ -223,8 +223,8 @@
    "src": "e741df78f794"
   },
   "trap": {
-   "es": "Mover objetos a clase Archive con una regla lifecycle no prohíbe que alguien borre el archivo sin retención.",
-   "src": "0a6724d9d83e"
+   "es": "Una regla lifecycle que mueve objetos a la clase Archive no impide borrarlos. Para eso hace falta un control de retención, como una política de retención.",
+   "src": "0ac896b4b088"
   },
   "exercise.prompt": {
    "es": "Alguien propone usar solo la clase Archive de Cloud Storage para impedir borrados durante 7 años. ¿Qué piezas críticas faltan?",
@@ -327,7 +327,7 @@
    "src": "6e4280acf6f9"
   },
   "verification.note": {
-   "es": "Se comprobaron las duraciones mínimas de las clases y las tarifas de recuperación, que la retención bloqueada no se puede deshacer y que el borrado por ciclo de vida espera a que termine la retención. No se comprobaron que la clase de archivo no implica inmutabilidad ni los simulacros de recuperación.",
+   "es": "Se comprobaron las duraciones mínimas de las clases y las tarifas de recuperación, que la retención bloqueada no se puede deshacer y que el borrado por ciclo de vida espera a que termine la retención. Quedaron sin comprobar la afirmación de que la clase de archivo no implica inmutabilidad y los simulacros de recuperación.",
    "src": "5e92e8da7515"
   }
  },
@@ -385,7 +385,7 @@
    "src": "dc11dcffff52"
   },
   "exercise.checkpoints.2": {
-   "es": "Valida tolerancia a fallos y restauración bajo carga realista.",
+   "es": "Diseña desde el inicio la conmutación por fallo, el retraso de réplica y la prueba de restauración.",
    "src": "c7361179bd4c"
   },
   "briefing.context": {
@@ -499,16 +499,16 @@
    "src": "33cd41bcc45e"
   },
   "sections.0.body": {
-   "es": "Las tablas desnormalizadas de BigQuery guardan líneas dentro de campos STRUCT y ARRAY evitando joins costosos repetidos. El particionado divide la tabla por fecha para descartar días no consultados, mientras el clustering ordena los bloques dentro de cada partición por filtros selectivos como el ID de cliente.",
-   "src": "b82469283770"
+   "es": "Las tablas desnormalizadas de BigQuery guardan las líneas dentro de campos ARRAY y STRUCT y evitan joins repetidos. El particionado divide una tabla grande en segmentos por fecha o por rango de números enteros para saltar los que la consulta no necesita, mientras el clustering ordena las filas dentro de cada partición por filtros de alta cardinalidad como el ID de cliente.",
+   "src": "b59f8d323daa"
   },
   "sections.1.title": {
    "es": "2. Elige columnas de partición y clustering según los filtros",
    "src": "16b56a0592cf"
   },
   "sections.1.body": {
-   "es": "Particiona por la fecha más consultada evitando particiones diminutas y ordena hasta cuatro columnas de clustering poniendo primero el filtro más frecuente. Conserva claves únicas de negocio y evita copiar esquemas normalizados de bases operativas en modelos analíticos.",
-   "src": "dbac22e038da"
+   "es": "Particiona por el filtro de fecha principal (evita particiones diarias pequeñas, de menos de unos 10 GB) y ordena hasta cuatro columnas de clustering con el filtro más frecuente primero. Conserva siempre los ID únicos de evento y no fuerces la normalización OLTP estricta en cada tabla analítica.",
+   "src": "e85ab66b2f4a"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un modelo de pedidos en BigQuery",
@@ -559,8 +559,8 @@
    "src": "f06388e5b216"
   },
   "exercise.checkpoints.1": {
-   "es": "Deja intacta la columna de partición en el filtro WHERE.",
-   "src": "d047b50fc479"
+   "es": "Filtra la columna de partición sin funciones para que BigQuery descarte particiones y bloques.",
+   "src": "413906c2210f"
   },
   "exercise.checkpoints.2": {
    "es": "Deduplica dimensiones con desempate determinista ante horas iguales.",
@@ -673,7 +673,7 @@
    "src": "231f3616c7a8"
   },
   "sections.1.body": {
-   "es": "Combinar ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) con QUALIFY row_num = 1 conserva con exactitud una fila ganadora por clave. Recuerda que WHERE filtra antes de evaluar ventanas analíticas y QUALIFY filtra los resultados después.",
+   "es": "Combinar ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) con QUALIFY row_num = 1 conserva de forma determinista la última versión de cada clave. Indica el marco de la ventana (frame) en los totales acumulados y recuerda que WHERE filtra antes de calcular las ventanas y QUALIFY filtra después.",
    "src": "0ecf5d8894f8"
   },
   "sections.2.title": {
@@ -681,8 +681,8 @@
    "src": "fc4aab5f67b5"
   },
   "sections.2.body": {
-   "es": "Un campo NULL indica ausencia o dato desconocido y no equivale a cero. Filtrar en WHERE columnas del lado derecho tras un LEFT JOIN elimina registros sin pareja como un INNER JOIN. Con arreglos vacíos, usa CROSS JOIN o LEFT JOIN con UNNEST según quieras conservar pedidos vacíos.",
-   "src": "78fb67310b01"
+   "es": "En SQL, NULL indica un dato ausente o desconocido y no equivale a cero. Filtrar en WHERE una columna del lado derecho tras un LEFT JOIN lo convierte en un INNER JOIN y elimina los registros padre sin pareja. Pon ese filtro en la cláusula ON y usa LEFT JOIN con UNNEST cuando los pedidos sin artículos deban conservarse.",
+   "src": "da14ce7b760f"
   },
   "trap": {
    "es": "Usar SUM(DISTINCT importe) falla en silencio en cuanto dos pedidos reales distintos tienen exactamente el mismo importe.",
@@ -717,8 +717,8 @@
    "src": "9b17b4ab55c2"
   },
   "briefing.takeaway": {
-   "es": "Confirma qué representa una fila antes de sumar y preagrega niveles hijos tras joins.",
-   "src": "345bf6dc88d7"
+   "es": "Confirma qué representa una fila antes de unir o sumar, preagrega los niveles hijos antes del join y prueba con pocos datos de ejemplo.",
+   "src": "19c34631bf72"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -815,8 +815,8 @@
    "src": "86a3e3e3ec49"
   },
   "sections.1.body": {
-   "es": "Exige contratos concretos entre la zona landing sin procesar, la capa validada con tipos estrictos y los productos curados listos para consumo. Vigila llegadas incompletas de particiones además del escaneo de metadatos y confirma compatibilidad antes de consultar externo.",
-   "src": "f4bbbc5d74f7"
+   "es": "Exige contratos claros entre los objetos crudos de llegada, las tablas limpias con esquema comprobado y las salidas curadas listas para el negocio, en lugar de amontonar volcados sin etiquetas en un bucket. Vigila las particiones que llegan incompletas además del descubrimiento de metadatos y confirma la compatibilidad de formatos antes de crear consultas externas.",
+   "src": "4efb108721b3"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso una zona curada de ventas",
@@ -831,7 +831,7 @@
    "src": "e656e84d38b6"
   },
   "sections.3.body": {
-   "es": "La zona landing guarda la evidencia original recibida. La zona validada asegura formato legible, claves obligatorias y rangos, y la zona curada expone métricas conciliadas. Importa qué regla garantiza cada salto de capa, no cuántas carpetas vacías se creen.",
+   "es": "La zona de llegada guarda la evidencia original tal como la entregaron. La zona validada exige una codificación legible, claves obligatorias y tipos de datos, y la zona curada certifica métricas de negocio conciliadas. El valor está en responsables y reglas claras por capa, no en la cantidad de subcarpetas.",
    "src": "d2cb03b1c926"
   },
   "sections.4.title": {
@@ -863,7 +863,7 @@
    "src": "25fc7bcd86fd"
   },
   "exercise.checkpoints.0": {
-   "es": "Separa retención cruda de tablas curadas listas para consumo.",
+   "es": "Define contratos distintos de retención y calidad para las capas cruda y curada.",
    "src": "7e62e4e0a77d"
   },
   "exercise.checkpoints.1": {
@@ -973,8 +973,8 @@
    "src": "5e7e9cbd401d"
   },
   "sections.0.body": {
-   "es": "Las tablas nativas guardan bloques Capacitor optimizados dentro de BigQuery logrando máxima velocidad, BI Engine y poda fina. Las tablas externas leen Parquet o CSV directo desde Cloud Storage sin duplicar datos, aunque con posible mayor latencia en tableros muy repetitivos.",
-   "src": "bea876cd35b9"
+   "es": "Las tablas nativas guardan bloques columnares Capacitor dentro de BigQuery con máxima velocidad, caché de BI Engine y sin costo de listar objetos. Las tablas externas leen Apache Parquet o CSV directo desde Cloud Storage sin copias, a veces con más latencia en tableros muy usados. BigLake ahora se llama Google Cloud Lakehouse, aunque los exámenes y las API aún dicen BigLake.",
+   "src": "d4f771688cf7"
   },
   "sections.1.title": {
    "es": "2. Entiende el acceso delegado con conexiones de BigLake",
@@ -1115,16 +1115,16 @@
    "src": "2083ff42c8a7"
   },
   "sections.0.body": {
-   "es": "Las tablas externas estándar de BigLake dan lectura gobernada, caché y seguridad por columna sobre Parquet, Avro, ORC o JSON en Cloud Storage o mediante BigQuery Omni. Ten claro que BigQuery no admite sentencias INSERT, UPDATE o DELETE sobre tablas externas simples de objetos.",
-   "src": "1d97670e0cd9"
+   "es": "Las tablas externas estándar de BigLake dan lectura SQL gobernada, caché y seguridad por columna sobre archivos Parquet, Avro, ORC o JSON en Cloud Storage o en otras nubes con BigQuery Omni. Ten claro que BigQuery no admite INSERT, UPDATE ni DELETE sobre estas tablas externas.",
+   "src": "0a708d2a8578"
   },
   "sections.1.title": {
    "es": "2. Compara tablas Apache Iceberg administradas en BigQuery",
    "src": "8953023329ea"
   },
   "sections.1.body": {
-   "es": "Las tablas de BigQuery para Apache Iceberg guardan archivos abiertos en tu propio bucket de Cloud Storage mientras BigQuery ofrece DML completo (INSERT, UPDATE, DELETE, MERGE) y compactación automática. Además exportan instantáneas de metadatos Iceberg para interoperar con motores Spark.",
-   "src": "19a7c6e887ff"
+   "es": "Las tablas de BigQuery para Apache Iceberg, que la documentación llama ahora Iceberg managed tables, guardan datos abiertos en tu propio bucket de Cloud Storage con DML de BigQuery (INSERT, UPDATE, DELETE, MERGE) y optimización automática del almacenamiento. BigQuery exporta instantáneas de metadatos Iceberg para que motores Spark externos también las lean.",
+   "src": "55e54d91c438"
   },
   "sections.2.title": {
    "es": "3. Recorre cuándo usar BigLake externo frente a Iceberg administrado",
@@ -1135,31 +1135,31 @@
    "src": "8ab41a23e068"
   },
   "trap": {
-   "es": "Un formato de tabla abierto no autoriza escrituras simultáneas desordenadas desde múltiples motores sin coordinación.",
-   "src": "a7b7b4059d60"
+   "es": "Un formato de tabla abierto no significa que cualquier motor pueda escribir en la tabla. En las tablas Iceberg administradas por BigQuery, las escrituras deben pasar por BigQuery.",
+   "src": "21f849030040"
   },
   "exercise.prompt": {
    "es": "Un revisor afirma que ninguna tabla BigLake admite sentencias DML en SQL. ¿Qué distinción aclara el error?",
    "src": "068df4343920"
   },
   "exercise.answer": {
-   "es": "Distingue tablas externas de objetos en BigLake (de solo lectura en BigQuery) de las tablas de BigQuery para Apache Iceberg, que sí admiten DML completo manteniendo archivos abiertos en tu bucket de Cloud Storage.",
-   "src": "148d6be31485"
+   "es": "Distingue las tablas externas de BigLake, de solo lectura en BigQuery, de las tablas de BigQuery para Apache Iceberg, que admiten DML completo y guardan datos abiertos en Cloud Storage.",
+   "src": "3b51f16a3379"
   },
   "exercise.checkpoints.0": {
-   "es": "Precisa siempre el tipo de tabla: externa BigLake frente a Iceberg administrado.",
-   "src": "f942f80f66e8"
+   "es": "Precisa siempre el tipo de tabla: externa BigLake frente a Iceberg administrada.",
+   "src": "264c9d65c6ed"
   },
   "exercise.checkpoints.1": {
    "es": "Separa quién posee los archivos en Cloud Storage de quién ejecuta mutaciones.",
    "src": "fb9045bac685"
   },
   "exercise.checkpoints.2": {
-   "es": "Verifica reglas de escritura antes de mezclar Spark y BigQuery.",
-   "src": "2860137f2707"
+   "es": "No dejes que Spark cambie directamente los archivos de tablas Iceberg de BigQuery.",
+   "src": "4beeffca24a7"
   },
   "briefing.context": {
-   "es": "Un documento asume que nombrar BigLake garantiza tanto lectura externa como escrituras SQL MERGE.",
+   "es": "Una propuesta supone que la etiqueta abierta Iceberg o BigLake significa que cualquier herramienta puede leer y modificar los archivos.",
    "src": "aec392a7a28c"
   },
   "briefing.whyItMatters": {
@@ -1247,8 +1247,8 @@
    "src": "218ceea39cf3"
   },
   "verification.note": {
-   "es": "Se comprobaron que las tablas BigLake son de solo lectura, que las tablas administradas de Iceberg usan tu bucket con DML, optimización automática del almacenamiento y exportación de metadatos de Iceberg V2. No se comprobó la seguridad de escritura de los motores externos.",
-   "src": "2a96e34ce5a8"
+   "es": "Se comprobó que las tablas externas BigLake son de solo lectura, que las tablas administradas de Iceberg usan tu bucket con DML, optimización automática del almacenamiento y exportación de metadatos de Iceberg V2. No se comprobó la seguridad de escritura de los motores externos.",
+   "src": "504fdd73c1c6"
   }
  },
  "lake-file-layout": {
@@ -1265,8 +1265,8 @@
    "src": "2c04232780c1"
   },
   "sections.0.body": {
-   "es": "Guardar datos en millones de archivos diminutos de 50 KB satura el listado de objetos y frena a BigQuery y Spark al abrir cada archivo. Al revés, un único archivo gigante sin dividir limita el paralelismo. Organiza por carpetas de fecha en Parquet y mide el rendimiento tras compactar.",
-   "src": "89a789457a46"
+   "es": "Guardar la salida de streaming en millones de archivos diminutos de 50 KB satura el listado de metadatos y frena a BigQuery y Spark al abrir cada objeto. Al revés, un solo archivo gigante que no se puede dividir, como un CSV en gzip, limita las tareas en paralelo. Organiza por carpetas de fecha en Parquet y mide el rendimiento de lectura tras compactar.",
+   "src": "86bb868accb4"
   },
   "sections.1.title": {
    "es": "2. Separa compactación de archivos de clases y retención",
@@ -1293,7 +1293,7 @@
    "src": "da59b51380ea"
   },
   "exercise.answer": {
-   "es": "No. Coldline solo cambia tarifas de almacenamiento, suma costos por lectura y deja intacto el problema de listar millones de objetos. Compacta archivos pequeños en Parquet adecuado, actualiza el catálogo y conserva los totales verificados.",
+   "es": "No. Coldline cambia el cobro del almacenamiento sin arreglar la carga de listar archivos pequeños y suma cargos de recuperación en cada lectura. Mide el paralelismo del lector, compacta los archivos diminutos en bloques Parquet más grandes, actualiza las particiones del catálogo y conserva la retención de los datos crudos.",
    "src": "ec9e0c602d77"
   },
   "exercise.checkpoints.0": {
@@ -1317,7 +1317,7 @@
    "src": "ca57ac5d7c51"
   },
   "briefing.takeaway": {
-   "es": "Compacta objetos diminutos en Parquet particionado y conserva evidencia de totales.",
+   "es": "Compacta objetos pequeños en particiones Parquet alineadas a las consultas y protege los datos crudos para reprocesar.",
    "src": "841e788943e8"
   },
   "review.scope": {
@@ -1423,7 +1423,7 @@
    "src": "369cd4742a47"
   },
   "sections.1.title": {
-   "es": "2. Elige contratos publicados en plataforma sobre hojas manuales",
+   "es": "2. Prefiere contratos de producto claros a las hojas de cálculo manuales",
    "src": "cdc016dec604"
   },
   "sections.1.body": {
@@ -1435,7 +1435,7 @@
    "src": "3c6e0daf889e"
   },
   "sections.2.body": {
-   "es": "Supón que marketing y finanzas publican métricas curadas en proyectos distintos de Google Cloud. Knowledge Catalog unifica búsqueda de glosario y linaje para toda la empresa, mientras IAM y etiquetas de columna en BigQuery y Cloud Storage aplican el permiso real.",
+   "es": "Supón que marketing y finanzas publican métricas de clientes curadas en proyectos distintos de Google Cloud. Knowledge Catalog permite buscar términos de negocio y revisar el linaje en un solo lugar, mientras el IAM de cada dataset y las etiquetas de política siguen aplicando los límites reales de lectura.",
    "src": "7569f1743fcd"
   },
   "sections.3.title": {
@@ -1459,7 +1459,7 @@
    "src": "4a4a01cf46ee"
   },
   "sections.5.body": {
-   "es": "El examen aún menciona Dataplex, Dataplex Universal Catalog o plantillas de Data Catalog, mientras las pantallas de Google Cloud de 2026 dicen Knowledge Catalog. Domina cómo funcionan por debajo taxonomías de etiquetas, zonas de lago, calidad y roles de catálogo.",
+   "es": "El examen aún menciona Dataplex, Dataplex Universal Catalog o plantillas de Data Catalog, mientras las pantallas de Google Cloud de 2026 dicen Knowledge Catalog. Domina cómo aplican el gobierno el descubrimiento, las taxonomías de etiquetas de política, los escaneos de calidad y las zonas del lago.",
    "src": "a2d4d49bcaf3"
   },
   "trap": {

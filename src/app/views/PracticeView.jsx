@@ -175,7 +175,7 @@ export default function PracticeView({
     let archived = 0;
     let authored = 0;
     for (const q of catalog.questions) {
-      if (q.origin === 'authored') authored++;
+      if (q.origin === 'authored' && q.examRelevance !== 'retired') authored++;
       if (q.examRelevance === 'retired') archived++;
       else active++;
     }
@@ -188,7 +188,7 @@ export default function PracticeView({
       if (scope === 'active' && item.examRelevance === 'retired') return false;
       if (scope === 'due' && !dueSet.has(item.id)) return false;
       if (scope === 'archived' && item.examRelevance !== 'retired') return false;
-      if (scope === 'authored' && item.origin !== 'authored') return false;
+      if (scope === 'authored' && (item.origin !== 'authored' || item.examRelevance === 'retired')) return false;
       if (scope === 'bookmarked' && !bookmarkSet.has(item.id)) return false;
       if (scope === 'missed' && !missedSet.has(item.id)) return false;
       if (domain && item.domain !== domain) return false;
@@ -387,7 +387,7 @@ export default function PracticeView({
         {[
           { id: 'active', label: `${copy.practice.scopes.active} (${counts.active})` },
           { id: 'due', label: `${isEs ? 'Repasar hoy' : 'Due today'} (${dueSet.size})`, Icon: CalendarClock },
-          { id: 'authored', label: copy.practice.scopes.authored },
+          { id: 'authored', label: `${copy.practice.scopes.authored} (${counts.authored})` },
           { id: 'archived', label: `${copy.practice.scopes.archived} (${counts.archived})` },
           { id: 'all', label: copy.practice.scopes.all },
           { id: 'bookmarked', label: `${copy.practice.scopes.bookmarked} (${bookmarkSet.size})` },
@@ -776,7 +776,9 @@ export default function PracticeView({
                     <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
                       {displayQ.explanation
                         ? (isEs ? 'Explicación revisada' : 'Reviewed rationale')
-                        : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
+                        : sourceDiffers
+                          ? (isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key')
+                          : (isEs ? 'Explicación de la fuente importada' : 'Imported source rationale')}
                     </div>
                   )}
                   <p className="whitespace-pre-line text-xs leading-relaxed">

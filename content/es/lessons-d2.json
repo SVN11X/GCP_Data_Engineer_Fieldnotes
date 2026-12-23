@@ -149,8 +149,8 @@
    "src": "4bbbade06d4c"
   },
   "block.check.choices.1.why": {
-   "es": "Los workers corren en su propia subred usando su cuenta de servicio, así que necesitan permisos y alcance de red.",
-   "src": "80112a5bf3b1"
+   "es": "Los workers corren en una subred de la VPC y usan su cuenta de servicio, así que necesitan permisos y acceso de red.",
+   "src": "10177ed4a39a"
   },
   "block.check.choices.2.text": {
    "es": "Un puente nuevo de mensajes para cada base de datos externa",
@@ -179,15 +179,15 @@
    "src": "d06b127616e7"
   },
   "sections.0.body": {
-   "es": "Un reintento del productor puede publicar el mismo pedido dos veces con distintos IDs de mensaje en Pub/Sub. Activar entrega exactly-once en una suscripción pull solo evita que Pub/Sub reentregue el mismo ID de mensaje dentro de una región. Incluye siempre un ID de pedido estable y escribe de forma idempotente en destino.",
-   "src": "904e43aced37"
+   "es": "Un reintento del productor puede publicar el mismo pedido como dos mensajes de Pub/Sub con IDs distintos. La entrega exactly-once en una suscripción pull solo evita reentregar un ID de mensaje que aún se está procesando o que ya se confirmó con éxito, dentro de una región. Incluye siempre un ID de pedido estable y escribe de forma idempotente en destino.",
+   "src": "686947ddc3c5"
   },
   "sections.1.title": {
    "es": "2. Acota bien el alcance de las ordering keys",
    "src": "8caaa4796996"
   },
   "sections.1.body": {
-   "es": "Las ordering keys de Pub/Sub conservan el orden de publicación por clave dentro de una sola región. Nunca imponen orden global de tiempo entre claves distintas ni demuestran qué usuario global actuó primero. Vigila que un mensaje lento bloquea todos los siguientes con la misma clave.",
+   "es": "Las ordering keys de Pub/Sub conservan el orden de publicación por clave dentro de una sola región. Nunca imponen orden global de tiempo entre claves distintas ni demuestran qué usuario global actuó primero. Ten cuidado, porque un mensaje lento bloquea todos los siguientes con la misma clave.",
    "src": "9ed42f79e5db"
   },
   "sections.2.title": {
@@ -215,7 +215,7 @@
    "src": "51be0331d07b"
   },
   "exercise.checkpoints.1": {
-   "es": "Explica el alcance regional y el bloqueo por orden.",
+   "es": "Explica el alcance de la ordering key y el bloqueo por un consumidor lento.",
    "src": "6af92aded3d0"
   },
   "exercise.checkpoints.2": {
@@ -231,7 +231,7 @@
    "src": "0379d1f1e69e"
   },
   "briefing.takeaway": {
-   "es": "Separa entrega de transporte, alcance de orden y reproducción por retención de la idempotencia.",
+   "es": "Distingue la idempotencia de negocio de la entrega del transporte, del alcance del orden y del reproceso desde la retención.",
    "src": "574e54b84d0f"
   },
   "review.scope": {
@@ -329,8 +329,8 @@
    "src": "09949870022e"
   },
   "trap": {
-   "es": "Un clúster de Managed Kafka o Pub/Sub no elimina eventos duplicados enviados dos veces desde origen.",
-   "src": "1f1892736083"
+   "es": "Ni Managed Service for Apache Kafka ni Pub/Sub eliminan los eventos de negocio duplicados que una aplicación de origen envió dos veces.",
+   "src": "4a6fc03f8228"
   },
   "exercise.prompt": {
    "es": "Alguien propone cambiar Kafka por Pub/Sub solo porque ambos usan la palabra topic. ¿Qué análisis técnico falta?",
@@ -434,7 +434,7 @@
   },
   "block.check.choices.1.why": {
    "es": "Consultar archivos cada minuto introduce latencia en lugar de entregar eventos en tiempo real.",
-   "src": "bd4fe34daab1"
+   "src": "8a45edc40de2"
   },
   "block.check.choices.2.text": {
    "es": "Pub/Sub con temas y suscripciones serverless",
@@ -463,24 +463,24 @@
    "src": "5c63b2fd15cb"
   },
   "sections.0.body": {
-   "es": "Dataflow ejecuta canalizaciones unificadas de lotes y streaming con Apache Beam sin administrar servidores. Dataproc y Managed Service for Apache Spark conservan cargas existentes de Apache Spark y Hive. Cloud Data Fusion ofrece ETL visual sin código, mientras Dataform gestiona transformaciones SQL ELT versionadas en BigQuery.",
-   "src": "47e610fd8012"
+   "es": "Dataflow ejecuta canalizaciones unificadas de lotes y streaming con Apache Beam sin administrar servidores. Managed Service for Apache Spark (antes Dataproc) conserva cargas existentes de Apache Spark y Hive en clústeres o sin servidor. Cloud Data Fusion ofrece ETL visual sin código, mientras Dataform gestiona transformaciones SQL ELT versionadas en BigQuery.",
+   "src": "3c456177cd16"
   },
   "sections.1.title": {
    "es": "2. Elige entre ETL y ELT según las restricciones",
    "src": "9035cd0ffccd"
   },
   "sections.1.body": {
-   "es": "Mantén el código Spark o Hadoop en Dataproc o Managed Service for Apache Spark ante plazos cortos sin reescribir todo. Elige Dataform para ELT en el almacén cuando SQL baste, salvo que normas de privacidad prohíban que datos crudos sensibles entren a BigQuery antes de enmascararlos en ETL.",
-   "src": "301a2453b223"
+   "es": "Mantén el código Spark o Hadoop en Managed Service for Apache Spark (antes Dataproc) ante plazos cortos sin reescribir todo. Elige Dataform para ELT en el almacén cuando SQL baste, salvo que normas de privacidad prohíban que datos crudos sensibles entren a BigQuery antes de enmascararlos en ETL.",
+   "src": "75fa78f246f0"
   },
   "sections.2.title": {
    "es": "3. Recorre una migración de varios trabajos Spark paso a paso",
    "src": "b1e59cfee496"
   },
   "sections.2.body": {
-   "es": "Imagina mover 300 trabajos PySpark en ocho semanas antes de cerrar un centro de datos. Sube las entradas a Cloud Storage, ejecuta el código Spark intacto en Dataproc o Managed Service for Apache Spark al inicio, y evalúa después qué lógicas pasan a SQL en BigQuery Dataform.",
-   "src": "8281cbc3b89d"
+   "es": "Imagina mover 300 trabajos PySpark en ocho semanas antes de que venzan los contratos del centro de datos. Sube las entradas a Cloud Storage, ejecuta el código Spark en Managed Service for Apache Spark de inmediato y reescribe después en BigQuery Dataform solo los trabajos que de verdad serían más fáciles de mantener.",
+   "src": "ecae72317021"
   },
   "sections.3.title": {
    "es": "4. Compara el modelo de ejecución antes que etiquetas",
@@ -503,7 +503,7 @@
    "src": "3609bbb75f00"
   },
   "sections.5.body": {
-   "es": "Que un motor sea serverless evita administrar máquinas virtuales, pero sigue exigiendo esquemas, permisos IAM, red VPC y control de consumo. Un cálculo diario rara vez necesita streaming continuo. Evalúa esfuerzo de código, latencia esperada y costo operativo mensual sobre el mismo caso real.",
+   "es": "Que un motor sea serverless evita administrar máquinas virtuales, pero sigue exigiendo esquemas, permisos IAM, red VPC y control de consumo. Un cálculo diario rara vez necesita streaming continuo. Evalúa esfuerzo de código, velocidad de ejecución, ajuste de gobernanza y costo operativo mensual sobre el mismo caso real.",
    "src": "cafe149929bb"
   },
   "trap": {
@@ -515,8 +515,8 @@
    "src": "52283b853018"
   },
   "exercise.answer": {
-   "es": "No. Mantén el agregado SQL en BigQuery Dataform y conserva el código Spark existente en Dataproc o Managed Service for Apache Spark. Orquesta ambos con Cloud Composer validando el contrato compartido en Cloud Storage o BigQuery.",
-   "src": "654a997b201b"
+   "es": "No. Mantén el agregado SQL en BigQuery Dataform y conserva el código Spark existente en Managed Service for Apache Spark. Orquesta ambos con Cloud Composer validando el contrato compartido en Cloud Storage o BigQuery.",
+   "src": "58d4df4caaac"
   },
   "exercise.checkpoints.0": {
    "es": "Separa orquestación de tareas de motores de cómputo.",
@@ -669,7 +669,7 @@
    "src": "651cfac273e6"
   },
   "exercise.checkpoints.2": {
-   "es": "Revisa cuotas de proyecto y límites del destino antes de escalar.",
+   "es": "Revisa las cuotas regionales de workers y los límites de escritura del destino antes de escalar.",
    "src": "91844d255b24"
   },
   "briefing.context": {
@@ -717,8 +717,8 @@
    "src": "49785b75848b"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(corregir sesgo o usar Reshuffle)",
-   "src": "d29c65f76d8a"
+   "es": "(revisar límites de escritura)",
+   "src": "70fc44c2b424"
   },
   "block.keyFact": {
    "es": "Una cola alta en Pub/Sub con baja CPU en Dataflow indica clave caliente, fusión de etapas o destino lento, no falta de workers.",
@@ -753,7 +753,7 @@
    "src": "ae9dc39accdc"
   },
   "verification.note": {
-   "es": "Se comprobó que las claves calientes se procesan en serie por clave, que tener pocas claves limita el escalado, que subir el máximo de workers solo ayuda cuando el límite son las vCPU y que la sal (salting) de claves necesita un paso de agregación posterior. No se comprobaron los detalles de la fusión.",
+   "es": "Se comprobó que las claves calientes se procesan en serie por clave, que tener pocas claves limita el escalado, que subir el máximo de workers solo ayuda cuando el límite son las vCPU y que el reparto de claves (salting) necesita un paso de agregación posterior. No se comprobaron los detalles de la fusión.",
    "src": "d64d48fd690a"
   }
  },
@@ -787,8 +787,8 @@
    "src": "8ec1b17c3ace"
   },
   "sections.2.body": {
-   "es": "Supón que una app registra una compra a las 09:59 sin cobertura y la envía a las 10:02 cuando ya llegaron datos de las 10:01. Conservar el timestamp de las 09:59 con 5 minutos de tardanza permitida ubica la compra en el bloque de las 09:00 y no en las 10:00.",
-   "src": "31d84d60c662"
+   "es": "Supón que una app registra una compra a las 09:59 sin cobertura y la envía a las 10:02, cuando la marca de agua (watermark) ya pasó las 10:00 y la ventana de las 09:00 ya publicó su primer resultado. Conservar la hora 09:59 con 5 minutos de tardanza permitida ubica la compra en la ventana de las 09:00 y no en la de las 10:00.",
+   "src": "019cc4b5b550"
   },
   "sections.3.title": {
    "es": "4. Alinea el tipo de ventana con el uso del reporte",
@@ -816,15 +816,15 @@
   },
   "trap": {
    "es": "El primer mensaje procesado en Dataflow dentro de una subasta distribuida no siempre corresponde a la oferta emitida primero.",
-   "src": "45893e4fba82"
+   "src": "19f4960a473d"
   },
   "exercise.prompt": {
    "es": "Un panel necesita cifras preliminares cada minuto y totales finales corregidos por hora. ¿Basta con subir allowed lateness?",
    "src": "959dfe6d4c86"
   },
   "exercise.answer": {
-   "es": "No. Debes añadir disparadores tempranos y tardíos, fijar modo de acumulación o deltas y diseñar la escritura en BigQuery para actualizar cada ventana en lugar de sumar cifras preliminares repetidas.",
-   "src": "bb0adab63daa"
+   "es": "No. Debes añadir disparadores tempranos y tardíos, elegir entre paneles acumulativos (accumulating) o de solo incremento (discarding) y diseñar la escritura en BigQuery para actualizar cada ventana en lugar de sumar cifras preliminares repetidas.",
+   "src": "9ad7ff9060f6"
   },
   "exercise.checkpoints.0": {
    "es": "Conserva la hora de evento de origen al ingerir.",
@@ -937,8 +937,8 @@
    "src": "24f57a19c68b"
   },
   "sections.0.body": {
-   "es": "Extrae la fecha de evento desde el cuerpo del negocio antes de crear ventanas. Agrupa métricas por clave de entidad y ventana para que un dato atrasado sepa exactamente qué total corregir. Descartar filas desordenadas en silencio altera métricas y requiere fijar allowed lateness explícito.",
-   "src": "834d93511188"
+   "es": "Extrae la fecha del evento de los datos de cada registro antes de crear ventanas. Agrupa métricas por clave de entidad y ventana para que un dato atrasado sepa exactamente qué total corregir. Los registros que llegan más tarde que la tardanza permitida (allowed lateness) se descartan en silencio y alteran los ingresos, así que fija ese límite a propósito.",
+   "src": "f7c54ade50e4"
   },
   "sections.1.title": {
    "es": "2. Distingue emisión de paneles de cierre completo de ventana",
@@ -981,8 +981,8 @@
    "src": "36e3047a38a9"
   },
   "briefing.context": {
-   "es": "Un contador vivo publica 3 eventos temprano y luego recalcula 5 cuando dos móviles recuperan señal.",
-   "src": "a2d4c4983203"
+   "es": "Un contador en vivo publica un conteo temprano de 3 y lo recalcula a 5 cuando dos móviles recuperan señal.",
+   "src": "a310e503bf74"
   },
   "briefing.whyItMatters": {
    "es": "Sumar ambas entregas acumuladas sin reemplazar convierte 5 ventas reales en 8 en el tablero.",
@@ -1079,23 +1079,23 @@
    "src": "276d8869a2d1"
   },
   "sections.0.body": {
-   "es": "Tipos inválidos, IDs vacíos o precios negativos rompen cargas estrictas en BigQuery. En Dataflow, usa un ParDo con side outputs etiquetados para dejar avanzar filas válidas y desviar registros malos junto al payload original, motivo del error y fecha hacia cuarentena.",
-   "src": "8a3630e7a71a"
+   "es": "Los tipos inválidos o los IDs obligatorios vacíos rompen cargas estrictas en BigQuery, y los precios fuera de rango incumplen reglas de negocio. En Dataflow, usa un ParDo con salidas etiquetadas (TupleTag en Java) para dejar avanzar filas válidas y desviar registros malos con su payload original, motivo del error y fecha hacia cuarentena.",
+   "src": "73d9e22bb8ed"
   },
   "sections.1.title": {
    "es": "2. Elige reintentos para fallos temporales y cuarentena para datos malos",
    "src": "a384b003fb25"
   },
   "sections.1.body": {
-   "es": "Reintentar un JSON corrupto no corrige campos rotos y desperdicia recursos. Usa espera exponencial (backoff) solo en errores de red o cuota, y configura temas dead-letter en Pub/Sub tras alcanzar intentos máximos (valor aproximado) vigilando siempre la cola de errores.",
-   "src": "c5c12cdd075e"
+   "es": "Reintentar un JSON corrupto no corrige campos rotos y desperdicia recursos. Usa espera exponencial (backoff) solo en límites temporales de las API. En Dataflow, envía los registros malos a una salida dead-letter dentro de la canalización, porque Google desaconseja los temas dead-letter de Pub/Sub con Dataflow. Esos temas sirven para otros suscriptores y su límite de intentos es aproximado. Vigila el volumen de errores.",
+   "src": "838593eac753"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un ejemplo con direcciones sucias",
    "src": "5d8c42c23318"
   },
   "sections.2.body": {
-   "es": "Imagina archivos de socios que mezclan formatos de país y fechas corruptas. Normaliza variaciones válidas visualmente con Cloud Data Fusion Wrangler o Beam, y desvía filas ilegibles con su motivo completo hacia una tabla de cuarentena protegida en BigQuery para revisión.",
+   "es": "Imagina archivos de socios que mezclan formatos de país y fechas corruptas. Normaliza las variaciones válidas con Cloud Data Fusion Wrangler o con transformaciones de Beam, y desvía las filas ilegibles con su motivo completo hacia una tabla de cuarentena protegida en BigQuery para revisión.",
    "src": "2487c3e56fd5"
   },
   "sections.3.title": {
@@ -1120,7 +1120,7 @@
   },
   "sections.5.body": {
    "es": "Guardar errores sin reinyectarlos pierde negocio igual que descartarlos. Asigna responsables para arreglar fallos en origen y reprocesar los registros reparados usando claves idempotentes. Alerta tanto por errores nuevos como por colas de cuarentena sin vaciar.",
-   "src": "ebb0c349590f"
+   "src": "836c453107db"
   },
   "trap": {
    "es": "Convertir un CSV con campos corruptos a formato Avro solo empaqueta valores inválidos sin repararlos.",
@@ -1253,7 +1253,7 @@
    "src": "df090d341dc6"
   },
   "sections.1.body": {
-   "es": "Los streams gestionados de aplicación con offsets en BigQuery Storage Write API garantizan que reintentos de red en la escritura no dupliquen filas dentro de ese stream. Ese offset solo protege ese stream abierto, nunca eventos duplicados enviados por distintos productores.",
+   "es": "Los streams de tipo committed creados por la aplicación, con offsets controlados por el cliente en BigQuery Storage Write API, evitan que los reintentos de red dupliquen filas dentro de ese stream. El offset solo protege ese stream activo, nunca eventos duplicados enviados por distintos streams o productores.",
    "src": "ff72c9cfc86b"
   },
   "sections.2.title": {
@@ -1265,8 +1265,8 @@
    "src": "7cb662463b78"
   },
   "trap": {
-   "es": "El default stream de Storage Write API no ofrece las mismas garantías exact-once por offset que los streams de aplicación.",
-   "src": "285689819254"
+   "es": "El default stream de Storage Write API no ofrece las mismas garantías exactly-once por offset que los streams committed creados por la aplicación.",
+   "src": "062661ca71b7"
   },
   "exercise.prompt": {
    "es": "Un lote de staging trae tres cambios de precio para un mismo producto. ¿Qué debes hacer antes de ejecutar MERGE?",
@@ -1277,7 +1277,7 @@
    "src": "26f828dfb6f0"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue carga batch gratuita frente a Storage Write API.",
+   "es": "Elige según la frescura entre carga por lotes o streaming con Storage Write API.",
    "src": "f8ff50d0a514"
   },
   "exercise.checkpoints.1": {
@@ -1353,8 +1353,8 @@
    "src": "3a8ea1def61a"
   },
   "block.check.choices.1.text": {
-   "es": "Permitir duplicados desactivando validaciones de clave en la tabla destino",
-   "src": "47773cb06918"
+   "es": "Dejar los duplicados y esperar que la clave primaria del destino rechace las filas de más",
+   "src": "5d9ba263f7c0"
   },
   "block.check.choices.1.why": {
    "es": "Ignorar claves repetidas en MERGE daña el estado final en vez de elegir la versión más reciente.",
@@ -1379,7 +1379,7 @@
    "src": "a2592fb8961c"
   },
   "lead": {
-   "es": "Trata las llamadas a Vertex AI y modelos generativos en el pipeline como dependencias externas con latencia y riesgos.",
+   "es": "Trata las llamadas a Vertex AI y a modelos generativos dentro de la canalización como dependencias externas que pueden fallar y que tienen límites de costo y privacidad.",
    "src": "db812fe639c3"
   },
   "sections.0.title": {
@@ -1387,8 +1387,8 @@
    "src": "8fbd2aacd0b3"
   },
   "sections.0.body": {
-   "es": "Una canalización Apache Beam puede enriquecer eventos usando modelos en Vertex AI con RunInference o llamadas API. A diferencia de cálculos locales, un modelo remoto tiene latencia de red, límites de cuota y variaciones de formato. Valida cada etiqueta devuelta y limpia datos personales antes.",
-   "src": "226bbd4dd141"
+   "es": "Una canalización Apache Beam puede enriquecer eventos usando modelos de Vertex AI (ahora Gemini Enterprise Agent Platform) con RunInference o llamadas API. A diferencia de cálculos locales, un modelo remoto tiene latencia de red, límites de cuota y variaciones de formato. Valida cada etiqueta devuelta y limpia datos personales antes.",
+   "src": "e3d620b17af2"
   },
   "sections.1.title": {
    "es": "2. Elige lotes, topes de concurrencia y conectores probados",
@@ -1419,8 +1419,8 @@
    "src": "5fc64bb1fe0b"
   },
   "sections.4.body": {
-   "es": "Envía únicamente los campos imprescindibles y separa el texto externo no confiable de tus instrucciones para evitar inyección de prompts. Guarda la versión de modelo y plantilla junto a cada resultado para auditar o recalcular en el futuro.",
-   "src": "38c18b53dfce"
+   "es": "Quita nombres personales y claves de cuenta antes de enviar el prompt y separa el texto no confiable del cliente de tus instrucciones para limitar la inyección de prompts. Guarda el nombre del modelo, la versión del endpoint y el ID de la plantilla junto a cada resultado para auditar o recalcular después.",
+   "src": "b4c1cb42daed"
   },
   "sections.5.title": {
    "es": "6. Decide entre inferencia dentro del flujo o SQL en BigQuery",
@@ -1554,22 +1554,22 @@
   },
   "sections.0.body": {
    "es": "El streaming de Dataflow usa modo exactly-once por defecto para su estado interno y shuffle, eliminando reentregas del transporte automáticamente. Pasar a modo at-least-once reduce costo y latencia solo cuando la métrica acepta duplicados ocasionales. Decide primero por exactitud de negocio.",
-   "src": "2b3941c01835"
+   "src": "deedba64387b"
   },
   "sections.1.title": {
    "es": "2. Sigue el ID estable de negocio de extremo a extremo",
    "src": "08f84416d21c"
   },
   "sections.1.body": {
-   "es": "Aunque Pub/Sub y Dataflow operen con exactly-once, un servidor web que reintenta la petición crea dos mensajes distintos con diferentes IDs de mensaje. Sin un identificador de negocio único para deduplicar en Beam o escribir por clave en BigQuery, la compra entra dos veces.",
-   "src": "1f7ebe441fa1"
+   "es": "Aunque Pub/Sub y Dataflow operen con exactly-once, un servidor web que reintenta la petición crea dos mensajes con IDs distintos. Por defecto ninguno los une. Usa tu ID de pedido con una transformación Deduplicate de Beam, un MERGE por clave en BigQuery o el atributo de ID del conector, que solo cubre mensajes publicados con menos de 10 minutos de diferencia.",
+   "src": "f7c883f6dfec"
   },
   "sections.2.title": {
    "es": "3. Protege por separado cada efecto secundario externo",
    "src": "75348c9d6d3a"
   },
   "sections.2.body": {
-   "es": "Imagina un flujo que llama a una API externa de pagos y luego escribe en BigQuery. Como Dataflow reintenta paquetes si cae un worker a mitad del proceso, el modo exactly-once no impide una segunda llamada HTTP externa. Envía claves de idempotencia en llamadas externas.",
+   "es": "Imagina un flujo que llama a una API externa de pagos y luego escribe en BigQuery. Como Dataflow reintenta paquetes si cae un worker a mitad del proceso, el modo exactly-once no impide una segunda llamada HTTP externa. Envía claves de idempotencia en llamadas externas y prueba por separado las escrituras en BigQuery.",
    "src": "b0c94e46ad23"
   },
   "trap": {
@@ -1699,16 +1699,16 @@
    "src": "cb558b1fecc2"
   },
   "lead": {
-   "es": "Elige entre clústeres efímeros Dataproc y Managed Service for Apache Spark según dependencias y tiempo de ejecución.",
-   "src": "21cdb1278a0b"
+   "es": "Elige entre clústeres efímeros y serverless en Managed Service for Apache Spark (antes Dataproc) según dependencias y tiempo de ejecución.",
+   "src": "0a4e32f94186"
   },
   "sections.0.title": {
    "es": "1. Compara clústeres Dataproc frente a Spark sin servidor",
    "src": "03a74d440755"
   },
   "sections.0.body": {
-   "es": "El examen cita Dataproc Serverless y la documentación de Google Cloud de 2026 también usa Managed Service for Apache Spark. La modalidad serverless ejecuta trabajos por lotes y sesiones sin crear ni dimensionar un clúster fijo, cobrando solo mientras corre el proceso. Dataproc estándar mantiene clústeres completos de Hadoop o Hive.",
-   "src": "f9332ea05aa1"
+   "es": "El examen cita Dataproc Serverless y la documentación de Google Cloud de 2026 usa Managed Service for Apache Spark tanto para serverless como para clústeres. La modalidad serverless ejecuta trabajos por lotes y sesiones sin crear ni dimensionar un clúster fijo, cobrando solo mientras corre el proceso. La modalidad de clústeres (antes Dataproc) mantiene clústeres completos de Hadoop o Hive.",
+   "src": "d8843e64a1ed"
   },
   "sections.1.title": {
    "es": "2. Audita dependencias nativas y disco local antes de migrar",
@@ -1724,7 +1724,7 @@
   },
   "sections.2.body": {
    "es": "Supón un proceso nocturno aislado en PySpark que lee Parquet desde Cloud Storage y escribe en BigQuery sin usar HDFS. Usa Managed Service for Apache Spark (Dataproc Serverless) para eliminar servidores ociosos al acabar. Mantén clústeres Dataproc solo si requieres servicios fijos como Hive o Trino.",
-   "src": "cb778cdf965e"
+   "src": "704451c76bbe"
   },
   "trap": {
    "es": "Spark serverless sigue sujeto a reglas de red VPC, permisos IAM en Cloud Storage y compatibilidad de bibliotecas.",
@@ -1881,7 +1881,7 @@
    "src": "0639c08b01c3"
   },
   "trap": {
-   "es": "Fijar ventanas por hora nunca obliga a que los eventos en red lleguen puntuales.",
+   "es": "Definir ventanas fijas nunca obliga a que los datos móviles atrasados lleguen dentro del horario de la ventana.",
    "src": "ff4d30a56c52"
   },
   "exercise.prompt": {
@@ -1965,15 +1965,15 @@
    "src": "c286fee52053"
   },
   "block.keyFact": {
-   "es": "La lógica pura en Apache Beam es portable, pero pasar de lotes a Pub/Sub continuo exige definir ventanas y triggers explícitos.",
-   "src": "9c878b91d469"
+   "es": "La lógica pura en Apache Beam es portable, pero para agregar datos continuos de Pub/Sub debes definir ventanas o un trigger.",
+   "src": "8947a6d1d21c"
   },
   "block.check.question": {
    "es": "Pasas una agregación en Apache Beam desde archivos en Cloud Storage hacia mensajes vivos de Pub/Sub en Dataflow. ¿Qué debes añadir?",
    "src": "54242db3e997"
   },
   "block.check.choices.0.text": {
-   "es": "Nada, porque Dataflow calcula totales globales solo sin ventanas",
+   "es": "Nada, porque Dataflow calcula totales globales automáticamente sin ventanas",
    "src": "5cebb11ac315"
   },
   "block.check.choices.0.why": {
@@ -2015,8 +2015,8 @@
    "src": "9075373338c8"
   },
   "sections.0.body": {
-   "es": "BigQuery permite añadir columnas NULLABLE o REPEATED y relajar campos REQUIRED a NULLABLE sin recrear tablas. Cambiar tipos de STRING a INT64, renombrar columnas o pasar de NULLABLE a REQUIRED obliga a crear otra tabla. Ajusta siempre las opciones de esquema del método de ingesta.",
-   "src": "873181a1467d"
+   "es": "BigQuery permite añadir columnas NULLABLE o REPEATED y relajar campos REQUIRED a NULLABLE sin recrear tablas. ALTER TABLE RENAME COLUMN cambia el nombre de una columna sin recrear la tabla, pero rompe toda consulta que use el nombre anterior. Cambiar un tipo de STRING a INT64 o pasar de NULLABLE a REQUIRED obliga a crear otra tabla. Ajusta siempre las opciones de esquema al método de ingesta.",
+   "src": "b589926cecb5"
   },
   "sections.1.title": {
    "es": "2. Prueba registros antiguos y nuevos antes de publicar",
@@ -2173,16 +2173,16 @@
    "src": "fbbd3dab7204"
   },
   "sections.1.body": {
-   "es": "Hacer drain en Dataflow deja de leer nuevos mensajes de Pub/Sub pero completa los datos en vuelo y cierra ventanas abiertas sin pérdida. Cancelar detiene todo al instante y descarta trabajo en curso. Activa siempre retención o instantáneas en Pub/Sub antes de desplegar.",
-   "src": "3246fd35e442"
+   "es": "Hacer drain en Dataflow deja de leer mensajes nuevos de Pub/Sub y termina los datos que ya están en proceso. Cierra de inmediato las ventanas abiertas, así que sus totales pueden quedar parciales. Cancelar detiene los workers al instante y puede perder datos en curso. Activa siempre retención o instantáneas en Pub/Sub antes de un cambio arriesgado.",
+   "src": "96aba43ab97b"
   },
   "sections.2.title": {
    "es": "3. Recorre un cambio incompatible de ventanas paso a paso",
    "src": "c1bb0bb94571"
   },
   "sections.2.body": {
-   "es": "Imagina cambiar una ventana fija de 5 minutos por ventanas de sesión de 15 minutos, incompatible en el mismo trabajo. Confirma que Pub/Sub retiene mensajes, drena el trabajo antiguo hasta terminar, arranca el nuevo sobre la suscripción y concilia totales en BigQuery.",
-   "src": "1d3f582a774f"
+   "es": "Imagina cambiar una ventana fija de 5 minutos por ventanas de sesión con una pausa de 15 minutos, incompatible con actualizar el mismo trabajo. Confirma que la retención de Pub/Sub cubre el solapamiento, drena el trabajo antiguo hasta terminar, arranca el nuevo sobre la suscripción o desde un punto de seek y concilia los totales finales.",
+   "src": "288e83ecb341"
   },
   "sections.3.title": {
    "es": "4. Versiona identidades IAM, red VPC y opciones de ejecución",
@@ -2205,7 +2205,7 @@
    "src": "184a9b1e2fb2"
   },
   "sections.5.body": {
-   "es": "Define cómo evitar huecos o duplicados en BigQuery durante el lapso entre drenar e iniciar la versión nueva. Conserva artefactos previos y la marca horaria en Pub/Sub hasta validar latencia y conteos exactos en producción.",
+   "es": "Define cómo evitar huecos o duplicados en BigQuery durante el lapso entre drenar e iniciar la versión nueva. Conserva artefactos previos y las marcas de tiempo para hacer seek en Pub/Sub hasta que la latencia y los conteos de filas coincidan con los valores históricos.",
    "src": "a302c221e9a9"
   },
   "trap": {
@@ -2331,8 +2331,8 @@
    "src": "0198f511df01"
   },
   "sections.1.body": {
-   "es": "Definir aserciones en Dataform no detiene tableros rotos si las tablas ejecutivas posteriores no dependen de ellas explícitamente. Agrega las aserciones críticas como dependencias directas de tus tablas publicadas y valida en staging que un fallo detiene la actualización.",
-   "src": "42ff3b7b3ebc"
+   "es": "Definir aserciones en Dataform no detiene tableros rotos si las tablas ejecutivas posteriores no dependen de ellas explícitamente. Agrega las aserciones críticas como dependencias directas de tus tablas publicadas y valida en staging que un fallo detiene la actualización. Una vista lógica no queda protegida así, porque siempre muestra los datos actuales de su origen.",
+   "src": "f172bd9a2e16"
   },
   "sections.2.title": {
    "es": "3. Coordina modelos incrementales y rellenos tardíos",
@@ -2387,8 +2387,8 @@
    "src": "d4d4e76d3864"
   },
   "block.diagram.description": {
-   "es": "Dataform construye tablas en BigQuery, ejecuta aserciones que buscan cero filas malas y frena vistas ejecutivas si fallan.",
-   "src": "1ca549e82fde"
+   "es": "Dataform construye tablas en BigQuery, ejecuta aserciones que buscan cero filas malas y frena las tablas ejecutivas si fallan.",
+   "src": "32be6c8e6019"
   },
   "block.diagram.nodes.0.lines.0": {
    "es": "1. Tabla staging en BigQuery",
@@ -2407,24 +2407,24 @@
    "src": "af8eb48dd362"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Vista ejecutiva en BigQuery",
-   "src": "329064d0ca51"
+   "es": "3. Tabla ejecutiva en BigQuery",
+   "src": "b2ea841d784e"
   },
   "block.diagram.nodes.2.lines.1": {
    "es": "(solo corre si pasa la aserción)",
    "src": "8fc35fa0f204"
   },
   "block.keyFact": {
-   "es": "Una aserción de Dataform solo frena tablas malas de BigQuery si las vistas finales la declaran como dependencia.",
-   "src": "70acf795982a"
+   "es": "Una aserción de Dataform solo frena las tablas posteriores de BigQuery si estas la declaran como dependencia.",
+   "src": "15b62bb5cf8a"
   },
   "block.check.question": {
-   "es": "Una aserción de Dataform falló por pedidos duplicados, pero la vista ejecutiva en BigQuery igual se actualizó con filas repetidas. ¿Por qué?",
-   "src": "033a7269034a"
+   "es": "Una aserción de Dataform falló por pedidos duplicados, pero la tabla ejecutiva en BigQuery igual se actualizó con filas repetidas. ¿Por qué?",
+   "src": "4bee094378fe"
   },
   "block.check.choices.0.text": {
-   "es": "La vista ejecutiva no declaró la aserción como dependencia previa",
-   "src": "d2e2a4b1c546"
+   "es": "La tabla ejecutiva no declaró la aserción como dependencia previa",
+   "src": "c84c2e661545"
   },
   "block.check.choices.0.why": {
    "es": "Las aserciones aisladas registran el fallo pero no detienen tablas posteriores si no están conectadas como dependencia.",

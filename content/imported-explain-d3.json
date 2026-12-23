@@ -29,8 +29,8 @@
   "imp-44": {
     "studySummary": "Cloud Datastore (now Firestore in Datastore mode) builds composite indexes that cross-product multiple array properties, causing exploding index counts and write-cost spikes. Manually declaring separate composite indexes in index.yaml for each needed query avoids combinatorial explosion while keeping queries fast.",
     "choiceWhy": {
-      "A": "Correct. Although the YAML snippet is omitted from the text snapshot, this answer represents defining separate manual composite indexes in index.yaml for actors with date_released and tags with date_released.",
-      "B": "Incorrect. Although the YAML snippet is omitted from the text snapshot, this distractor does not match the separate composite index definitions needed to avoid cross-product index growth in Datastore.",
+      "A": "Correct. The image defines two separate indexes, one with actors and date_released and one with tags and date_released. Each typical query has its index and the lists are never multiplied together.",
+      "B": "Incorrect. The image puts actors and tags in the same index, so Datastore stores one entry for every pair of actor and tag. That is the explosion you want to avoid.",
       "C": "Incorrect. Exclude_from_indexes on actors and tags prevents Datastore from indexing those properties at all, breaking queries filtering by actor or tag.",
       "D": "Incorrect. Excluding date_published neither targets the right property name (date_released) nor prevents combinatorial indexing across multi-valued properties actors and tags."
     }
@@ -124,7 +124,7 @@
       "B": "Correct. Streaming every CDC change and operation code into an append-only staging table uses low-overhead ingestion (Storage Write API in 2026).",
       "C": "Incorrect. Periodic DELETE statements alone cannot apply new inserts or updated column values from the CDC stream.",
       "D": "Correct. Periodic DML MERGE batches inserts, updates, and deletes from the staging table into the reporting table efficiently in fewer scans.",
-      "E": "Incorrect. BigQuery materialized views do not support window deduplication functions like ROW_NUMBER() or CDC delete-tombstone semantics directly on raw logs."
+      "E": "Incorrect. Incremental materialized views do not support functions such as ROW_NUMBER(). A non-incremental one reruns the whole query on each refresh over a growing change log, which adds compute."
     }
   },
   "imp-123": {
@@ -158,7 +158,7 @@
   "imp-159": {
     "studySummary": "Cloud Spanner is the fully managed GCP relational database with automatic horizontal compute autoscaling, ACID transactions, standard SQL, and seamless scale well past 6 TB. Cloud Datastore (now Firestore in Datastore mode) is NoSQL without standard SQL or relational joins.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud SQL automatically expands storage but cannot automatically scale primary CPU and memory horizontally without vertical instance resizing and downtime.",
+      "A": "Incorrect. Cloud SQL grows storage automatically, but it does not add CPU and memory to the primary instance on its own. That needs a resize.",
       "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column database that lacks standard relational ACID transactions and full SQL semantics.",
       "C": "Correct. Cloud Spanner delivers managed SQL, strict ACID consistency, multi-terabyte capacity beyond 6 TB, and horizontal compute autoscaling.",
       "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document database without full relational SQL query support."
@@ -174,7 +174,7 @@
     }
   },
   "imp-161": {
-    "studySummary": "Cloud Bigtable avoids per-query scan fees (unlike on-demand BigQuery) and suits high-volume one-second server telemetry. A narrow table schema with one row per computer ID and timestamp keeps rows compact, well under Bigtable's 10 MB recommended row size limit, and simplifies range reads.",
+    "studySummary": "Cloud Bigtable avoids per-query scan fees (unlike on-demand BigQuery) and suits high-volume one-second server telemetry. A narrow table schema with one row per computer ID and timestamp keeps rows compact, well under Bigtable's 100 MB recommended row size limit, and simplifies range reads.",
     "choiceWhy": {
       "A": "Incorrect. On-demand BigQuery charges per bytes scanned on every ad hoc query, violating the requirement to avoid per-query execution charges.",
       "B": "Incorrect. Adding a new BigQuery column for every second creates an unusable schema explosion and incurs expensive DML updates plus per-query scan charges.",
@@ -205,7 +205,7 @@
     "choiceWhy": {
       "A": "Correct. Partitioning by transaction time prunes scans to 30 days and clustering by state, city, then store ID matches the hierarchical geographic queries.",
       "B": "Incorrect. Placing store ID first prevents BigQuery clustering from efficiently pruning queries that filter only by state or state plus city.",
-      "C": "Incorrect. BigQuery cannot cluster without time-based partitioning here and still scan only 30 days as cheaply as true partition pruning on transaction time.",
+      "C": "Incorrect. Without time partitioning, BigQuery cannot reliably limit the scan to the last 30 days, so these queries can read and cost more.",
       "D": "Incorrect. Omitting time partitioning forces wider scans for 30-day windows, and starting clustering with store ID hurts broader state and city rollups."
     }
   },
@@ -214,14 +214,14 @@
     "choiceWhy": {
       "A": "Incorrect. Denormalizing repeats dimension strings inside every fact row, raising storage costs and violating the no-extra-storage requirement.",
       "B": "Incorrect. Sharding tables by customer ID fragments metadata across many tables and does not prune scans by the past 30 days.",
-      "C": "Incorrect. Logical views (and referencing views without materialization or partitioning) do not physically reduce scanned fact bytes in BigQuery.",
+      "C": "Incorrect. Putting dimension data in views does not partition the fact table, so queries for the past 30 days still scan all of it.",
       "D": "Correct. Partitioning by transaction date lets BigQuery skip older partitions for 30-day queries at no additional storage cost."
     }
   },
   "imp-183": {
     "studySummary": "Using one shared Cloud Bigtable table keyed with the index identifier followed by timestamp scopes queries cleanly per index while avoiding single-tablet write hotspots. As the technical review notes, newest-first access is even simpler with a reversed timestamp after the index prefix or a supported reverse-scan query.",
     "choiceWhy": {
-      "A": "Correct. As the closest listed layout because one table prefixed by index avoids creating table sprawl and write hotspots, though pairing index with a reversed timestamp simplifies reading newest prices first.",
+      "A": "Correct. This is the closest listed design. One table with the index first in the key avoids many tables and hotspots. A reversed timestamp after the index would make reading the newest price even easier.",
       "B": "Incorrect. A leading reverse timestamp without an index prefix funnels all newest writes for every index onto the same starting tablet, causing a Bigtable write hotspot.",
       "C": "Incorrect. Splitting each index into a separate table adds schema overhead and still hotspots every table's tail tablet with a leading monotonic timestamp.",
       "D": "Incorrect. Maintaining separate tables per index increases operational overhead and hotspots the start of each table on leading reverse timestamps compared to one index-prefixed table."
@@ -250,7 +250,7 @@
     "choiceWhy": {
       "A": "Incorrect. BigQuery only permits partitioning on a single column, not three columns simultaneously.",
       "B": "Correct. Partitioning by create_date prunes date ranges and clustering by location_id and device_version skips non-matching blocks within each partition.",
-      "C": "Incorrect. Clustering on create_date alone loses guaranteed partition-level pruning and cost estimation guarantees on time-bounded IoT queries.",
+      "C": "Incorrect. Clustering alone, even with create_date first, loses guaranteed partition pruning and reliable cost estimates for recent-data queries.",
       "D": "Incorrect. BigQuery cannot partition by two string or attribute columns (location_id and device_version) at once, and time belongs in the partition key."
     }
   },
@@ -347,7 +347,7 @@
   "imp-252": {
     "studySummary": "A denormalized, append-only BigQuery table with nested and repeated fields (STRUCT and ARRAY) plus an ingestion timestamp tracks full monthly history cleanly without expensive joins, DML updates, or separate snapshot tables.",
     "choiceWhy": {
-      "A": "Incorrect. A normalized schema requires multi-table joins on queries, and copying full monthly snapshots increases storage and management overhead.",
+      "A": "Incorrect. A normalized schema needs joins across several tables, and history spread over many snapshots is harder to query and manage.",
       "B": "Incorrect. Storing history only as raw files in Cloud Storage forces slower external reads and complex reconciliation against current BigQuery tables.",
       "C": "Incorrect. Updating rows in place triggers costly BigQuery DML rewrites and forces you to manage extra snapshots to preserve history.",
       "D": "Correct. A denormalized append-only design with nested repeated fields avoids joins and DML rewrites while the ingestion timestamp gives simple point-in-time history."

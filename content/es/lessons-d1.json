@@ -29,8 +29,8 @@
    "src": "7d0ec74d60cc"
   },
   "sections.2.body": {
-   "es": "Imagina un proceso nocturno que lee archivos CSV de ventas diarias desde un bucket de Cloud Storage y guarda filas limpias en un dataset de BigQuery. Dale al proceso su propia cuenta de servicio con el rol Storage Object Viewer sobre ese bucket y BigQuery Data Editor sobre ese dataset. La persona que configuró el trabajo no necesita seguir como Project Owner.",
-   "src": "b617c0f597cc"
+   "es": "Imagina un proceso nocturno que lee archivos CSV de ventas diarias desde un bucket de Cloud Storage y guarda filas limpias en un dataset de BigQuery. Dale al proceso su propia cuenta de servicio con el rol Storage Object Viewer sobre ese bucket, BigQuery Data Editor sobre ese dataset y BigQuery Job User en el proyecto para que pueda ejecutar trabajos de carga. La persona que configuró el trabajo no necesita seguir como Project Owner.",
+   "src": "37a596cdf8ce"
   },
   "sections.3.title": {
    "es": "4. Separa las cuatro identidades en una canalización",
@@ -89,8 +89,8 @@
    "src": "81bf3b83fd55"
   },
   "briefing.takeaway": {
-   "es": "Crea una cuenta de servicio propia para el programa con lectura solo en ese bucket y escritura solo en ese dataset.",
-   "src": "12ecf6c2ed7c"
+   "es": "Crea una cuenta de servicio propia para el programa que pueda leer ese bucket, escribir en ese dataset y ejecutar trabajos de BigQuery.",
+   "src": "0e808e288b13"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
@@ -101,8 +101,8 @@
    "src": "aa17b30324b1"
   },
   "block.diagram.description": {
-   "es": "Los datos pasan desde un bucket de Cloud Storage de solo lectura, a través de la cuenta de servicio dedicada del proceso, hacia un dataset de BigQuery de solo escritura.",
-   "src": "6a338529bf50"
+   "es": "Los datos pasan desde un bucket de Cloud Storage de solo lectura, a través de la cuenta de servicio dedicada del proceso, hacia el único dataset de BigQuery donde puede escribir.",
+   "src": "2b982acb8eef"
   },
   "block.diagram.nodes.0.lines.0": {
    "es": "1. Bucket de ventas",
@@ -125,8 +125,8 @@
    "src": "c146ef71f40e"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(solo escritura)",
-   "src": "a3b07285d6e2"
+   "es": "(con escritura)",
+   "src": "c71598add651"
   },
   "block.keyFact": {
    "es": "Da el rol más estrecho que sirva sobre el único recurso que hace falta.",
@@ -137,12 +137,12 @@
    "src": "99c877d9381e"
   },
   "block.check.choices.0.text": {
-   "es": "Roles de lectura en el bucket y escritura en el dataset para su propia cuenta de servicio",
-   "src": "5f0e00a279c4"
+   "es": "Roles de lectura del bucket, escritura en el dataset y trabajos de BigQuery para su cuenta de servicio",
+   "src": "9dc8e01e81fb"
   },
   "block.check.choices.0.why": {
-   "es": "El programa recibe solo los dos permisos que necesita y las demás tablas quedan protegidas.",
-   "src": "331895e8bd82"
+   "es": "El programa recibe solo lo necesario para leer, escribir y ejecutar sus cargas, y las demás tablas quedan protegidas.",
+   "src": "90807bef0510"
   },
   "block.check.choices.1.text": {
    "es": "Project Owner para la persona que lo desplegó",
@@ -200,7 +200,7 @@
   },
   "trap": {
    "es": "Dar Project Owner oculta qué identidad falló y rompe el mínimo privilegio.",
-   "src": "9cc257312533"
+   "src": "95db569b712b"
   },
   "exercise.prompt": {
    "es": "Un trabajo de Dataflow arranca y lee su bucket origen sin problemas, pero falla con error de acceso al escribir en BigQuery. ¿Qué frontera revisas primero?",
@@ -337,8 +337,8 @@
    "src": "db35940a8981"
   },
   "sections.2.body": {
-   "es": "Supón que los agentes de soporte solo deben ver clientes activos mientras los analistas ven todos los clientes sin documento nacional. Aplica un filtro de fila que deje solo clientes activos a soporte, y seguridad de columna con Sensitive Data Protection para enmascarar documentos ante los analistas. Cada equipo consulta la misma tabla en BigQuery sin duplicar datos.",
-   "src": "13499f4263f4"
+   "es": "Supón que los agentes de soporte solo deben ver clientes activos, mientras los analistas deben ver todos los clientes pero no su documento nacional. Añade una política de filas que limite a soporte a las filas activas y otra con filtro TRUE para que los analistas conserven todas las filas. Luego usa seguridad de columna y enmascaramiento dinámico de BigQuery para ocultar el documento a los analistas. Ambos equipos consultan la misma tabla sin copias.",
+   "src": "3ea516cb2f12"
   },
   "sections.3.title": {
    "es": "4. Distingue filas, columnas, enmascaramiento y claves",
@@ -353,16 +353,16 @@
    "src": "3696d0f3b467"
   },
   "sections.4.body": {
-   "es": "Elegir la región de un dataset en BigQuery y bloquear fugas con VPC Service Controls resuelven problemas distintos. Revisa también buckets temporales de staging, workers de proceso, exportaciones y copias de respaldo para que nada salga del país permitido. Una etiqueta regional no sustituye a un perímetro ni garantiza cumplimiento por sí sola.",
-   "src": "f421d30ab080"
+   "es": "Elegir la región de un dataset en BigQuery y bloquear fugas con VPC Service Controls resuelven problemas distintos. Revisa también buckets temporales de staging, workers de proceso, exportaciones y copias de respaldo para que nada salga de los países permitidos. Elegir una región por sí solo no demuestra el cumplimiento legal ni impide que alguien copie los datos fuera.",
+   "src": "3da0f2f2b65e"
   },
   "sections.5.title": {
    "es": "6. Planifica propiedad, ubicación y recuperación de claves",
    "src": "1ec02eef9713"
   },
   "sections.5.body": {
-   "es": "Al usar CMEK, concede permiso al agente de servicio de Google correspondiente para usar la clave de Cloud KMS en una ubicación compatible. Planifica respaldo y recuperación de claves junto al plan de continuidad. Como destruir una clave CMEK compartida bloquea toda la tabla, el borrado criptográfico por persona usa claves AEAD (Authenticated Encryption with Associated Data) individuales.",
-   "src": "6cfa3d8bc5a1"
+   "es": "Al usar CMEK, concede permiso al agente de servicio de Google correspondiente para usar la clave de Cloud KMS en una ubicación compatible. No puedes exportar una clave de Cloud KMS para respaldarla, así que planifica su rotación, desactivación y destrucción junto al plan de continuidad. Como destruir una clave CMEK compartida bloquea toda la tabla, el borrado criptográfico por persona usa claves AEAD (Authenticated Encryption with Associated Data) individuales.",
+   "src": "b620e2e4dfe0"
   },
   "trap": {
    "es": "Una regla de firewall de red VPC no decide qué columnas de BigQuery puede leer un usuario.",
@@ -453,8 +453,8 @@
    "src": "b54864b2f21a"
   },
   "block.check.choices.1.why": {
-   "es": "Las políticas de columnas restringen campos, así que las columnas protegidas pueden contener valores sensibles.",
-   "src": "48e8e6684b0e"
+   "es": "Las políticas de columnas restringen campos, así que sirven para proteger las columnas con valores sensibles.",
+   "src": "37c45ce02260"
   },
   "block.check.choices.2.text": {
    "es": "Una regla de firewall",
@@ -491,7 +491,7 @@
    "src": "e171c3a4a7db"
   },
   "sections.1.body": {
-   "es": "Una regla estricta que confina todas las copias en una única región de Google Cloud choca con sobrevivir a la caída completa de esa región. Expón ese conflicto ante negocio y compara alternativas dual-region frente a las normas legales. Un almacenamiento multi-region aporta redundancia, pero no garantiza failover automático de cómputo ni tiempo cero.",
+   "es": "Una regla estricta que confina todas las copias en una única región de Google Cloud choca con sobrevivir a la caída completa de esa región. Expón ese conflicto ante negocio y compara alternativas dual-region frente a las normas legales. Un almacenamiento multi-region aporta disponibilidad, pero por sí solo no garantiza failover automático de cómputo ni recuperación instantánea.",
    "src": "36e771a3a102"
   },
   "sections.2.title": {
@@ -607,8 +607,8 @@
    "src": "5139c72eb9cc"
   },
   "verification.note": {
-   "es": "Se comprobó que una multirregión no da redundancia entre regiones, que hace falta replicación o recuperación ante desastres administrada para sobrevivir a la pérdida de una región y que una conmutación por error forzada puede perder datos.",
-   "src": "284fbb35d9f8"
+   "es": "Se comprobó que una multirregión de BigQuery no da redundancia entre regiones, que hace falta replicación o recuperación ante desastres administrada para sobrevivir a la pérdida de una región y que una conmutación por error forzada puede perder datos.",
+   "src": "360162f5ebfb"
   }
  },
  "fidelity": {
@@ -625,7 +625,7 @@
    "src": "f25efc23418b"
   },
   "sections.0.body": {
-   "es": "Un pipeline fiable impone un contrato de datos con columnas obligatorias, rangos válidos, claves únicas y frescura máxima. Una operación idempotente (idempotent) produce el mismo resultado final aunque se ejecute una vez o se reintente tras un fallo. En bases operativas, las transacciones ACID garantizan que cambios relacionados se guarden juntos o se reviertan por completo.",
+   "es": "Un pipeline fiable impone un contrato de datos con columnas obligatorias, rangos válidos, claves únicas y frescura máxima. Una operación idempotente (idempotent) produce el mismo resultado final tanto si se ejecuta una vez como si se repite tras un reintento. En bases operativas, las transacciones ACID (Atomicity, Consistency, Isolation, Durability) garantizan que los cambios relacionados se guarden juntos o se reviertan por completo.",
    "src": "96ed3e2504f8"
   },
   "sections.1.title": {
@@ -649,15 +649,15 @@
    "src": "871dc63ea403"
   },
   "sections.3.body": {
-   "es": "La granularidad (grain) define qué representa una fila, como una cabecera de pedido, una línea o una lectura de sensor. Elige una clave única acorde y vigila unicidad, campos obligatorios y rangos válidos. Concilia siempre importes monetarios además de conteos porque un join accidental de uno a muchos duplica ingresos.",
-   "src": "3e12b4428f39"
+   "es": "La granularidad (grain) define qué representa una fila, como una cabecera de pedido, una línea o una lectura de sensor. Elige una clave única acorde y vigila unicidad, campos obligatorios y rangos válidos. Revisa siempre los importes además del conteo de filas. Unir pedidos con sus líneas repite cada pedido una vez por línea, así que el conteo puede parecer normal para una tabla de líneas mientras el total del pedido se suma varias veces.",
+   "src": "d697c5c231eb"
   },
   "sections.4.title": {
    "es": "5. Separa garantías de transporte, proceso y efectos externos",
    "src": "0dabaa73e79b"
   },
   "sections.4.body": {
-   "es": "Sistemas como Pub/Sub entregan por defecto al menos una vez (at-least-once), así que pueden llegar duplicados. Dataflow deduplica su estado interno en el flujo, pero puede reintentar código del usuario si reinicia un paquete. Define la garantía exacta en cada frontera en vez de confiar en una etiqueta general de exactly-once.",
+   "es": "Sistemas como Pub/Sub entregan por defecto al menos una vez (at-least-once), así que pueden llegar duplicados. Dataflow deduplica su estado interno en el flujo, pero puede repetir llamadas externas del código del usuario si reinicia un lote de elementos (bundle). Define la garantía exacta en cada frontera en vez de confiar en una etiqueta general de exactly-once.",
    "src": "5b88fe3befb0"
   },
   "sections.5.title": {
@@ -669,16 +669,16 @@
    "src": "48baad7f5483"
   },
   "trap": {
-   "es": "Confirmar (ack) un mensaje en Pub/Sub no demuestra que una llamada externa o transacción completara sin duplicados.",
+   "es": "Confirmar (ack) un mensaje en Pub/Sub no garantiza que una llamada a una API externa o una transacción de base de datos se haya completado correctamente.",
    "src": "7205ddcd1f31"
   },
   "exercise.prompt": {
-   "es": "Un informe financiero tiene el conteo correcto de filas pero el doble de ingresos esperados. ¿Qué dos controles aíslan el fallo?",
-   "src": "65c17d9bf41e"
+   "es": "Un informe financiero muestra una fila por línea de pedido y el número esperado de líneas, pero el doble de ingresos esperados. ¿Qué dos controles aíslan el fallo?",
+   "src": "66e985c683dd"
   },
   "exercise.answer": {
-   "es": "Revisa la granularidad de tabla junto a la cardinalidad del join, y concilia los totales de ingresos directamente con la fuente original. Un join de uno a muchos multiplica importes sin variar conteos ajenos, por lo que claves estables y pruebas de reejecución lo detectan rápido.",
-   "src": "27d1b2955bb8"
+   "es": "Revisa qué representa una fila y cuántas líneas coinciden con cada pedido en el join, y luego compara el total de ingresos con la fuente de pagos. El join repite el total del pedido en cada línea, así que sumar esa columna cuenta el mismo dinero más de una vez aunque el número de líneas sea correcto. Suma el total una vez por pedido o suma los importes de las líneas.",
+   "src": "8f4370914b5e"
   },
   "exercise.checkpoints.0": {
    "es": "Declara la granularidad exacta antes de fijar claves únicas.",
@@ -757,8 +757,8 @@
    "src": "c3fbb0bbbf11"
   },
   "block.check.choices.2.why": {
-   "es": "Después concilia los totales finales para confirmar el resultado.",
-   "src": "b97bd488ab62"
+   "es": "Un reintento repetido no cambia nada, y conciliar los totales finales confirma el resultado.",
+   "src": "16418fc7edff"
   },
   "verification.note": {
    "es": "Se comprobó que Pub/Sub entrega al menos una vez, que Dataflow deduplica su salida administrada y que el código del usuario, como las llamadas externas, puede ejecutarse más de una vez. No se comprobaron los consejos sobre Dataform y MERGE.",
@@ -779,24 +779,24 @@
    "src": "2b4acaa048aa"
   },
   "sections.0.body": {
-   "es": "Guardar datos duraderos en Cloud Storage con formatos columnares abiertos como Apache Parquet o Apache Iceberg permite que BigQuery y Spark compartan una sola fuente. Un catálogo de metadatos registra esquemas, responsables y definiciones de negocio. El linaje (lineage) rastrea automáticamente qué trabajos crearon cada tabla.",
-   "src": "a07f89d501ef"
+   "es": "Guardar datos duraderos en Cloud Storage con formatos abiertos como Apache Parquet o Apache Iceberg permite que BigQuery, Spark y otros motores compartan una sola fuente. Un catálogo de metadatos registra esquemas, responsables y definiciones de negocio. El linaje (lineage), una vez activado, rastrea qué trabajos de servicios compatibles crearon cada tabla derivada.",
+   "src": "e0e287a24a13"
   },
   "sections.1.title": {
    "es": "2. Elige límites deliberados de portabilidad entre datos y código",
    "src": "da2f9969661f"
   },
   "sections.1.body": {
-   "es": "Elige formatos abiertos de archivo y tabla, regiones e interfaces SQL según necesidades reales de múltiples motores o nubes. Ten en cuenta que exportar archivos en Apache Parquet garantiza legibilidad de los bytes, pero nunca transfiere permisos de IAM, programaciones de Cloud Composer ni sintaxis SQL específica.",
-   "src": "cf1ce4fe0600"
+   "es": "Elige formatos abiertos de archivo y tabla, regiones e interfaces SQL según necesidades reales de múltiples motores o nubes. Ten en cuenta que exportar archivos en Apache Parquet garantiza la legibilidad de los bytes, pero nunca transfiere automáticamente permisos de IAM, programaciones de Managed Airflow (antes Cloud Composer) ni sintaxis SQL específica.",
+   "src": "294544c6f24a"
   },
   "sections.2.title": {
    "es": "3. Recorre paso a paso un ejemplo compartido entre Spark y BigQuery",
    "src": "1da6b6ed3eb6"
   },
   "sections.2.body": {
-   "es": "Supón que ciencia de datos procesa atributos en Spark mientras los analistas consultan las mismas tablas curadas en BigQuery. Mantén los archivos limpios en Cloud Storage gestionados mediante BigLake y Knowledge Catalog (antes Dataplex Universal Catalog) en lugar de copiar archivos CSV sin catalogar para cada equipo.",
-   "src": "3b144ea27a62"
+   "es": "Supón que ciencia de datos procesa atributos en Spark mientras los analistas consultan las mismas tablas curadas en BigQuery. Mantén los archivos limpios en Cloud Storage gestionados mediante Lakehouse (antes BigLake) y Knowledge Catalog (antes Dataplex Universal Catalog) en lugar de copiar archivos CSV sin catalogar para cada equipo.",
+   "src": "7f805ebbc097"
   },
   "sections.3.title": {
    "es": "4. Separa los contratos duraderos del cómputo reemplazable",
@@ -819,12 +819,12 @@
    "src": "799fa8c1fa60"
   },
   "sections.5.body": {
-   "es": "Conserva cargas existentes de Spark sobre Managed Service for Apache Spark o Dataproc cuando un plazo estricto impida reescribir código. Reescribir lotes estables a SQL nativo de BigQuery o Dataform puede esperar a una segunda fase. En cambio, evita mantener clústeres Spark ociosos solo para consultas pequeñas.",
-   "src": "8a3e98ad6863"
+   "es": "Cuando un plazo estricto impida reescribir código, lleva primero las cargas de Spark existentes a Managed Service for Apache Spark (antes Dataproc). Reescribir lotes estables a SQL nativo de BigQuery o Dataform puede esperar a una segunda fase. En cambio, evita mantener clústeres Spark ociosos solo para consultas pequeñas.",
+   "src": "483b653522b3"
   },
   "trap": {
-   "es": "La guía del examen cita Dataplex y la documentación de 2026 también usa Knowledge Catalog. Domina la capacidad bajo ambos nombres.",
-   "src": "76ff6dc763a5"
+   "es": "Las preguntas del examen mencionan Dataplex y la documentación de 2026 también usa Knowledge Catalog. Domina la función de gobierno con ambos nombres.",
+   "src": "e7426939a288"
   },
   "exercise.prompt": {
    "es": "Un equipo afirma que exportar tablas en Parquet hace portable toda su plataforma analítica. ¿Qué piezas olvidaron?",
@@ -843,8 +843,8 @@
    "src": "cf2b9d41685f"
   },
   "exercise.checkpoints.2": {
-   "es": "Justifica cuándo modernizar SQL tras migrar cargas.",
-   "src": "17a8a4dc237c"
+   "es": "Deja la modernización SQL para una fase posterior, después de la migración urgente.",
+   "src": "a1a242c72c76"
   },
   "briefing.context": {
    "es": "El próximo año otro motor analítico o departamento deberá consultar con seguridad los mismos datasets curados.",
@@ -867,8 +867,8 @@
    "src": "01848703fe69"
   },
   "block.diagram.description": {
-   "es": "Los archivos abiertos en Cloud Storage se exponen mediante BigLake y Dataplex para que BigQuery y Spark lean una sola fuente de verdad.",
-   "src": "5951d90b55c1"
+   "es": "Los archivos abiertos en Cloud Storage se exponen mediante Lakehouse (antes BigLake) y Knowledge Catalog para que BigQuery y Spark lean una sola fuente de verdad.",
+   "src": "17a85d8e9fd6"
   },
   "block.diagram.nodes.0.lines.0": {
    "es": "1. Archivos abiertos en Cloud Storage",
@@ -879,8 +879,8 @@
    "src": "23ce3b878c69"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. BigLake y Dataplex",
-   "src": "069271b4196c"
+   "es": "2. Lakehouse y Knowledge Catalog",
+   "src": "7a3f1375e2c0"
   },
   "block.diagram.nodes.1.lines.1": {
    "es": "(esquemas compartidos e IAM)",
@@ -915,16 +915,16 @@
    "src": "86abc4db49c4"
   },
   "block.check.choices.1.why": {
-   "es": "Los archivos sueltos dejan sin control los esquemas, el linaje y las políticas IAM entre motores.",
-   "src": "6063e43f9eb3"
+   "es": "Los archivos sueltos dejan sin control los esquemas, el linaje y las políticas de acceso por fila entre motores.",
+   "src": "74a19643d808"
   },
   "block.check.choices.2.text": {
-   "es": "Mantener archivos abiertos Parquet o Iceberg en Cloud Storage gobernados con BigLake y Dataplex",
-   "src": "71205a4af17d"
+   "es": "Mantener archivos abiertos Parquet o Iceberg en Cloud Storage gobernados con Lakehouse (antes BigLake) y Knowledge Catalog",
+   "src": "1e3e9306881c"
   },
   "block.check.choices.2.why": {
-   "es": "BigLake y Dataplex exponen una única fuente de verdad gobernada tanto para BigQuery como para Spark.",
-   "src": "b230f04b36cc"
+   "es": "Lakehouse y Knowledge Catalog exponen una única fuente de verdad gobernada tanto para BigQuery como para Spark.",
+   "src": "c6d5ac9acc17"
   },
   "verification.note": {
    "es": "Se comprobó el cambio de nombre de Dataplex a Knowledge Catalog y que los clústeres sirven para migrar Spark con cambios mínimos de código. Los consejos sobre portabilidad con formatos abiertos son enseñanza propia del sitio.",
@@ -1009,7 +1009,7 @@
    "src": "1a45ad47f70a"
   },
   "exercise.checkpoints.2": {
-   "es": "Fija criterios numéricos de conciliación y rollback.",
+   "es": "Fija criterios numéricos de aprobación para el corte y la reversión.",
    "src": "509089acac7c"
   },
   "briefing.context": {
@@ -1053,7 +1053,7 @@
    "src": "1080466c1ded"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Conciliar y luego traspasar",
+   "es": "Conciliar y luego hacer el cutover",
    "src": "ca8433d0ee81"
   },
   "block.keyFact": {
@@ -1123,8 +1123,8 @@
    "src": "612dc17d8499"
   },
   "sections.2.body": {
-   "es": "Vigila que el retraso (lag) de replicación caiga por debajo del umbral antes de cambiar aplicaciones lectoras o detener escrituras viejas. Compara conteos y totales financieros contra la base origen, valida consultas reales sobre el nuevo esquema y deja definida la reversión si aparecen desvíos.",
-   "src": "84010b55a52d"
+   "es": "Vigila que el retraso (lag) de replicación baje de forma estable por debajo del umbral antes de pausar las escrituras en el origen o cambiar las aplicaciones lectoras. Compara conteos y totales de negocio contra la base principal, prueba los dashboards de producción con el nuevo esquema y define una reversión automática si el destino deja de coincidir con el origen.",
+   "src": "64bfefc02ce4"
   },
   "trap": {
    "es": "El orden de llegada al destino puede invertirse frente al orden real de confirmación en la base origen.",
@@ -1167,15 +1167,15 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Captura inicial anclada al log y fusión ordenada por CDC",
+   "es": "Instantánea anclada al log y fusión ordenada por CDC",
    "src": "96b62b42aa07"
   },
   "block.diagram.description": {
-   "es": "La captura inicial se fija a un desplazamiento del log fuente, Datastream captura cambios y BigQuery fusiona por secuencia fuente.",
+   "es": "La instantánea inicial se fija a una posición del log de origen, Datastream captura los cambios y BigQuery fusiona por secuencia de origen.",
    "src": "cee43d7a8248"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Captura en desplazamiento de log",
+   "es": "1. Instantánea en posición del log",
    "src": "2aaf6e45df9b"
   },
   "block.diagram.nodes.0.lines.1": {
@@ -1199,7 +1199,7 @@
    "src": "94204f23c4e8"
   },
   "block.keyFact": {
-   "es": "Ancla la captura inicial a una posición exacta del log fuente y fusiona por secuencia de origen, nunca por hora de llegada.",
+   "es": "Ancla la instantánea inicial a una posición exacta del log de origen y fusiona por secuencia de origen, nunca por hora de llegada.",
    "src": "ac14e14d3646"
   },
   "block.check.question": {
@@ -1261,7 +1261,7 @@
    "src": "721e489b07a6"
   },
   "sections.2.title": {
-   "es": "3. Valida conteos y sumas de verificación antes de cambiar clientes",
+   "es": "3. Valida cada lote movido antes de cambiar a quienes lo consumen",
    "src": "9be65d1b3ad3"
   },
   "sections.2.body": {
@@ -1326,7 +1326,7 @@
   },
   "block.diagram.description": {
    "es": "Elige Storage Transfer Service o Transfer Appliance para archivos y Datastream o Database Migration Service para bases de datos.",
-   "src": "fbb03fbb70f1"
+   "src": "d9afc3596507"
   },
   "block.diagram.nodes.0.lines.0": {
    "es": "1. Storage Transfer Service",
@@ -1357,8 +1357,8 @@
    "src": "a528e21a8876"
   },
   "block.check.question": {
-   "es": "Debes replicar una base transaccional Cloud SQL activa hacia BigQuery para analítica con mínimo impacto. ¿Qué herramienta encaja mejor?",
-   "src": "d7360deb9cd4"
+   "es": "Debes replicar una base transaccional Cloud SQL activa hacia BigQuery para analítica con mínimo impacto en el origen. ¿Qué herramienta encaja mejor?",
+   "src": "a703aa00975e"
   },
   "block.check.choices.0.text": {
    "es": "Storage Transfer Service programado cada día",

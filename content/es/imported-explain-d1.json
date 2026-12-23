@@ -1,8 +1,8 @@
 {
   "imp-12": {
     "studySummary": {
-      "es": "Para mantener separados a los clientes en BigQuery, da a cada cliente su propio conjunto de datos, limita ese conjunto a usuarios aprobados y concede roles de IAM por cliente. Las particiones, las tablas dentro de un conjunto de datos o una sola cuenta de servicio no aíslan a los clientes.",
-      "src": "df89980ca4ad"
+      "es": "Para mantener separados a los clientes en BigQuery, da a cada cliente su propio conjunto de datos, limita ese conjunto a usuarios aprobados y concede roles de IAM por cliente. Las particiones, un conjunto de datos metido en una tabla o una sola cuenta de servicio no aíslan a los clientes.",
+      "src": "8588fa834195"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Las particiones dividen una tabla por valor para rendimiento y costo, y no son una frontera de acceso entre clientes.",
@@ -153,8 +153,8 @@
       "src": "dff183bb51eb"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Transfer Appliance implica enviar hardware, lo que toma días y está pensado para muchos más datos que 10 TB.",
-      "src": "ce1513f27db0"
+      "es": "Incorrecta. Transfer Appliance implica enviar hardware, lo que toma semanas. Conviene cuando subir 10 TB por la red tardaría más de una semana.",
+      "src": "064eb610e744"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Una URL pública expone registros sensibles de pacientes a internet, y CSV pierde detalles de esquema que Avro conserva.",
@@ -267,8 +267,8 @@
       "src": "4ab850f438e1"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una vista autorizada en el mismo conjunto de datos que el origen no mantiene oculto el origen, porque el acceso al conjunto de datos ya lo expone.",
-      "src": "2f726a2e5bce"
+      "es": "Incorrecta. Las vistas autorizadas normalmente se guardan en un conjunto de datos distinto al de los datos de origen. Aquí además suman vistas que mantener cuando basta el acceso por tabla.",
+      "src": "85384bae3f34"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Las vistas autorizadas en conjuntos de datos separados pueden funcionar pero requieren muchos conjuntos de datos y concesiones que mantener, lo que es más complejo que el acceso por tabla.",
@@ -303,8 +303,8 @@
       "src": "4aa679e5ff96"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. AEAD en BigQuery guarda las claves en una tabla, lo que es una gestión de claves débil y mantiene valores cifrados en el almacén.",
-      "src": "9a6cab4804b3"
+      "es": "Incorrecta. Esta opción guarda las claves en una tabla de BigQuery, lo que es una gestión de claves débil si no se protegen con Cloud KMS. Además no oculta el identificador antes de que llegue a BigQuery.",
+      "src": "f24f8b8cb2eb"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. La seguridad a nivel de columna oculta la columna a algunos usuarios pero el valor real sigue almacenado en BigQuery, así que no se redacta en la ingesta.",
@@ -369,8 +369,8 @@
       "src": "4fbb095e3e18"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Storage Transfer Service mueve datos desde otras nubes o fuentes en línea, y Data Fusion añade una herramienta más pesada de lo necesario para la parte de streaming.",
-      "src": "abf8cf703ce8"
+      "es": "Incorrecta. Storage Transfer Service puede mover archivos locales, pero necesita agentes de transferencia. Data Fusion además añade una herramienta más pesada de lo necesario para el streaming.",
+      "src": "8680fff61329"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. BigQuery Data Transfer Service carga desde fuentes SaaS y de nube compatibles, no archivos locales, y Dataproc no hace falta para las actualizaciones en streaming.",
@@ -431,8 +431,8 @@
   },
   "imp-215": {
     "studySummary": {
-      "es": "Un socio sin acceso a tu CMEK no puede leer tablas protegidas con CMEK. Copia las tablas necesarias a un conjunto de datos sin CMEK y publícalo mediante BigQuery sharing (antes Analytics Hub), de modo que la clave siga siendo privada.",
-      "src": "fbc5baa90548"
+      "es": "Quien lee una tabla con CMEK no necesita la clave, porque la cuenta de servicio de BigQuery del proyecto de la tabla la descifra. Aun así, de estas opciones solo una copia sin CMEK más un listado en BigQuery sharing (antes Analytics Hub) comparte los datos de forma segura.",
+      "src": "f38c6b74300e"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Entregar tus CMEK expone el material de tus claves y anula el control que ofrece CMEK.",
@@ -447,8 +447,8 @@
       "src": "c5fc8f98f911"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una vista autorizada no puede incluir una clave, y el socio aún necesitaría acceso a la CMEK para leer el origen.",
-      "src": "67468e380154"
+      "es": "Incorrecta. Una vista no puede contener una clave, y quien lee no la necesita porque BigQuery descifra los datos. La idea no resuelve nada.",
+      "src": "4607c5246bc5"
     }
   },
   "imp-216": {
@@ -539,8 +539,8 @@
       "src": "d660756e6514"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Los perímetros se definen alrededor de proyectos, no de una red VPC, así que un perímetro alrededor de la VPC no protege el tema.",
-      "src": "135815bd5e7b"
+      "es": "Incorrecta. Un perímetro puede incluir una red de VPC, pero eso solo pone dentro las solicitudes que salen de esa red. El tema pertenece al proyecto A, así que el perímetro debe incluir el proyecto A para protegerlo.",
+      "src": "4266f4f121c2"
     }
   },
   "imp-237": {
@@ -743,12 +743,12 @@
   },
   "imp-295": {
     "studySummary": {
-      "es": "En una VPC compartida, la cuenta que ejecuta los workers de Dataflow necesita el rol Compute Network User sobre la subred del proyecto anfitrión para crear workers allí. El rol dataflow.admin no concede el uso de la subred.",
-      "src": "8f91d7371205"
+      "es": "En una VPC compartida, concede el rol Compute Network User sobre la subred del proyecto anfitrión al agente de servicio de Dataflow y a la cuenta de servicio de los workers. El rol dataflow.admin no concede el uso de la subred.",
+      "src": "6c673a78fa18"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. En la práctica el agente de servicio también necesita acceso de red, pero concederlo solo no autoriza a la cuenta de servicio de los workers que lanza los workers.",
-      "src": "62701f2b2103"
+      "es": "Incorrecta. No es la clave del examen, pero la documentación de Google indica que el agente de servicio de Dataflow, que crea los workers, también necesita este rol. La respuesta marcada elige la cuenta que ejecuta el pipeline.",
+      "src": "5fd8a80fc525"
     },
     "choiceWhy.B": {
       "es": "Correcta. La cuenta de servicio de los workers necesita el rol compute.networkUser para que Dataflow pueda colocar workers en la subred de la VPC compartida.",
@@ -971,8 +971,8 @@
       "src": "0b5d780cb30b"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una transferencia programada en BigQuery Data Transfer Service es administrada, segura y admite cargas incrementales de MySQL a BigQuery.",
-      "src": "ca955b4b8e51"
+      "es": "Correcta. Una transferencia programada en BigQuery Data Transfer Service es administrada y segura, y puede cargar datos de MySQL a BigQuery de forma incremental (en Preview).",
+      "src": "811cc5edb351"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Database Migration Service replica una base de datos a Cloud SQL, no a BigQuery.",

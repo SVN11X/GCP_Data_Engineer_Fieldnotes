@@ -32,6 +32,7 @@ import {
   StreamingWatermarkPlayground,
   LessonMiniSimulator,
 } from '../components/Playgrounds.jsx';
+import { NewWords, RichText } from '../components/Terms.jsx';
 import MentalModelStudio from '../components/MentalModelStudio.jsx';
 
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
@@ -100,7 +101,7 @@ function QuickCheckCard({ lesson, quickChoice, onPick, copy }) {
       <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
         {copy.learn.quickCheck}
       </div>
-      <p className="text-sm font-semibold text-[var(--fg)]">{lesson.block.check.question}</p>
+      <p className="text-sm font-semibold text-[var(--fg)]"><RichText text={lesson.block.check.question} /></p>
       <div className="space-y-2">
         {lesson.block.check.choices.map((ch, idx) => {
           const picked = quickChoice === idx;
@@ -337,6 +338,9 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
               <p className="whitespace-pre-line">{q.studySummary}</p>
             </div>
           )}
+          {sourceDiffers && !q.explanation && q.sourceExplanation && (
+            <div className="font-bold">{isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key'}</div>
+          )}
           <p className="whitespace-pre-line">{q.explanation || q.sourceExplanation}</p>
         </div>
       )}
@@ -460,7 +464,7 @@ export default function LessonView({
 
         const revMap = impRev?.items || {};
         const matchedAuthored = (authoredQs || [])
-          .filter(q => q.lesson === meta.id)
+          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired')
           .map(q => (isEs ? localizeQuestion(q, esAuthQs) : q));
 
         const matchedImported = (importedQs || [])
@@ -601,7 +605,8 @@ export default function LessonView({
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--fg)] sm:text-3xl">
           {lesson.title}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">{lesson.lead}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base"><RichText text={lesson.lead} /></p>
+        <NewWords lessonId={meta.id} lang={lang} onNavigate={onNavigate} />
 
         {/* 4-Step Studio Bar */}
         {viewMode === 'steps' && (
@@ -651,7 +656,7 @@ export default function LessonView({
                     {copy.learn.keyFact}
                   </div>
                   <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--fg)]">
-                    {lesson.block?.keyFact || lesson.briefing?.takeaway}
+                    <RichText text={lesson.block?.keyFact || lesson.briefing?.takeaway} />
                   </p>
                 </div>
 
@@ -660,7 +665,7 @@ export default function LessonView({
                     {copy.learn.context}
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">
-                    {lesson.briefing?.context}
+                    <RichText text={lesson.briefing?.context} />
                   </p>
                 </div>
               </div>
@@ -672,7 +677,7 @@ export default function LessonView({
                   <AlertTriangle className="h-4 w-4" />
                   {copy.learn.examTrap}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">{lesson.trap}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]"><RichText text={lesson.trap} /></p>
               </div>
 
               <QuickCheckCard lesson={lesson} quickChoice={quickChoice} onPick={setQuickChoice} copy={copy} />
@@ -756,7 +761,7 @@ export default function LessonView({
                     {copy.learn.keyFact}
                   </div>
                   <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--fg)]">
-                    {lesson.block?.keyFact || lesson.briefing?.takeaway}
+                    <RichText text={lesson.block?.keyFact || lesson.briefing?.takeaway} />
                   </p>
                 </div>
 
@@ -765,7 +770,7 @@ export default function LessonView({
                     {copy.learn.whyItMatters}
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">
-                    {lesson.briefing?.whyItMatters}
+                    <RichText text={lesson.briefing?.whyItMatters} />
                   </p>
                 </div>
               </div>
@@ -796,7 +801,7 @@ export default function LessonView({
                   <AlertTriangle className="h-4 w-4" />
                   {copy.learn.examTrap}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]">{lesson.trap}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--fg)]"><RichText text={lesson.trap} /></p>
               </div>
 
               <QuickCheckCard lesson={lesson} quickChoice={quickChoice} onPick={setQuickChoice} copy={copy} />
@@ -807,7 +812,7 @@ export default function LessonView({
                     {copy.learn.exercise}
                   </div>
                   <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--fg)]">
-                    {lesson.exercise.prompt}
+                    <RichText text={lesson.exercise.prompt} />
                   </p>
                   <button
                     type="button"
@@ -818,10 +823,10 @@ export default function LessonView({
                   </button>
                   {showExercise && (
                     <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--fg)]">
-                      <p className="font-medium">{lesson.exercise.answer}</p>
+                      <p className="font-medium"><RichText text={lesson.exercise.answer} /></p>
                       <ul className="list-disc space-y-1 pl-5 text-[var(--fg-muted)]">
                         {lesson.exercise.checkpoints.map((cp, i) => (
-                          <li key={i}>{cp}</li>
+                          <li key={i}><RichText text={cp} /></li>
                         ))}
                       </ul>
                     </div>

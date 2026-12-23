@@ -125,7 +125,7 @@ test('workshops keep literal data, steps and numbers and architectures keep node
   for(let i=0;i<x.steps.length;i++)assert.ok(w[x.id]['steps.'+i+'.text'],x.id+' step '+i);
   assert.ok(!Object.keys(w[x.id]).some(p=>/fixture|code|answer|mode|cloudNote/.test(p)),x.id);
  }
- assert.ok(/SUM\(DISTINCT amount\)/.test(w['join-grain']['steps.3.text'].es)&&/a\/sequence 2/.test(w['dedup-latest'].explanation.es));
+ assert.ok(/SUM\(DISTINCT amount\)/.test(w['join-grain']['steps.3.text'].es)&&/con secuencia 2/.test(w['dedup-latest'].explanation.es));
  assert.ok(/finance-private/.test(w['authorized-retrieval'].explanation.es)&&/policy-public/.test(w['authorized-retrieval'].explanation.es));
  assert.ok(/Dataflow/.test(w['late-corrections']['steps.3.text'].es)&&/Owner/.test(w['identity-map']['steps.3.text'].es));
  for(const x of englishItems('architectures')){

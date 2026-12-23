@@ -14,15 +14,15 @@
     "steps": [
       "Todo recurso y ruta de red privada vive dentro de un Proyecto de Google Cloud.",
       "Los workers de Dataflow leen archivos crudos CSV y JSON desde Cloud Storage.",
-      "Los registros limpios aterrizan en tablas particionadas de BigQuery para analítica SQL.",
-      "IAM evalúa principal y rol en cada salto sin romper el flujo de datos."
+      "Los registros transformados se escriben en tablas de análisis organizadas de BigQuery.",
+      "IAM es un plano de seguridad paralelo que evalúa el principal y el rol antes de permitir cada acción sobre un recurso."
     ]
   },
   "lesson-identity-boundaries": {
     "title": "Identidades y fronteras de red privada",
     "description": "Workers privados de Dataflow leen Cloud Storage y escriben en BigQuery mientras VPC Service Controls e IAM hacen cumplir el perímetro y los roles.",
     "nodes": {
-      "src": { "title": "Bucket crudo", "subtitle": "Dentro del perímetro VPC" },
+      "src": { "title": "Bucket crudo", "subtitle": "Dentro del perímetro de servicio" },
       "worker": { "title": "Workers privados", "subtitle": "Sin IPs públicas" },
       "bq": { "title": "Dataset curado", "subtitle": "Tabla de destino autorizada" },
       "vpcsc": { "title": "VPC Service Controls", "subtitle": "Bloquea exfiltración de datos" },
@@ -83,7 +83,7 @@
   },
   "lesson-transfer-decisions": {
     "title": "Elegir la herramienta correcta de migración",
-    "description": "Usa Storage Transfer Service para red rápida, Transfer Appliance para cientos de TB con enlace lento y DMS para bases operacionales.",
+    "description": "Usa Storage Transfer Service para mover archivos en línea desde otras nubes o servidores propios, Transfer Appliance para cientos de TB con enlace lento y DMS para bases operacionales.",
     "nodes": {
       "assess": { "title": "Medir volumen y enlace", "subtitle": "TB y ancho de banda" },
       "sts": { "title": "Storage Transfer", "subtitle": "Sincronización online" },
@@ -123,7 +123,7 @@
     "edges": { "e1": "Distribuye", "e2": "Escala parejo", "e3": "Mide" },
     "steps": [
       "Revisa la CPU por etapa y avisos de hot-key en Dataflow antes de subir el máximo de workers.",
-      "Combine con fan-out o Reshuffle reparte las claves calientes entre los workers autoescalados."
+      "Combine con fan-out reparte una clave caliente entre workers. Reshuffle resuelve otro problema, los pasos fusionados que no pueden correr en paralelo."
     ]
   },
   "lesson-beam-triggers": {
@@ -142,16 +142,16 @@
   },
   "lesson-write-contracts": {
     "title": "Métodos de escritura en BigQuery: carga vs Storage Write API",
-    "description": "Usa cargas batch gratuitas desde Cloud Storage para archivos periódicos y Storage Write API para streaming de baja latencia exactly-once.",
+    "description": "Usa cargas batch gratuitas desde Cloud Storage para archivos periódicos y Storage Write API para streaming de baja latencia, con escritura exactly-once si tu aplicación gestiona los offsets del stream.",
     "nodes": {
       "in": { "title": "Salida del pipeline", "subtitle": "Definir contrato de escritura" },
       "load": { "title": "Carga batch", "subtitle": "Archivos gratis" },
-      "swapi": { "title": "Storage Write API", "subtitle": "Streaming exactly-once" }
+      "swapi": { "title": "Storage Write API", "subtitle": "Streaming de baja latencia" }
     },
     "edges": { "e1": "Archivos por hora", "e2": "Tiempo real" },
     "steps": [
-      "Las cargas batch desde Cloud Storage no cobran cómputo de carga y bastan si toleras minutos de latencia.",
-      "Storage Write API reemplaza los streaming inserts antiguos con menor costo y confirmación exactly-once."
+      "Las cargas batch desde Cloud Storage son gratuitas y convienen si toleras minutos de latencia.",
+      "Storage Write API reemplaza los streaming inserts antiguos con menor costo. Los streams que crea tu aplicación pueden escribir exactly-once, el stream por defecto puede duplicar filas."
     ]
   },
   "lesson-ai-enrichment": {
@@ -180,7 +180,7 @@
     },
     "edges": { "e1": "Cero ops", "e2": "Clúster propio" },
     "steps": [
-      "Managed Service for Apache Spark (antes Dataproc Serverless) elimina dimensionamiento y costo ocioso.",
+      "El modo serverless de Managed Service for Apache Spark (antes Dataproc) evita dimensionar clústeres, pagar por inactividad y aplicar parches del sistema.",
       "Guarda siempre los datos en Cloud Storage en vez de HDFS para apagar los clústeres efímeros al terminar."
     ]
   },

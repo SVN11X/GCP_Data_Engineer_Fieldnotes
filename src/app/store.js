@@ -498,6 +498,7 @@ export function localizeQuestion(q, overlay) {
     explanation,
     sourceExplanation,
     reviewNote,
+    retiredReason: q.retiredReasonEs || q.retiredReason,
     choices: (q.choices || []).map((c, i) => {
       const cEsHtml = ov[`choices.${i}.html`]?.es || null;
       const cText = ov[`choices.${i}.text`]?.es || (cEsHtml ? htmlToPlainText(cEsHtml) : c.text);
@@ -533,10 +534,11 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     lesson: reviewItem.lesson || q.lesson,
     examRelevance: reviewItem.examRelevance || q.examRelevance,
     modernEquivalent: reviewItem.modernEquivalent ?? q.modernEquivalent,
-    retiredReason: reviewItem.retiredReason ?? q.retiredReason,
+    retiredReason: (useEs && reviewItem.retiredReasonEs) || (reviewItem.retiredReason ?? q.retiredReason),
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
     displayChoices: reviewItem.displayChoices ?? q.displayChoices,
     ...(studySummary ? { studySummary } : {}),
+    ...(reviewItem.reviewedAnswer ? { answer: reviewItem.reviewedAnswer, reviewNote: '' } : {}),
     choices: (q.choices || []).map(c => {
       const overlayWhy = esWhy?.[c.letter] || enWhy?.[c.letter];
       return overlayWhy && !c.why ? { ...c, why: overlayWhy } : c;

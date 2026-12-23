@@ -24,6 +24,8 @@ import { useCopy } from './i18n.js';
 import CommandPalette from './components/CommandPalette.jsx';
 import HomeView from './views/HomeView.jsx';
 const LearnView = lazy(() => import('./views/LearnView.jsx'));
+const BasicsView = lazy(() => import('./views/BasicsView.jsx'));
+const TermProvider = lazy(() => import('./components/Terms.jsx').then(m => ({ default: m.TermProvider })));
 const LessonView = lazy(() => import('./views/LessonView.jsx'));
 const LabView = lazy(() => import('./views/LabView.jsx'));
 const PracticeView = lazy(() => import('./views/PracticeView.jsx'));
@@ -36,7 +38,7 @@ const ResourcesView = lazy(() => import('./views/ToolsViews.jsx').then(m => ({ d
 const SourcesView = lazy(() => import('./views/ToolsViews.jsx').then(m => ({ default: m.SourcesView })));
 
 const KNOWN_VIEWS = new Set([
-  '', 'home', 'learn', 'lab', 'architectures', 'workshops', 'compare',
+  '', 'home', 'basics', 'learn', 'lab', 'architectures', 'workshops', 'compare',
   'practice', 'exam', 'diagnostic', 'review', 'english', 'progress', 'resources', 'sources',
 ]);
 const TOOL_VIEWS = new Set(['review', 'diagnostic', 'english', 'progress', 'resources', 'sources']);
@@ -235,6 +237,8 @@ export default function App() {
 
   const activeNavId = ['architectures', 'workshops', 'compare'].includes(route.view)
     ? 'lab'
+    : route.view === 'basics'
+    ? 'learn'
     : primaryNav.some(n => n.id === route.view)
       ? route.view
       : '';
@@ -467,6 +471,8 @@ export default function App() {
               />
             )}
 
+            {route.view === 'basics' && <BasicsView catalog={catalog} lang={lang} onNavigate={navigate} />}
+
             {route.view === 'learn' && !route.param && (
               <LearnView
                 catalog={catalog}
@@ -479,16 +485,18 @@ export default function App() {
             )}
 
             {route.view === 'learn' && route.param && (
-              <LessonView
-                lessonId={route.param}
-                catalog={catalog}
-                progress={progress}
-                lang={lang}
-                copy={copy}
-                onToggleComplete={handleToggleComplete}
-                onRecordAttempt={handleRecordAttempt}
-                onNavigate={navigate}
-              />
+              <TermProvider lang={lang} onNavigate={navigate}>
+                <LessonView
+                  lessonId={route.param}
+                  catalog={catalog}
+                  progress={progress}
+                  lang={lang}
+                  copy={copy}
+                  onToggleComplete={handleToggleComplete}
+                  onRecordAttempt={handleRecordAttempt}
+                  onNavigate={navigate}
+                />
+              </TermProvider>
             )}
 
             {['lab', 'architectures', 'workshops', 'compare'].includes(route.view) && (
@@ -549,7 +557,7 @@ export default function App() {
             )}
 
             {route.view === 'english' && (
-              <EnglishView catalog={catalog} lang={lang} initialTermId={route.param} />
+              <EnglishView lang={lang} initialTermId={route.param} />
             )}
 
             {route.view === 'progress' && (
