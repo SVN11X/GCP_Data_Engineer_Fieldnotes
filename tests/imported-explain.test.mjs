@@ -8,7 +8,7 @@ import {
   validateExplain,
   validateExplainEs,
 } from '../scripts/imported-explain.mjs';
-import { applyImportedReview, esStudyNote } from '../src/app/store.js';
+import { applyImportedReview, esStudyNote, localizeQuestion } from '../src/app/store.js';
 
 const readJson = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
@@ -105,4 +105,16 @@ test('archived questions say why, and a duplicate points to an active question',
     else assert.ok(!rv.duplicateOf, id + ' is active and marked as a duplicate');
   }
   for (const id of ['imp-31', 'imp-209', 'imp-211', 'imp-258', 'imp-306']) assert.notEqual(data.items[data.items[id].duplicateOf].examRelevance, 'retired');
+});
+
+test('in Spanish the reader sees the translated options, not the English display text', () => {
+  const imported = readJson('content/imported.json').questions;
+  const review = readJson('content/imported-review.json').items;
+  for (const [id, rv] of Object.entries(review).filter(([, x]) => x.displayChoices)) {
+    const orig = imported.find(q => q.id === id);
+    const es = localizeQuestion(orig, readJson(`content/es/imported-d${orig.domain}.json`));
+    assert.deepEqual(applyImportedReview(orig, rv, null, false).displayChoices, rv.displayChoices);
+    const shown = applyImportedReview(es, rv, null, true);
+    for (const c of shown.choices) assert.notEqual(shown.displayChoices?.[c.letter] || c.text, rv.displayChoices[c.letter], `${id} ${c.letter}`);
+  }
 });

@@ -1,482 +1,482 @@
 {
   "imp-8": {
-    "studySummary": "Legacy BigQuery streaming inserts deliver at least once and are now superseded by the BigQuery Storage Write API, which supports exactly-once delivery. When deduplicating rows interactively in SQL, rank duplicates per unique ID with ROW_NUMBER() and keep only row 1.",
+    "studySummary": "Streaming inserts are a way to send rows into BigQuery as they happen. The older method can store a row more than once. The newer Storage Write API, which replaces it, can write each row exactly once. To drop duplicates in a query, number the rows of each ID with ROW_NUMBER() and keep number 1.",
     "choiceWhy": {
-      "A": "Incorrect. ORDER BY with LIMIT 1 returns only one row for the entire query rather than one per unique ID, and DESK is a typo for DESC.",
-      "B": "Incorrect. GROUP BY with SUM merges duplicate metric values instead of keeping a single original record per unique ID.",
-      "C": "Incorrect. LAG returns NULL for the first row of each partition, so WHERE LAG IS NOT NULL drops every unique record and keeps only duplicate rows.",
-      "D": "Correct. ROW_NUMBER() OVER (PARTITION BY unique_id ORDER BY event_timestamp DESC) assigns 1 to one chosen row per ID and removes all duplicates."
+      "A": "Incorrect. ORDER BY sorts the results and LIMIT 1 keeps one row for the whole query. You need one row for each unique ID. Also, DESK is a typo for DESC, which means newest first.",
+      "B": "Incorrect. GROUP BY joins rows into groups and SUM adds their values. Copies with the same ID and timestamp get added together. That inflates the numbers instead of keeping one original row.",
+      "C": "Incorrect. LAG reads the value from the previous row in the same group. The first row of each ID has no previous row, so LAG returns NULL, meaning empty. The filter removes that row, so unique records disappear.",
+      "D": "Correct. ROW_NUMBER() numbers the rows inside each group, and PARTITION BY makes one group per unique ID. Keeping only number 1 leaves one row per ID. Ordering by the event timestamp lets you choose which copy stays."
     }
   },
   "imp-29": {
-    "studySummary": "Cloud Bigtable splits rows across tablets by lexicographic row-key order, so leading monotonic timestamps funnel all writes onto one tablet and create a write hotspot. Placing the sensor ID before the timestamp (shown with a minor leading typo in D as >#<sensorid>#<timestamp>) spreads writes across sensors while keeping each sensor's readings contiguous.",
+    "studySummary": "Bigtable stores rows sorted by their row key, which is the unique name of each row. It splits them into tablets, which are slices of the table. If keys start with the time, every new write lands on the same slice. That overloaded spot is called a hotspot. Start the key with the sensor ID, then the timestamp.",
     "choiceWhy": {
-      "A": "Incorrect. A leading timestamp sends every new factory reading to the same tail tablet, creating a severe Bigtable write hotspot.",
-      "B": "Incorrect. Using only sensorid collapses history onto one row key per sensor, causing cell version limits or overwrites instead of distinct time-series rows.",
-      "C": "Incorrect. Starting the key with a monotonically increasing timestamp still hotspots a single Bigtable node even when sensorid is appended afterward.",
-      "D": "Correct. Prefixing the key with sensorid before timestamp distributes writes across tablets for different sensors and enables fast per-sensor range scans (ignoring the stray ># typo in the prompt)."
+      "A": "Incorrect. A key that starts with the timestamp puts every new reading at the end of the table. One server receives all the writes while the others stay idle. That is the poor performance you want to fix.",
+      "B": "Incorrect. With only the sensor ID, all readings from one sensor share one row. The row keeps growing toward its size limit, and old values can be removed. Dashboards need one separate row for each reading over time.",
+      "C": "Incorrect. The key still starts with the timestamp, so new rows still pile up on one server. Adding the sensor ID at the end does not spread them.",
+      "D": "Correct. The sensor ID comes first, so different sensors write to different parts of the table. Each sensor's readings stay together and in time order, so dashboards read them quickly. The extra > symbol at the start is just a typo."
     }
   },
   "imp-32": {
-    "studySummary": "Cloud Bigtable achieves linear throughput only when reads and writes spread evenly across the full row-key space and cluster nodes. Redesigning skewed row keys fixes hotspotting bottlenecks without paying for extra nodes.",
+    "studySummary": "Bigtable is a database that shares rows among servers called nodes, based on the row key. It is fast only when reads and writes spread evenly across all keys. If one key range gets most of the traffic, fix the key design first. That costs less than adding nodes.",
     "choiceWhy": {
-      "A": "Correct. Evenly distributing reads and writes across the Bigtable row-key space removes tablet hotspots and boosts throughput without raising cluster cost.",
-      "B": "Incorrect. Adding more Bigtable nodes does not cure a skewed row key, since a single hot tablet can still be served by only one node.",
-      "C": "Incorrect. Funneling frequent updates into a single row key creates an extreme hotspot and hits Bigtable per-row update contention limits.",
-      "D": "Incorrect. Sequential numeric user IDs push new users and writes onto the last Bigtable split, worsening hotspots during rapid campaign growth."
+      "A": "Correct. Changing the schema, which is the design of rows and keys, spreads the work across the whole table. No single server stays overloaded. Speed improves and you pay for no extra nodes, which meets the low cost requirement.",
+      "B": "Incorrect. A bigger cluster, which is the group of servers, does not fix a badly spread key. Each slice of the table is served by only one node at a time. You would pay more and the busy slice would stay busy.",
+      "C": "Incorrect. Sending frequent updates to one row key forces one node to handle all of them. Writes to the same row also wait on each other. This creates the hotspot, or overloaded spot, instead of removing it.",
+      "D": "Incorrect. IDs that only go up place new users at the end of the table. One server receives the new writes, and the problem grows as the campaign grows."
     }
   },
   "imp-44": {
-    "studySummary": "Cloud Datastore (now Firestore in Datastore mode) builds composite indexes that cross-product multiple array properties, causing exploding index counts and write-cost spikes. Manually declaring separate composite indexes in index.yaml for each needed query avoids combinatorial explosion while keeping queries fast.",
+    "studySummary": "An index is a sorted list that lets a database answer a query quickly. In Datastore (now Firestore in Datastore mode), one index over 2 list properties stores every combination of their values. That growth is called index explosion. Define one small index per query, each with only 1 list property.",
     "choiceWhy": {
-      "A": "Correct. The image defines two separate indexes, one with actors and date_released and one with tags and date_released. Each typical query has its index and the lists are never multiplied together.",
-      "B": "Incorrect. The image puts actors and tags in the same index, so Datastore stores one entry for every pair of actor and tag. That is the explosion you want to avoid.",
-      "C": "Incorrect. Exclude_from_indexes on actors and tags prevents Datastore from indexing those properties at all, breaking queries filtering by actor or tag.",
-      "D": "Incorrect. Excluding date_published neither targets the right property name (date_released) nor prevents combinatorial indexing across multi-valued properties actors and tags."
+      "A": "Correct. The image defines 2 separate indexes, one with actors and date_released and one with tags and date_released. Each typical query has its own index. Actors and tags are never multiplied together.",
+      "B": "Incorrect. The image puts actors and tags in the same index. Datastore then stores one entry for every pair of actor and tag. That is exactly the explosion the question wants to avoid.",
+      "C": "Incorrect. The setting exclude_from_indexes tells Datastore not to index a property. Without an index on actors and tags, you cannot search movies by actor or by tag. The typical queries would stop working.",
+      "D": "Incorrect. It names date_published, but the property is date_released. It also leaves actors and tags untouched, and they cause the combinations. So the explosion remains."
     }
   },
   "imp-47": {
-    "studySummary": "Cloud SQL is the right choice for relational transactional data linking users, profiles, and orders with ACID updates. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document store less suited for relational order joins.",
+    "studySummary": "A relational database keeps data in tables linked to each other, and you query it with SQL. It supports transactions, which are changes that succeed or fail as a whole. For users, accounts and orders that relate to each other, Cloud SQL fits. NoSQL stores, which do not use linked tables, fit worse here.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery is a columnar analytics data warehouse designed for large batch and SQL aggregations, not low-latency transactional order writes.",
-      "B": "Correct. Cloud SQL provides managed relational storage with ACID transactions and foreign-key relationships for user profiles, accounts, and orders.",
-      "C": "Incorrect. Cloud Bigtable is a keyed wide-column NoSQL store lacking multi-table joins and ACID transactions across normalized order entities.",
-      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document database without native relational joins across accounts, profiles, and orders."
+      "A": "Incorrect. BigQuery is built to analyze huge amounts of data at once. The question needs a store for the product's daily transactions, such as saving each order quickly. BigQuery is not made for that.",
+      "B": "Correct. Cloud SQL is a managed relational database, so Google runs the server for you. It links profiles, accounts and orders, and keeps every order change complete and consistent.",
+      "C": "Incorrect. Bigtable looks up rows by one key and suits huge volumes of simple data. It cannot join tables, which means combining related rows. It also cannot make one transaction across several rows.",
+      "D": "Incorrect. Datastore (now Firestore in Datastore mode) stores documents, not linked tables. It cannot join accounts, profiles and orders in a query. This related transactional data fits a relational database better."
     }
   },
   "imp-49": {
-    "studySummary": "With 20,000 tiny 4 KB files per hour over a 200 ms latency link and low bandwidth usage, round-trip connection overhead is the bottleneck rather than throughput. In 2026 Google Cloud recommends gcloud storage cp (replacing gsutil) for parallel uploads, paired with batching small files into TAR archives before transfer.",
+    "studySummary": "Latency is the time a message takes to travel and get its answer. With millions of tiny files, that waiting happens once per file and wastes the connection. The fix is to send many files at the same time and pack small files together. Today gcloud storage cp is the recommended copy tool, replacing gsutil.",
     "choiceWhy": {
-      "A": "Incorrect. Compressing each 4 KB CSV separately adds CPU work and still sends 20,000 sequential round-trips per hour over the 200 ms link.",
-      "B": "Incorrect. Bandwidth utilization is already low on the 50 Mbps line, so upgrading to 100 Mbps does not eliminate per-file SFTP round-trip latency.",
-      "C": "Correct. Parallel uploads with gsutil -m (now superseded by gcloud storage cp) overlap requests across many threads and overcome single-file 200 ms latency.",
-      "D": "Correct. Bundling 1,000 small CSV files into each TAR archive cuts TCP, TLS, and Cloud Storage object creation calls by 1,000 times before unpacking in the cloud.",
-      "E": "Incorrect. Deploying an S3-compatible endpoint on-premises for Storage Transfer Service adds unnecessary infrastructure and still suffers small-object overhead without batching."
+      "A": "Incorrect. Compressing each tiny file saves very few bytes and costs processing time. The system still sends 20,000 files per hour, one after another. Each one still waits on the 200 ms delay.",
+      "B": "Incorrect. The question says bandwidth, the capacity of the line, is barely used. Going from 50 Mbps to 100 Mbps adds capacity nobody uses. The delay for each file stays the same.",
+      "C": "Correct. gsutil can upload many files at the same time, straight into a storage bucket (a container for files). While one file waits for its reply, others are already moving. Today you would use gcloud storage cp for this.",
+      "D": "Correct. A TAR file packs many files into one without compressing them. Packing 1,000 files means one transfer and one wait instead of 1,000. You unpack the CSV files after they arrive in the cloud.",
+      "E": "Incorrect. You would have to build an S3-compatible endpoint, a new storage service on your site, just so Google can copy from it. That is extra infrastructure to run. The files would still be tiny and unpacked."
     }
   },
   "imp-67": {
-    "studySummary": "Using the managed Cloud Video Intelligence API extracts video entity labels without building custom Dataproc ML models. Storing those multi-terabyte preference signals in Cloud Bigtable delivers fast low-latency key lookups and prefix filtering at scale.",
+    "studySummary": "Google offers ready-made AI services, so you do not have to train your own model. Video Intelligence API reads videos and returns labels for what appears in them. Bigtable is a database that answers lookups by key very fast, even with several TB. Prefer a ready service when it already does the job.",
     "choiceWhy": {
-      "A": "Incorrect. Building and operating a custom Spark MLlib classification pipeline on Dataproc adds heavy ML engineering overhead when a pretrained Video Intelligence API already detects video entities.",
-      "B": "Incorrect. Maintaining two custom Spark MLlib models on Dataproc increases training and serving complexity compared to calling the managed Video Intelligence API and serving lookups from Bigtable.",
-      "C": "Correct. Cloud Video Intelligence API generates entity labels without custom training, and Cloud Bigtable serves low-latency key-based filtering across multiple terabytes of customer preferences.",
-      "D": "Incorrect. Cloud SQL struggles to scale high-throughput, low-latency filtering and multi-way joins across several terabytes of preference signals compared to Bigtable."
+      "A": "Incorrect. Spark MLlib is a library to build your own models, and Dataproc is the service that runs Spark. Building and running them takes much work. A ready API already creates the video labels.",
+      "B": "Incorrect. This builds and maintains 2 custom models on Dataproc, a service for running Spark. That doubles the effort. A ready API can label videos, and a fast database can do the filtering.",
+      "C": "Correct. The ready API creates the labels without training anything. Bigtable stores several TB of preferences and returns matches very quickly. Both requirements are met.",
+      "D": "Incorrect. The labels are fine, but Cloud SQL is a relational database that runs writes on one main server. Joining and filtering several TB there gets slow. The question asks for very fast filtering."
     }
   },
   "imp-73": {
-    "studySummary": "Cloud Spanner is Google Cloud's relational database built for horizontally scalable ACID transactions across 10 TB and beyond. Adding secondary indexes optimizes non-key range queries without full table scans.",
+    "studySummary": "Scaling horizontally means adding more servers so they share the work. Spanner is a relational database that does this and keeps transactions safe. A secondary index is an extra sorted copy of chosen columns. It lets you search by columns that are not the primary key, the row's unique ID.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud SQL scales write compute vertically on a single primary instance rather than scaling transactional writes horizontally.",
-      "B": "Incorrect. Cloud SQL does not scale transactions horizontally, and rewriting tables continuously in Dataflow adds unnecessary pipeline lag and cost.",
-      "C": "Correct. Cloud Spanner scales relational ACID transactions horizontally across nodes and secondary indexes accelerate range scans on non-key columns.",
-      "D": "Incorrect. Cloud Spanner secondary indexes serve non-key range queries natively with strong consistency, without duplicating data through Dataflow."
+      "A": "Incorrect. The indexes help the searches, but Cloud SQL writes through one main server. To handle more transactions you make that server bigger. The question asks to scale horizontally, with more servers.",
+      "B": "Incorrect. Cloud SQL still writes through one main server, so it does not scale horizontally. Dataflow, a data processing service, would rewrite data in another shape. That adds delay and cost.",
+      "C": "Correct. Spanner adds servers to handle more transactions, which covers horizontal scaling. Secondary indexes make range queries on non-key columns fast. A range query asks for values between 2 limits.",
+      "D": "Incorrect. Spanner is right, but Dataflow is not needed. A secondary index already serves these searches inside the database. Copying and reshaping data adds cost, and the copy can fall behind."
     }
   },
   "imp-74": {
-    "studySummary": "Cloud Bigtable is built for continuously updated 50 TB time-series workloads with single-digit millisecond latency and integrates directly with Apache Hadoop jobs through Dataproc connectors. Cloud Datastore (now Firestore in Datastore mode) targets smaller document workloads without Hadoop batch integration.",
+    "studySummary": "Time series are records that carry a time, such as prices every second. Bigtable is built for huge, constantly written data like this, with answers in milliseconds. It works with Apache Hadoop, a tool for processing large data, through a connector. Think of Bigtable for large time series plus Hadoop jobs.",
     "choiceWhy": {
-      "A": "Correct. Cloud Bigtable supports high-throughput streaming updates on 50 TB of financial time-series data and exposes native HBase and Hadoop connectors for Dataproc jobs.",
-      "B": "Incorrect. BigQuery is an append-oriented analytics warehouse that performs poorly for frequent row-level mutations and low-latency operational time-series serving.",
-      "C": "Incorrect. Google Cloud Storage stores immutable objects and cannot efficiently handle frequent in-place updates on streaming time-series records.",
-      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is not designed for 50 TB high-throughput time-series ingestion or direct Apache Hadoop analytics."
+      "A": "Correct. Bigtable handles 50 TB with constant new data and frequent updates. It offers the HBase interface that Hadoop tools understand. So your existing jobs can run on Dataproc, the managed Hadoop service.",
+      "B": "Incorrect. BigQuery is built to analyze data that mostly gets added, not changed. The question has frequent updates to existing data. Changing rows one by one there is slow and limited.",
+      "C": "Incorrect. Cloud Storage keeps whole files, called objects, that cannot be edited in place. To change one record you must rewrite the file. That fails with frequently updated data.",
+      "D": "Incorrect. Datastore (now Firestore in Datastore mode) is a document database for application data. It is not designed for 50 TB of fast time series. It also does not plug directly into Hadoop jobs."
     }
   },
   "imp-84": {
-    "studySummary": "Proving exact parity between two tables without a primary key requires comparing every row rather than sampling. Reading both tables deterministically through the BigQuery connector on Dataproc, sorting, excluding changing timestamps, and comparing full-table hashes confirms identical outputs.",
+    "studySummary": "A hash is a short fingerprint calculated from data. If 2 sets of data give different fingerprints, they differ. To prove 2 tables are identical, you must check every row, not a sample. Sort the rows the same way and skip columns that always change, such as load times.",
     "choiceWhy": {
-      "A": "Incorrect. RAND() inspects only a random subset of rows and can easily miss silent discrepancies or dropped records.",
-      "B": "Incorrect. Hashing a random sample still ignores unchecked rows and cannot guarantee both tables are identical.",
-      "C": "Correct. Reading every row via Dataproc and the BigQuery Hadoop connector, sorting, and computing a deterministic hash over non-timestamp columns proves full dataset parity without a primary key.",
-      "D": "Incorrect. Stratified sampling with OVER() still inspects only a sample instead of verifying every migrated record."
+      "A": "Incorrect. RAND() picks rows at random, so you only check part of the data. A wrong or missing row can stay outside the sample. The question asks to show the tables are identical.",
+      "B": "Incorrect. A hash fingerprint does not help if you only compare a sample. The rows you did not pick remain unchecked. Differences there go unnoticed.",
+      "C": "Correct. Dataproc runs Hadoop and Spark, and the connector reads both BigQuery tables completely. Sorting makes the order equal, and leaving out timestamps avoids false differences. Matching hashes show the data is the same, with no primary key.",
+      "D": "Incorrect. A stratified sample takes some rows from each group, built here with OVER(). It is better spread than a random sample, but it is still a sample. Most records are never compared."
     }
   },
   "imp-92": {
-    "studySummary": "Cloud SQL provides managed MySQL, PostgreSQL, and SQL Server compatibility for a low-cost lift-and-shift migration of a 2 TB relational database without heavy refactoring.",
+    "studySummary": "Refactoring means changing the application's code so it works with something new. When you want little change and low cost, move to the same kind of database. Cloud SQL runs managed MySQL, PostgreSQL and SQL Server. A 2 TB relational database fits there.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud Spanner carries higher baseline cost and typically requires schema, driver, or SQL refactoring from legacy relational engines.",
-      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column database without relational SQL joins, forcing a complete application rewrite.",
-      "C": "Incorrect. Cloud Firestore is a NoSQL document database that cannot host a lifted relational SQL schema without refactoring.",
-      "D": "Correct. Cloud SQL runs standard relational engines up to 64 TB at lower cost, letting you migrate a 2 TB database with minimal code changes."
+      "A": "Incorrect. Spanner is relational, but it costs more to run for this size. Moving to it often means changing table design, drivers or SQL. The question asks for low cost and little refactoring.",
+      "B": "Incorrect. Bigtable is a NoSQL database, without linked tables or SQL joins. The application would need to be rewritten. The question says you lack the resources for that.",
+      "C": "Incorrect. Firestore stores documents, not relational tables. Your data and the application code would have to change shape. That is significant refactoring.",
+      "D": "Correct. Cloud SQL offers the same database engines you likely use today, so the code changes little. It supports up to 64 TB, so 2 TB fits easily. It is the cheapest managed relational choice listed."
     }
   },
   "imp-93": {
-    "studySummary": "Cloud Bigtable replication supports adding a dedicated cluster to the same instance to isolate workloads. Using app profiles with single-cluster routing sends live traffic to one cluster and heavy hourly analytics scans to the other so neither affects production reliability.",
+    "studySummary": "A cluster is a group of servers that runs a Bigtable database. You can add a second cluster that keeps a copy of the data, which is called replication. An app profile says which cluster each application uses. Pin live traffic to one cluster and analysis to the other.",
     "choiceWhy": {
-      "A": "Incorrect. Exporting a full Bigtable dump to Cloud Storage every hour adds heavy batch overhead and scan load on the production cluster while increasing pipeline complexity.",
-      "B": "Incorrect. Multi-cluster routing spreads or fails over requests across both clusters, allowing batch analytics scans to bleed onto the live-traffic cluster.",
-      "C": "Correct. Single-cluster routing app profiles pin live application traffic and hourly batch analytics to separate Bigtable clusters inside the same replicated instance.",
-      "D": "Incorrect. Doubling one cluster's size still lets full-table analytics scans contend for CPU, cache, and disk I/O with live reads and writes."
+      "A": "Incorrect. Exporting the whole database every hour means reading everything on the production cluster. That load competes with your application. It also adds a pipeline, a chain of steps, to maintain.",
+      "B": "Incorrect. Multi-cluster routing sends each request to whichever cluster is available and close. So an app profile with this routing can send analytics to the cluster serving live users. The workloads are not separated.",
+      "C": "Correct. Single-cluster routing sends each app profile to one fixed cluster. Live traffic uses one and the hourly analysis uses the other. The heavy reads do not slow the application.",
+      "D": "Incorrect. A bigger single cluster has more power, but both workloads still share it. The hourly full scan competes with live reads and writes for processor and memory. You asked for both to be reliable."
     }
   },
   "imp-99": {
-    "studySummary": "In BigQuery, partitioning by timestamp and clustering by ID lets the engine prune entire date partitions and skip non-matching storage blocks with zero changes to existing WHERE filters.",
+    "studySummary": "BigQuery charges and works by the amount of data it reads. Partitioning splits a table into blocks by date, so it skips the other dates. Clustering sorts the data inside by columns such as ID, so it skips more. Your WHERE filters stay the same.",
     "choiceWhy": {
-      "A": "Incorrect. Creating one table per ID explodes table management, breaks simple SQL queries, and hits BigQuery metadata scaling anti-patterns.",
-      "B": "Incorrect. LIMIT only caps returned output rows after BigQuery scans the referenced columns and partitions.",
-      "C": "Correct. Recreating the table partitioned on timestamp and clustered on ID enables partition pruning and block-level data skipping for existing WHERE filters.",
-      "D": "Incorrect. Maximum_bytes_billed cancels an expensive query with an error instead of reducing the bytes BigQuery actually needs to scan."
+      "A": "Incorrect. One table per ID creates a huge number of tables to manage. Your queries would have to change to read the right tables. The question asks for minimal SQL changes.",
+      "B": "Incorrect. LIMIT only reduces how many rows you get back. BigQuery usually still reads the whole columns first. The bytes scanned stay about the same.",
+      "C": "Correct. Partition by the timestamp and cluster by the ID, the 2 columns you filter. BigQuery then reads only the matching date blocks and ID blocks. The existing queries work without changes.",
+      "D": "Incorrect. The --maximum_bytes_billed flag sets a ceiling for the cost of a query. If the query would exceed it, it fails with an error. It does not reduce the data scanned."
     }
   },
   "imp-116": {
-    "studySummary": "Classic BigQuery CDC avoids row-by-row DML overhead by appending CDC events to a staging table and applying periodic batched MERGE statements. In 2026, BigQuery Storage Write API replaces legacy streaming inserts and also supports native CDC upserts when configured with primary keys.",
+    "studySummary": "CDC (change data capture) is a stream of the inserts, updates and deletes made in a source database. Changing BigQuery rows one at a time is slow and costly. First append each change to a staging table, a temporary holding table. Then apply them in groups with MERGE. Today Storage Write API also handles CDC directly, using primary keys.",
     "choiceWhy": {
-      "A": "Incorrect. Running individual DML INSERT, UPDATE, or DELETE statements per CDC event saturates BigQuery DML quotas and adds severe compute cost.",
-      "B": "Correct. Streaming every CDC change and operation code into an append-only staging table uses low-overhead ingestion (Storage Write API in 2026).",
-      "C": "Incorrect. Periodic DELETE statements alone cannot apply new inserts or updated column values from the CDC stream.",
-      "D": "Correct. Periodic DML MERGE batches inserts, updates, and deletes from the staging table into the reporting table efficiently in fewer scans.",
-      "E": "Incorrect. Incremental materialized views do not support functions such as ROW_NUMBER(). A non-incremental one reruns the whole query on each refresh over a growing change log, which adds compute."
+      "A": "Incorrect. DML means the SQL commands that change data, such as UPDATE. Running one for every change hits BigQuery limits and uses much compute. The question asks to reduce that overhead.",
+      "B": "Correct. Each change and its type, insert, update or delete, is added to the staging table as it arrives. Adding rows is cheap and fast, so changes are available almost at once. Today Storage Write API does this ingestion.",
+      "C": "Incorrect. Deleting old records does not add new ones or change values. The inserts and updates in the CDC stream would never reach the reporting table.",
+      "D": "Correct. MERGE is one SQL statement that inserts, updates and deletes together. Running it periodically applies a whole group of changes at once. It reads the tables fewer times, so it costs less.",
+      "E": "Incorrect. A materialized view stores a query's result. The kind that refreshes only new data does not allow ROW_NUMBER(), needed to pick the latest version. The other kind reruns everything over a growing log, which costs more."
     }
   },
   "imp-123": {
-    "studySummary": "BigQuery's columnar storage excels with denormalized, wide or nested schemas and append-only ingestion that avoids expensive row-level UPDATE mutations on petabyte-scale tables. Status history stays intact for analytics and ML feature generation.",
+    "studySummary": "Denormalizing means keeping related data together in one wide table, so queries need fewer joins. BigQuery works well that way. It is better to add a new row for each status change than to edit old rows. This costs less and keeps the history for analysis and machine learning.",
     "choiceWhy": {
-      "A": "Correct. Denormalizing heavily reduces expensive distributed shuffle joins in BigQuery across 1.5 PB of transaction data.",
-      "B": "Incorrect. Keeping a heavily normalized relational schema forces repeated multi-table joins on petabyte-scale BigQuery scans.",
-      "C": "Incorrect. Frequent row-level BigQuery UPDATE DML statements rewrite entire storage blocks at high compute cost and discard historical status transitions.",
-      "D": "Correct. Appending new status-change rows avoids costly UPDATE rewrites on columnar storage while preserving full historical state for ML training.",
-      "E": "Incorrect. Querying daily Avro external tables in Cloud Storage forfeits BigQuery native columnar performance, partitioning, and hourly freshness."
+      "A": "Correct. With 1.5 PB, joining large tables means moving a lot of data between workers. A denormalized table already holds the related fields together. Queries run faster and are easier to write.",
+      "B": "Incorrect. Keeping the original structure usually means many related tables. Scientists would join them again and again at petabyte scale. That hurts performance and usability.",
+      "C": "Incorrect. UPDATE changes existing rows, but BigQuery must rewrite whole storage blocks to do it. With thousands of changes per hour, that is expensive. It also erases the earlier status.",
+      "D": "Correct. Each status change becomes a new row, so nothing is rewritten. You keep every past status, which helps train models. A query can pick the latest row when needed.",
+      "E": "Incorrect. An external data source means BigQuery reads files that stay in Cloud Storage, here in Avro format. It is slower than BigQuery's own storage. A daily snapshot also misses the hourly changes."
     }
   },
   "imp-132": {
-    "studySummary": "Cloud Spanner is the only listed database that combines horizontal write scaling (handling hundreds of thousands of writes per second when sized appropriately), ANSI SQL, a single global endpoint, and strict external consistency via multi-region placement.",
+    "studySummary": "Spanner is a relational database that adds servers to take more writes. It supports ANSI SQL, the standard SQL language. It can span several regions and still return the newest data, called strong consistency. When you need all of this through one global entry point, choose Spanner.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery is an analytics warehouse that requires choosing a region or multi-region and cannot serve high-QPS strongly consistent transactional APIs.",
-      "B": "Correct. Multi-region Cloud Spanner offers ANSI SQL, a single global endpoint, horizontal write scale, and globally strong consistency with North America leaders and global read-only replicas.",
-      "C": "Incorrect. Cloud SQL for PostgreSQL uses asynchronous cross-region read replicas that serve stale data and relies on a single primary instance that cannot scale 250,000 writes per second.",
-      "D": "Incorrect. Cloud Bigtable is a NoSQL wide-column store without full ANSI SQL transactions or strict global external consistency across multi-cluster replication."
+      "A": "Incorrect. BigQuery is built for analysis, not to serve an API with many small requests. You also always choose or get a location for the data. The application needs a fast transactional database.",
+      "B": "Correct. Spanner offers ANSI SQL, one global endpoint (access address) and reads of the newest data. It grows to take 250,000 records per second with enough capacity. The leader in North America handles writes, and replicas are copies closer to users.",
+      "C": "Incorrect. PostgreSQL on Cloud SQL writes on one main server, which cannot take 250,000 records per second. Its read replicas, which are copies, update with a delay. Users could see old data.",
+      "D": "Incorrect. Bigtable takes many writes, but it is NoSQL and does not offer full ANSI SQL transactions. Its copies in other regions update with a delay. So it cannot promise the newest data everywhere."
     }
   },
   "imp-140": {
-    "studySummary": "Cloud Spanner partitions tables into splits ordered lexicographically by primary key, so monotonically increasing values hotspot the newest split. Random version 4 UUIDs (or bit-reversed sequences in newer Spanner apps) distribute writes uniformly across all splits.",
+    "studySummary": "A primary key is the unique ID of each row. Spanner stores rows sorted by it and splits them into ranges among servers. Keys that only increase, such as times or counters, send all new rows to one range. Use a random key, such as a version 4 UUID, or a bit-reversed sequence.",
     "choiceWhy": {
-      "A": "Incorrect. Epoch timestamps always increase monotonically, directing every concurrent sale insert to the single rightmost Spanner split.",
-      "B": "Incorrect. Prefixing with product name still hotspots any popular product's range when combined with a monotonically increasing epoch timestamp.",
-      "C": "Correct. A random UUIDv4 spreads primary keys evenly across the full keyspace, balancing Cloud Spanner split writes and maximizing insert throughput.",
-      "D": "Incorrect. Sequentially increasing order IDs append all new rows to the end of the table, creating a classic Cloud Spanner write hotspot."
+      "A": "Incorrect. Epoch time counts the seconds since a fixed date, so it only goes up. Every new sale lands at the end of the table. One server gets all the writes, which is a hotspot.",
+      "B": "Incorrect. The product name spreads writes only between products. A popular product still adds its new rows at the end of its own range, because time only goes up.",
+      "C": "Correct. A version 4 UUID is a long random identifier. New rows land all over the table, so the servers share the writes. That gives the best insert performance.",
+      "D": "Incorrect. An order number that only increases behaves like a clock. All new rows go to the end of the table, where one server must absorb them."
     }
   },
   "imp-159": {
-    "studySummary": "Cloud Spanner is the fully managed GCP relational database with automatic horizontal compute autoscaling, ACID transactions, standard SQL, and seamless scale well past 6 TB. Cloud Datastore (now Firestore in Datastore mode) is NoSQL without standard SQL or relational joins.",
+    "studySummary": "A transaction is a set of changes that all succeed or all fail. Spanner is a fully managed relational database with SQL and safe transactions. It grows by adding compute, and its autoscaler can do that for you. It goes far beyond 6 TB.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud SQL grows storage automatically, but it does not add CPU and memory to the primary instance on its own. That needs a resize.",
-      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column database that lacks standard relational ACID transactions and full SQL semantics.",
-      "C": "Correct. Cloud Spanner delivers managed SQL, strict ACID consistency, multi-terabyte capacity beyond 6 TB, and horizontal compute autoscaling.",
-      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL document database without full relational SQL query support."
+      "A": "Incorrect. Cloud SQL grows its disk on its own. But it does not add processor and memory to the main server by itself. You must resize it, so it does not fully scale up automatically.",
+      "B": "Incorrect. Bigtable is a NoSQL database for huge volumes read by key. It does not offer relational transactions across rows or full SQL querying.",
+      "C": "Correct. Spanner is fully managed, uses SQL and keeps transactions consistent. It can add capacity automatically and handles well over 6 TB. It meets all the requirements.",
+      "D": "Incorrect. Datastore (now Firestore in Datastore mode) is a NoSQL document database. It does not offer full SQL queries, which the question requires."
     }
   },
   "imp-160": {
-    "studySummary": "Cloud SQL supports up to 64 TB of storage for MySQL, PostgreSQL, and SQL Server, comfortably fitting a 20 TB on-premises operational database without global horizontal sharding. Cloud Datastore (now Firestore in Datastore mode) is NoSQL and does not host lifted relational schemas.",
+    "studySummary": "Operational data is what an application reads and changes every day. Cloud SQL is a managed relational database for MySQL, PostgreSQL and SQL Server. It holds up to 64 TB. Move to Spanner only if you need to add servers or serve many regions.",
     "choiceWhy": {
-      "A": "Correct. Cloud SQL accommodates 20 TB relational operational databases (up to 64 TB supported) with drop-in MySQL, PostgreSQL, or SQL Server compatibility.",
-      "B": "Incorrect. Cloud Bigtable is a NoSQL wide-column store unsuitable for migrating an operational relational database without full redesign.",
-      "C": "Incorrect. Cloud Spanner is designed for globally distributed horizontal scaling and carries higher cost and migration effort when Cloud SQL already handles 20 TB.",
-      "D": "Incorrect. Cloud Datastore (now Firestore in Datastore mode) is a NoSQL database that lacks full relational SQL compatibility for an operational DBMS migration."
+      "A": "Correct. The 20 TB database fits within the 64 TB limit. Cloud SQL runs common relational engines, so the move needs few changes. It is the simplest choice that meets the need.",
+      "B": "Incorrect. Bigtable is a NoSQL database without linked tables. Moving transaction data there means redesigning the data and the application.",
+      "C": "Incorrect. Spanner is made to grow across many servers and regions. It costs more and takes more migration work. Nothing here needs that, since Cloud SQL already holds 20 TB.",
+      "D": "Incorrect. Datastore (now Firestore in Datastore mode) stores documents, not relational tables. It does not offer the full SQL that this existing database likely uses."
     }
   },
   "imp-161": {
-    "studySummary": "Cloud Bigtable avoids per-query scan fees (unlike on-demand BigQuery) and suits high-volume one-second server telemetry. A narrow table schema with one row per computer ID and timestamp keeps rows compact, well under Bigtable's 100 MB recommended row size limit, and simplifies range reads.",
+    "studySummary": "Bigtable charges for the servers you run, not for each query. BigQuery on-demand charges for the data each query reads. For measurements every second from millions of machines, use Bigtable with a narrow table, one row per reading. Rows stay small and far under the recommended 100 MB limit.",
     "choiceWhy": {
-      "A": "Incorrect. On-demand BigQuery charges per bytes scanned on every ad hoc query, violating the requirement to avoid per-query execution charges.",
-      "B": "Incorrect. Adding a new BigQuery column for every second creates an unusable schema explosion and incurs expensive DML updates plus per-query scan charges.",
-      "C": "Correct. A narrow Cloud Bigtable table keyed by computer identifier plus second timestamp avoids per-query scan billing and keeps rows small and fast to scan.",
-      "D": "Incorrect. A wide Bigtable row packing 60 seconds of samples per minute forces wider row reads and grows harder to query and bound than a narrow row-per-second layout."
+      "A": "Incorrect. BigQuery can analyze this well, but on-demand pricing charges for every query. The analysts run many ad hoc queries, meaning on the spot. The question wants to avoid that charge.",
+      "B": "Incorrect. A column for every second makes the table grow sideways without end. You would also update rows constantly, which is costly in BigQuery. Queries are still charged one by one.",
+      "C": "Correct. The row key, the unique name of each row, joins the computer ID and the second. Each reading gets its own small row. Queries have no individual charge, and the table can keep growing.",
+      "D": "Incorrect. A wide table puts the 60 seconds of one minute as columns in one row. Reading a single second or adding new data is more awkward. The narrow layout is simpler and more flexible for growth."
     }
   },
   "imp-165": {
-    "studySummary": "Financial account transfers across North America need ACID isolation and strict external consistency with SQL. Cloud Spanner locking read-write transactions prevent anomalies such as double spending while scaling across regions.",
+    "studySummary": "ACID means a transaction happens completely or not at all, stays consistent and survives failures. Bank transfers need this, plus current balances. Spanner gives it with SQL across regions. Its locking read-write transactions stop 2 operations from changing the same money at once.",
     "choiceWhy": {
-      "A": "Incorrect. Stale reads return slightly outdated snapshots, which is unsafe for modifying bank balances where exact current state is mandatory.",
-      "B": "Correct. Cloud Spanner locking read-write transactions guarantee strict serializability, ACID durability, and standard SQL across North America.",
-      "C": "Incorrect. BigQuery is an analytics data warehouse lacking high-concurrency OLTP ACID banking locks, and disabling query cache does not add transactional isolation.",
-      "D": "Incorrect. Single-region Cloud SQL lacks multi-region horizontal write scale across North America, and BigQuery federated queries are for analytics rather than OLTP transactions."
+      "A": "Incorrect. A stale read returns data as it was a little earlier. That makes it faster, but a balance may be out of date. Bank transactions need the current value.",
+      "B": "Correct. A locking transaction reserves the rows it reads and changes until it finishes. Nobody can change them halfway, so balances stay correct. Spanner also gives ACID guarantees and SQL.",
+      "C": "Incorrect. BigQuery is built for analysis, not for many small bank operations at once. The query cache only reuses earlier results. Turning it off does not add transaction protection.",
+      "D": "Incorrect. Cloud SQL has ACID and SQL, but writes go to one main server in one region. The bank operates across North America. A federated query only lets BigQuery read that data for analysis."
     }
   },
   "imp-166": {
-    "studySummary": "When a BigQuery table is already partitioned by ingest date, adding clustering on package-tracking ID co-locates each package's events inside the daily partitions so BigQuery skips unrelated storage blocks during lookups.",
+    "studySummary": "A partitioned table is split into blocks, here one for each day the data arrived. Clustering sorts the rows inside each block by chosen columns. BigQuery can then skip what does not match. If queries follow packages, cluster by the tracking ID.",
     "choiceWhy": {
-      "A": "Incorrect. Clustering on the same ingest date column that already partitions the table adds minimal block-pruning benefit for package lookups.",
-      "B": "Correct. Clustering on package-tracking ID organizes rows inside each ingest-date partition and cuts bytes scanned when filtering by package ID.",
-      "C": "Incorrect. Offloading older data to Cloud Storage external tables typically slows queries down compared to BigQuery native columnar storage.",
-      "D": "Incorrect. Replacing ingest-date partitioning with delivery-date partitioning leaves tracking-ID lookups unclustered across full daily partitions and breaks active in-transit packages without delivery dates."
+      "A": "Incorrect. The table is already split by ingest date, the day the data arrived. Sorting by that same value adds almost nothing. It does not help find the events of one package.",
+      "B": "Correct. Clustering by tracking ID keeps each package's events close together inside every day. BigQuery reads fewer blocks for package lifecycle queries. So they run faster.",
+      "C": "Incorrect. An external data source means BigQuery reads files left in Cloud Storage. That is usually slower than BigQuery's own storage. The goal is faster queries.",
+      "D": "Incorrect. Packages still in transit have no delivery date yet. Splitting by that date also does not group the rows of each package. Lookups by tracking ID would not improve much."
     }
   },
   "imp-169": {
-    "studySummary": "BigQuery partition pruning isolates the 30-day transaction window first, and clustering column order determines which filters prune storage blocks most effectively. Placing state, then city, then store ID mirrors the top-down geographic rollup.",
+    "studySummary": "Partitioning splits a table by date so a query reads only the dates it needs. Clustering sorts the data inside by several columns, and their order matters. A filter works best when it uses the first columns. Order them from broad to narrow, such as state, city, then store.",
     "choiceWhy": {
-      "A": "Correct. Partitioning by transaction time prunes scans to 30 days and clustering by state, city, then store ID matches the hierarchical geographic queries.",
-      "B": "Incorrect. Placing store ID first prevents BigQuery clustering from efficiently pruning queries that filter only by state or state plus city.",
-      "C": "Incorrect. Without time partitioning, BigQuery cannot reliably limit the scan to the last 30 days, so these queries can read and cost more.",
-      "D": "Incorrect. Omitting time partitioning forces wider scans for 30-day windows, and starting clustering with store ID hurts broader state and city rollups."
+      "A": "Correct. Partitioning by transaction time limits reading to the last 30 days. Clustering by state, then city, then store ID follows how you look at trends. Both filters skip data.",
+      "B": "Incorrect. The date split is right, but the data is sorted by store ID first. A query that filters only by state or city cannot skip much. The column order is backwards.",
+      "C": "Incorrect. Without partitioning by time, the query cannot reliably skip everything older than 30 days. It may read and cost more. The column order alone is not enough.",
+      "D": "Incorrect. There is no split by date, so 30-day queries may read old data. Also, sorting by store ID first hurts state and city filters."
     }
   },
   "imp-175": {
-    "studySummary": "Partitioning a BigQuery fact table by transaction date speeds up 30-day queries through partition pruning with zero extra storage charges. Denormalizing duplicates dimension attributes and increases stored bytes.",
+    "studySummary": "A star schema has one large fact table of events, such as sales, linked to smaller descriptive tables. Partitioning the fact table by date lets a query read only recent blocks. It adds no storage cost. Denormalizing copies descriptions into many rows and takes more space.",
     "choiceWhy": {
-      "A": "Incorrect. Denormalizing repeats dimension strings inside every fact row, raising storage costs and violating the no-extra-storage requirement.",
-      "B": "Incorrect. Sharding tables by customer ID fragments metadata across many tables and does not prune scans by the past 30 days.",
-      "C": "Incorrect. Putting dimension data in views does not partition the fact table, so queries for the past 30 days still scan all of it.",
-      "D": "Correct. Partitioning by transaction date lets BigQuery skip older partitions for 30-day queries at no additional storage cost."
+      "A": "Incorrect. Denormalizing puts descriptions, such as product names, inside every sales row. That repeats data and uses more storage. The question forbids raising storage cost.",
+      "B": "Incorrect. Sharding means splitting data into many separate tables, here by customer ID. That is harder to manage. It does not help find the last 30 days.",
+      "C": "Incorrect. A view is a saved query over tables. Putting dimension data, the descriptive data, in views does not split the fact table. Queries would still read all the sales.",
+      "D": "Correct. Splitting by transaction date lets BigQuery read only the blocks of the last 30 days. Queries get faster and cheaper. Storage stays the same size."
     }
   },
   "imp-183": {
-    "studySummary": "Using one shared Cloud Bigtable table keyed with the index identifier followed by timestamp scopes queries cleanly per index while avoiding single-tablet write hotspots. As the technical review notes, newest-first access is even simpler with a reversed timestamp after the index prefix or a supported reverse-scan query.",
+    "studySummary": "Bigtable finds data by its row key and keeps rows sorted by it. Use few, large tables rather than many small ones. Start the key with what you search, here the index, then the time. A reversed timestamp, where newer values sort first, makes reading the latest price even easier.",
     "choiceWhy": {
-      "A": "Correct. This is the closest listed design. One table with the index first in the key avoids many tables and hotspots. A reversed timestamp after the index would make reading the newest price even easier.",
-      "B": "Incorrect. A leading reverse timestamp without an index prefix funnels all newest writes for every index onto the same starting tablet, causing a Bigtable write hotspot.",
-      "C": "Incorrect. Splitting each index into a separate table adds schema overhead and still hotspots every table's tail tablet with a leading monotonic timestamp.",
-      "D": "Incorrect. Maintaining separate tables per index increases operational overhead and hotspots the start of each table on leading reverse timestamps compared to one index-prefixed table."
+      "A": "Correct. This is the closest listed design. One table with the index first in the key avoids many tables and spreads writes among indices. A reversed timestamp after the index would make reading the newest price even easier.",
+      "B": "Incorrect. The key starts with the time, even if reversed, and lacks the index name. All new prices of all indices land in the same spot. That overloads one server.",
+      "C": "Incorrect. A table for each index adds tables to manage with no benefit. Each key starts with a rising timestamp, so writes pile up at the end of every table.",
+      "D": "Incorrect. Separate tables add management work. A reversed timestamp alone still sends all new writes of each table to one spot. One table with the index first is better."
     }
   },
   "imp-188": {
-    "studySummary": "Cloud Spanner provides a native JDBC driver, SQL, and a seamless upgrade path from a cost-controlled single-region instance to strongly consistent multi-region instances as the startup expands globally.",
+    "studySummary": "JDBC is the standard way Java programs connect to a database with SQL. A region is one geographic location, and multi-region means several. Spanner has a JDBC driver. It can start small in one region and later use several, with the newest data everywhere.",
     "choiceWhy": {
-      "A": "Correct. Cloud Spanner supports native JDBC, starts cheaply on a single-region instance (even with processing units), and scales globally to multi-region strong consistency later.",
-      "B": "Incorrect. Cloud Bigtable lacks a native relational JDBC driver and requires rewriting SQL access logic during the transition from Cloud SQL.",
-      "C": "Incorrect. Moving from Cloud SQL to Cloud Bigtable breaks the native JDBC driver requirement and changes the database engine completely.",
-      "D": "Incorrect. Cloud SQL high availability only adds zonal failover within one region rather than global multi-region presence and low-latency reads across continents."
+      "A": "Correct. A single-region Spanner instance keeps cost low now, and you can buy small capacity units. After funding you move to multi-region for global users. The JDBC driver and SQL stay the same.",
+      "B": "Incorrect. Cloud SQL works with JDBC, but Bigtable is NoSQL and has no native relational JDBC driver. You would rewrite the data access later. A highly available server also costs more now.",
+      "C": "Incorrect. A zonal instance, running in one zone, is cheap to start. But moving to Bigtable changes the database type and loses the JDBC requirement.",
+      "D": "Incorrect. High availability keeps a standby copy in another zone of the same region. It protects against failures, but does not serve users worldwide. The later goal is global presence."
     }
   },
   "imp-197": {
-    "studySummary": "Cloud SQL high availability (HA) runs a synchronous standby instance in another zone with automatic failover, satisfying ACID compliance and minimizing human intervention during a zonal outage.",
+    "studySummary": "ACID means a transaction happens completely or not at all, stays consistent and survives failures. High availability (HA) keeps a second server ready in another zone, a separate data center area. If the first fails, the system switches by itself. That switch is called failover.",
     "choiceWhy": {
-      "A": "Incorrect. Point-in-time recovery (PITR) restores data manually into a new instance after logical errors rather than failing over automatically on a zonal outage.",
-      "B": "Correct. Cloud SQL for PostgreSQL with HA provides ACID transactions and automatic failover to a standby zone without manual operator intervention.",
-      "C": "Incorrect. Cloud Bigtable is a NoSQL database without multi-row relational ACID transactions, and multi-cluster replication is eventually consistent.",
-      "D": "Incorrect. BigQuery is a columnar analytics warehouse rather than a low-latency OLTP ACID transactional database."
+      "A": "Incorrect. Point-in-time recovery rebuilds the data as it was at a chosen moment. A person must start it, and it creates a new instance. It does not switch over automatically after a failure.",
+      "B": "Correct. PostgreSQL gives ACID transactions. With HA, a standby in another zone takes over automatically. Nobody has to act during the failure.",
+      "C": "Incorrect. A second Bigtable cluster, a group of servers, helps availability. But Bigtable lacks ACID transactions across rows, and its copies update with a delay.",
+      "D": "Incorrect. BigQuery is built for analyzing large data, not for running an application's transactions quickly. A multi-region setting does not change that."
     }
   },
   "imp-207": {
-    "studySummary": "BigQuery allows partitioning on only one column, so create_date should drive partition pruning for recent data. Clustering on up to four columns (location_id, then device_version) sorts blocks inside each partition to reduce bytes scanned and cost.",
+    "studySummary": "BigQuery can partition a table, which splits it into blocks, by only one column. Clustering sorts the data inside each block by up to 4 columns. Partition by the date you filter for recent data. Cluster by the other filters, here location_id and device_version.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery only permits partitioning on a single column, not three columns simultaneously.",
-      "B": "Correct. Partitioning by create_date prunes date ranges and clustering by location_id and device_version skips non-matching blocks within each partition.",
-      "C": "Incorrect. Clustering alone, even with create_date first, loses guaranteed partition pruning and reliable cost estimates for recent-data queries.",
-      "D": "Incorrect. BigQuery cannot partition by two string or attribute columns (location_id and device_version) at once, and time belongs in the partition key."
+      "A": "Incorrect. It tries to partition by 3 columns, but BigQuery allows only one. So this table cannot be created.",
+      "B": "Correct. Partitioning by create_date makes queries skip old data. Clustering by location_id and device_version then skips data that does not match inside each date block. Fewer bytes read means lower cost and faster results.",
+      "C": "Incorrect. Clustering alone can skip some data, but it does not guarantee that old dates are left out. You also cannot know the cost before running. A date partition gives both.",
+      "D": "Incorrect. It partitions by 2 columns, location_id and device_version, which BigQuery does not allow. The date is what should define the partitions."
     }
   },
   "imp-208": {
-    "studySummary": "Pub/Sub buffers the 3-minute mobile voting spike, Dataflow provides deduplication and writes both to Cloud Bigtable for live partial tallies and to BigQuery for accurate final counts, then deleting Bigtable stops node charges. Note that Cloud Functions is now branded Cloud Run functions.",
+    "studySummary": "Pub/Sub is a message queue that holds sudden bursts of data until they are processed. Dataflow processes them and can remove duplicates. Bigtable gives fast live results, and BigQuery gives the final analysis. Delete Bigtable afterward to stop paying for its servers. Cloud Functions is now called Cloud Run functions.",
     "choiceWhy": {
-      "A": "Incorrect. Memorystore is an in-memory cache rather than a durable analytical store for exactly-once final vote auditing.",
-      "B": "Incorrect. A single Cloud SQL primary can bottleneck under a huge 3-minute mobile write burst, and read replicas still lag behind rapid writes.",
-      "C": "Incorrect. Pub/Sub delivers at least once, so Cloud Functions (now Cloud Run functions) streaming directly into BigQuery risks duplicates and lacks a low-latency serving store for live vote counts.",
-      "D": "Correct. Pub/Sub absorbs the spike, Dataflow deduplicates into BigQuery while feeding Bigtable for real-time tallies, and shutting down Bigtable afterward cuts ongoing node costs."
+      "A": "Incorrect. Memorystore keeps data in memory to serve it fast. It is not meant as the permanent record for counting votes exactly once. It also does not absorb and process the burst by itself.",
+      "B": "Incorrect. Cloud SQL writes on one main server, which a huge 3-minute burst can overwhelm. Read replicas, which are copies for reading, do not add write capacity.",
+      "C": "Incorrect. Pub/Sub can deliver a message more than once. A simple function writing to BigQuery may then count a vote twice. Nothing here removes duplicates.",
+      "D": "Correct. Pub/Sub absorbs the burst and Dataflow processes every vote. Bigtable shows partial results while voting, and BigQuery holds the data for the exact final count. Deleting Bigtable when voting ends saves money."
     }
   },
   "imp-209": {
-    "studySummary": "Copying tracking data into a table clustered by package-tracking ID keeps the existing ingest-date partition while co-locating rows per package so BigQuery skips irrelevant storage blocks when querying package lifecycles.",
+    "studySummary": "A partitioned table is split into blocks, here by the date the data arrived. Clustering sorts the rows inside each block by a chosen column. BigQuery can then skip data it does not need. For queries that follow packages, cluster by the package-tracking ID.",
     "choiceWhy": {
-      "A": "Incorrect. Repartitioning on delivery date ignores active in-transit packages without delivery dates and does not co-locate queries filtered by package-tracking ID.",
-      "B": "Correct. Clustering by package-tracking ID physically groups each package's rows inside partitions, letting BigQuery prune unrelated blocks during lifecycle queries.",
-      "C": "Incorrect. Clustering on ingest date duplicates the existing partition key and fails to speed up package-tracking ID lookups.",
-      "D": "Incorrect. External tables on Cloud Storage read slower than native BigQuery columnar storage and do not optimize tracking-ID pruning."
+      "A": "Incorrect. Packages still on the way have no delivery date yet. Splitting by that date also does not group the rows of one package together. The package lookups would not speed up.",
+      "B": "Correct. Clustering by package-tracking ID keeps each package's rows close together inside every date block. Queries about a package's journey read much less data.",
+      "C": "Incorrect. The table is already split by ingest date. Sorting by the same date adds nearly nothing. It does not help find one package.",
+      "D": "Incorrect. An external source means BigQuery reads files left in Cloud Storage. That is slower than its own storage. It also does not group rows by package."
     }
   },
   "imp-210": {
-    "studySummary": "In a Dataplex data mesh, each data product gets its own virtual lake with separate landing, raw, and curated zones. Zone-level IAM enforces least privilege across lifecycle stages while curated assets stay easy to share with consumers.",
+    "studySummary": "A data mesh lets each team own its data as a product. Dataplex organizes it in lakes, which are containers, divided into zones. IAM, the permission system, can give access per lake or zone. One lake per product with separate zones keeps access narrow and sharing easy.",
     "choiceWhy": {
-      "A": "Incorrect. One shared lake and one zone mix landing, raw, and curated assets together, preventing per-product and per-stage IAM isolation.",
-      "B": "Incorrect. Placing all products and stages in one zone and granting zone-level access exposes every team's raw and landing assets to everyone.",
-      "C": "Incorrect. A single zone per product blends raw and curated files, preventing strict access separation between ingestion stages and shareable curated tables.",
-      "D": "Correct. Separate lakes isolate each data product and separate landing, raw, and curated zones let Dataplex restrict stage access while exposing curated products cleanly."
+      "A": "Incorrect. One lake with one zone mixes every team's raw and finished data. Giving every team access to the lake lets them see everything. The question asks for only what each team needs.",
+      "B": "Incorrect. There is still a single zone, and permissions are given on it. So each team with zone access sees other products too. Separate assets inside the zone do not change that.",
+      "C": "Incorrect. A lake per product separates teams. But one zone puts landing, raw and curated (finished) data together. You cannot share only the finished data by zone.",
+      "D": "Correct. Each data product has its own lake, so teams only reach their own assets. Separate zones keep each stage apart. The curated zone can be shared without exposing raw data."
     }
   },
   "imp-213": {
-    "studySummary": "BigQuery partitioning supports only DATE, DATETIME, TIMESTAMP, integer range, or ingestion time, never STRING columns. Because country_name and username are strings, clustering on those two columns is the right design to skip irrelevant storage blocks on a 10 PB table.",
+    "studySummary": "Partitioning splits a BigQuery table by a date, a time, a whole number range or arrival time. It cannot use text columns. Clustering sorts data by columns, including text. So for filters on text columns, use clustering. It lets BigQuery skip data it does not need.",
     "choiceWhy": {
-      "A": "Correct. Clustering on country_name and username organizes storage blocks by both STRING columns so BigQuery reads only matching blocks for support dashboard filters.",
-      "B": "Incorrect. BigQuery does not allow partitioning on username, which is a STRING data type.",
-      "C": "Incorrect. Neither country_name nor username can be used as a BigQuery partition key since both are STRING columns.",
-      "D": "Incorrect. _PARTITIONTIME exists only on ingestion-time partitioned tables and does not prune queries filtering strictly on country_name and username."
+      "A": "Correct. Both filters are text columns, so clustering is the tool that works. BigQuery sorts the data by country_name and username and reads mainly the matching parts. The dashboard responds faster.",
+      "B": "Incorrect. It partitions by username, which is text. BigQuery does not allow that.",
+      "C": "Incorrect. It partitions by 2 text columns. BigQuery cannot partition by text, and it partitions by one column only.",
+      "D": "Incorrect. _PARTITIONTIME is the hidden time column of tables partitioned by arrival time. The filters are about country and user, not time. So it would not skip data for them."
     }
   },
   "imp-232": {
-    "studySummary": "Organization Policy constraints enforce compliance preventively at the Google Cloud Resource Manager API level regardless of deployment tool. Setting constraints/gcp.resourceLocations to in:europe-west3-locations restricts new resources strictly to that single region.",
+    "studySummary": "An organization policy is a rule set at the top of your Google Cloud organization. It blocks forbidden actions before they happen, whatever tool you use. The gcp.resourceLocations rule limits where new resources can be created. Prevent the problem instead of cleaning it up later.",
     "choiceWhy": {
-      "A": "Correct. Constraints/gcp.resourceLocations with in:europe-west3-locations blocks creating resources outside europe-west3 across Console, gcloud, and Terraform.",
-      "B": "Incorrect. Terraform variable validation protects only Terraform runs and can be bypassed via Console, API calls, or gcloud commands.",
-      "C": "Incorrect. In:eu-locations permits multiple EU regions and multi-regions rather than limiting deployments strictly to europe-west3.",
-      "D": "Incorrect. A reactive Cloud Function destroys resources only after non-compliant creation already occurred and can introduce race conditions or policy gaps."
+      "A": "Correct. This rule rejects any new resource outside europe-west3. It applies to the web console, the gcloud command line and Terraform alike. It is the Google-recommended way.",
+      "B": "Incorrect. Terraform is a tool that creates resources from code. Its check only covers what goes through Terraform. Someone can still use the console or commands and pick another region.",
+      "C": "Incorrect. The value in:eu-locations allows any location in the European Union. The question allows only europe-west3.",
+      "D": "Incorrect. A function, which is small code that reacts to events, acts after the resource already exists. For a while the rule is broken. You also have to build and maintain it."
     }
   },
   "imp-234": {
-    "studySummary": "Split analytical history from low-latency serving by matching each engine to its access pattern. BigQuery stores and scans the 10 PB history cost-effectively, while Cloud SQL serves the 10 GB current-state table at up to 1,000 QPS with sub-second API latency.",
+    "studySummary": "Pick a store for each way of reading data. BigQuery stores and analyzes very large history at low cost. A transactional database such as Cloud SQL answers many small lookups quickly. QPS means queries per second. Keep the history in one and the latest state in the other.",
     "choiceWhy": {
-      "A": "Incorrect. Serving 1,000 QPS directly from BigQuery (even via a materialized view) incurs query startup latency and high analytical query costs.",
-      "B": "Incorrect. Running petabyte-scale historical analytics inside Firestore is impractical and far more expensive than BigQuery columnar scans.",
-      "C": "Incorrect. Cloud SQL is not suited or cost-effective for storing and analyzing 10 PB of historical product analytics.",
-      "D": "Correct. BigQuery handles the 10 PB analytical history economically while Cloud SQL serves the compact 10 GB latest-state lookup table at 1,000 QPS under one second."
+      "A": "Incorrect. A materialized view stores a precomputed result, but queries still run on BigQuery. BigQuery is not built for 1000 small queries per second under 1 second. It would also cost a lot.",
+      "B": "Incorrect. Firestore is a document database for applications. It is not suited to analyzing 10 PB of history. BigQuery does that analysis far more cheaply.",
+      "C": "Incorrect. Cloud SQL holds up to 64 TB, far less than 10 PB. It is also not built for heavy analysis. The history needs a data warehouse.",
+      "D": "Correct. BigQuery covers the 10 PB analysis at low cost. Cloud SQL holds only the 10 GB of latest states. It can serve 1000 queries per second in under 1 second."
     }
   },
   "imp-245": {
-    "studySummary": "Once raw data is cleaned and processed in the ML lifecycle, the next step before training is splitting it into training and evaluation (test) sets to measure generalization honestly and prevent data leakage.",
+    "studySummary": "A model learns from data. After cleaning the data, split it into a training set and a test set. The model learns from the first and is checked with the second, which it never saw. Data leakage, when test data slips into training, makes results look better than they are.",
     "choiceWhy": {
-      "A": "Incorrect. Running predictions on fresh customer data requires a model that has already been trained and validated.",
-      "B": "Incorrect. Model monitoring happens only after a trained model is deployed into production.",
-      "C": "Correct. Delineating training and test splits immediately follows data processing so the model can be trained and evaluated without leakage.",
-      "D": "Incorrect. Evaluating model performance comes after splitting the data and training the model on the training set."
+      "A": "Incorrect. You can only make predictions with a model that already exists and was checked. So far you have only processed the data.",
+      "B": "Incorrect. Monitoring means watching a model that is already in use. There is no trained or deployed model yet.",
+      "C": "Correct. The next step after processing is deciding which data trains the model and which tests it. Without that split you cannot judge the model fairly.",
+      "D": "Incorrect. Testing needs a trained model and a separate test set. You must split the data and train before evaluating."
     }
   },
   "imp-247": {
-    "studySummary": "Data mesh pushes ownership to business domains instead of a central bottleneck team. In Dataplex, map each business domain (airlines, hotels, ride-hailing) to its own lake, each team to a zone inside that lake, and grant domains ownership of their lake assets.",
+    "studySummary": "A data mesh gives each business area ownership of its own data. This avoids one central team that everyone waits for. In Dataplex, a lake is a container and zones are its parts. Make one lake per domain, one zone per team, and let the domain manage it.",
     "choiceWhy": {
-      "A": "Incorrect. Grouping lakes by team instead of domain and keeping central management leaves the central platform bottleneck intact.",
-      "B": "Incorrect. Modeling lakes by team mixes separate business domains together inside the same Dataplex governance boundary.",
-      "C": "Correct. One Dataplex lake per domain with team zones aligns ownership to business boundaries and removes the central data platform bottleneck.",
-      "D": "Incorrect. Having the central data platform team manage every lake still keeps the central team as the bottleneck causing stale pipelines."
+      "A": "Incorrect. Lakes are organized by team instead of business area, which splits each domain. The central team still manages everything. So the bottleneck stays.",
+      "B": "Incorrect. Domains manage their data, but the lakes follow teams, not domains. Each lake would mix airlines, hotels and ride-hailing. Ownership would not match the business.",
+      "C": "Correct. One lake per domain matches ownership to the business area. Zones separate its teams. Each domain manages its own data and no longer waits for the central team.",
+      "D": "Incorrect. The structure is right, but the central team manages every lake. That is the same bottleneck that causes stale data."
     }
   },
   "imp-249": {
-    "studySummary": "Cloud Storage Autoclass automatically shifts unaccessed objects into colder classes (Nearline, and optionally Coldline and Archive) and moves accessed objects back to Standard with instant availability and zero data retrieval or early deletion fees, charging only a small per-1,000-object management fee.",
+    "studySummary": "Cloud Storage has classes, from Standard to Nearline, Coldline and Archive. Colder ones cost less to store but charge for reading. Autoclass moves each object between classes based on its use. It has no read or early deletion fees, only a small management fee per 1,000 objects.",
     "choiceWhy": {
-      "A": "Correct. Autoclass optimizes unpredictable access patterns automatically, keeps instant access, and waives data retrieval fees when reading colder objects.",
-      "B": "Incorrect. Object Lifecycle Management transitions objects to Nearline, Coldline, and Archive without waiving retrieval fees when those objects are later read.",
-      "C": "Incorrect. Moving objects to Coldline at 30 days and back to Nearline at 90 days is backwards and still charges retrieval fees upon reads.",
-      "D": "Incorrect. Object Lifecycle Management transitions on fixed ages (even forcing Archive at 60 days) and incurs retrieval and early deletion fees on unpredictable reads."
+      "A": "Correct. Autoclass handles unknown access patterns on its own. Data stays readable immediately and reading it has no retrieval charge. You can delete old data whenever you want.",
+      "B": "Incorrect. A lifecycle rule moves objects by age to colder classes. Reading from those classes has a retrieval charge. The question forbids paying for retrieval.",
+      "C": "Incorrect. It moves data to Coldline at 30 days and later to Nearline, a warmer class, at 90 days. Lifecycle rules only move toward colder classes. Retrieval charges would still apply.",
+      "D": "Incorrect. It moves objects by fixed age, reaching Archive at 60 days. Reading them then has retrieval charges. Deleting them early also costs extra, and old data may be deleted anytime."
     }
   },
   "imp-251": {
-    "studySummary": "Locking a Cloud Storage retention policy (Bucket Lock) enforces an immutable minimum storage duration so no user, not even project owners, can delete or overwrite objects early. For legal holds with unknown duration, Cloud Storage also provides object holds.",
+    "studySummary": "A retention policy is a bucket rule that blocks deleting or overwriting objects until they reach a set age. Locking it, called Bucket Lock, makes it permanent. Then nobody can remove it or shorten it. For legal holds with no end date, Cloud Storage also offers object holds.",
     "choiceWhy": {
-      "A": "Correct. Configuring and locking a retention policy permanently enforces write-once-read-many immutability against deletion or modification during the retention period.",
-      "B": "Incorrect. An unlocked retention policy can still be shortened or removed by privileged users, and Archive class affects pricing rather than immutability.",
-      "C": "Incorrect. Object Versioning retains deleted generations but still allows authorized users to delete noncurrent versions or modify lifecycle rules.",
-      "D": "Incorrect. Object Versioning and cross-region copies protect against accidental loss but do not prevent privileged deletion or modification."
+      "A": "Correct. The policy stops deletion and changes during the period. Locking it means not even an administrator can undo it. That protects the legal documents.",
+      "B": "Incorrect. Without locking, a user with enough permission can remove or shorten the policy. Archive is a cheap storage class. It changes the price, not the protection.",
+      "C": "Incorrect. Versioning keeps old copies when a file is changed or deleted. A permitted user can still delete those copies. A lifecycle rule automates actions and does not prevent deletion.",
+      "D": "Incorrect. Versions and a second copy help recover from mistakes. Neither stops a permitted user from deleting or changing the documents."
     }
   },
   "imp-252": {
-    "studySummary": "A denormalized, append-only BigQuery table with nested and repeated fields (STRUCT and ARRAY) plus an ingestion timestamp tracks full monthly history cleanly without expensive joins, DML updates, or separate snapshot tables.",
+    "studySummary": "Denormalized means related data lives together in one table. BigQuery can hold nested fields, groups inside a column, and repeated fields, lists. Append-only means you add new rows and never edit old ones. A load timestamp then shows the history, with few joins and low cost.",
     "choiceWhy": {
-      "A": "Incorrect. A normalized schema needs joins across several tables, and history spread over many snapshots is harder to query and manage.",
-      "B": "Incorrect. Storing history only as raw files in Cloud Storage forces slower external reads and complex reconciliation against current BigQuery tables.",
-      "C": "Incorrect. Updating rows in place triggers costly BigQuery DML rewrites and forces you to manage extra snapshots to preserve history.",
-      "D": "Correct. A denormalized append-only design with nested repeated fields avoids joins and DML rewrites while the ingestion timestamp gives simple point-in-time history."
+      "A": "Incorrect. Normalized means data split into several tables, so queries need joins. Snapshots are saved copies of tables. History spread over many copies is hard to query.",
+      "B": "Incorrect. The history would sit only in files in Cloud Storage. Reporting on past data would be slow and awkward. The split tables also need joins.",
+      "C": "Incorrect. The table design is good, but updating rows overwrites old values. You then need snapshots to keep history, which is more work and storage.",
+      "D": "Correct. One wide table is simple for reporting tools. Each monthly change is added as a new row. The ingestion timestamp tells which version was current at each time."
     }
   },
   "imp-257": {
-    "studySummary": "Cloud Storage Autoclass automatically optimizes storage classes per object based on real access patterns, transitioning idle objects to cheaper tiers and bringing read objects back to Standard transparently with zero retrieval fees or app changes.",
+    "studySummary": "Cloud Storage classes trade storage price for reading fees. Autoclass watches how each object is used. It moves idle objects to cheaper classes and returns read ones to Standard. It charges no retrieval fees, and applications use the same bucket as before.",
     "choiceWhy": {
-      "A": "Correct. Autoclass adapts transparently to random per-object access patterns without manual lifecycle rules, retrieval fees, or client bucket changes.",
-      "B": "Incorrect. A fixed 30-day age rule pushes randomly accessed objects into Coldline and incurs early deletion or retrieval fees whenever they are read.",
-      "C": "Incorrect. Transitioning only noncurrent (not live) objects leaves active live objects with random access sitting permanently in Standard.",
-      "D": "Incorrect. Splitting objects across two buckets breaks application transparency by forcing clients to track which bucket holds each object."
+      "A": "Correct. Each object has a random access pattern, and Autoclass decides object by object. Users and applications notice no change. There are no rules to write and no retrieval fees.",
+      "B": "Incorrect. A rule based only on age moves objects to Coldline after 30 days, even popular ones. Reading from Coldline costs a retrieval fee. Random access could make the bill higher.",
+      "C": "Incorrect. An object that is not live is an old version that was replaced or deleted. Your objects are written once, so they stay live. They would remain in Standard and nothing is saved.",
+      "D": "Incorrect. With 2 buckets, applications must know where each file is after it moves. The question asks for a change they cannot notice. Coldline also charges to read."
     }
   },
   "imp-267": {
-    "studySummary": "Immutable one-to-many retail relationships like header and line items fit BigQuery best as a single denormalized table using nested and repeated fields (ARRAY of STRUCT), avoiding both join shuffles and duplicated header bytes.",
+    "studySummary": "A header holds the data of a sale, and lines are the items in it. BigQuery can store the items as a nested, repeated field: a list inside the sale's row. This avoids joins without repeating header data. It works well when the data is always used together and rarely changes.",
     "choiceWhy": {
-      "A": "Correct. Storing sales_transaction_line as repeated nested STRUCT fields inside each sales_transaction_header row eliminates joins without duplicating header columns.",
-      "B": "Incorrect. Flattening header columns onto every line row duplicates header bytes repeatedly and inflates storage and scan cost.",
-      "C": "Incorrect. Storing structured header and line fields as an untyped JSON column loses native columnar sub-field pruning efficiency and strict schema typing.",
-      "D": "Incorrect. Keeping two separate tables still forces an expensive distributed BigQuery JOIN regardless of WHERE clause ordering."
+      "A": "Correct. Each sale is one row and its items are a list inside it. Queries no longer join the 2 large tables. Header data is stored only once.",
+      "B": "Incorrect. One row per line avoids the join, but copies the header into every line. That takes more storage and more reading.",
+      "C": "Incorrect. JSON is a flexible text format without a fixed structure. You lose strict column types, and queries can be less efficient than with real nested fields.",
+      "D": "Incorrect. The 2 tables stay separate, so every query still needs a join. Writing one table first in the WHERE clause does not avoid it."
     }
   },
   "imp-281": {
-    "studySummary": "Cloud Bigtable garbage collection (GC) runs asynchronously during compaction and can take up to a week to physically purge expired cells. To guarantee analysts never see records older than 30 days, queries must apply a timestamp range filter at read time.",
+    "studySummary": "Garbage collection (GC) is how Bigtable deletes old data automatically. It runs in the background, so expired data can remain for up to a week. To be sure nobody sees old records, filter by timestamp when you read.",
     "choiceWhy": {
-      "A": "Incorrect. Setting GC expiration to 29 days still relies on asynchronous compaction, so stale cells can remain visible past 30 days.",
-      "B": "Correct. A read-time timestamp range filter strictly excludes cells older than 30 days immediately with zero extra storage or scan jobs.",
-      "C": "Incorrect. A daily full-table scan and delete job adds heavy CPU, I/O, and operational cost when Bigtable filters cell timestamps natively at read time.",
-      "D": "Incorrect. Increasing max versions to 2 retains more historical cell values and still does not make asynchronous GC synchronous."
+      "A": "Incorrect. A shorter expiry of 29 days still depends on background deletion. That can take up to a week, so data older than 30 days may still show.",
+      "B": "Correct. The query only returns cells inside the time range you set. Old data is hidden at once, even if not yet deleted. It adds no jobs or cost.",
+      "C": "Incorrect. A daily job reads the whole table and deletes rows. That uses server capacity and needs upkeep. It costs more than a filter, and the question asks to minimize cost.",
+      "D": "Incorrect. Keeping 2 versions stores more old values. It does nothing to hide data older than 30 days."
     }
   },
   "imp-284": {
-    "studySummary": "Combine Cloud Bigtable for single-digit millisecond point lookups by sensor ID and timestamp with BigQuery (via daily export) for complex daily SQL joins and analytics, since neither engine handles both workloads alone.",
+    "studySummary": "Bigtable answers lookups by key in a few milliseconds. BigQuery runs complex SQL with joins over large data. When you need both, keep the data in Bigtable and export it to BigQuery on a schedule. The row key should hold what you search by.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery cannot deliver median single-digit millisecond point lookups, and BigQuery primary keys are unenforced optimization metadata rather than OLTP indexes.",
-      "B": "Correct. Bigtable row key sensor_id#timestamp serves single-digit millisecond point reads and daily export to BigQuery supports complex analytical SQL joins.",
-      "C": "Incorrect. Putting the variable metric value in the row key instead of timestamp prevents looking up a sensor reading by its specific timestamp.",
-      "D": "Incorrect. BigQuery does not meet single-digit millisecond point-read latency, and keying by metric breaks sensor-and-time lookups."
+      "A": "Incorrect. BigQuery handles the daily analysis, but not lookups in a few milliseconds. Its primary key is not a fast index for single rows.",
+      "B": "Correct. The row key joins the sensor ID and the timestamp, so Bigtable finds one reading very fast. The daily export lets BigQuery run the joins. Both needs are covered.",
+      "C": "Incorrect. The key uses the measured value instead of the time. You search by sensor and timestamp, so you could not find the reading directly.",
+      "D": "Incorrect. BigQuery cannot give lookups of a few milliseconds. The metric value is also not what identifies a reading."
     }
   },
   "imp-293": {
-    "studySummary": "Dataplex lets departments own their projects, Cloud Storage buckets, and BigQuery datasets as data lakes and zones in a unified data mesh. Analytics Hub (now renamed BigQuery sharing) shares BigQuery datasets and views rather than unifying Cloud Storage buckets with BigQuery governance.",
+    "studySummary": "A data mesh lets each department own and share its data, with common rules. Dataplex groups Cloud Storage buckets and BigQuery datasets into lakes and zones, without moving them. Analytics Hub, now called BigQuery sharing, is for sharing BigQuery data, not for organizing buckets.",
     "choiceWhy": {
-      "A": "Incorrect. Relying on central IT to manually administer IAM groups for every bucket and dataset recreates a central governance bottleneck rather than a self-service data mesh.",
-      "B": "Incorrect. Analytics Hub (now BigQuery sharing) focuses on discovering and subscribing to BigQuery assets, leaving Cloud Storage buckets outside a unified lake-and-zone mesh.",
-      "C": "Incorrect. Putting every department inside one central project, bucket, and BigQuery dataset breaks decentralized domain ownership.",
-      "D": "Correct. Separate departmental projects mapped to Dataplex lakes and zones give each department decentralized ownership and cross-product sharing across Cloud Storage and BigQuery."
+      "A": "Incorrect. Departments store their data, but the IT team manages every access request. That central step becomes a bottleneck. Owners do not control their own sharing.",
+      "B": "Incorrect. Analytics Hub lets teams publish and subscribe to BigQuery data. It does not organize or govern the files in Cloud Storage. The question includes both.",
+      "C": "Incorrect. Everything sits in one central project, separated only by folders and table names. Departments do not own their data. That is the opposite of a data mesh.",
+      "D": "Correct. Each department keeps its own projects and data. Dataplex maps them into lakes and zones, covering buckets and datasets together. Each department owns and shares its data."
     }
   },
   "imp-294": {
-    "studySummary": "Pub/Sub topic message retention (up to 31 days) stores published messages regardless of which subscriptions already existed, allowing any newly created subscription to seek back and replay the previous 30 days.",
+    "studySummary": "Pub/Sub is a messaging service: publishers send to a topic, and subscriptions receive. Topic retention keeps published messages, up to 31 days, even without subscribers. A new subscription can then seek back, which means rewinding, and read them.",
     "choiceWhy": {
-      "A": "Incorrect. Creating a new topic and republishing 30 days of historical messages manually adds duplicate pipelines and storage outside Pub/Sub.",
-      "B": "Correct. Configuring a 30-day topic retention policy keeps published messages available so any brand-new subscriber can replay them.",
-      "C": "Incorrect. Subscription retention holds messages only for subscriptions that already existed when the messages were published, not new future subscribers.",
-      "D": "Incorrect. Asking upstream clickstream producers to re-push 30 days of events on demand couples producers to analytics consumers and fails if sources do not keep history."
+      "A": "Incorrect. You would have to store and resend 30 days of data every time someone joins. That is a lot of extra work. Pub/Sub can keep the messages for you.",
+      "B": "Correct. The topic keeps 30 days of messages, within the 31 days limit. Any new subscriber can rewind and read them. You set it once.",
+      "C": "Incorrect. A subscription only keeps messages published after it was created. A new subscriber would not find the older ones.",
+      "D": "Incorrect. It depends on the source system still having the data and sending it again each time. That is manual and fragile. It could also send duplicates to other readers."
     }
   },
   "imp-300": {
-    "studySummary": "AlloyDB for PostgreSQL stays 100 percent PostgreSQL-compatible while adding a built-in columnar engine for hybrid transactional and analytical processing (HTAP) inside one database.",
+    "studySummary": "Transactional work is the small daily reads and writes. Analytics means big summary queries. AlloyDB is a Google database compatible with PostgreSQL that handles both. Its columnar engine keeps data by column to speed up analysis.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud Spanner changes the underlying database management system and architecture compared to standard PostgreSQL and carries higher migration complexity.",
-      "B": "Correct. AlloyDB for PostgreSQL runs transactional workloads with full PostgreSQL compatibility and accelerates analytical queries using its integrated columnar engine.",
-      "C": "Incorrect. BigQuery is analytics-only and cannot serve low-latency PostgreSQL OLTP transactions.",
-      "D": "Incorrect. Cloud SQL for PostgreSQL lacks AlloyDB's integrated columnar engine for accelerating heavy analytical queries on the same database."
+      "A": "Incorrect. Spanner is a different database system, even though it has a PostgreSQL interface. Moving means more changes, cost and complexity. The question asks not to change systems.",
+      "B": "Correct. AlloyDB is compatible with PostgreSQL, so the application keeps working. It runs transactions, and its columnar engine speeds up analysis. One database covers both.",
+      "C": "Incorrect. BigQuery is for analysis, not for an application's daily transactions. It is also a different system from PostgreSQL.",
+      "D": "Incorrect. Cloud SQL keeps PostgreSQL, but it has no built-in columnar engine like AlloyDB's. Heavy analysis on the same database would be slower."
     }
   },
   "imp-303": {
-    "studySummary": "Dataplex curated zones enforce analytics-ready formats (Parquet, Avro, or ORC) and structured layout rules for auto-discovery. Unstructured or text-based JSON and CSV uploads belong in a raw zone where Dataplex automatically discovers them.",
+    "studySummary": "Dataplex can scan files and register them as tables, which is called discovery. A raw zone accepts data in any format. A curated zone expects clean, analysis-ready files such as Parquet, Avro or ORC. JSON and CSV files belong in a raw zone.",
     "choiceWhy": {
-      "A": "Correct. Dataplex raw zones support automatic schema discovery for JSON and CSV files, whereas curated zones reject them for lacking Parquet, Avro, or ORC formats.",
-      "B": "Incorrect. Auto-discovery on a curated zone still ignores non-conforming JSON and CSV formats that fail curated quality rules.",
-      "C": "Incorrect. Loading files into BigQuery manually (with a typo bg for bq CLI) bypasses fixing Dataplex bucket discovery in the data lake.",
-      "D": "Incorrect. Cloud Storage object permissions do not relax Dataplex curated-zone file format requirements."
+      "A": "Correct. JSON and CSV are accepted and discovered in a raw zone. The curated zone does not discover them because they are not in its expected formats.",
+      "B": "Incorrect. Even with discovery turned on, the curated zone still expects Parquet, Avro or ORC. The files would still not qualify.",
+      "C": "Incorrect. Loading the files into BigQuery copies them elsewhere. It does not make Dataplex discover them in the bucket. Also, bg is a typo for bq, the BigQuery command tool.",
+      "D": "Incorrect. The problem is the file format for that zone, not permissions. More access would not make the files discoverable."
     }
   },
   "imp-304": {
-    "studySummary": "BigQuery materialized views incrementally precompute single-table AVG, MAX, and SUM aggregates and auto-refresh on base table changes, keeping queries fast and fresh while leaving full history intact in the base table.",
+    "studySummary": "A materialized view saves the result of a query and updates it automatically when the table changes. It suits repeated totals and averages over one table. Queries stay fast, cheap and current. The base table keeps all its history.",
     "choiceWhy": {
-      "A": "Correct. A filtered materialized view precomputes last-year aggregations with automatic incremental refresh while preserving full historical partitions in the base table.",
-      "B": "Incorrect. Setting a 1-year partition expiration on the base table permanently deletes older history, violating the retention requirement.",
-      "C": "Incorrect. A standard logical view recomputes AVG, MAX, and SUM across the base table on every single execution with high compute cost.",
-      "D": "Incorrect. A scheduled query recreating an aggregate table hourly adds maintenance overhead and returns stale results between runs."
+      "A": "Correct. AVG, MAX and SUM are computed ahead and refreshed as new data arrives. The filter limits it to the last year. The full history stays in the table.",
+      "B": "Incorrect. Partition expiration deletes the old blocks of the table. Data older than one year would be lost. The question says to keep all history.",
+      "C": "Incorrect. A normal view is just a saved query. Every time, it recalculates from the table. With many queries per minute, that costs more and takes longer.",
+      "D": "Incorrect. A scheduled query rebuilds the summary table every hour. Between runs, results miss the newest data. You also have one more job to maintain."
     }
   },
   "imp-307": {
-    "studySummary": "Cloud SQL Auth Proxy authenticates connections with IAM credentials and encrypts traffic automatically without requiring IP allowlists. Leaving Authorized Networks empty blocks direct unproxied public internet access even when apps use dynamic IPs.",
+    "studySummary": "Cloud SQL Auth Proxy is a small program that connects your application to Cloud SQL securely. It checks identity with IAM, the permission system, and encrypts traffic. No list of allowed IP addresses is needed. Leaving Authorized Networks empty blocks direct connections from the internet.",
     "choiceWhy": {
-      "A": "Incorrect. Adding 0.0.0.0/0 opens the Cloud SQL public endpoint to the entire internet, exposing it to direct connection attempts bypassing the proxy.",
-      "B": "Incorrect. Maintaining dynamic public application IPs in Authorized Networks creates constant operational churn and temporary outages when IPs rotate.",
-      "C": "Correct. Leaving Authorized Networks empty forces every client through Cloud SQL Auth Proxy using IAM authentication and TLS without IP allowlist risk.",
-      "D": "Incorrect. Adding 0.0.0.0/0 defeats the network isolation benefit of Cloud SQL Auth Proxy by allowing direct connections from any public IP."
+      "A": "Incorrect. The range 0.0.0.0/0 means every IP address on the internet. Anyone could try to connect to the database. Adding IAM users does not close that door.",
+      "B": "Incorrect. The applications have changing IP addresses. You would keep updating the list, and connections would fail in between.",
+      "C": "Correct. With an empty list, direct connections are refused. Applications connect through the proxy, which authenticates and encrypts. Changing IP addresses no longer matter.",
+      "D": "Incorrect. The proxy is good, but 0.0.0.0/0 still opens the database to everyone. Attackers could connect directly and skip the proxy."
     }
   },
   "imp-309": {
-    "studySummary": "Partitioning a BigQuery table by the semantic weather datetime column and setting a 30-day partition expiration drops whole expired partitions automatically at zero DML compute cost while handling late-arriving records accurately.",
+    "studySummary": "Partitioning splits a table into blocks by date. Partition expiration deletes whole blocks older than a set age, automatically and without query cost. Base it on the date that matters to the business. Here that is the day of the weather, not the day it was loaded.",
     "choiceWhy": {
-      "A": "Incorrect. Deleting rows with a scheduled query on ingestion time incurs DML scan costs, requires schedule maintenance, and tracks load time instead of weather date.",
-      "B": "Correct. Partitioning by the weather datetime column with 30-day partition expiration automatically removes outdated partitions for free based on the actual weather window.",
-      "C": "Incorrect. Ingestion-time partitioning keeps late-arriving historical weather records for 30 days after upload rather than expiring them by the weather date.",
-      "D": "Incorrect. A scheduled DELETE DML job adds compute costs and operational upkeep compared to automatic partition expiration."
+      "A": "Incorrect. A scheduled delete reads and removes rows, which costs money and needs upkeep. It also uses the load time, not the weather date.",
+      "B": "Correct. Each block holds weather from its own dates. After 30 days BigQuery removes it on its own, at no extra cost. Only the needed data stays.",
+      "C": "Incorrect. Ingestion time means when the data was loaded. Old weather loaded late would stay 30 more days. Cleanup would not follow the weather date.",
+      "D": "Incorrect. The scheduled delete costs compute on every run and must be maintained. Partition expiration does the same job automatically for free."
     }
   },
   "imp-329": {
-    "studySummary": "Object Lifecycle Management (OLM) automates both fixed-age class transitions and mandatory deletion. Here, moving objects to Archive after two years and deleting them after seven years satisfies both cost and maximum-retention rules, whereas Autoclass cannot delete objects.",
+    "studySummary": "Object Lifecycle Management applies rules to Cloud Storage objects by their age. It can move them to a cheaper class and delete them later. Archive is the cheapest class to store. Autoclass changes classes by use, but it does not delete objects.",
     "choiceWhy": {
-      "A": "Incorrect. Running a custom VM script on Compute Engine via Cloud Scheduler to list and delete objects adds compute cost and maintenance when OLM does it natively.",
-      "B": "Correct. Object Lifecycle Management transitions rarely used objects to Archive after two years and automatically deletes them after seven years.",
-      "C": "Incorrect. Cloud Storage Autoclass changes storage classes based on access patterns but cannot enforce mandatory object deletion after seven years.",
-      "D": "Incorrect. Copying historical data to another region duplicates or adds transfer cost and omits transitioning objects to Archive after two years."
+      "A": "Incorrect. You would write and run your own script on a virtual machine, started daily by a scheduler. That costs money and upkeep. Cloud Storage already does it with a rule.",
+      "B": "Correct. After 2 years, rarely read data moves to the cheap Archive class. After 7 years it is deleted automatically. Both cost and retention limit are covered.",
+      "C": "Incorrect. Autoclass moves data to colder classes, but it does not delete it. Data would stay beyond 7 years, which is not allowed.",
+      "D": "Incorrect. Copying to another region adds transfer and storage cost. It also never moves data to Archive after 2 years."
     }
   },
   "imp-332": {
-    "studySummary": "For clickstream queries filtering by event date ranges and user ID UUIDs, partition BigQuery by event date for deterministic partition pruning and cluster by user ID so rows for each UUID are co-located inside every partition.",
+    "studySummary": "A partition splits a table into blocks, usually by date, so queries read only some dates. Clustering sorts the data inside each block by columns such as user ID. For queries that filter both, partition by the event date and cluster by the user ID.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery cannot partition directly on a UUID STRING column, and event date belongs in the partition key rather than only clustering.",
-      "B": "Incorrect. Ingestion-time partitioning reflects load timestamp rather than event date, causing wider scans when querying late-arriving event date ranges.",
-      "C": "Incorrect. Clustering on both columns without event-date partitioning forfeits guaranteed date-partition pruning and accurate bytes-scanned savings.",
-      "D": "Correct. Partitioning by event date prunes date-range scans and clustering by user ID skips unrelated storage blocks for UUID filters."
+      "A": "Incorrect. A UUID is a long random ID stored as text, and BigQuery cannot partition by text. The date should define the partitions.",
+      "B": "Incorrect. Ingestion time is when data was loaded, not when the event happened. Filtering by event date would then not skip old blocks reliably.",
+      "C": "Incorrect. Clustering alone may skip data, but gives no guarantee on dates or an exact cost before running. A date partition does.",
+      "D": "Correct. The date partition skips days outside the range. Clustering then finds the rows of the user faster inside each day. This lowers cost and speeds queries."
     }
   },
   "imp-348": {
-    "studySummary": "Dataplex Universal Catalog (evolving into Knowledge Catalog on the dataplex API) is Google Cloud's managed governance platform for unifying metadata discovery, cataloging, and automated data quality checks across both Cloud Storage and BigQuery.",
+    "studySummary": "Data governance means knowing what data you have, what it means and whether it is correct. Dataplex Universal Catalog, now becoming Knowledge Catalog, does this as a managed service. It finds and catalogs data in Cloud Storage and BigQuery and runs quality checks.",
     "choiceWhy": {
-      "A": "Incorrect. Vertex AI focuses on ML workflows rather than automated multi-repository data cataloging and lakehouse metadata governance.",
-      "B": "Incorrect. Streaming raw multi-format files straight into BigQuery skips raw Cloud Storage staging and does not replace unified cross-store data quality cataloging.",
-      "C": "Correct. Combining Cloud Storage and BigQuery with Dataplex Universal Catalog (now Knowledge Catalog via the dataplex API) automates metadata discovery, cataloging, and data quality checks.",
-      "D": "Incorrect. Writing custom cataloging and quality pipelines in a Cloud Run function replaces a managed governance service with heavy DIY maintenance."
+      "A": "Incorrect. Vertex AI is for building and running machine learning models. It is not a catalog for finding and governing data. You would have to build the checks yourself.",
+      "B": "Incorrect. Putting everything directly in BigQuery does not fit all the formats well. It also does not perform your quality checks and transformations by itself.",
+      "C": "Correct. Files stay in Cloud Storage and structured data in BigQuery. The catalog discovers their metadata, which is data about data. It also checks quality and runs transformations, all managed.",
+      "D": "Incorrect. A Cloud Run function is your own code that runs on events. You would write and maintain the catalog and checks yourself. The question asks for a managed solution."
     }
   }
 }
