@@ -9,48 +9,48 @@
    "src": "f049022192cb"
   },
   "sections.0.title": {
-   "es": "1. Entiende quién pide permiso, qué puede hacer y dónde",
-   "src": "6dbc13c88069"
+   "es": "1. Aprende quién pide, qué puede hacer y dónde",
+   "src": "c9d5d643dcaf"
   },
   "sections.0.body": {
    "es": "IAM (Identity and Access Management) es el sistema de permisos de Google Cloud. Piensa en un edificio con tarjetas de acceso. Cada regla tiene tres partes. El principal es quién pide entrar: una persona, un grupo o un programa. El rol es lo que puede hacer, por ejemplo solo leer. El recurso es la puerta: un bucket, un dataset o todo un proyecto. Un programa usa su propia cuenta, llamada cuenta de servicio. A las personas, dales el rol mediante un grupo. Cuando alguien cambia de equipo, solo cambias el grupo.",
    "src": "178b88175039"
   },
   "sections.1.title": {
-   "es": "2. Elige el alcance más pequeño y evita descargar claves",
-   "src": "d0d1cef9de52"
+   "es": "2. Da un rol pequeño y evita los archivos de clave",
+   "src": "958f986de6de"
   },
   "sections.1.body": {
    "es": "Roles como Project Owner o Editor son llaves maestras: abren casi todo en el proyecto. Elige un rol pequeño, solo sobre el bucket o el dataset que hace falta. El segundo peligro es el archivo de clave, un archivo que permite a quien lo tenga actuar como el programa. Alguien puede copiarlo y puede funcionar durante años. Si el programa corre dentro de Google Cloud, no necesitas ese archivo. Une la cuenta de servicio al programa y Google le da credenciales temporales.",
    "src": "45073cf90ccb"
   },
   "sections.2.title": {
-   "es": "3. Recorre un ejemplo real paso a paso",
-   "src": "7d0ec74d60cc"
+   "es": "3. Recorre el programa nocturno",
+   "src": "0d75b029b14f"
   },
   "sections.2.body": {
    "es": "Vuelve al programa nocturno y da a su cuenta de servicio tres roles. Storage Object Viewer, solo sobre el bucket de ventas, le permite leer los archivos. BigQuery Data Editor, solo sobre el dataset de ventas, le permite escribir las filas. BigQuery Job User, sobre el proyecto, le permite ejecutar la carga. Con estos tres hace todo su trabajo y no puede abrir los sueldos. La persona que preparó todo no necesita seguir como Project Owner.",
    "src": "9e7351aa2def"
   },
   "sections.3.title": {
-   "es": "4. Separa las cuatro identidades en una canalización",
-   "src": "3ec3012e5dfb"
+   "es": "4. Distingue las cuatro cuentas de un flujo",
+   "src": "9b70b95a5aa2"
   },
   "sections.3.body": {
    "es": "En una canalización suele haber cuatro identidades. Primero, la persona o automatización que inicia el trabajo. Segundo, la cuenta de servicio del worker, que lee y escribe los datos. Tercero, el agente de servicio (service agent), una cuenta que Google administra para crear máquinas virtuales por ti. Cuarto, el analista que lee el resultado. Cada una necesita su propio rol. La cuenta de servicio es la identidad. Una clave es solo un archivo que demuestra que eres esa cuenta, así que quien copie el archivo puede actuar como ella.",
    "src": "1dce58514356"
   },
   "sections.4.title": {
-   "es": "5. Revisa los permisos heredados de carpetas y de la organización",
-   "src": "32106daee1f8"
+   "es": "5. Un permiso sobre una caja grande cubre lo de dentro",
+   "src": "510f34fff296"
   },
   "sections.4.body": {
    "es": "Google Cloud está organizado como cajas dentro de cajas: la organización, sus carpetas, los proyectos de cada una y los recursos de cada proyecto. Un permiso sobre una caja grande también vale para todo lo que hay dentro. Supón que das a Ana permiso solo para leer un dataset. Si Ana también es Editor del proyecto, todavía puede cambiar ese dataset. El permiso pequeño no anula el grande. Por eso revisa también las cajas de arriba y quién puede agregar personas a cada grupo.",
    "src": "8da3fe05e8e2"
   },
   "sections.5.title": {
-   "es": "6. Prefiere credenciales de corta duración para sistemas externos",
-   "src": "b8b91645c647"
+   "es": "6. Da acceso temporal a programas fuera de Google Cloud",
+   "src": "d1b77e6eb6b7"
   },
   "sections.5.body": {
    "es": "A veces el programa que necesita acceso corre fuera de Google Cloud, por ejemplo GitHub Actions, una herramienta que prueba y despliega código automáticamente. No le des una clave descargada. Usa Workload Identity Federation, que cambia el token de identidad de la herramienta por un token de Google que vence pronto. Si el programa ya corre dentro de Google Cloud, asóciale una cuenta de servicio. Limita también quién puede suplantar (actuar como) una cuenta de servicio poderosa, porque esa persona recibe todo su acceso.",
@@ -175,24 +175,24 @@
    "src": "bf8169656ac1"
   },
   "sections.0.title": {
-   "es": "1. Mapea cada identidad a lo largo del pipeline",
-   "src": "b4036fcfce19"
+   "es": "1. Varias cuentas participan en un trabajo",
+   "src": "abb06d074728"
   },
   "sections.0.body": {
    "es": "En un pipeline participan varias cuentas. Una persona o un sistema de CI (herramienta que ejecuta código automáticamente) inicia el trabajo. Un service agent, administrado por Google, crea las máquinas. La cuenta de servicio del worker ejecuta tu código y toca los datos. Los analistas leen el resultado. Cada cuenta tiene sus propios roles de IAM (Identity and Access Management). Si un worker de Dataflow no puede leer un bucket, cambiar los roles de quien inició el trabajo no ayuda.",
    "src": "46369621fc1c"
   },
   "sections.1.title": {
-   "es": "2. Traza la ruta de red privada paso a paso",
-   "src": "4e5796665855"
+   "es": "2. La red es el camino e IAM es la llave",
+   "src": "3d77fcdc4faf"
   },
   "sections.1.body": {
    "es": "Piensa en un edificio. La red es el camino hasta la puerta e IAM es la llave. Necesitas las dos. Para el camino revisa cuatro cosas: que el nombre del servicio lleve a una dirección (DNS), que exista una ruta, que ningún firewall la bloquee y que el acceso privado a las APIs de Google esté activo. En una Shared VPC, una sola red privada sirve a varios proyectos. El equipo de red la administra en un proyecto host y los ingenieros de datos corren sus trabajos en proyectos de servicio.",
    "src": "d541b96a79ce"
   },
   "sections.2.title": {
-   "es": "3. Diagnostica un fallo real con evidencia mínima",
-   "src": "320facdb04e0"
+   "es": "3. Lee el error antes de cambiar permisos",
+   "src": "46e900de3f4f"
   },
   "sections.2.body": {
    "es": "Supón que un trabajo de Dataflow lee archivos de Cloud Storage pero falla al escribir en BigQuery. Lee primero el error. \"Permiso denegado\" apunta a IAM. Un nombre que no resuelve apunta a DNS. Un tiempo de espera agotado apunta a la red. Aquí el mensaje es permiso denegado, así que revisa si la cuenta de servicio del worker puede escribir en ese dataset de BigQuery. Agrega solo ese rol. Usa cuentas de servicio asociadas para que ninguna contraseña o clave termine en el código o los logs.",
@@ -317,48 +317,48 @@
    "src": "9a84e423240a"
   },
   "sections.0.title": {
-   "es": "1. Entiende cifrado, control de acceso y enmascaramiento",
-   "src": "f087ef75175f"
+   "es": "1. El cifrado y el permiso son cosas distintas",
+   "src": "083716816b58"
   },
   "sections.0.body": {
    "es": "El cifrado convierte los datos guardados en bytes ilegibles si no tienes la clave. IAM (Identity and Access Management) decide quién puede leer o escribir. Son cosas distintas. Si IAM te deja consultar una tabla, Google Cloud la descifra por ti. Con CMEK (claves de cifrado gestionadas por el cliente), tu empresa controla la clave en Cloud KMS y puede cambiarla o desactivarla. Sensitive Data Protection (antes Cloud DLP) encuentra datos personales, como documentos de identidad, y los oculta o los reemplaza por un código.",
    "src": "8e6f3d938d4a"
   },
   "sections.1.title": {
-   "es": "2. Elige la protección adecuada para cada requisito",
-   "src": "6c4df2fe01e5"
+   "es": "2. Empieza por lo que necesitas ocultar",
+   "src": "a95b0d2d7dcf"
   },
   "sections.1.body": {
    "es": "Empieza por la necesidad. Para ocultar algunas filas, usa una política de seguridad por filas. Para bloquear una columna, ponle una etiqueta de política (policy tag). Para mostrar parte de un valor, como los últimos dígitos, usa enmascaramiento dinámico. Para quitar el valor real antes de guardarlo, usa desidentificación. Para impedir que se copien datos fuera de tus proyectos por las APIs de Google Cloud, agrega un perímetro de VPC Service Controls, que es una frontera alrededor de esos proyectos. Si la ley fija un país, revisa dónde se guardan los datos y también dónde se procesan.",
    "src": "2308de56bc4b"
   },
   "sections.2.title": {
-   "es": "3. Recorre un ejemplo real de soporte paso a paso",
-   "src": "db35940a8981"
+   "es": "3. Recorre un equipo de soporte y uno de análisis",
+   "src": "d93e53e1978b"
   },
   "sections.2.body": {
    "es": "Supón que los agentes de soporte solo deben ver clientes activos, mientras los analistas deben ver todos los clientes pero no su documento nacional. Añade una política de filas que limite a soporte a las filas activas y otra con filtro TRUE para que los analistas conserven todas las filas. Luego usa seguridad de columna y enmascaramiento dinámico de BigQuery para ocultar el documento a los analistas. Ambos equipos consultan la misma tabla sin copias.",
    "src": "3ea516cb2f12"
   },
   "sections.3.title": {
-   "es": "4. Distingue filas, columnas, enmascaramiento y claves",
-   "src": "eaab1801ee1d"
+   "es": "4. Compara los nombres que se parecen",
+   "src": "df86f211f4c0"
   },
   "sections.3.body": {
    "es": "Los nombres se parecen, así que compáralos. Una política de filas decide qué filas ves. Una etiqueta de política decide si ves una columna. El enmascaramiento dinámico cambia el valor al consultar, y el valor guardado sigue igual. La desidentificación cambia el valor antes de guardarlo. Una vista autorizada comparte el resultado de una consulta sin dar acceso a la tabla original. CMEK no hace nada de esto. Protege los bytes guardados, no las filas o columnas que lee un usuario con permiso.",
    "src": "6d4460b2f83f"
   },
   "sections.4.title": {
-   "es": "5. Separa los permisos de la geografía de residencia",
-   "src": "3696d0f3b467"
+   "es": "5. Quedarse en un país no es lo mismo que no ser robado",
+   "src": "1a8479c4d62b"
   },
   "sections.4.body": {
    "es": "Dos necesidades suenan parecidas. Residencia de datos significa que los datos deben quedarse en un lugar, como un país. Exfiltración significa que alguien saca datos sin permiso. Elegir la ubicación de un dataset de BigQuery ayuda con la primera. VPC Service Controls ayuda con la segunda. Para la residencia, recuerda también las copias que no se ven: archivos temporales, las máquinas que procesan los datos, exportaciones y respaldos. Elegir una región no demuestra por sí solo que cumples la ley.",
    "src": "e4121bbc292d"
   },
   "sections.5.title": {
-   "es": "6. Planifica propiedad, ubicación y recuperación de claves",
-   "src": "1ec02eef9713"
+   "es": "6. Cuida la clave de cifrado",
+   "src": "bebf02747d5a"
   },
   "sections.5.body": {
    "es": "Con CMEK, un agente de servicio de Google usa tu clave de Cloud KMS por ti, así que dale permiso sobre la clave. La clave debe estar en una ubicación que corresponda a la de los datos. No puedes exportar una clave de Cloud KMS, y si la destruyes, pierdes los datos que protege. Por eso planifica quién puede desactivarla o destruirla. Una clave suele proteger una tabla entera. Para borrar los datos de una persona destruyendo una clave, cifra los valores de cada persona con su propia clave, con las funciones AEAD (Authenticated Encryption with Associated Data) de BigQuery.",
@@ -479,24 +479,24 @@
    "src": "ce134989eab8"
   },
   "sections.0.title": {
-   "es": "1. Inventaria cada lugar donde aterrizan datos y claves",
-   "src": "de1189470492"
+   "es": "1. Anota cada lugar donde están los datos",
+   "src": "79ab316c9701"
   },
   "sections.0.body": {
    "es": "Residencia de datos significa que los datos deben quedarse en un lugar permitido. La tabla final es solo una de las copias. Mira también el sistema de origen, los buckets de Cloud Storage que sirven de parada temporal, las máquinas de Dataflow, los resultados temporales de consultas, los logs y las claves de Cloud KMS. Cada uno tiene su propia ubicación. Fijar la región de un dataset de BigQuery no mueve los demás.",
    "src": "55c7bcdce29d"
   },
   "sections.1.title": {
-   "es": "2. Compara los límites de residencia frente a fallos regionales",
-   "src": "e171c3a4a7db"
+   "es": "2. Nota cuándo no se pueden cumplir dos reglas a la vez",
+   "src": "48c6cba06951"
   },
   "sections.1.body": {
    "es": "Una región de Google Cloud es un grupo de centros de datos en una zona, como una ciudad. Si todas las copias deben estar en una región, no queda nada cuando esa región cae. No puedes cumplir las dos reglas a la vez. Dilo con claridad y pregunta si se permite una segunda región. Un bucket dual-region guarda copias en dos regiones. Eso protege los archivos, pero todavía necesitas máquinas y un plan para empezar a trabajar en la otra región.",
    "src": "6dd451fe0cd1"
   },
   "sections.2.title": {
-   "es": "3. Valida permisos, claves y totales en simulacros reales",
-   "src": "48d9e4b3396b"
+   "es": "3. Practica la recuperación en la segunda región",
+   "src": "b27faa5c10ea"
   },
   "sections.2.body": {
    "es": "Un plan de recuperación que nadie probó puede no funcionar. En la segunda región revisa que existan las cuentas de servicio, los roles de IAM, las claves CMEK (claves que controla tu empresa) y las cuotas de máquinas. Después practica: restaura los datos y compara los totales con el origen. Anota dos resultados. RPO (Recovery Point Objective) es cuántos datos recientes puedes permitirte perder. RTO (Recovery Time Objective) es cuánto puedes tardar en volver a funcionar.",
@@ -621,24 +621,24 @@
    "src": "3b804710e259"
   },
   "sections.0.title": {
-   "es": "1. Entiende contratos de datos y escrituras idempotentes",
-   "src": "f25efc23418b"
+   "es": "1. Acuerda los datos y haz que repetir una escritura no dañe",
+   "src": "99411fe2a759"
   },
   "sections.0.body": {
    "es": "Un contrato de datos es un acuerdo sobre los datos: qué columnas deben existir, qué valores son válidos, qué hace única a cada fila y qué tan reciente debe ser. Idempotente (idempotent) significa que hacer algo dos veces deja el mismo resultado que hacerlo una vez. Fijar un precio en 10 es idempotente. Sumarle 10 no lo es. En bases de datos, una transacción ACID (Atomicity, Consistency, Isolation, Durability) guarda juntos un grupo de cambios relacionados o no guarda ninguno.",
    "src": "b4ff5f8b4da3"
   },
   "sections.1.title": {
-   "es": "2. Elige controles sobre totales de negocio y no solo esquemas",
-   "src": "28dbd483b911"
+   "es": "2. Revisa el dinero, no solo las columnas",
+   "src": "07c67ff27169"
   },
   "sections.1.body": {
    "es": "Comprobar que una columna tiene números no basta. Revisa también la cantidad de filas, cuántos valores están vacíos y un total de negocio, como los ingresos del día. Si un registro está dañado, no lo descartes en silencio. Envíalo a una tabla dead-letter, un lugar aparte para registros fallidos, con el motivo. Antes de cambiar el código en producción, pruébalo con un conjunto pequeño y fijo de datos cuyo resultado correcto conoces.",
    "src": "55843a731c9a"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso un reintento duplicado de pago",
-   "src": "7315535c0af4"
+   "es": "3. Recorre una compra que llega dos veces",
+   "src": "c16c5520a4a1"
   },
   "sections.2.body": {
    "es": "Supón que Pub/Sub recibe la misma compra dos veces por un reintento de red. Primero, la tienda da un ID a cada compra cuando ocurre, así las dos copias llevan el mismo ID. Segundo, BigQuery guarda una fila por ID, por ejemplo con una sentencia MERGE, que actualiza la fila si existe y la inserta si no. Tercero, compara el total de ingresos con el sistema de pagos. Si tu código también llama a un servicio externo, esa llamada aún puede ocurrir dos veces.",
@@ -775,8 +775,8 @@
    "src": "33f2795e5615"
   },
   "sections.0.title": {
-   "es": "1. Entiende almacenamiento separado, formatos abiertos y catálogos",
-   "src": "2b4acaa048aa"
+   "es": "1. Aprende qué son los formatos abiertos y los catálogos",
+   "src": "2cf77df5821b"
   },
   "sections.0.body": {
    "es": "Un formato abierto es un formato de archivo que muchas herramientas entienden. Apache Parquet guarda los archivos por columnas, lo que hace rápido el análisis. Apache Iceberg agrega una capa que hace que muchos archivos se comporten como una sola tabla. Si guardas estos archivos en Cloud Storage, BigQuery y Spark pueden leer la misma copia. Un catálogo de metadatos registra qué contiene cada tabla y quién responde por ella. El linaje (lineage), cuando lo activas, muestra qué trabajo de un servicio compatible creó cada tabla.",
@@ -791,8 +791,8 @@
    "src": "34367e35b81b"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso un ejemplo compartido entre Spark y BigQuery",
-   "src": "1da6b6ed3eb6"
+   "es": "3. Recorre dos equipos que comparten una tabla",
+   "src": "049e469967da"
   },
   "sections.2.body": {
    "es": "Supón que ciencia de datos usa Spark y los analistas usan BigQuery, y los dos necesitan la misma tabla de clientes. Un error común es exportar una copia CSV para cada equipo. Pronto las copias muestran números distintos. En su lugar, guarda un solo grupo de archivos en Cloud Storage. Lakehouse (antes BigLake) permite que las dos herramientas lo lean con acceso controlado. Knowledge Catalog (antes Dataplex Universal Catalog) ayuda a encontrar la tabla y a entenderla.",
@@ -941,28 +941,28 @@
    "src": "d1a4ddf0c5e5"
   },
   "sections.0.title": {
-   "es": "1. Entiende carga inicial, captura de cambios y conciliación",
-   "src": "32e3d290a897"
+   "es": "1. Una migración tiene tres momentos",
+   "src": "27921eb4e166"
   },
   "sections.0.body": {
    "es": "Una migración tiene tres momentos. Primero, el backfill copia todo lo que ya existe. Segundo, CDC (Change Data Capture) lleva cada inserción, actualización o borrado que ocurre después. Tercero, el corte (cutover) es cuando la gente deja el sistema viejo y empieza a usar el nuevo. Antes del corte compara los dos lados: cantidad de filas, checksums (un código corto que cambia si los datos cambian) y totales importantes, como los ingresos. Pregunta también cuánto tiempo puede estar detenido el sistema.",
    "src": "473b59a02eae"
   },
   "sections.1.title": {
-   "es": "2. Elige la herramienta administrada según el tipo de origen",
-   "src": "c2674d9733af"
+   "es": "2. Elige la herramienta según lo que mueves",
+   "src": "a9d5cb4a4f53"
   },
   "sections.1.body": {
    "es": "Pregunta qué estás moviendo. Para los cambios de una base de datos (Oracle, MySQL, PostgreSQL, SQL Server) hacia BigQuery o Cloud Storage, usa Datastream. Para archivos que se copian una y otra vez, usa Storage Transfer Service. Para datos de otro almacén o de aplicaciones de negocio hacia BigQuery, usa BigQuery Data Transfer Service. Si hay demasiados datos para tu red, usa Transfer Appliance, un equipo que llenas de datos y envías a Google.",
    "src": "a7ca565cbdd5"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso un cálculo real de ancho de banda",
-   "src": "18b15378969f"
+   "es": "3. Recorre una copia que tardaría 12.7 años",
+   "src": "8227682e8a6d"
   },
   "sections.2.body": {
-   "es": "Supón que debes mover 1 petabyte (1,000 TB) en seis meses y tu conexión lleva 20 megabits por segundo. Trabajando día y noche sin pausa, la copia tardaría unos 12.7 años. Ningún ajuste de red arregla una diferencia tan grande. Por eso copias los datos a un Transfer Appliance y lo envías.",
-   "src": "95aaea946bec"
+   "es": "Supón que debes mover 1 petabyte (1,000 TB) en seis meses y tu conexión lleva 20 megabits por segundo. Trabajando día y noche sin pausa, la copia tardaría unos 12.7 años. Ningún ajuste de red arregla una diferencia tan grande. Por eso copias los datos a dispositivos Transfer Appliance y los envías. Necesitas varios, porque el modelo más grande guarda hasta 300 TB.",
+   "src": "e6bc447bb0a4"
   },
   "sections.3.title": {
    "es": "4. Comprueba que la herramienta admite tu base de datos",
@@ -1111,8 +1111,8 @@
    "src": "d9859684e1d8"
   },
   "sections.1.title": {
-   "es": "2. Aplica actualizaciones y borrados según el orden del origen",
-   "src": "ad76fa5f5e23"
+   "es": "2. Aplica los cambios en el orden en que ocurrieron",
+   "src": "0835a7a14470"
   },
   "sections.1.body": {
    "es": "Puedes construir dos tipos de tabla. Una tabla de historial agrega una fila por cada cambio. Una tabla de estado actual guarda solo la última versión de cada fila y la actualizas con MERGE. En la segunda, compara el número de versión del origen: aplica un cambio solo si es más nuevo que la fila que tienes. Si un lote trae varias versiones de la misma fila, quédate con la más nueva antes del MERGE. Marca también las filas borradas o parecerá que existen para siempre.",

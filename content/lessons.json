@@ -8,19 +8,19 @@
     "lead": "Before you give access, answer three questions: who needs it, on which resource and to do what?",
     "sections": [
       {
-        "title": "1. Understand who asks, what they can do and where",
+        "title": "1. Learn who asks, what they can do and where",
         "body": "IAM (Identity and Access Management) is the permission system of Google Cloud. Think of a building with key cards. Each rule has three parts. The principal is who asks to enter: a person, a group or a program. The role is what they may do, for example only read. The resource is the door: one bucket, one dataset or a whole project. A program uses its own account, called a service account. For people, give the role to a group. When someone changes teams, you only change the group."
       },
       {
-        "title": "2. Choose the smallest scope and avoid downloaded keys",
+        "title": "2. Give a small role and avoid key files",
         "body": "Roles such as Project Owner or Editor are master keys: they open almost everything in the project. Choose a small role, only on the bucket or dataset that is needed. The second danger is the key file, a file that lets anyone who has it act as the program. Someone can copy it, and it can work for years. If the program runs inside Google Cloud, you do not need that file. Attach the service account to the program, and Google gives it temporary credentials."
       },
       {
-        "title": "3. Walk through a real example step by step",
+        "title": "3. Walk through the night program",
         "body": "Go back to the night program and give its service account three roles. Storage Object Viewer, only on the sales bucket, lets it read the files. BigQuery Data Editor, only on the sales dataset, lets it write the rows. BigQuery Job User, on the project, lets it run the load. With these three it does all its work, and it cannot open the salaries. The engineer who prepared everything does not need to stay as Project Owner."
       },
       {
-        "title": "4. Separate the four identities in a pipeline",
+        "title": "4. Tell apart the four accounts of a pipeline",
         "body": "A pipeline often involves four identities. First, the person or automation that starts the job. Second, the worker service account, which reads and writes the data. Third, the service agent, an account that Google manages to create virtual machines for you. Fourth, the analyst who reads the result. Each one needs its own role. A service account is the identity itself. A key is only a file that proves you are that account, so anyone who copies the file can act as it.",
         "references": [
           "iam",
@@ -29,7 +29,7 @@
         "expansion": true
       },
       {
-        "title": "5. Check permissions inherited from folders and the organization",
+        "title": "5. A permission on a large box covers what is inside",
         "body": "Google Cloud is organized like boxes inside boxes: the organization, its folders, their projects and the resources of each project. A permission on a large box also works for everything inside it. Suppose you give Ana permission only to read one dataset. If Ana is also Editor of the project, Ana can still change that dataset. The small permission does not cancel the large one. So check the boxes above too, and check who can add people to each group.",
         "references": [
           "iam",
@@ -38,7 +38,7 @@
         "expansion": true
       },
       {
-        "title": "6. Prefer short-lived credentials for external systems",
+        "title": "6. Give temporary access to programs outside Google Cloud",
         "body": "Sometimes the program that needs access runs outside Google Cloud, for example GitHub Actions, a tool that tests and deploys code automatically. Do not give it a downloaded key. Use Workload Identity Federation, which exchanges the tool's own identity token for a Google token that expires soon. If the program already runs inside Google Cloud, attach a service account to it. Also limit who can impersonate (act as) a powerful service account, because that person gets all of its access.",
         "references": [
           "wif",
@@ -164,7 +164,7 @@
     "lead": "When a pipeline fails, ask two questions at each step. Which account is acting, and can it reach the service over the network?",
     "sections": [
       {
-        "title": "1. Map every identity along the pipeline",
+        "title": "1. Several accounts take part in one job",
         "body": "Several accounts take part in one pipeline. A person or a CI system (a tool that runs code automatically) starts the job. A service agent, managed by Google, creates the machines. The worker service account runs your code and touches the data. Analysts read the result. Each account has its own IAM (Identity and Access Management) roles. If a Dataflow worker cannot read a bucket, changing the roles of the person who started the job does not help.",
         "references": [
           "iam",
@@ -172,14 +172,14 @@
         ]
       },
       {
-        "title": "2. Trace the private network path step by step",
+        "title": "2. The network is the road and IAM is the key",
         "body": "Think of a building. The network is the road to the door, and IAM is the key. You need both. For the road, check four things: that the service name resolves to an address (DNS), that a route exists, that no firewall blocks it, and that private access to Google APIs is on. In a Shared VPC, one private network serves several projects. Network administrators manage it in a host project, and data engineers run their jobs in service projects.",
         "references": [
           "network"
         ]
       },
       {
-        "title": "3. Walk through a real failure using minimal evidence",
+        "title": "3. Read the error before you change permissions",
         "body": "Suppose a Dataflow job reads files from Cloud Storage but fails when it writes to BigQuery. Read the error first. \"Permission denied\" points to IAM. A name that does not resolve points to DNS. A timeout points to the network. Here the message is permission denied, so check whether the worker service account can write to that BigQuery dataset. Add only that role. Use attached service accounts, so no password or key ends up in code or logs.",
         "references": [
           "sa",
@@ -303,19 +303,19 @@
     "lead": "Encryption, access rules and masking protect data in different ways. Learn what each one does and what it does not do.",
     "sections": [
       {
-        "title": "1. Understand encryption, access control and privacy masking",
+        "title": "1. Encryption and permission are different things",
         "body": "Encryption turns stored data into unreadable bytes unless you have the key. IAM (Identity and Access Management) decides who may read or write. They are different things. If IAM lets you query a table, Google Cloud decrypts it for you. With CMEK (customer-managed encryption keys), your company controls the key in Cloud KMS and can replace it or turn it off. Sensitive Data Protection (formerly Cloud DLP) finds personal data, such as national IDs, and hides it or replaces it with a code."
       },
       {
-        "title": "2. Choose the right safeguard for each data requirement",
+        "title": "2. Start from what you need to hide",
         "body": "Start from the need. To hide some rows, use a row-level security policy. To block a column, put a policy tag on it. To show part of a value, such as the last digits, use dynamic masking. To remove the real value before storing it, use de-identification. To stop data from being copied outside your projects through Google Cloud APIs, add a VPC Service Controls perimeter, which is a border around those projects. If the law fixes a country, check where data is stored and also where it is processed."
       },
       {
-        "title": "3. Walk through a real customer support example step by step",
+        "title": "3. Walk through a support team and an analyst team",
         "body": "Suppose support agents should see only active customers, while analysts should see all customers but not their national IDs. Add a row policy that limits support agents to active rows, and a second policy with a TRUE filter so analysts keep every row. Then use BigQuery column security and dynamic data masking to hide national IDs from analysts. Both teams query the same table without copies."
       },
       {
-        "title": "4. Match row policies, column policies, masking and keys",
+        "title": "4. Compare the names that look alike",
         "body": "The names look alike, so compare them. A row policy decides which rows you see. A policy tag decides whether you see a column. Dynamic masking changes the value when you query, and the stored value stays the same. De-identification changes the value before it is stored. An authorized view shares the result of a query without giving access to the original table. CMEK does none of this. It protects the stored bytes, not the rows or columns that a permitted user reads.",
         "references": [
           "row",
@@ -325,7 +325,7 @@
         "expansion": true
       },
       {
-        "title": "5. Keep access controls separate from geographic residency",
+        "title": "5. Staying in a country is not the same as not being stolen",
         "body": "Two needs sound similar. Data residency means the data must stay in a place, such as one country. Exfiltration means someone copies data out without permission. Choosing the location of a BigQuery dataset helps with the first. VPC Service Controls helps with the second. For residency, remember the hidden copies too: temporary files, the machines that process the data, exports and backups. Choosing a region does not prove by itself that you comply with the law.",
         "references": [
           "locations",
@@ -334,7 +334,7 @@
         "expansion": true
       },
       {
-        "title": "6. Plan key ownership, location and recovery",
+        "title": "6. Take care of the encryption key",
         "body": "With CMEK, a Google service agent uses your Cloud KMS key for you, so give that agent permission on the key. The key must be in a location that matches the data. You cannot export a Cloud KMS key, and if you destroy it, the data it protects is lost. So plan who may disable or destroy it. One key usually protects a whole table. To erase one person's data by destroying a key, encrypt each person's values with their own key, using the AEAD (Authenticated Encryption with Associated Data) functions of BigQuery.",
         "references": [
           "cmek",
@@ -462,14 +462,14 @@
     "lead": "Two rules can pull in opposite directions: keep data in one place, and keep working if that place fails.",
     "sections": [
       {
-        "title": "1. Inventory every location where data and keys land",
+        "title": "1. List every place where the data is",
         "body": "Data residency means the data must stay in an allowed place. The final table is only one of the copies. Also look at the source system, the Cloud Storage buckets used as a temporary stop, the Dataflow machines, temporary query results, logs and the Cloud KMS keys. Each one has its own location. Setting a region for a BigQuery dataset does not move the others.",
         "references": [
           "locations"
         ]
       },
       {
-        "title": "2. Compare residency limits against regional failure domains",
+        "title": "2. Notice when two rules cannot both be met",
         "body": "A Google Cloud region is a group of data centers in one area, such as one city. If every copy must be in one region, nothing is left when that region goes down. You cannot satisfy both rules at once. Say so clearly and ask whether a second region is allowed. A dual-region bucket keeps copies in two regions. That protects the files, but you still need machines and a plan to start working in the other region.",
         "references": [
           "bqreliability",
@@ -477,7 +477,7 @@
         ]
       },
       {
-        "title": "3. Validate recovery permissions, keys and totals in drills",
+        "title": "3. Practice the recovery in the second region",
         "body": "A recovery plan that nobody tested may not work. In the second region, check that the service accounts, IAM roles, CMEK keys (keys your company controls) and machine quotas exist. Then practice: restore the data and compare totals with the source. Write down two results. RPO (Recovery Point Objective) is how much recent data you can afford to lose. RTO (Recovery Time Objective) is how long you can take to be working again.",
         "references": [
           "cmek",
@@ -600,15 +600,15 @@
     "lead": "A pipeline can finish without errors and still publish wrong totals or duplicate rows.",
     "sections": [
       {
-        "title": "1. Understand data contracts and idempotent writes",
+        "title": "1. Agree on the data and make repeated writes harmless",
         "body": "A data contract is an agreement about the data: which columns must exist, which values are valid, what makes each row unique and how recent it must be. Idempotent means that doing something twice leaves the same result as doing it once. Setting a price to 10 is idempotent. Adding 10 to it is not. In databases, an ACID transaction (Atomicity, Consistency, Isolation, Durability) saves a group of related changes together or saves none of them."
       },
       {
-        "title": "2. Choose checks that test business totals, not just schemas",
+        "title": "2. Check the money, not only the columns",
         "body": "Checking that a column holds numbers is not enough. Also check the number of rows, how many values are empty and a business total, such as revenue for the day. When a record is broken, do not drop it in silence. Send it to a dead-letter table, a separate place for failed records, with the reason. Before you change the code in production, run it on a small fixed set of data whose correct result you know."
       },
       {
-        "title": "3. Walk through a duplicate payment retry step by step",
+        "title": "3. Walk through a purchase that arrives twice",
         "body": "Suppose Pub/Sub receives the same purchase twice because of a network retry. First, the store gives each purchase an ID when it happens, so both copies carry the same ID. Second, BigQuery keeps one row per ID, for example with a MERGE statement, which updates a row if it exists and inserts it if not. Third, compare the revenue total with the payment system. If your code also calls an outside service, that call can still happen twice."
       },
       {
@@ -752,7 +752,7 @@
     "lead": "Store files in an open format that many tools can read. Then you can change tools without rewriting everything.",
     "sections": [
       {
-        "title": "1. Understand separated storage, open formats and catalogs",
+        "title": "1. Learn what open formats and catalogs are",
         "body": "An open format is a file format that many tools understand. Apache Parquet stores files by column, which makes analysis fast. Apache Iceberg adds a layer that makes many files behave like one table. If you keep these files in Cloud Storage, both BigQuery and Spark can read the same copy. A metadata catalog records what each table contains and who owns it. Data lineage, once you turn it on, shows which job of a supported service created each table."
       },
       {
@@ -760,7 +760,7 @@
         "body": "Portable means easy to move. Apache Parquet files are portable because other tools can read them. The rest of the platform is not included. IAM roles, the schedules in Managed Airflow (formerly Cloud Composer) and SQL written for one product must be rebuilt. Choose open formats when you really expect several tools or several clouds. If you do not, the extra work may not be worth it."
       },
       {
-        "title": "3. Walk through a shared warehouse and Spark example step by step",
+        "title": "3. Walk through two teams that share one table",
         "body": "Suppose data scientists use Spark and business analysts use BigQuery, and both need the same customer table. A common mistake is to export a CSV copy for each team. The copies soon show different numbers. Instead, keep one set of files in Cloud Storage. Lakehouse (formerly BigLake) lets both tools read it with controlled access. Knowledge Catalog (formerly Dataplex Universal Catalog) helps people find the table and understand it."
       },
       {
@@ -908,16 +908,16 @@
     "lead": "First calculate how long the copy takes. Then plan how to carry over the changes that happen during the copy, and when to switch.",
     "sections": [
       {
-        "title": "1. Understand full loads, change capture and reconciliation",
+        "title": "1. A move has three moments",
         "body": "A migration has three moments. First, the backfill copies everything that already exists. Second, CDC (Change Data Capture) carries each new insert, update or delete made after that. Third, the cutover is when people stop using the old system and start using the new one. Before the cutover, compare both sides: number of rows, checksums (a short code that changes if the data changes) and important totals, such as revenue. Also ask how long the system may be stopped."
       },
       {
-        "title": "2. Choose the managed migration tool matching your source",
+        "title": "2. Choose the tool by what you are moving",
         "body": "Ask what you are moving. For the changes of a database (Oracle, MySQL, PostgreSQL, SQL Server) into BigQuery or Cloud Storage, use Datastream. For files that must be copied again and again, use Storage Transfer Service. For data from another warehouse or from business applications into BigQuery, use BigQuery Data Transfer Service. If there is too much data for your network, use Transfer Appliance, a device that you fill with data and ship to Google."
       },
       {
-        "title": "3. Walk through a real bandwidth calculation step by step",
-        "body": "Suppose you must move 1 petabyte (1,000 TB) in six months, and your connection carries 20 megabits per second. Working day and night without pause, the copy would take about 12.7 years. No network setting can fix such a big difference. So you copy the data to a Transfer Appliance and ship it."
+        "title": "3. Walk through a copy that would take 12.7 years",
+        "body": "Suppose you must move 1 petabyte (1,000 TB) in six months, and your connection carries 20 megabits per second. Working day and night without pause, the copy would take about 12.7 years. No network setting can fix such a big difference. So you copy the data to Transfer Appliance devices and ship them. You need several, because the largest model holds up to 300 TB."
       },
       {
         "title": "4. Check that the tool supports your database",
@@ -1072,7 +1072,7 @@
         ]
       },
       {
-        "title": "2. Apply updates and deletes in true source order",
+        "title": "2. Apply the changes in the order they happened",
         "body": "You can build two kinds of table. A history table adds a row for every change. A current-state table keeps only the latest version of each row, and you update it with MERGE. For the second kind, compare the version number of the source: apply a change only if it is newer than the row you have. If one batch holds several versions of the same row, keep the newest before the MERGE. Mark deleted rows too, or they will seem to exist forever.",
         "references": [
           "bqmerge"
@@ -1377,7 +1377,7 @@
         "expansion": true
       },
       {
-        "title": "5. Trace private networks and external sources",
+        "title": "5. Check the road to a system outside Google Cloud",
         "body": "Apache Kafka is a messaging system that many companies run in their own buildings. If a private connection to Google Cloud already exists, Dataflow can read Kafka directly with a connector called KafkaIO. You do not need another service in the middle. Workers without a public address still need four things: name resolution (DNS), firewall rules that let them pass, a valid subnet and Private Google Access to reach Google APIs. IAM and the network are separate checks, and both must allow the action.",
         "references": [
           "network",
@@ -1830,7 +1830,7 @@
         "body": "ELT means Extract, Load, Transform: load the raw data into BigQuery and clean it there with SQL. It is simple when your team knows SQL, and Dataform fits well. Use ETL, which cleans before loading, when a rule says that raw personal data may not enter BigQuery. There is also a practical case: if you have a lot of Spark or Hadoop code and little time, run it as it is on Managed Service for Apache Spark (formerly Dataproc)."
       },
       {
-        "title": "3. Walk through a multi-hundred Spark job migration step by step",
+        "title": "3. Walk through a move of 300 Spark jobs",
         "body": "Suppose a team must move 300 PySpark jobs in eight weeks, because the contract of its data center ends. There is no time to rewrite them. First it copies the files to Cloud Storage. Then it runs the same code on Managed Service for Apache Spark. After the deadline, it looks at each job and rewrites in Dataform, as BigQuery SQL, only those that would be easier to maintain that way."
       },
       {
@@ -2148,7 +2148,7 @@
         "body": "Some events arrive after the watermark has passed. Allowed lateness is how long you still accept them for their window. After that, they are dropped. A trigger decides when a result is shown: early, as a first estimate, when the watermark passes, or again when a late event arrives. Waiting longer gives more exact totals but keeps more data in memory. Showing results early gives speed, but the number may change later."
       },
       {
-        "title": "3. Walk through a delayed mobile tap example step by step",
+        "title": "3. Walk through a purchase that arrives late",
         "body": "A phone records a purchase at 09:59 and sends it at 10:02. By then the watermark has passed 10:00, and the window from 09:00 to 10:00 already showed its first total. You set 5 minutes of allowed lateness, so Dataflow still accepts the purchase. It adds it to the 09:00 window and shows a corrected total. Without allowed lateness, the purchase would be dropped. With arrival time, it would be counted in the 10:00 hour."
       },
       {
@@ -2443,7 +2443,7 @@
         "body": "Trying again helps when the problem is temporary, such as a service that is busy. Use backoff: wait a little longer before each new try. It does not help when the record itself is broken, because the text will be the same next time. In Dataflow, send broken records to an exit inside the pipeline. Pub/Sub has its own dead-letter topics, which receive messages after several failed deliveries. Google advises against using them with Dataflow. They are for other subscribers, and their limit of attempts is approximate."
       },
       {
-        "title": "3. Walk through a dirty address feed example step by step",
+        "title": "3. Walk through a file with bad addresses",
         "body": "Suppose partners send address files. Some write \"USA\" and others \"United States\". These are different ways to say the same thing, so you can fix them automatically, with Cloud Data Fusion Wrangler or with Beam code. Other rows have a date such as \"32/13/20xx\", which nobody can read. Do not guess. Send those rows to a separate BigQuery table with the reason, so the owner of the data can correct them."
       },
       {
@@ -3957,7 +3957,7 @@
     "sections": [
       {
         "title": "1. Learn three tools: class, lifecycle and retention",
-        "body": "The storage class sets the price. Standard costs more to store and nothing extra to read. Nearline, Coldline and Archive cost less and less to store, but you pay to read them, and there is a minimum time to keep them. A lifecycle rule is an automatic action, such as \"move files older than one year to Archive\" or \"delete them\". A retention policy blocks deletion until a date. If you lock the policy, nobody can remove it or make it shorter."
+        "body": "The storage class sets the price. Standard costs more to store, but it has no retrieval fee, which is a price for each gigabyte you read. Nearline, Coldline and Archive cost less and less to store, but they have that fee and a minimum time to keep the files. A lifecycle rule is an automatic action, such as \"move files older than one year to Archive\" or \"delete them\". A retention policy blocks deletion until a date. If you lock the policy, nobody can remove it or make it shorter."
       },
       {
         "title": "2. Choose the class by how often you read",
@@ -4454,7 +4454,7 @@
       },
       {
         "title": "2. Keep the newest version of each row",
-        "body": "Suppose an order has three versions and you want the newest. ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) numbers the versions of each order, from newest to oldest. PARTITION BY starts a new count for each order. The column seq decides when two versions have the same time. Then QUALIFY row_num = 1 keeps only the first. WHERE cannot do this, because it filters rows before the numbers exist. QUALIFY filters after.",
+        "body": "Suppose an order has three versions and you want the newest. ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) numbers the versions of each order, from newest to oldest. PARTITION BY starts a new count for each order. The column seq decides when two versions have the same time. Give that number a name, such as row_num. Then QUALIFY row_num = 1 keeps only the newest. WHERE cannot do this, because it filters rows before the numbers exist. QUALIFY filters after.",
         "references": [
           "bqwindow",
           "bqsql"
