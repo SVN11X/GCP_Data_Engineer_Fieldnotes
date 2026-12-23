@@ -45,13 +45,13 @@
     }
   },
   "imp-49": {
-    "studySummary": "Latency is the time a message takes to travel and get its answer. With millions of tiny files, that waiting happens once per file and wastes the connection. The fix is to send many files at the same time and pack small files together. Today gcloud storage cp is the recommended copy tool, replacing gsutil.",
+    "studySummary": "Latency is the time a message takes to travel and get its answer. With thousands of tiny files, that waiting happens once per file and wastes the connection. The fix is to send many files at the same time and pack small files together. Today gcloud storage cp is the recommended copy tool, replacing gsutil.",
     "choiceWhy": {
       "A": "Incorrect. Compressing each tiny file saves very few bytes and costs processing time. The system still sends 20,000 files per hour, one after another. Each one still waits on the 200 ms delay.",
       "B": "Incorrect. The question says bandwidth, the capacity of the line, is barely used. Going from 50 Mbps to 100 Mbps adds capacity nobody uses. The delay for each file stays the same.",
       "C": "Correct. gsutil can upload many files at the same time, straight into a storage bucket (a container for files). While one file waits for its reply, others are already moving. Today you would use gcloud storage cp for this.",
       "D": "Correct. A TAR file packs many files into one without compressing them. Packing 1,000 files means one transfer and one wait instead of 1,000. You unpack the CSV files after they arrive in the cloud.",
-      "E": "Incorrect. You would have to build an S3-compatible endpoint, a new storage service on your site, just so Google can copy from it. That is extra infrastructure to run. The files would still be tiny and unpacked."
+      "E": "Incorrect. S3-compatible means it works like Amazon's storage service. You would have to build and run that endpoint, or access address, on your site. That is extra infrastructure. The files would still be tiny and unpacked."
     }
   },
   "imp-67": {
@@ -109,7 +109,7 @@
     }
   },
   "imp-99": {
-    "studySummary": "BigQuery charges and works by the amount of data it reads. Partitioning splits a table into blocks by date, so it skips the other dates. Clustering sorts the data inside by columns such as ID, so it skips more. Your WHERE filters stay the same.",
+    "studySummary": "The cost and speed of a BigQuery query depend on how much data it reads. Partitioning splits a table into blocks by date, so it skips the other dates. Clustering sorts the data inside by columns such as ID, so it skips more. Your WHERE filters stay the same.",
     "choiceWhy": {
       "A": "Incorrect. One table per ID creates a huge number of tables to manage. Your queries would have to change to read the right tables. The question asks for minimal SQL changes.",
       "B": "Incorrect. LIMIT only reduces how many rows you get back. BigQuery usually still reads the whole columns first. The bytes scanned stay about the same.",
@@ -124,7 +124,7 @@
       "B": "Correct. Each change and its type, insert, update or delete, is added to the staging table as it arrives. Adding rows is cheap and fast, so changes are available almost at once. Today Storage Write API does this ingestion.",
       "C": "Incorrect. Deleting old records does not add new ones or change values. The inserts and updates in the CDC stream would never reach the reporting table.",
       "D": "Correct. MERGE is one SQL statement that inserts, updates and deletes together. Running it periodically applies a whole group of changes at once. It reads the tables fewer times, so it costs less.",
-      "E": "Incorrect. A materialized view stores a query's result. The kind that refreshes only new data does not allow ROW_NUMBER(), needed to pick the latest version. The other kind reruns everything over a growing log, which costs more."
+      "E": "Incorrect. A materialized view stores a query's result. Here the reporting table keeps every change, so it grows without end. The view must keep finding the newest version and hiding deletes, which is harder than merging into a clean table."
     }
   },
   "imp-123": {
@@ -147,7 +147,7 @@
     }
   },
   "imp-140": {
-    "studySummary": "A primary key is the unique ID of each row. Spanner stores rows sorted by it and splits them into ranges among servers. Keys that only increase, such as times or counters, send all new rows to one range. Use a random key, such as a version 4 UUID, or a bit-reversed sequence.",
+    "studySummary": "A primary key is the unique ID of each row. Spanner stores rows sorted by it and splits them into ranges among servers. Keys that only increase, such as times or counters, send all new rows to one range. Use a random key, such as a version 4 UUID. A bit-reversed sequence also works: a counter with its bits flipped to scatter values.",
     "choiceWhy": {
       "A": "Incorrect. Epoch time counts the seconds since a fixed date, so it only goes up. Every new sale lands at the end of the table. One server gets all the writes, which is a hotspot.",
       "B": "Incorrect. The product name spreads writes only between products. A popular product still adds its new rows at the end of its own range, because time only goes up.",
@@ -219,7 +219,7 @@
     }
   },
   "imp-183": {
-    "studySummary": "Bigtable finds data by its row key and keeps rows sorted by it. Use few, large tables rather than many small ones. Start the key with what you search, here the index, then the time. A reversed timestamp, where newer values sort first, makes reading the latest price even easier.",
+    "studySummary": "Bigtable finds data by its row key and keeps rows sorted by it. Use few, large tables rather than many small ones. Start the key with what you search, here the name of the market index, then the time. A reversed timestamp, where newer values sort first, makes reading the latest price even easier.",
     "choiceWhy": {
       "A": "Correct. This is the closest listed design. One table with the index first in the key avoids many tables and spreads writes among indices. A reversed timestamp after the index would make reading the newest price even easier.",
       "B": "Incorrect. The key starts with the time, even if reversed, and lacks the index name. All new prices of all indices land in the same spot. That overloads one server.",
@@ -232,7 +232,7 @@
     "choiceWhy": {
       "A": "Correct. A single-region Spanner instance keeps cost low now, and you can buy small capacity units. After funding you move to multi-region for global users. The JDBC driver and SQL stay the same.",
       "B": "Incorrect. Cloud SQL works with JDBC, but Bigtable is NoSQL and has no native relational JDBC driver. You would rewrite the data access later. A highly available server also costs more now.",
-      "C": "Incorrect. A zonal instance, running in one zone, is cheap to start. But moving to Bigtable changes the database type and loses the JDBC requirement.",
+      "C": "Incorrect. A zonal instance, running in one zone, is cheap to start. But later you would move to Bigtable, another type of database. It has no native relational JDBC driver.",
       "D": "Incorrect. High availability keeps a standby copy in another zone of the same region. It protects against failures, but does not serve users worldwide. The later goal is global presence."
     }
   },
@@ -250,7 +250,7 @@
     "choiceWhy": {
       "A": "Incorrect. It tries to partition by 3 columns, but BigQuery allows only one. So this table cannot be created.",
       "B": "Correct. Partitioning by create_date makes queries skip old data. Clustering by location_id and device_version then skips data that does not match inside each date block. Fewer bytes read means lower cost and faster results.",
-      "C": "Incorrect. Clustering alone can skip some data, but it does not guarantee that old dates are left out. You also cannot know the cost before running. A date partition gives both.",
+      "C": "Incorrect. Clustering alone can skip some data, but it does not guarantee that old dates are left out. You also cannot know the exact cost before running. A date partition gives both.",
       "D": "Incorrect. It partitions by 2 columns, location_id and device_version, which BigQuery does not allow. The date is what should define the partitions."
     }
   },
@@ -293,7 +293,7 @@
   "imp-232": {
     "studySummary": "An organization policy is a rule set at the top of your Google Cloud organization. It blocks forbidden actions before they happen, whatever tool you use. The gcp.resourceLocations rule limits where new resources can be created. Prevent the problem instead of cleaning it up later.",
     "choiceWhy": {
-      "A": "Correct. This rule rejects any new resource outside europe-west3. It applies to the web console, the gcloud command line and Terraform alike. It is the Google-recommended way.",
+      "A": "Correct. This rule blocks new resources outside europe-west3, for services where you choose a location. It applies to the web console, the gcloud command line and Terraform alike. It is the Google-recommended way.",
       "B": "Incorrect. Terraform is a tool that creates resources from code. Its check only covers what goes through Terraform. Someone can still use the console or commands and pick another region.",
       "C": "Incorrect. The value in:eu-locations allows any location in the European Union. The question allows only europe-west3.",
       "D": "Incorrect. A function, which is small code that reacts to events, acts after the resource already exists. For a while the rule is broken. You also have to build and maintain it."
@@ -375,7 +375,7 @@
     "studySummary": "Garbage collection (GC) is how Bigtable deletes old data automatically. It runs in the background, so expired data can remain for up to a week. To be sure nobody sees old records, filter by timestamp when you read.",
     "choiceWhy": {
       "A": "Incorrect. A shorter expiry of 29 days still depends on background deletion. That can take up to a week, so data older than 30 days may still show.",
-      "B": "Correct. The query only returns cells inside the time range you set. Old data is hidden at once, even if not yet deleted. It adds no jobs or cost.",
+      "B": "Correct. The query only returns cells, the stored values, inside the time range you set. Old data is hidden at once, even if not yet deleted. It adds no jobs or cost.",
       "C": "Incorrect. A daily job reads the whole table and deletes rows. That uses server capacity and needs upkeep. It costs more than a filter, and the question asks to minimize cost.",
       "D": "Incorrect. Keeping 2 versions stores more old values. It does nothing to hide data older than 30 days."
     }
@@ -471,7 +471,7 @@
     }
   },
   "imp-348": {
-    "studySummary": "Data governance means knowing what data you have, what it means and whether it is correct. Dataplex Universal Catalog, now becoming Knowledge Catalog, does this as a managed service. It finds and catalogs data in Cloud Storage and BigQuery and runs quality checks.",
+    "studySummary": "Data governance means knowing what data you have, what it means and whether it is correct. Knowledge Catalog, formerly Dataplex Universal Catalog, does this as a managed service. It finds and catalogs data in Cloud Storage and BigQuery and runs quality checks.",
     "choiceWhy": {
       "A": "Incorrect. Vertex AI is for building and running machine learning models. It is not a catalog for finding and governing data. You would have to build the checks yourself.",
       "B": "Incorrect. Putting everything directly in BigQuery does not fit all the formats well. It also does not perform your quality checks and transformations by itself.",

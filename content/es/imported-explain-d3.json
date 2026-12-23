@@ -111,8 +111,8 @@
   },
   "imp-49": {
     "studySummary": {
-      "es": "La latencia es el tiempo que tarda un mensaje en ir y recibir respuesta. Con millones de archivos diminutos, esa espera ocurre en cada archivo y desperdicia la conexión. La solución es enviar muchos archivos a la vez y empaquetar los pequeños. Hoy gcloud storage cp es la herramienta de copia recomendada y reemplaza a gsutil.",
-      "src": "dd9e8cc74899"
+      "es": "La latencia es el tiempo que tarda un mensaje en ir y recibir respuesta. Con miles de archivos diminutos, esa espera ocurre en cada archivo y desperdicia la conexión. La solución es enviar muchos archivos a la vez y empaquetar los pequeños. Hoy gcloud storage cp es la herramienta de copia recomendada y reemplaza a gsutil.",
+      "src": "79ae644fe0ea"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Comprimir cada archivo diminuto ahorra muy pocos bytes y gasta tiempo de procesamiento. El sistema sigue enviando 20,000 archivos por hora, uno tras otro. Cada uno sigue esperando los 200 ms de demora.",
@@ -131,8 +131,8 @@
       "src": "54642cea2b6a"
     },
     "choiceWhy.E": {
-      "es": "Incorrecta. Tendrías que crear un endpoint compatible con S3, un nuevo servicio de almacenamiento en tu sitio, solo para que Google copie desde él. Es infraestructura extra que operar. Los archivos seguirían siendo diminutos y sin empaquetar.",
-      "src": "7c2f410ed154"
+      "es": "Incorrecta. Compatible con S3 significa que funciona como el almacenamiento de Amazon. Tendrías que crear y operar ese endpoint, o dirección de acceso, en tu sitio. Es infraestructura extra. Los archivos seguirían siendo diminutos y sin empaquetar.",
+      "src": "cf5e681db0ec"
     }
   },
   "imp-67": {
@@ -269,8 +269,8 @@
   },
   "imp-99": {
     "studySummary": {
-      "es": "BigQuery cobra y trabaja según la cantidad de datos que lee. Particionar divide la tabla en bloques por fecha, así que omite las demás fechas. El clustering ordena los datos por columnas como ID, así que omite aún más. Tus filtros WHERE no cambian.",
-      "src": "0164f313bae1"
+      "es": "El costo y la velocidad de una consulta en BigQuery dependen de cuántos datos lee. Particionar divide la tabla en bloques por fecha, así que omite las demás fechas. El clustering ordena los datos por columnas como ID, así que omite aún más. Tus filtros WHERE no cambian.",
+      "src": "f56c5459a240"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Una tabla por cada ID crea una enorme cantidad de tablas que administrar. Tus consultas tendrían que cambiar para leer las correctas. La pregunta pide cambios mínimos al SQL.",
@@ -311,8 +311,8 @@
       "src": "df71b49ac0eb"
     },
     "choiceWhy.E": {
-      "es": "Incorrecta. Una vista materializada guarda el resultado de una consulta. La que actualiza solo lo nuevo no admite ROW_NUMBER(), necesario para elegir la última versión. La otra repite todo sobre un registro creciente, y cuesta más.",
-      "src": "2ab62bd6ad5b"
+      "es": "Incorrecta. Una vista materializada guarda el resultado de una consulta. Aquí la tabla de reportes conserva cada cambio, así que crece sin fin. La vista debe seguir buscando la última versión y ocultando bajas, algo más difícil que un MERGE en una tabla limpia.",
+      "src": "bd7f145ad71a"
     }
   },
   "imp-123": {
@@ -365,8 +365,8 @@
   },
   "imp-140": {
     "studySummary": {
-      "es": "La clave primaria es el ID único de cada fila. Spanner guarda las filas ordenadas por ella y las reparte en rangos entre servidores. Las claves que solo aumentan, como horas o contadores, envían todas las filas nuevas a un rango. Usa una clave aleatoria, como un UUID versión 4, o una secuencia con bits invertidos.",
-      "src": "6b4e6059450c"
+      "es": "La clave primaria es el ID único de cada fila. Spanner guarda las filas ordenadas por ella y las reparte en rangos entre servidores. Las claves que solo aumentan, como horas o contadores, envían todas las filas nuevas a un rango. Usa una clave aleatoria, como un UUID versión 4. También sirve una secuencia con bits invertidos: un contador que voltea sus bits para dispersar valores.",
+      "src": "469b691728ba"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. El tiempo epoch cuenta los segundos desde una fecha fija, así que solo aumenta. Cada venta nueva cae al final de la tabla. Un solo servidor recibe todas las escrituras, lo que es un hotspot.",
@@ -541,8 +541,8 @@
   },
   "imp-183": {
     "studySummary": {
-      "es": "Bigtable encuentra datos por su row key y guarda las filas ordenadas por ella. Usa pocas tablas grandes en lugar de muchas pequeñas. Empieza la clave con lo que buscas, aquí el índice, y luego la hora. Un timestamp invertido, que pone primero lo nuevo, facilita aún más leer el último precio.",
-      "src": "e9aeabe6b583"
+      "es": "Bigtable encuentra datos por su row key y guarda las filas ordenadas por ella. Usa pocas tablas grandes en lugar de muchas pequeñas. Empieza la clave con lo que buscas, aquí el nombre del índice bursátil, y luego la hora. Un timestamp invertido, que pone primero lo nuevo, facilita aún más leer el último precio.",
+      "src": "655d2084f574"
     },
     "choiceWhy.A": {
       "es": "Correcta. Es el diseño más cercano de la lista. Una tabla con el índice al inicio de la clave evita muchas tablas y reparte escrituras entre índices. Un timestamp invertido tras el índice facilitaría aún más leer el precio más reciente.",
@@ -575,8 +575,8 @@
       "src": "207f10720d7e"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una instancia zonal, que corre en una sola zona, es barata para empezar. Pero pasar a Bigtable cambia el tipo de base de datos e incumple el requisito de JDBC.",
-      "src": "52e76be36296"
+      "es": "Incorrecta. Una instancia zonal, que corre en una sola zona, es barata para empezar. Pero después pasarías a Bigtable, otro tipo de base de datos. No tiene controlador JDBC relacional nativo.",
+      "src": "ff06b2d4af8e"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. La alta disponibilidad mantiene una copia en espera en otra zona de la misma región. Protege ante fallos, pero no atiende a usuarios de todo el mundo. La meta posterior es la presencia global.",
@@ -619,8 +619,8 @@
       "src": "9ea325aab3ec"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. El clustering solo puede omitir algunos datos, pero no garantiza dejar fuera las fechas antiguas. Tampoco sabes el costo antes de ejecutar. Una partición por fecha da ambas cosas.",
-      "src": "e35e0c70a425"
+      "es": "Incorrecta. El clustering solo puede omitir algunos datos, pero no garantiza dejar fuera las fechas antiguas. Tampoco sabes el costo exacto antes de ejecutar. Una partición por fecha da ambas cosas.",
+      "src": "6b3651c2a5ff"
     },
     "choiceWhy.D": {
       "es": "Incorrecta. Particiona por 2 columnas, location_id y device_version, algo que BigQuery no permite. La fecha es la que debe definir las particiones.",
@@ -721,8 +721,8 @@
       "src": "efbabbda4509"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Esta regla rechaza cualquier recurso nuevo fuera de europe-west3. Se aplica a la consola web, a la línea de comandos gcloud y a Terraform. Es la forma recomendada por Google.",
-      "src": "4b31f5904908"
+      "es": "Correcta. Esta regla bloquea recursos nuevos fuera de europe-west3, en los servicios donde eliges la ubicación. Se aplica a la consola web, a la línea de comandos gcloud y a Terraform. Es la forma recomendada por Google.",
+      "src": "16a38cd613c4"
     },
     "choiceWhy.B": {
       "es": "Incorrecta. Terraform es una herramienta que crea recursos desde código. Su validación solo cubre lo que pasa por Terraform. Alguien aún puede usar la consola o comandos y elegir otra región.",
@@ -923,8 +923,8 @@
       "src": "7e073069c074"
     },
     "choiceWhy.B": {
-      "es": "Correcta. La consulta solo devuelve celdas dentro del rango de tiempo que indicas. Los datos antiguos quedan ocultos al instante, aunque no estén borrados. No agrega trabajos ni costo.",
-      "src": "84b1a48b9413"
+      "es": "Correcta. La consulta solo devuelve celdas, los valores guardados, dentro del rango de tiempo que indicas. Los datos antiguos quedan ocultos al instante, aunque no estén borrados. No agrega trabajos ni costo.",
+      "src": "a25f4c2293b8"
     },
     "choiceWhy.C": {
       "es": "Incorrecta. Un trabajo diario lee toda la tabla y borra filas. Gasta capacidad del servidor y requiere mantenimiento. Cuesta más que un filtro y se pide minimizar el costo.",
@@ -1157,8 +1157,8 @@
   },
   "imp-348": {
     "studySummary": {
-      "es": "El gobierno de datos es saber qué datos tienes, qué significan y si son correctos. Dataplex Universal Catalog, que pasa a llamarse Knowledge Catalog, lo hace como servicio administrado. Descubre y cataloga datos de Cloud Storage y BigQuery y revisa su calidad.",
-      "src": "307212b2537c"
+      "es": "El gobierno de datos es saber qué datos tienes, qué significan y si son correctos. Knowledge Catalog, antes Dataplex Universal Catalog, lo hace como servicio administrado. Descubre y cataloga datos de Cloud Storage y BigQuery y revisa su calidad.",
+      "src": "6092a50ce807"
     },
     "choiceWhy.A": {
       "es": "Incorrecta. Vertex AI sirve para crear y operar modelos de aprendizaje automático. No es un catálogo para encontrar y gobernar datos. Tendrías que crear los controles tú.",

@@ -12,7 +12,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dist=
 const pack=JSON.parse(fs.readFileSync(path.join(dist,'data/study-pack.json'),'utf8'));
 assert.equal(pack.version,2);assert.equal(pack.lessons.length,52);assert.equal(pack.questions.length,509);
 assert.equal(pack.questions.filter(q=>q.origin==='authored').length,160);assert.equal(pack.questions.filter(q=>q.origin==='authored'&&q.timed!==false).length,113,'the timed pool keeps its 113 questions');
-assert.equal(pack.glossary.length,431);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
+assert.equal(pack.glossary.length,443);assert.equal(pack.services.length,28);assert.equal(pack.architectures.length,4);assert.equal(pack.workshops.length,12);
 for(const key of ['lessons','questions','glossary','services','architectures','workshops'])assert.equal(new Set(pack[key].map(x=>x.id)).size,pack[key].length,'Duplicate '+key+' identity');
 assert.equal(pack.domains.reduce((n,d)=>n+d.weight,0),100);
 const objectives=pack.domains.flatMap(d=>Object.keys(d.objectives));assert.equal(objectives.length,19);
