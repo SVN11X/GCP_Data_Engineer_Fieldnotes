@@ -104,6 +104,7 @@ function deterministicShuffle(list, seed) {
 
 export default function PracticeView({
   initialQuestionId,
+  initialDomain,
   catalog,
   progress,
   lang,
@@ -115,7 +116,7 @@ export default function PracticeView({
 }) {
   const isEs = lang === 'es';
   const [scope, setScope] = useState('active'); // active | due | all | archived | authored | bookmarked | missed
-  const [domain, setDomain] = useState(0);
+  const [domain, setDomain] = useState(initialDomain || 0);
   const [lessonFilter, setLessonFilter] = useState('');
   const [query, setQuery] = useState('');
   const [shuffleSeed, setShuffleSeed] = useState(0); // 0 = sequential, >0 = interleaved mixed order

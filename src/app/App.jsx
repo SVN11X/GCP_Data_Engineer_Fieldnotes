@@ -26,6 +26,7 @@ import HomeView from './views/HomeView.jsx';
 const LearnView = lazy(() => import('./views/LearnView.jsx'));
 const BasicsView = lazy(() => import('./views/BasicsView.jsx'));
 const SqlView = lazy(() => import('./views/SqlView.jsx'));
+const ReadyView = lazy(() => import('./views/ReadyView.jsx'));
 const TermProvider = lazy(() => import('./components/Terms.jsx').then(m => ({ default: m.TermProvider })));
 const LessonView = lazy(() => import('./views/LessonView.jsx'));
 const LabView = lazy(() => import('./views/LabView.jsx'));
@@ -40,9 +41,9 @@ const SourcesView = lazy(() => import('./views/ToolsViews.jsx').then(m => ({ def
 
 const KNOWN_VIEWS = new Set([
   '', 'home', 'basics', 'sql', 'learn', 'lab', 'architectures', 'workshops', 'compare',
-  'practice', 'exam', 'diagnostic', 'review', 'english', 'progress', 'resources', 'sources',
+  'practice', 'exam', 'diagnostic', 'review', 'english', 'ready', 'progress', 'resources', 'sources',
 ]);
-const TOOL_VIEWS = new Set(['review', 'diagnostic', 'english', 'progress', 'resources', 'sources']);
+const TOOL_VIEWS = new Set(['review', 'diagnostic', 'english', 'ready', 'progress', 'resources', 'sources']);
 
 function parseRoute(hash) {
   const clean = (hash || '#home').replace(/^#/, '') || 'home';
@@ -208,6 +209,15 @@ export default function App() {
     }));
   }, [updateProgress]);
 
+  const handleToggleReady = useCallback(id => {
+    updateProgress(prev => {
+      const set = new Set(prev.ready || []);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      return { ...prev, ready: [...set] };
+    });
+  }, [updateProgress]);
+
   const handleToggleBookmark = useCallback(qid => {
     updateProgress(prev => {
       const set = new Set(prev.bookmarks || []);
@@ -249,6 +259,7 @@ export default function App() {
     { href: '#review', label: copy.nav.review },
     { href: '#diagnostic', label: copy.nav.diagnostic },
     { href: '#english', label: copy.nav.english },
+    { href: '#ready', label: copy.nav.ready },
     { href: '#progress', label: copy.nav.progress },
     { href: '#resources', label: copy.nav.resources },
     { href: '#sources', label: copy.nav.sources },
@@ -531,6 +542,7 @@ export default function App() {
               <TermProvider lang={lang} onNavigate={navigate}>
               <PracticeView
                 initialQuestionId={route.param}
+                initialDomain={route.domain}
                 catalog={catalog}
                 progress={progress}
                 lang={lang}
@@ -571,6 +583,16 @@ export default function App() {
 
             {route.view === 'english' && (
               <EnglishView lang={lang} initialTermId={route.param} />
+            )}
+
+            {route.view === 'ready' && (
+              <ReadyView
+                catalog={catalog}
+                progress={progress}
+                lang={lang}
+                onNavigate={navigate}
+                onToggleReady={handleToggleReady}
+              />
             )}
 
             {route.view === 'progress' && (
