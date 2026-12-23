@@ -112,17 +112,18 @@ function QuickCheckCard({ lesson, quickChoice, onPick, copy }) {
             else if (picked) cls = 'border-rose-700 bg-rose-500/12';
           }
           return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => onPick(idx)}
-              className={`w-full rounded-xl border p-3.5 text-left text-xs transition ${cls}`}
-            >
-              <div className="font-semibold text-[var(--fg)]">{ch.text}</div>
+            <div key={idx} className={`rounded-xl border text-xs transition ${cls}`}>
+              <button
+                type="button"
+                onClick={() => onPick(idx)}
+                className={`w-full rounded-xl px-3.5 pt-3.5 text-left font-semibold text-[var(--fg)] ${revealed ? 'pb-1' : 'pb-3.5'}`}
+              >
+                {ch.text}
+              </button>
               {revealed && (
-                <div className="mt-1 text-[11px] leading-relaxed text-[var(--fg-muted)]">{ch.why}</div>
+                <div className="px-3.5 pb-3.5 text-[11px] leading-relaxed text-[var(--fg-muted)]"><RichText text={ch.why} /></div>
               )}
-            </button>
+            </div>
           );
         })}
       </div>
@@ -205,7 +206,7 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
         </button>
       </div>
 
-      <p className="whitespace-pre-line text-sm font-semibold leading-relaxed text-[var(--fg)]">{q.text}</p>
+      <p className="whitespace-pre-line text-sm font-semibold leading-relaxed text-[var(--fg)]"><RichText text={q.text} /></p>
       {multi && (
         <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
           {copy.practice.selectN} {q.required} {copy.practice.optionsWord}
@@ -244,10 +245,11 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
           } else if (picked) {
             cls = 'border-blue-700 bg-blue-700/10 ring-2 ring-blue-600/20';
           }
+          const Choice = checked ? 'div' : 'button';
           return (
-            <button
+            <Choice
               key={c.letter}
-              type="button"
+              type={checked ? undefined : 'button'}
               onClick={() => toggleChoice(c.letter)}
               className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-xs transition ${cls}`}
             >
@@ -255,7 +257,7 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
                 {c.letter}
               </span>
               <div className="min-w-0 flex-1 space-y-1.5">
-                {displayText && <div className="leading-relaxed text-[var(--fg)]">{displayText}</div>}
+                {displayText && <div className="leading-relaxed text-[var(--fg)]">{checked ? <RichText text={displayText} /> : displayText}</div>}
                 {choiceImgs.map(file => {
                   const meta = assets?.[file];
                   return (
@@ -270,10 +272,10 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
                   );
                 })}
                 {checked && c.why && (
-                  <div className="text-[11px] leading-relaxed text-[var(--fg-muted)]">{c.why}</div>
+                  <div className="text-[11px] leading-relaxed text-[var(--fg-muted)]"><RichText text={c.why} /></div>
                 )}
               </div>
-            </button>
+            </Choice>
           );
         })}
       </div>
@@ -335,13 +337,13 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
               <div className="mb-0.5 font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
                 {copy.practice.studySummary}
               </div>
-              <p className="whitespace-pre-line">{q.studySummary}</p>
+              <p className="whitespace-pre-line"><RichText text={q.studySummary} /></p>
             </div>
           )}
           {sourceDiffers && !q.explanation && q.sourceExplanation && (
             <div className="font-bold">{isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key'}</div>
           )}
-          <p className="whitespace-pre-line">{q.explanation || q.sourceExplanation}</p>
+          <p className="whitespace-pre-line"><RichText text={q.explanation || q.sourceExplanation} /></p>
         </div>
       )}
 

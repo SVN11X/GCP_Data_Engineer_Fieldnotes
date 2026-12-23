@@ -13,6 +13,7 @@ import {
   StreamingWatermarkPlayground,
   ServiceComparator,
 } from '../components/Playgrounds.jsx';
+import { RichText } from '../components/Terms.jsx';
 
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
 
@@ -221,8 +222,8 @@ export default function LabView({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs leading-relaxed">
               <h2 className="text-sm font-bold text-[var(--fg)]">{currentArch.title}</h2>
-              <p className="mt-1 text-[var(--fg-muted)]">{currentArch.goal}</p>
-              <p className="mt-2 text-[var(--fg-muted)]">{currentArch.scope}</p>
+              <p className="mt-1 text-[var(--fg-muted)]"><RichText text={currentArch.goal} /></p>
+              <p className="mt-2 text-[var(--fg-muted)]"><RichText text={currentArch.scope} /></p>
             </div>
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs">
               <h2 className="text-sm font-bold text-[var(--fg)]">
@@ -298,7 +299,7 @@ export default function LabView({
                 {isEs ? `Dominio ${currentWorkshop.domain}` : `Domain ${currentWorkshop.domain}`} · {currentWorkshop.minutes} min
               </span>
               <h2 className="mt-2 text-lg font-bold text-[var(--fg)]">{currentWorkshop.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">{currentWorkshop.goal}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]"><RichText text={currentWorkshop.goal} /></p>
             </div>
 
             <ol className="space-y-2 text-xs leading-relaxed text-[var(--fg)]">
@@ -307,7 +308,7 @@ export default function LabView({
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-700 font-mono text-[10px] font-medium text-white">
                     {idx + 1}
                   </span>
-                  <span>{st.text}</span>
+                  <span><RichText text={st.text} /></span>
                 </li>
               ))}
             </ol>
@@ -362,7 +363,7 @@ export default function LabView({
                         : (isEs ? 'Respuesta esperada:' : 'Expected answer:')}{' '}
                       {predictionResult.expected} {currentWorkshop.prediction.unit}
                     </div>
-                    <p className="mt-1 opacity-90">{currentWorkshop.explanation}</p>
+                    <p className="mt-1 opacity-90"><RichText text={currentWorkshop.explanation} /></p>
                   </div>
                 )}
               </div>

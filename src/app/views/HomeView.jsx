@@ -100,7 +100,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Estudio de inglés técnico (328)' : 'Technical English Studio (328)',
+      title: isEs ? 'Estudio de inglés técnico (413)' : 'Technical English Studio (413)',
       desc: isEs
         ? 'Tarjetas interactivas con pronunciación y contexto real del examen en inglés.'
         : 'Interactive flashcards with pronunciation and real exam phrasing.',

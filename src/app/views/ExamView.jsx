@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Timer, Flag, CheckCircle2, XCircle, Play, RotateCcw } from 'lucide-react';
 import { fetchData, localizeQuestion, equalAnswers } from '../store.js';
+import { RichText } from '../components/Terms.jsx';
 
 function shuffle(arr) {
   const a = [...arr];
@@ -323,13 +324,13 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
                   {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-400" />}
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="font-bold text-[var(--fg)]">
-                      {i + 1}. {q.text}
+                      {i + 1}. <RichText text={q.text} />
                     </div>
                     <div className="text-[var(--fg-muted)]">
                       {isEs ? 'Tu respuesta:' : 'Your answer:'} <strong>{sel.join(', ') || '-'}</strong> ·{' '}
                       {isEs ? 'Correcta:' : 'Correct:'} <strong className="text-emerald-700 dark:text-emerald-400">{q.answer.join(', ')}</strong>
                     </div>
-                    <p className="leading-relaxed text-[var(--fg-muted)]">{q.explanation}</p>
+                    <p className="leading-relaxed text-[var(--fg-muted)]"><RichText text={q.explanation} /></p>
                     {Array.isArray(q.choices) && q.choices.some(c => c.why) && (
                       <div>
                         <button
@@ -356,10 +357,10 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
                                   }`}
                                 >
                                   <div className="font-semibold text-[var(--fg)]">
-                                    <span className="font-mono">{c.letter}.</span> {c.text}
+                                    <span className="font-mono">{c.letter}.</span> <RichText text={c.text} />
                                   </div>
                                   {c.why && (
-                                    <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{c.why}</div>
+                                    <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]"><RichText text={c.why} /></div>
                                   )}
                                 </div>
                               );

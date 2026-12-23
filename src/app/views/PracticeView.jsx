@@ -28,6 +28,7 @@ import {
 } from '../store.js';
 import { buildSocraticHints } from '../tutorHints.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
+import { RichText } from '../components/Terms.jsx';
 
 function isTinyPlaceholder(meta) {
   return Boolean(meta && meta.width > 0 && meta.height > 0 && meta.width <= 20 && meta.height <= 20);
@@ -306,7 +307,7 @@ export default function PracticeView({
         }
         return;
       }
-      if (paletteOpen) return;
+      if (paletteOpen || e.target?.closest?.('[aria-haspopup="dialog"], [popover]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
@@ -606,7 +607,7 @@ export default function PracticeView({
           {/* Question Stem */}
           <div className="space-y-3">
             <h2 className="whitespace-pre-line text-base font-bold leading-relaxed text-[var(--fg)] sm:text-lg">
-              {displayQ.text}
+              <RichText text={displayQ.text} />
             </h2>
             {(displayQ.required || 1) > 1 && (
               <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
@@ -649,24 +650,24 @@ export default function PracticeView({
               return (
                 <div
                   key={c.letter}
-                  role="button"
-                  tabIndex={0}
+                  role={checked ? undefined : 'button'}
+                  tabIndex={checked ? undefined : 0}
                   onClick={() => toggleChoice(c.letter)}
-                  onKeyDown={e => {
+                  onKeyDown={checked ? undefined : e => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       toggleChoice(c.letter);
                     }
                   }}
-                  aria-pressed={picked}
-                  className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left text-sm transition ${cls}`}
+                  aria-pressed={checked ? undefined : picked}
+                  className={`flex w-full ${checked ? '' : 'cursor-pointer'} items-start gap-3 rounded-2xl border p-4 text-left text-sm transition ${cls}`}
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-medium">
                     {c.letter}
                   </span>
                   <div className="min-w-0 flex-1 space-y-2">
                     {displayText ? (
-                      <div className="whitespace-pre-line leading-relaxed text-[var(--fg)]">{displayText}</div>
+                      <div className="whitespace-pre-line leading-relaxed text-[var(--fg)]">{checked ? <RichText text={displayText} /> : displayText}</div>
                     ) : choiceImgs.length > 0 ? (
                       <div className="text-xs font-semibold text-[var(--fg-muted)]">
                         {isEs ? `Opción ${c.letter} (imagen)` : `Option ${c.letter} (diagram)`}
@@ -690,7 +691,7 @@ export default function PracticeView({
                     )}
 
                     {checked && c.why && (
-                      <div className="text-xs leading-relaxed text-[var(--fg-muted)]">{c.why}</div>
+                      <div className="text-xs leading-relaxed text-[var(--fg-muted)]"><RichText text={c.why} /></div>
                     )}
                   </div>
                   <span className="hidden font-mono text-[11px] text-[var(--fg-muted)] sm:inline">{idx + 1}</span>
@@ -766,7 +767,7 @@ export default function PracticeView({
                   <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
                     {isEs ? 'Nota de estudio (revisión 2026)' : 'Study note (2026 review)'}
                   </div>
-                  <p className="whitespace-pre-line">{displayQ.studySummary}</p>
+                  <p className="whitespace-pre-line"><RichText text={displayQ.studySummary} /></p>
                 </div>
               )}
 
@@ -782,7 +783,7 @@ export default function PracticeView({
                     </div>
                   )}
                   <p className="whitespace-pre-line text-xs leading-relaxed">
-                    {displayQ.explanation || displayQ.sourceExplanation}
+                    <RichText text={displayQ.explanation || displayQ.sourceExplanation} />
                   </p>
                 </div>
               )}

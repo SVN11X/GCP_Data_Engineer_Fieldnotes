@@ -500,6 +500,7 @@ export default function App() {
             )}
 
             {['lab', 'architectures', 'workshops', 'compare'].includes(route.view) && (
+              <TermProvider lang={lang} onNavigate={navigate}>
               <LabView
                 catalog={catalog}
                 lang={lang}
@@ -516,9 +517,11 @@ export default function App() {
                 initialItemId={route.param}
                 onNavigate={navigate}
               />
+              </TermProvider>
             )}
 
             {route.view === 'practice' && (
+              <TermProvider lang={lang} onNavigate={navigate}>
               <PracticeView
                 initialQuestionId={route.param}
                 catalog={catalog}
@@ -530,9 +533,11 @@ export default function App() {
                 onToggleBookmark={handleToggleBookmark}
                 onNavigate={navigate}
               />
+              </TermProvider>
             )}
 
             {route.view === 'exam' && (
+              <TermProvider lang={lang} onNavigate={navigate}>
               <ExamView
                 catalog={catalog}
                 progress={progress}
@@ -541,6 +546,7 @@ export default function App() {
                 onRecordAttempt={handleRecordAttempt}
                 onSaveExam={exam => updateProgress(prev => ({ ...prev, exam }))}
               />
+              </TermProvider>
             )}
 
             {route.view === 'diagnostic' && (
