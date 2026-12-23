@@ -4,7 +4,7 @@
     "domain": 1,
     "objective": "1.1",
     "title": "Give each person or program only the access it needs",
-    "minutes": 18,
+    "minutes": 20,
     "lead": "Before you give access, answer three questions: who needs it, on which resource and to do what?",
     "sections": [
       {
@@ -45,6 +45,15 @@
           "sa"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Set limits that apply to every project",
+        "body": "IAM says who may act. An organization policy says what is not allowed, even for the owner of a project. An administrator sets it on the organization, a folder or a project, and what is inside inherits it by default. Two of these rules help data teams. One limits the locations where new resources can be created, for example only in Europe. Another blocks new service account keys. These rules do not repair the past: a dataset that was already in another location stays there until you move it.",
+        "references": [
+          "orgpolicy",
+          "orglocations"
+        ],
+        "expansion": true
       }
     ],
     "trap": "The Editor role on a project opens all its buckets and tables. A program that loads one table does not need that.",
@@ -52,7 +61,9 @@
       "iam",
       "sa",
       "wif",
-      "auditlogs"
+      "auditlogs",
+      "orgpolicy",
+      "orglocations"
     ],
     "code": "",
     "level": "Core",
@@ -3528,7 +3539,7 @@
     "domain": 2,
     "objective": "2.3",
     "title": "Replace a live pipeline without losing data",
-    "minutes": 18,
+    "minutes": 22,
     "lead": "Replacing a live pipeline is like changing a wheel while the car moves. Plan how the old one stops and how the new one starts.",
     "sections": [
       {
@@ -3569,6 +3580,23 @@
           "offset"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Let CI/CD test and deliver each change",
+        "body": "CI/CD means continuous integration and continuous delivery. Integration: each time someone saves a change in Git, a tool such as Cloud Build runs the tests by itself. Delivery: the version that passed goes to a test environment, and then that same version is ready for production. Nobody rebuilds it or copies files by hand. Continuous deployment also makes the last step automatic. That is easier for batch jobs. For a live job, first practice the update or the drain in the test environment.",
+        "references": [
+          "dfcicd"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Follow one change from Git to production",
+        "body": "Ana changes a DAG, the file that tells Cloud Composer which tasks to run and in which order. The change goes to a review in Git, and Cloud Build checks that the DAG is valid. A teammate approves it. Cloud Build copies it to the development environment, where the team looks at the result. Only then does the DAG go to production. Each environment has its own project and its own service account, so a mistake in development cannot change the real tables.",
+        "references": [
+          "composercicd",
+          "dfcicd"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A green deployment means that the program started. It does not mean that its totals are right.",
@@ -3576,7 +3604,9 @@
       "upgrade",
       "replay",
       "dfdeploy",
-      "dflifecycle"
+      "dflifecycle",
+      "dfcicd",
+      "composercicd"
     ],
     "code": "",
     "level": "Core",
@@ -7273,7 +7303,7 @@
     "domain": 5,
     "objective": "5.4",
     "title": "Find the cause of a failure before you add machines",
-    "minutes": 18,
+    "minutes": 22,
     "lead": "When something fails, find the cause before you add machines. The metrics and the logs tell you where to look.",
     "sections": [
       {
@@ -7314,6 +7344,23 @@
           "bqcost"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Find the message in Cloud Logging",
+        "body": "Cloud Monitoring keeps numbers. Cloud Logging keeps messages, such as the error text that a Dataflow worker writes. Open the Logs Explorer, its search page. Choose the service and the time, and keep only the errors. If one message matters every day, create a log-based metric, which counts the messages that match a filter. Cloud Monitoring can then draw that number and send an alert when it grows. The count starts when you create the metric. It does not include older messages.",
+        "references": [
+          "logmetrics",
+          "logrouting"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Choose where the logs are kept",
+        "body": "Logs first go to log buckets, which keep them for a limited time. A log sink is a rule that also sends the logs that match a filter to another place. Choose the place by its use. BigQuery lets you study logs with SQL next to your other data. Cloud Storage keeps them for years. Pub/Sub passes them to a tool outside Google Cloud. A sink handles only the logs that arrive after you create it, so create it before an auditor asks for last year.",
+        "references": [
+          "logrouting"
+        ],
+        "expansion": true
       }
     ],
     "trap": "More slots do not repair a wrong join that creates a billion rows. They only process the extra rows faster.",
@@ -7321,7 +7368,9 @@
       "errors",
       "compute",
       "dftrouble",
-      "jobs"
+      "jobs",
+      "logrouting",
+      "logmetrics"
     ],
     "code": "",
     "level": "Core",
