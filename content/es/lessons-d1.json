@@ -97,36 +97,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Mínimo privilegio para un proceso de carga nocturno",
-   "src": "aa17b30324b1"
+   "es": "Un programa solo con el acceso que necesita",
+   "src": "0c2aebcb2784"
   },
   "block.diagram.description": {
-   "es": "Los datos pasan desde un bucket de Cloud Storage de solo lectura, a través de la cuenta de servicio dedicada del proceso, hacia el único dataset de BigQuery donde puede escribir.",
-   "src": "2b982acb8eef"
+   "es": "El programa lee los archivos de ventas y escribe la tabla limpia. Su cuenta puede hacer estas dos cosas y nada más.",
+   "src": "ce0b456e254e"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Bucket de ventas",
-   "src": "1f174f342719"
+   "es": "Bucket de ventas",
+   "src": "02cae93c79de"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(solo lectura)",
-   "src": "6b8377ce992b"
+   "es": "El programa solo puede leerlo",
+   "src": "9683be755a5e"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Proceso nocturno",
-   "src": "0702a567d8e9"
+   "es": "Programa nocturno",
+   "src": "90d665e02c3e"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(su cuenta de servicio)",
-   "src": "c2f42e5a9210"
+   "es": "Usa su propia cuenta de servicio",
+   "src": "564c0133d0b6"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Dataset limpio",
-   "src": "c146ef71f40e"
+   "es": "Dataset limpio",
+   "src": "7fb9ef2031f2"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(con escritura)",
-   "src": "c71598add651"
+   "es": "El programa puede escribir aquí",
+   "src": "b2f799469b4a"
   },
   "block.keyFact": {
    "es": "Da el rol más pequeño que funcione, solo sobre el recurso que lo necesita.",
@@ -239,36 +239,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Comprobación de identidad y frontera de red",
-   "src": "1b5abe32b5f4"
+   "es": "Quién inicia el trabajo y quién lo hace",
+   "src": "3620c888e264"
   },
   "block.diagram.description": {
-   "es": "Quien lanza el trabajo lo inicia, y luego la cuenta de servicio del worker usa IAM y las rutas de Shared VPC para llegar a Cloud Storage y BigQuery.",
-   "src": "aa734588a441"
+   "es": "Una persona inicia el trabajo. Los workers lo hacen con otra cuenta y necesitan una ruta de red hasta los datos.",
+   "src": "089667cb865c"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Quien lanza el trabajo",
-   "src": "cad35762cfa7"
+   "es": "Quién lo inicia",
+   "src": "130345e03d6b"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(persona o identidad de CI)",
-   "src": "def185b922c7"
+   "es": "Una persona o un sistema automático",
+   "src": "470b1129e969"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Cuenta de servicio del worker",
-   "src": "3446540a4fff"
+   "es": "Cuenta de los workers",
+   "src": "f1e26fcf12dc"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(IAM en ejecución de Dataflow)",
-   "src": "10d7fb3f9253"
+   "es": "IAM dice qué puede leer y escribir",
+   "src": "d5d783f76964"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Ruta de Shared VPC",
-   "src": "eb0c29552671"
+   "es": "Ruta de red",
+   "src": "7951afab3fef"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(Cloud Storage y BigQuery)",
-   "src": "53714ba7e286"
+   "es": "El camino a Cloud Storage y BigQuery",
+   "src": "e8b455feb095"
   },
   "block.keyFact": {
    "es": "La persona que inicia un trabajo y la cuenta que lee los datos son distintas, y cada una necesita su propio permiso.",
@@ -405,32 +405,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Controles para distintas partes del problema de datos",
-   "src": "92c171f25ca2"
+   "es": "Ocultar filas u ocultar columnas",
+   "src": "e0f9eeb8b53e"
   },
   "block.diagram.description": {
-   "es": "Los datos de clientes se pueden proteger con políticas de filas, que restringen registros, y con políticas de columnas, que restringen campos.",
-   "src": "adef948814b4"
+   "es": "Una política de filas oculta clientes completos. Una política de columnas oculta un dato de todos ellos.",
+   "src": "57bab951af80"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Datos de clientes",
-   "src": "91d3d9beb714"
+   "es": "Tabla de clientes",
+   "src": "fa2208f34566"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "Tiene nombres, países y documentos",
+   "src": "8a7c10b31b9a"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Política de filas:",
-   "src": "17d550c07bf2"
+   "es": "Política de filas",
+   "src": "86625a83c1cd"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "restringe registros",
-   "src": "434a73fd51e9"
+   "es": "Ves solo los clientes de tu país",
+   "src": "20ea41a9736b"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Política de columnas:",
-   "src": "649ea2ad1541"
+   "es": "Política de columnas",
+   "src": "07657c534849"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "restringe campos",
-   "src": "9facc22d4467"
+   "es": "Los ves a todos, sin el documento",
+   "src": "b21a105accee"
   },
   "block.keyFact": {
    "es": "El cifrado protege los datos guardados. No decide qué filas o columnas puede ver cada persona.",
@@ -543,36 +547,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Control de residencia y ubicación de recuperación",
-   "src": "45e46afcd4ca"
+   "es": "Revisar dónde están los datos y cómo recuperar",
+   "src": "c89dbcb2a075"
   },
   "block.diagram.description": {
-   "es": "Los datos fuente, las claves de Cloud KMS y las copias de recuperación deben cumplir las reglas de residencia y superar pruebas de RPO y RTO.",
-   "src": "9ae94d7dfeeb"
+   "es": "Los archivos, las claves de cifrado y las copias deben quedarse en lugares permitidos. Practica la recuperación para saber cuánto tarda.",
+   "src": "91c502acb3a5"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Región principal",
-   "src": "b44209a0f016"
+   "es": "Región principal",
+   "src": "fd7581330b94"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(Cloud Storage y Cloud KMS)",
-   "src": "981770fdd398"
+   "es": "Archivos en Cloud Storage y claves en Cloud KMS",
+   "src": "65fa2c6b0a88"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Workers de procesamiento",
-   "src": "46534e32d437"
+   "es": "Trabajo diario",
+   "src": "6c655305bd53"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(Dataflow y BigQuery)",
-   "src": "cd0752cc0050"
+   "es": "Dataflow y BigQuery en un lugar permitido",
+   "src": "10944d944d0a"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Prueba de recuperación",
-   "src": "3212d7940452"
+   "es": "Práctica",
+   "src": "cd9ea18269de"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(RPO y RTO verificados)",
-   "src": "0a79bc5dc1a3"
+   "es": "Mide los datos perdidos y el tiempo",
+   "src": "8c1e5679ec39"
   },
   "block.keyFact": {
    "es": "Si los datos deben quedarse en una región, eso incluye archivos temporales, workers, registros y claves de Cloud KMS, no solo la tabla final.",
@@ -709,24 +713,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Cómo hacer segura una repetición de pago",
-   "src": "77d64e55794a"
+   "es": "Un pago repetido que no hace daño",
+   "src": "2598254a4c9d"
   },
   "block.diagram.description": {
-   "es": "Un ID de evento estable alimenta una escritura idempotente y después se concilian los totales finales.",
-   "src": "f3dad308b395"
+   "es": "Cada pago tiene un ID fijo. Si llega dos veces, la segunda escritura no cambia nada y el total sigue correcto.",
+   "src": "1292c1b247f4"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "ID de evento estable",
-   "src": "544d3f2009f5"
+   "es": "Un ID fijo",
+   "src": "d64762dd7c74"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "Lo llevan las dos copias del pago",
+   "src": "d80508e67026"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Escritura idempotente",
-   "src": "cce76b6d93b0"
+   "es": "Escritura segura",
+   "src": "473ac4085932"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "La segunda copia no cambia nada",
+   "src": "47f3412bfd01"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Totales conciliados",
-   "src": "e7a9d57fb59a"
+   "es": "Compara los totales",
+   "src": "161477cecda0"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "El dinero debe coincidir con el origen",
+   "src": "7a471f38447e"
   },
   "block.keyFact": {
    "es": "Compara el importe total y también el número de filas. El mismo número de filas puede esconder un valor incorrecto.",
@@ -863,36 +879,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Almacenamiento abierto desacoplado y acceso multimotor",
-   "src": "01848703fe69"
+   "es": "Un solo grupo de archivos y dos herramientas",
+   "src": "9709bb9e52ea"
   },
   "block.diagram.description": {
-   "es": "Los archivos abiertos en Cloud Storage se exponen mediante Lakehouse (antes BigLake) y Knowledge Catalog para que BigQuery y Spark lean una sola fuente de verdad.",
-   "src": "17a85d8e9fd6"
+   "es": "Los archivos se quedan en Cloud Storage en un formato abierto. BigQuery y Spark leen los mismos archivos, así que nadie hace copias.",
+   "src": "d5010142cae6"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Archivos abiertos en Cloud Storage",
-   "src": "5ebb62813d36"
+   "es": "Archivos abiertos",
+   "src": "3faecf01527d"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(Apache Parquet o Iceberg)",
-   "src": "23ce3b878c69"
+   "es": "Parquet o Iceberg en Cloud Storage",
+   "src": "3548996f6466"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Lakehouse y Knowledge Catalog",
-   "src": "7a3f1375e2c0"
+   "es": "Catálogo y acceso",
+   "src": "31b4f0aa2a6e"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(esquemas compartidos e IAM)",
-   "src": "86559f7b8b94"
+   "es": "Qué significa cada tabla y quién la lee",
+   "src": "1ef333f1477b"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. BigQuery o Spark",
-   "src": "3805b23d6c86"
+   "es": "BigQuery o Spark",
+   "src": "50ef36776cf3"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(motores de cómputo intercambiables)",
-   "src": "315b35acb3eb"
+   "es": "Los dos leen los mismos archivos",
+   "src": "d51be9bd7657"
   },
   "block.keyFact": {
    "es": "Guarda los datos limpios en formatos abiertos con reglas comunes, para poder cambiar la herramienta que los lee.",
@@ -1029,32 +1045,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Del estado inicial a los cambios posteriores",
-   "src": "db8efb20af05"
+   "es": "Los tres momentos de una migración",
+   "src": "b14cf156c532"
   },
   "block.diagram.description": {
-   "es": "Una carga completa mueve los registros existentes, la captura de cambios lleva los cambios posteriores y los datos se concilian antes del traspaso.",
-   "src": "29b83233c665"
+   "es": "Primero copias lo que existe. Después copias lo que cambia. Al final comparas los totales y empiezas a usar el sistema nuevo.",
+   "src": "80c77abcd22a"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Carga completa:",
-   "src": "3ceeddea3307"
+   "es": "Copia todo",
+   "src": "7c7d3b9d1340"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "registros existentes",
-   "src": "6a5ee441db23"
+   "es": "Los registros que existen hoy",
+   "src": "df45680a7e08"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Captura de cambios:",
-   "src": "64e50d850e82"
+   "es": "Copia los cambios",
+   "src": "bcd86d492499"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "cambios posteriores",
-   "src": "1080466c1ded"
+   "es": "Lo nuevo desde la primera copia",
+   "src": "deb7b8bbc20f"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Conciliar y luego hacer el cutover",
-   "src": "ca8433d0ee81"
+   "es": "Compara y cambia",
+   "src": "dba076087b94"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "Si los totales coinciden, usa el nuevo",
+   "src": "fb6fa0b7bd1e"
   },
   "block.keyFact": {
    "es": "Una carga completa copia los registros que ya existen. La captura de cambios (CDC) copia los cambios que llegan después.",
@@ -1167,36 +1187,36 @@
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Instantánea anclada al log y fusión ordenada por CDC",
-   "src": "96b62b42aa07"
+   "es": "Copiar una base de datos viva sin perder cambios",
+   "src": "97d8345dcc1d"
   },
   "block.diagram.description": {
-   "es": "La instantánea inicial se fija a una posición del log de origen, Datastream captura los cambios y BigQuery fusiona por secuencia de origen.",
-   "src": "cee43d7a8248"
+   "es": "Anota el punto exacto del registro donde empieza la copia. Después aplica cada cambio posterior en su orden.",
+   "src": "98578ad32b9e"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Instantánea en posición del log",
-   "src": "2aaf6e45df9b"
+   "es": "Primera copia",
+   "src": "842ac70517e9"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(línea base consistente)",
-   "src": "046a06b50d7c"
+   "es": "Anota el punto del registro donde empieza",
+   "src": "ecad94713d2a"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Flujo CDC de Datastream",
-   "src": "13d23d9d964b"
+   "es": "Datastream",
+   "src": "4000942f3fbf"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(altas, cambios y borrados)",
-   "src": "c94aa5351f61"
+   "es": "Lee filas nuevas, cambiadas y borradas",
+   "src": "f23aeed4ada0"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Fusión ordenada en BigQuery",
-   "src": "20f4bb4879fc"
+   "es": "MERGE en BigQuery",
+   "src": "a74dc593c6ec"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(deduplicar por posición de log)",
-   "src": "94204f23c4e8"
+   "es": "Conserva el cambio más nuevo de cada fila",
+   "src": "392966e647af"
   },
   "block.keyFact": {
    "es": "Empieza a leer los cambios desde el punto exacto de la primera copia y ordénalos por el número que les da el origen, no por la hora de llegada.",
@@ -1321,36 +1341,36 @@
    "src": "c9dd2087bda0"
   },
   "block.diagram.title": {
-   "es": "Elegir transferencia de archivos frente a CDC de bases activas",
-   "src": "9564939d5a7b"
+   "es": "¿Qué estás moviendo?",
+   "src": "71dd3631e642"
   },
   "block.diagram.description": {
-   "es": "Elige Storage Transfer Service o Transfer Appliance para archivos y Datastream o Database Migration Service para bases de datos.",
-   "src": "d9afc3596507"
+   "es": "Los archivos y las bases de datos vivas necesitan herramientas distintas. Para archivos, revisa también la velocidad de tu conexión.",
+   "src": "450b6ba87ffb"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "1. Storage Transfer Service",
-   "src": "5eacdd7f3c94"
+   "es": "Archivos, buena red",
+   "src": "f11cd6360e84"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "(archivos programados a Cloud Storage)",
-   "src": "7d00bb8fa51d"
+   "es": "Storage Transfer Service",
+   "src": "93c3eb276480"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "2. Transfer Appliance",
-   "src": "ac9e602f84d1"
+   "es": "Archivos, red lenta",
+   "src": "e0e55a29b369"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "(envíos físicos de muchos TB)",
-   "src": "c3588475220f"
+   "es": "Transfer Appliance, un dispositivo que envías",
+   "src": "5bed68571aad"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "3. Datastream o DMS",
-   "src": "82acc6d14ff6"
+   "es": "Base de datos viva",
+   "src": "7a7bee474e3d"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "(CDC y migración de bases activas)",
-   "src": "7123a41e1241"
+   "es": "Datastream o Database Migration Service",
+   "src": "645c3e583c92"
   },
   "block.keyFact": {
    "es": "Mover archivos y seguir una base de datos viva necesitan herramientas distintas. Calcula el tiempo de red antes de elegir.",

@@ -81,43 +81,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Least privilege for a nightly loader",
-        "description": "Data flows from one read-only Cloud Storage bucket through the loader's dedicated service account into the one BigQuery dataset it can write to.",
+        "title": "A program with only the access it needs",
+        "description": "The program reads the sales files and writes the clean table. Its account can do these two things and nothing else.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "b",
             "lines": [
-              "1. Raw sales bucket",
-              "(read only)"
+              "Sales bucket",
+              "The program can only read it"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 42
+            "h": 42,
+            "icon": "cloud-storage"
           },
           {
             "id": "sa",
             "lines": [
-              "2. Nightly loader",
-              "(its own service account)"
+              "Night program",
+              "It uses its own service account"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 42
+            "h": 42,
+            "icon": "dataflow"
           },
           {
             "id": "d",
             "lines": [
-              "3. Clean sales dataset",
-              "(write access)"
+              "Clean sales dataset",
+              "The program can write here"
             ],
             "x": 20,
             "y": 144,
             "w": 240,
-            "h": 42
+            "h": 42,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -221,16 +224,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Identity and network boundary check",
-        "description": "A launcher submits the job, then the worker service account uses IAM and Shared VPC routes to reach Cloud Storage and BigQuery.",
+        "title": "Who starts the job and who does the work",
+        "description": "One person starts the job. The workers do it with another account, and they need a network route to the data.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Job launcher",
-              "(person or CI identity)"
+              "Who starts the job",
+              "A person or an automatic system"
             ],
             "x": 20,
             "y": 8,
@@ -240,8 +243,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Worker service account",
-              "(Dataflow runtime IAM)"
+              "Workers' account",
+              "IAM says what it can read and write"
             ],
             "x": 20,
             "y": 76,
@@ -251,8 +254,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Shared VPC route",
-              "(Cloud Storage and BigQuery)"
+              "Network route",
+              "The road to Cloud Storage and BigQuery"
             ],
             "x": 20,
             "y": 144,
@@ -380,42 +383,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Controls for different parts of the data problem",
-        "description": "Customer data can be protected by row policies, which restrict records, and column policies, which restrict fields.",
+        "title": "Hide rows or hide columns",
+        "description": "A row policy hides complete customers. A column policy hides one piece of data about all of them.",
         "width": 280,
         "height": 160,
         "nodes": [
           {
             "id": "data",
             "lines": [
-              "Customer data"
+              "Customer table",
+              "It has names, countries and ID numbers"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 36
+            "h": 36,
+            "icon": "bigquery"
           },
           {
             "id": "row",
             "lines": [
-              "Row policy:",
-              "restricts records"
+              "Row policy",
+              "You see only the customers of your country"
             ],
             "x": 2,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "security-identity"
           },
           {
             "id": "col",
             "lines": [
-              "Column policy:",
-              "restricts fields"
+              "Column policy",
+              "You see all of them without the ID number"
             ],
             "x": 142,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "security-identity"
           }
         ],
         "edges": [
@@ -518,16 +525,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Residency and recovery location check",
-        "description": "Source data, Cloud KMS keys, and recovery copies must honor residency rules while passing tested RPO and RTO drills.",
+        "title": "Check where the data is and how to recover",
+        "description": "The files, the encryption keys and the copies must stay in allowed places. Practice the recovery to know how long it takes.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Primary region",
-              "(Cloud Storage and Cloud KMS)"
+              "Main region",
+              "Files in Cloud Storage and keys in Cloud KMS"
             ],
             "x": 20,
             "y": 8,
@@ -537,8 +544,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Processing workers",
-              "(Dataflow and BigQuery)"
+              "Daily work",
+              "Dataflow and BigQuery run in an allowed place"
             ],
             "x": 20,
             "y": 76,
@@ -548,8 +555,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Recovery drill",
-              "(verified RPO and RTO)"
+              "Recovery practice",
+              "Measure the lost data and the time"
             ],
             "x": 20,
             "y": 144,
@@ -673,40 +680,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Making a retried payment safe",
-        "description": "A stable event ID feeds an idempotent write, and the final totals are then reconciled.",
+        "title": "A repeated payment that does no damage",
+        "description": "Each payment has a fixed ID. If it arrives twice, the second write changes nothing, and the total stays correct.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "id",
             "lines": [
-              "Stable event ID"
+              "A fixed ID",
+              "Both copies of the payment carry it"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 36
+            "h": 36,
+            "icon": "ms-vpn-key"
           },
           {
             "id": "w",
             "lines": [
-              "Idempotent write"
+              "A safe write",
+              "The second copy changes nothing"
             ],
             "x": 20,
             "y": 80,
             "w": 240,
-            "h": 36
+            "h": 36,
+            "icon": "ms-layers"
           },
           {
             "id": "r",
             "lines": [
-              "Reconciled totals"
+              "Compare the totals",
+              "The money must match the source"
             ],
             "x": 20,
             "y": 152,
             "w": 240,
-            "h": 36
+            "h": 36,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -826,16 +839,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Decoupled open storage and multi-engine access",
-        "description": "Open files in Cloud Storage sit behind Lakehouse (formerly BigLake) and Knowledge Catalog so BigQuery and Spark read one source of truth.",
+        "title": "One set of files and two tools",
+        "description": "The files stay in Cloud Storage in an open format. BigQuery and Spark read the same files, so nobody makes copies.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Cloud Storage open files",
-              "(Apache Parquet or Iceberg)"
+              "Open files",
+              "Parquet or Iceberg in Cloud Storage"
             ],
             "x": 20,
             "y": 8,
@@ -845,8 +858,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Lakehouse and Knowledge Catalog",
-              "(shared schemas and IAM)"
+              "Catalog and access",
+              "What each table means and who can read it"
             ],
             "x": 20,
             "y": 76,
@@ -856,8 +869,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery or Spark",
-              "(swappable compute engines)"
+              "BigQuery or Spark",
+              "Both read the same files"
             ],
             "x": 20,
             "y": 144,
@@ -983,42 +996,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Moving from a snapshot to later changes",
-        "description": "A full load moves existing records, change capture carries later changes, and the data is reconciled before cutover.",
+        "title": "The three moments of a move",
+        "description": "First you copy what exists. Then you copy what changes. At the end you compare the totals and start to use the new system.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "f",
             "lines": [
-              "Full load:",
-              "existing records"
+              "Copy everything",
+              "The records that exist today"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "migration"
           },
           {
             "id": "c",
             "lines": [
-              "Change capture:",
-              "later changes"
+              "Copy the changes",
+              "What is new since the first copy"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "migration"
           },
           {
             "id": "v",
             "lines": [
-              "Reconcile, then cut over"
+              "Compare and switch",
+              "If the totals match, use the new system"
             ],
             "x": 20,
             "y": 160,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -1119,16 +1136,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Log-anchored CDC snapshot and ordered merge",
-        "description": "A snapshot anchors to a source log offset, Datastream captures changes, and BigQuery merges by source sequence.",
+        "title": "Copy a live database without losing changes",
+        "description": "Note the exact point of the log where the copy starts. Then apply each later change in its order.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Snapshot at log offset",
-              "(consistent baseline)"
+              "First copy",
+              "Note the point of the log where it starts"
             ],
             "x": 20,
             "y": 8,
@@ -1138,8 +1155,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Datastream CDC stream",
-              "(inserts, updates, deletes)"
+              "Datastream",
+              "Reads new, changed and deleted rows"
             ],
             "x": 20,
             "y": 76,
@@ -1149,8 +1166,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery ordered merge",
-              "(dedup by log position)"
+              "MERGE in BigQuery",
+              "Keeps the newest change of each row"
             ],
             "x": 20,
             "y": 144,
@@ -1274,16 +1291,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Choose file transfer versus live database CDC",
-        "description": "Use Storage Transfer Service or Transfer Appliance for files, and Datastream or Database Migration Service for databases.",
+        "title": "What are you moving?",
+        "description": "Files and live databases need different tools. For files, check also the speed of your connection.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Storage Transfer Service",
-              "(scheduled Cloud Storage files)"
+              "Files, good network",
+              "Storage Transfer Service"
             ],
             "x": 20,
             "y": 8,
@@ -1293,8 +1310,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Transfer Appliance",
-              "(offline multi-TB shipments)"
+              "Files, slow network",
+              "Transfer Appliance, a device you ship"
             ],
             "x": 20,
             "y": 76,
@@ -1304,8 +1321,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Datastream or DMS",
-              "(live database CDC cutover)"
+              "A live database",
+              "Datastream or Database Migration Service"
             ],
             "x": 20,
             "y": 144,
@@ -1429,43 +1446,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "The route of a record",
-        "description": "Data moves from a source through Dataflow workers into a BigQuery sink.",
+        "title": "The trip of a record",
+        "description": "A record leaves its source, the workers clean it, and it arrives in a table. If one road or one permission is missing, it stops.",
         "width": 280,
         "height": 176,
         "nodes": [
           {
             "id": "s",
             "lines": [
-              "1. Source (origin)",
-              "files or events"
+              "Source",
+              "Files or events, where the data starts"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 40
+            "h": 40,
+            "icon": "cloud-storage"
           },
           {
             "id": "t",
             "lines": [
-              "2. Dataflow workers",
-              "clean and transform"
+              "Dataflow workers",
+              "They read, clean and change the data"
             ],
             "x": 20,
             "y": 66,
             "w": 240,
-            "h": 40
+            "h": 40,
+            "icon": "dataflow"
           },
           {
             "id": "k",
             "lines": [
-              "3. Sink (destination)",
-              "BigQuery table"
+              "Destination",
+              "A table in BigQuery"
             ],
             "x": 20,
             "y": 128,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -1569,40 +1589,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "A retry becomes two messages",
-        "description": "A publisher retry can submit the same logical order as two distinct messages.",
+        "title": "One order, two messages",
+        "description": "The store did not receive an answer and sent the order again. Pub/Sub sees two messages, but it is only one order.",
         "width": 280,
         "height": 166,
         "nodes": [
           {
             "id": "r",
             "lines": [
-              "Publisher retry"
+              "The store repeats",
+              "It did not receive an answer"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-person"
           },
           {
             "id": "m",
             "lines": [
-              "Two distinct messages"
+              "Two messages",
+              "Each one has a different Pub/Sub ID"
             ],
             "x": 20,
             "y": 66,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "pubsub"
           },
           {
             "id": "o",
             "lines": [
-              "Same logical order"
+              "One order",
+              "Both messages carry the same order ID"
             ],
             "x": 20,
             "y": 128,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -1740,16 +1766,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Protocol boundary: Kafka clients vs Pub/Sub",
-        "description": "Existing Kafka clients connect to Managed Service for Apache Kafka while new cloud apps default to serverless Pub/Sub.",
+        "title": "Do your programs already use Kafka?",
+        "description": "If they do, keep Kafka and let Google manage it. If you start something new, Pub/Sub is simpler.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Legacy Kafka clients",
-              "(Kafka consumer groups)"
+              "Kafka programs",
+              "They already work with Kafka"
             ],
             "x": 20,
             "y": 8,
@@ -1759,8 +1785,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Managed Service for Apache Kafka",
-              "(compatible brokers and offsets)"
+              "Managed Kafka",
+              "The same Kafka, managed by Google"
             ],
             "x": 20,
             "y": 76,
@@ -1770,8 +1796,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Pub/Sub for new apps",
-              "(serverless topics and Dataflow)"
+              "A new application",
+              "Pub/Sub, with no servers to size"
             ],
             "x": 20,
             "y": 144,
@@ -1898,43 +1924,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Moving Spark jobs under a deadline",
-        "description": "Move durable inputs to Cloud Storage and keep the Spark execution model before any later SQL rewrite.",
+        "title": "Move hundreds of Spark jobs in a few weeks",
+        "description": "First move the files and keep the same code. Rewrite in SQL later, only when it is worth it.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "j",
             "lines": [
-              "Hundreds of",
-              "Spark jobs"
+              "Hundreds of jobs",
+              "They already work with Spark"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataproc"
           },
           {
             "id": "c",
             "lines": [
-              "Inputs in",
-              "Cloud Storage"
+              "Move the files",
+              "They go to Cloud Storage"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "s",
             "lines": [
-              "Keep the Spark model,",
-              "rewrite to SQL later"
+              "Keep the code",
+              "Spark today, SQL later if it is worth it"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataproc"
           }
         ],
         "edges": [
@@ -2058,16 +2087,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Isolate Dataflow bottlenecks before scaling",
-        "description": "Inspect Pub/Sub backlog, worker CPU, hot keys, and BigQuery sink throttling before raising worker caps.",
+        "title": "Find what slows the job",
+        "description": "Before you add workers, look for the cause. It may be one key with too many records, or a destination that is slow.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Pub/Sub backlog rising",
-              "(high system lag)"
+              "The queue grows",
+              "Messages wait in Pub/Sub"
             ],
             "x": 20,
             "y": 8,
@@ -2077,8 +2106,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Dataflow stage metrics",
-              "(check CPU and hot keys)"
+              "Look at the workers",
+              "Does one do almost all the work?"
             ],
             "x": 20,
             "y": 76,
@@ -2088,8 +2117,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. External API or BigQuery sink",
-              "(check for write throttling)"
+              "Look at the end",
+              "Is BigQuery or another service slow?"
             ],
             "x": 20,
             "y": 144,
@@ -2214,43 +2243,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "A late click and its window",
-        "description": "A click created at minute 2 arrives after a click created at minute 9 and belongs to the earlier event-time window.",
+        "title": "A click that arrives late",
+        "description": "The click happened at minute 2, so it belongs to the first window. It is counted there if the window still accepts it.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "a",
             "lines": [
-              "Click made",
-              "at minute 2"
+              "Click at minute 2",
+              "The phone had no connection"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-person"
           },
           {
             "id": "b",
             "lines": [
-              "Arrives after the",
-              "minute 9 click"
+              "It arrives late",
+              "A click from minute 9 arrived before it"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           },
           {
             "id": "w",
             "lines": [
-              "Earlier window,",
-              "if still open"
+              "First window",
+              "Counts it, if it still accepts late data"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataflow"
           }
         ],
         "edges": [
@@ -2353,16 +2385,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Watermarks, triggers, and BigQuery pane writes",
-        "description": "Dataflow triggers emit early, on-time, or late panes whose accumulation mode must match BigQuery updates.",
+        "title": "A window can show its result more than once",
+        "description": "A window shows a first result and corrects it when late orders arrive. The table must know whether to add or replace.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Pub/Sub event timestamps",
-              "(window and allowed lateness)"
+              "Group by time",
+              "Each order goes to the window of its time"
             ],
             "x": 20,
             "y": 8,
@@ -2372,8 +2404,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Dataflow trigger panes",
-              "(discarding or accumulating)"
+              "Show results",
+              "First 3 orders, then 5 when late ones arrive"
             ],
             "x": 20,
             "y": 76,
@@ -2383,8 +2415,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery sink contract",
-              "(append delta or upsert total)"
+              "Save in BigQuery",
+              "Replace the 3 with the 5, do not add"
             ],
             "x": 20,
             "y": 144,
@@ -2510,43 +2542,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Valid rows and a dead-letter output",
-        "description": "Valid rows go to the warehouse. Rejected records go to a dead-letter output with the original payload, error type and event identifier.",
+        "title": "A place for good rows and a place for bad ones",
+        "description": "The good rows continue. The bad ones go to a separate place, with the original data and the reason, so you can repair them.",
         "width": 280,
         "height": 160,
         "nodes": [
           {
             "id": "r",
             "lines": [
-              "Incoming",
-              "record"
+              "New record",
+              "Is it complete and correct?"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "v",
             "lines": [
-              "Valid rows",
-              "to warehouse"
+              "Yes, it continues",
+              "It is saved in the BigQuery table"
             ],
             "x": 2,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "d",
             "lines": [
-              "Dead-letter",
-              "output"
+              "No, set it aside",
+              "With the reason of the error"
             ],
             "x": 142,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           }
         ],
         "edges": [
@@ -2651,16 +2686,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Batch load, Storage Write API, and MERGE contract",
-        "description": "Match Cloud Storage batch loads, Storage Write API committed streams, and deduplicated BigQuery MERGE queries.",
+        "title": "Three steps to write without duplicates",
+        "description": "The rows arrive in files or one by one. Before MERGE, keep only the newest row of each key.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Cloud Storage or stream",
-              "(batch files or client events)"
+              "New data",
+              "Files each hour, or events all the time"
             ],
             "x": 20,
             "y": 8,
@@ -2670,8 +2705,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. BigQuery Storage Write API",
-              "(committed stream offsets)"
+              "Temporary table",
+              "The Storage Write API saves the new rows here"
             ],
             "x": 20,
             "y": 76,
@@ -2681,8 +2716,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery MERGE target",
-              "(deduped staging batch)"
+              "MERGE in BigQuery",
+              "With only the newest row of each key"
             ],
             "x": 20,
             "y": 144,
@@ -2807,16 +2842,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Safe Vertex AI enrichment in streaming pipelines",
-        "description": "Pub/Sub messages pass PII redaction in Dataflow, call Vertex AI in batches, and validate schemas into BigQuery.",
+        "title": "Ask a model for labels and check them",
+        "description": "First hide the personal data. Then ask the model. At the end, check that each label is on your list.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Pub/Sub and Dataflow",
-              "(redact PII and cap concurrency)"
+              "Prepare the review",
+              "Dataflow hides the personal data"
             ],
             "x": 20,
             "y": 8,
@@ -2826,8 +2861,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Vertex AI endpoint",
-              "(batched model inference)"
+              "Ask the model",
+              "Vertex AI returns a label"
             ],
             "x": 20,
             "y": 76,
@@ -2837,8 +2872,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Schema check to BigQuery",
-              "(route bad labels to review)"
+              "Check the label",
+              "If it is not on the list, a person looks"
             ],
             "x": 20,
             "y": 144,
@@ -2957,43 +2992,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Where a repeat can still happen",
-        "description": "Pub/Sub delivers at least once, Dataflow can deduplicate redeliveries, and an external payment endpoint still needs its own idempotency contract.",
+        "title": "Where something can still happen twice",
+        "description": "Dataflow can ignore a repeated message. It cannot undo a charge made by another service, so that service needs a fixed ID.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "p",
             "lines": [
-              "Pub/Sub delivers",
-              "at least once"
+              "Pub/Sub",
+              "It may deliver a message more than once"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "pubsub"
           },
           {
             "id": "d",
             "lines": [
-              "Dataflow can dedupe",
-              "redeliveries"
+              "Dataflow",
+              "It can ignore the repeated message"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataflow"
           },
           {
             "id": "e",
             "lines": [
-              "Payment endpoint needs",
-              "idempotency"
+              "Payment service",
+              "It needs a fixed ID to charge only once"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-sql"
           }
         ],
         "edges": [
@@ -3107,16 +3145,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Serverless Spark versus managed Dataproc clusters",
-        "description": "Read Parquet from Cloud Storage into Managed Service for Apache Spark for batch jobs, keeping BigQuery as clean output.",
+        "title": "Machines only while the job runs",
+        "description": "The files are in Cloud Storage and not in the machines. So the machines can disappear when the job ends.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Cloud Storage Parquet",
-              "(no HDFS state)"
+              "Files",
+              "They stay in Cloud Storage"
             ],
             "x": 20,
             "y": 8,
@@ -3126,8 +3164,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Managed Service for Apache Spark",
-              "(serverless Dataproc batch)"
+              "Spark, serverless",
+              "Google gives machines for 20 minutes"
             ],
             "x": 20,
             "y": 76,
@@ -3137,8 +3175,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery curated table",
-              "(compute stops after run)"
+              "Clean table",
+              "It stays in BigQuery, the machines go"
             ],
             "x": 20,
             "y": 144,
@@ -3259,16 +3297,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Portable Apache Beam transforms vs runner policy",
-        "description": "Pure Apache Beam transforms stay reusable across Cloud Storage batch and Pub/Sub streaming when Dataflow policies match.",
+        "title": "The same code for files and for live data",
+        "description": "Files end, and a live stream does not. For live data, add rules about time and test again.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. Bounded Cloud Storage or Pub/Sub",
-              "(batch or unbounded stream)"
+              "The data",
+              "Files that end, or messages that never end"
             ],
             "x": 20,
             "y": 8,
@@ -3278,8 +3316,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Apache Beam transforms",
-              "(windows and triggers added)"
+              "Apache Beam code",
+              "For live data, add windows"
             ],
             "x": 20,
             "y": 76,
@@ -3289,8 +3327,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. Dataflow runner",
-              "(test connectors per mode)"
+              "Dataflow",
+              "It runs the code. Test both cases"
             ],
             "x": 20,
             "y": 144,
@@ -3409,42 +3447,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Old orders meet a new field",
-        "description": "A new discount field is absent from old orders, so old and new producers and consumers need testing.",
+        "title": "Old orders and a new column",
+        "description": "The old orders have no discount. The new column must accept empty values, and the old programs must still work.",
         "width": 280,
         "height": 186,
         "nodes": [
           {
             "id": "o",
             "lines": [
-              "Old orders:",
-              "no discount field"
+              "Old orders",
+              "They have no discount"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n",
             "lines": [
-              "New discount field"
+              "New column",
+              "It accepts empty values"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "bigquery"
           },
           {
             "id": "t",
             "lines": [
-              "Test old and new",
-              "producers and consumers"
+              "Test both versions",
+              "Old and new programs, together"
             ],
             "x": 20,
             "y": 138,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -3563,50 +3605,58 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Replacing an incompatible job",
-        "description": "For an incompatible windowing change, retain the source messages, drain the old job, start the replacement and reconcile outputs.",
+        "title": "Replace a live job without losing data",
+        "description": "Let the old job finish what it has. Pub/Sub keeps the new messages until the new job starts.",
         "width": 280,
         "height": 228,
         "nodes": [
           {
             "id": "r",
             "lines": [
-              "Retain source messages"
+              "Keep the messages",
+              "Pub/Sub saves them in the meantime"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "pubsub"
           },
           {
             "id": "d",
             "lines": [
-              "Drain the old job"
+              "Drain the old job",
+              "It finishes what it already received"
             ],
             "x": 20,
             "y": 66,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "dataflow"
           },
           {
             "id": "s",
             "lines": [
-              "Start the replacement"
+              "Start the new job",
+              "It continues with the saved messages"
             ],
             "x": 20,
             "y": 128,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "dataflow"
           },
           {
             "id": "c",
             "lines": [
-              "Reconcile outputs"
+              "Compare the totals",
+              "No order missing and none repeated"
             ],
             "x": 20,
             "y": 190,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -3712,16 +3762,16 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Dataform assertions blocking bad BigQuery releases",
-        "description": "Dataform builds BigQuery tables, runs assertions that look for zero bad rows, and blocks executive tables on failure.",
+        "title": "Check the data before you publish it",
+        "description": "Dataform builds a table and looks for bad rows. If it finds one, the managers' table is not updated.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n1",
             "lines": [
-              "1. BigQuery staging table",
-              "(incremental SQL model)"
+              "Work table",
+              "The new rows of today"
             ],
             "x": 20,
             "y": 8,
@@ -3731,8 +3781,8 @@
           {
             "id": "n2",
             "lines": [
-              "2. Dataform assertion check",
-              "(must return zero violations)"
+              "Dataform check",
+              "It passes if it finds no bad rows"
             ],
             "x": 20,
             "y": 76,
@@ -3742,8 +3792,8 @@
           {
             "id": "n3",
             "lines": [
-              "3. BigQuery executive table",
-              "(runs only after check passes)"
+              "Managers' table",
+              "It waits until the check passes"
             ],
             "x": 20,
             "y": 144,
@@ -3874,43 +3924,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Two paths over related data",
-        "description": "Sensor lookups are served from Bigtable, and a warehouse copy serves analytical scans.",
+        "title": "Two ways to read the same data",
+        "description": "The screen needs one reading at once. The report reads them all. Each one uses the store that suits it.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Sensor lookups",
-              "need milliseconds"
+              "Sensors",
+              "They send readings all the time"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-sensors"
           },
           {
             "id": "n1",
             "lines": [
-              "Keyed path",
-              "from Bigtable"
+              "Bigtable",
+              "One reading in milliseconds, for the screen"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigtable"
           },
           {
             "id": "n2",
             "lines": [
-              "Warehouse copy",
-              "for analytical scans"
+              "BigQuery",
+              "All the readings, for the daily report"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -4028,43 +4081,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "An immutable audit archive",
-        "description": "An audit archive uses an archival class and a retention policy, and the retrieval procedure is tested.",
+        "title": "Records that nobody may delete",
+        "description": "Almost nobody reads these files, so they go to a cheap class. A locked policy keeps them for years.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Audit archive:",
-              "rarely read"
+              "Audit records",
+              "Almost nobody reads them"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "n1",
             "lines": [
-              "Archival class and",
-              "retention policy"
+              "Archive and a lock",
+              "It costs less and nobody can delete"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-shield-lock"
           },
           {
             "id": "n2",
             "lines": [
-              "Test the retrieval",
-              "procedure"
+              "Test a restore",
+              "Check that you can read a file again"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -4186,43 +4242,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Two systems with explicit ownership",
-        "description": "An authoritative transaction system publishes validated analytical data, and freshness and reconciliation are documented.",
+        "title": "One database to charge and one copy to report",
+        "description": "Customers pay in the first database. The reports use the copy, so a heavy report does not slow the payments.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Authoritative",
-              "transaction system"
+              "Payments database",
+              "It has the official data"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-sql"
           },
           {
             "id": "n1",
             "lines": [
-              "Validated",
-              "analytical data"
+              "Copy for reports",
+              "Heavy questions go here"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Document freshness,",
-              "deletion, reconciliation"
+              "Write the rules",
+              "How late the copy may be"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -4342,43 +4401,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "A layout for recent orders by customer",
-        "description": "Orders are partitioned by order date, clustered by customer ID, and keep line items nested.",
+        "title": "Order the table by how people search",
+        "description": "People search by date and by customer. If the table is ordered that way, BigQuery reads less.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Partition by",
-              "order date"
+              "Divide by date",
+              "BigQuery opens only the days you ask for"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n1",
             "lines": [
-              "Cluster by",
-              "customer ID"
+              "Group by customer",
+              "It finds one customer quickly"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Keep line items",
-              "nested"
+              "Products inside",
+              "They stay in the order, without a join"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -4501,43 +4563,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "A join that repeats a parent amount",
-        "description": "A one-to-many join repeats the parent order, so summing its total afterwards can multiply revenue.",
+        "title": "A total that is added three times",
+        "description": "An order of 100 has 3 products. After the join it appears 3 times, and the sum says 300.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "One order row",
-              "with a total"
+              "One order",
+              "Its total is 100"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n1",
             "lines": [
-              "Join to many",
-              "line rows"
+              "Join its products",
+              "It has 3, so there are 3 rows"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n2",
             "lines": [
-              "Parent total",
-              "is repeated"
+              "Wrong sum",
+              "100 appears 3 times and gives 300"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           }
         ],
         "edges": [
@@ -4657,43 +4722,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Stages of a lake",
-        "description": "A raw landing area, a validated layer and a curated product each carry their own contract.",
+        "title": "From the file that arrives to a table people trust",
+        "description": "First you keep the file as it arrived. Then you check it. At the end you publish a table with an owner.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Raw landing:",
-              "received evidence"
+              "As it arrived",
+              "The original file, without changes"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "n1",
             "lines": [
-              "Validated:",
-              "schema and quality"
+              "Checked",
+              "The columns and the rows are correct"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n2",
             "lines": [
-              "Curated:",
-              "business-ready"
+              "Ready to use",
+              "It has an owner and an update time"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -4797,43 +4865,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Delegated access to external storage",
-        "description": "Analysts read a BigLake table while a connection service identity reads the supported storage.",
+        "title": "Query the files without opening the bucket",
+        "description": "The analyst has permission on the table. Another account reads the files, so the analyst never enters the bucket.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Analyst reads",
-              "the table"
+              "The analyst",
+              "Has permission only on the table"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-person"
           },
           {
             "id": "n1",
             "lines": [
               "BigLake connection",
-              "uses a service identity"
+              "Its service account reads for them"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "security-identity"
           },
           {
             "id": "n2",
             "lines": [
-              "Supported",
-              "external storage"
+              "Files in the bucket",
+              "The analyst cannot open them"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           }
         ],
         "edges": [
@@ -4945,42 +5016,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Two table types, two contracts",
-        "description": "An external BigLake table is read-only in BigQuery, while a managed Iceberg table supports documented mutations.",
+        "title": "Can BigQuery change the rows?",
+        "description": "Both tables use open files. BigQuery can only read the external one, and it can read and change the managed one.",
         "width": 280,
         "height": 160,
         "nodes": [
           {
             "id": "t",
             "lines": [
-              "Open-format table"
+              "Open Iceberg files",
+              "Who must change the rows?"
             ],
             "x": 20,
             "y": 8,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "a",
             "lines": [
-              "External BigLake",
-              "read-only"
+              "External table",
+              "BigQuery can only read it"
             ],
             "x": 2,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "b",
             "lines": [
-              "Managed Iceberg",
-              "mutations"
+              "Managed table",
+              "BigQuery reads it and changes its rows"
             ],
             "x": 142,
             "y": 100,
             "w": 136,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -5099,43 +5174,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "From raw feed to data product",
-        "description": "A raw daily feed becomes a curated monthly product, and the raw replay contract stays.",
+        "title": "From daily files to a monthly table",
+        "description": "The clean table is made from the raw files. Keep them for a time, so that you can repeat the work.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Raw daily feed:",
-              "replay contract"
+              "Raw daily files",
+              "Keep them to repeat the work"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "n1",
             "lines": [
-              "Curated monthly",
-              "data product"
+              "Monthly table",
+              "Clean and ready to use"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Owner, schema and",
-              "validation visible"
+              "A card for it",
+              "Owner, columns and result of the checks"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataplex"
           }
         ],
         "edges": [
@@ -5253,43 +5331,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Ownership with shared guardrails",
-        "description": "Domain teams publish products, a shared catalog exposes meaning and lineage, and IAM and table policies control access.",
+        "title": "Finding a table is not the same as reading it",
+        "description": "Each team publishes its tables. The catalog helps you find them. The permissions decide who can read them.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Domain team owns",
-              "the data product"
+              "The owner team",
+              "Publishes the table and answers for it"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-person"
           },
           {
             "id": "n1",
             "lines": [
-              "Shared catalog:",
-              "meaning and lineage"
+              "The catalog",
+              "Says what the table means"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "dataplex"
           },
           {
             "id": "n2",
             "lines": [
-              "IAM and table policies",
-              "control real access"
+              "IAM permissions",
+              "Decide who can read the rows"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "security-identity"
           }
         ],
         "edges": [
@@ -5410,43 +5491,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "From query plan to dashboard",
-        "description": "Read the query plan, fix the costly step, then check freshness separately.",
+        "title": "Repair a slow dashboard",
+        "description": "Find the slow step and repair it. Then check how old the numbers on the screen are.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Read the query plan",
-              "for the costly step"
+              "Find the slow step",
+              "The query plan shows it"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           },
           {
             "id": "n1",
             "lines": [
-              "Fix scans, joins",
-              "or repeated work"
+              "Repair that step",
+              "Read less, or save the result"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "workflows"
           },
           {
             "id": "n2",
             "lines": [
-              "Check freshness",
-              "separately"
+              "Check the age",
+              "How old is each number?"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -5549,43 +5633,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Three layers that can be stale",
-        "description": "A logical view stores SQL, a materialized view stores supported results, and a report cache stores a response.",
+        "title": "Three places, and two of them keep a copy",
+        "description": "If a number is old, look for the copy that has not been updated. Updating one copy does not update the other.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Logical view:",
-              "SQL definition"
+              "Logical view",
+              "Saves only the SQL, no numbers"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n1",
             "lines": [
-              "Materialized view:",
-              "supported results"
+              "Materialized view",
+              "Saves the result in BigQuery"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Report cache:",
-              "presentation response"
+              "Dashboard copy",
+              "Saves what the screen shows"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "looker"
           }
         ],
         "edges": [
@@ -5702,43 +5789,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "One transformation, two places",
-        "description": "Fit scaling on training data, keep the fitted parameters, and apply them at serving.",
+        "title": "Prepare the price the same way twice",
+        "description": "The model learned with prices divided by 100. A new price must also be divided by 100.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Fit scaling on",
-              "training data"
+              "Training",
+              "The average of the prices is 100"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "vertex-ai"
           },
           {
             "id": "n1",
             "lines": [
-              "Keep the fitted",
-              "parameters"
+              "Save the 100",
+              "Keep it together with the model"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-shield-lock"
           },
           {
             "id": "n2",
             "lines": [
-              "Apply the same",
-              "transformation at serving"
+              "Real use",
+              "Divide each new price by the same 100"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "vertex-ai"
           }
         ],
         "edges": [
@@ -5838,43 +5928,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Judging a model on rare events",
-        "description": "A majority-class baseline can score high accuracy, so compare precision and recall at a chosen threshold.",
+        "title": "A model that is almost always right and useless",
+        "description": "Fraud is rare. A model that always says \"no\" is right almost every time and finds nothing.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Majority-class",
-              "predictor"
+              "It always says \"no\"",
+              "It never warns of a fraud"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "vertex-ai"
           },
           {
             "id": "n1",
             "lines": [
-              "High accuracy,",
-              "no rare positives found"
+              "Almost always right",
+              "But it finds no fraud"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           },
           {
             "id": "n2",
             "lines": [
-              "Precision and recall",
-              "at the threshold"
+              "Look at two numbers",
+              "Precision and recall"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           }
         ],
         "edges": [
@@ -5992,50 +6085,58 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Retrieval before generation",
-        "description": "Chunk the sources, embed with metadata, retrieve permitted chunks, then generate.",
+        "title": "Search first, answer after",
+        "description": "The system finds the most similar texts that this person may read. The model answers with them.",
         "width": 280,
         "height": 228,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Chunk source material"
+              "Cut the documents",
+              "Into short pieces of text"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-layers"
           },
           {
             "id": "n1",
             "lines": [
-              "Embed, keep metadata"
+              "Turn into numbers",
+              "Each piece gets an embedding"
             ],
             "x": 20,
             "y": 66,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "vertex-ai"
           },
           {
             "id": "n2",
             "lines": [
-              "Retrieve permitted chunks"
+              "Search",
+              "Only the pieces this person may read"
             ],
             "x": 20,
             "y": 128,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "ms-shield-lock"
           },
           {
             "id": "n3",
             "lines": [
-              "Generate with context"
+              "Answer",
+              "The model uses the pieces it received"
             ],
             "x": 20,
             "y": 190,
             "w": 240,
-            "h": 34
+            "h": 34,
+            "icon": "vertex-ai"
           }
         ],
         "edges": [
@@ -6142,43 +6243,46 @@
     "block": {
       "minutes": 2,
       "diagram": {
-        "title": "Three checks for a RAG system",
-        "description": "Test retrieval, test the answer against its evidence, and monitor the document lifecycle.",
+        "title": "Three questions about an assistant",
+        "description": "A bad answer can come from a bad search, from the model or from an old document. Check each one separately.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Test retrieval",
-              "on its own"
+              "The search",
+              "Did it find the right text?"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n1",
             "lines": [
-              "Test the answer",
-              "against the evidence"
+              "The answer",
+              "Does it say only what the text says?"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "vertex-ai"
           },
           {
             "id": "n2",
             "lines": [
-              "Monitor the",
-              "document lifecycle"
+              "The documents",
+              "Did you remove the deleted ones?"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           }
         ],
         "edges": [
@@ -6298,43 +6402,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Sharing only what is needed",
-        "description": "Expose the required shape, publish an access contract, and plan change and revocation.",
+        "title": "Share only what the partner needs",
+        "description": "The partner receives the totals and not the customer data. Agree on the rules before you share.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Expose only the",
-              "required shape"
+              "Choose the data",
+              "Only the totals, no customer names"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n1",
             "lines": [
-              "Publish an",
-              "access contract"
+              "Write the rules",
+              "Who can use it and what each number means"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n2",
             "lines": [
-              "Plan change and",
-              "revocation"
+              "Plan the end",
+              "How to warn of changes and close the access"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-shield-lock"
           }
         ],
         "edges": [
@@ -6456,43 +6563,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Judging a cost change",
-        "description": "Measure total work and idle time, check the price model, then confirm the business objective still holds.",
+        "title": "Is the cheap option really cheaper?",
+        "description": "A small machine costs less per hour, but it may need more hours. The report must still arrive on time.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Measure total work",
-              "and idle time"
+              "Measure the hours",
+              "The hours of work and the idle hours"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           },
           {
             "id": "n1",
             "lines": [
-              "Check the",
-              "price model"
+              "Look at the price",
+              "Do you pay per hour or per data read?"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n2",
             "lines": [
-              "Protect the",
-              "completion target"
+              "Check the deadline",
+              "Does the report still arrive on time?"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -6610,43 +6720,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Reading query cost",
-        "description": "Use a dry run and fewer columns to cut bytes scanned, and inspect slots for capacity workloads.",
+        "title": "Pay less for a query",
+        "description": "Ask how much it will read before you run it. Then read fewer columns and fewer days.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Dry run and maximum",
-              "bytes billed"
+              "Ask before running",
+              "A dry run says how much it will read"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n1",
             "lines": [
-              "Fewer columns,",
-              "filter partitions"
+              "Read less",
+              "Only some columns and some days"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Check slots and",
-              "concurrency"
+              "If you pay by slot",
+              "Look at how many slots it uses"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -6766,43 +6879,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Safe retries in a DAG",
-        "description": "Separate tasks, a stable run identifier and repeatable writes let a retry rerun only the failed stage.",
+        "title": "Repeat only the step that failed",
+        "description": "Divide the work into tasks. If one fails, you repeat it without doing damage and without starting again.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Separate tasks",
-              "per stage"
+              "One task per step",
+              "Download, decrypt and run SQL"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-composer"
           },
           {
             "id": "n1",
             "lines": [
-              "Stable run",
-              "identifier"
+              "A name per day",
+              "You know which day you are repeating"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n2",
             "lines": [
-              "Repeatable",
-              "writes"
+              "Safe to repeat",
+              "Twice gives the same result as once"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -6919,43 +7035,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Making a retry safe",
-        "description": "Pin the logical input interval, write with a stable output, and publish only after validation.",
+        "title": "Load a day twice without doubling the sales",
+        "description": "Each try reads the same day and replaces it completely. Send the message only when the data is correct.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Pin the logical",
-              "input interval"
+              "Fix the day",
+              "Each try reads the same day"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-composer"
           },
           {
             "id": "n1",
             "lines": [
-              "Idempotent write,",
-              "stable output"
+              "Replace the day",
+              "The second load does not double the sales"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           },
           {
             "id": "n2",
             "lines": [
-              "Publish after",
-              "validation"
+              "Check, then tell",
+              "Send the message when all is correct"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -7073,43 +7192,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Isolating dashboards from ETL",
-        "description": "Assign dashboards and ETL to separate reservations rather than relying on a priority label.",
+        "title": "Slots for the dashboards and slots for the loads",
+        "description": "The dashboards have their own slots. A large load uses other slots and does not slow them.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Measure usage",
-              "first"
+              "Measure first",
+              "How many slots does each group use?"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           },
           {
             "id": "n1",
             "lines": [
-              "Assign a capacity",
-              "pool to dashboards"
+              "Dashboards",
+              "They have their own slots"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "looker"
           },
           {
             "id": "n2",
             "lines": [
-              "Put cost-sensitive",
-              "ETL elsewhere"
+              "Large loads",
+              "They use other slots"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "bigquery"
           }
         ],
         "edges": [
@@ -7228,43 +7350,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Diagnosing before scaling",
-        "description": "Read the full error and the query plan, form a hypothesis, then make one controlled change.",
+        "title": "Look for the cause before you pay more",
+        "description": "Read the complete error, think of one cause and test it. Change only one thing each time.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Read the exact error",
-              "and the query plan"
+              "Read the error",
+              "And find the step that failed"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           },
           {
             "id": "n1",
             "lines": [
-              "Form a specific",
-              "hypothesis"
+              "Think of one cause",
+              "For example, too many rows to sort"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n2",
             "lines": [
-              "Change one thing,",
-              "compare results"
+              "Change one thing",
+              "Then compare before and after"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           }
         ],
         "edges": [
@@ -7366,43 +7491,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Locating the slow stage",
-        "description": "Job metadata and the execution graph show whether the query waits, scans, joins, sorts or skews.",
+        "title": "Find the step that takes the time",
+        "description": "The execution graph shows each step of the query. Repair the slowest one and test with the same data.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Job metadata and",
-              "execution graph"
+              "Open the graph",
+              "It shows each step of the query"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           },
           {
             "id": "n1",
             "lines": [
-              "Find the stage",
-              "that matters"
+              "Find the slow step",
+              "Does it wait, read, join or sort?"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           },
           {
             "id": "n2",
             "lines": [
-              "Test on the same",
-              "input and query"
+              "Test again",
+              "With the same query and the same data"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -7521,43 +7649,46 @@
     "block": {
       "minutes": 4,
       "diagram": {
-        "title": "Tracing a backlog",
-        "description": "Steady input, failing destination writes and a growing backlog point to the sink, not to worker count.",
+        "title": "The queue grows and the workers are free",
+        "description": "The same data arrives as always, but BigQuery rejects the writes. More workers would not help.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Steady input,",
-              "backlog grows"
+              "The queue grows",
+              "But no more data arrives than usual"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           },
           {
             "id": "n1",
             "lines": [
-              "Inspect write errors,",
-              "permissions, quota"
+              "Read the errors",
+              "Is a permission or a quota missing?"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "security-identity"
           },
           {
             "id": "n2",
             "lines": [
-              "Fix the sink,",
-              "then reconcile"
+              "Repair and compare",
+              "Then check that no row is missing"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -7678,43 +7809,46 @@
     "block": {
       "minutes": 4,
       "diagram": {
-        "title": "Recovering to objectives",
-        "description": "State the failure, measure the age of recoverable state, then rehearse the restore.",
+        "title": "Get ready for a disaster",
+        "description": "Say what can fail. Know how old your last copy is. Then practice how to bring it back.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Name the failure",
-              "you recover from"
+              "What can fail?",
+              "A person deletes a table, a region is lost"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-warning"
           },
           {
             "id": "n1",
             "lines": [
-              "Measure the age of",
-              "recoverable state"
+              "How old is the copy?",
+              "You lose what came after it"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "cloud-storage"
           },
           {
             "id": "n2",
             "lines": [
-              "Rehearse the",
-              "restore"
+              "Practice",
+              "Restore the copy and check it"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [
@@ -7819,43 +7953,46 @@
     "block": {
       "minutes": 3,
       "diagram": {
-        "title": "Proving a runbook",
-        "description": "Write the failure-specific steps, measure loss and restoration separately, and rehearse safely.",
+        "title": "Written steps that somebody has tried",
+        "description": "Write what to do in each kind of failure. Practice it, and measure the lost data and the time.",
         "width": 280,
         "height": 196,
         "nodes": [
           {
             "id": "n0",
             "lines": [
-              "Write the failure-",
-              "specific steps"
+              "Write the steps",
+              "One list for each kind of failure"
             ],
             "x": 20,
             "y": 4,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-layers"
           },
           {
             "id": "n1",
             "lines": [
-              "Measure loss and",
-              "restoration apart"
+              "Measure two things",
+              "The lost data and the time to return"
             ],
             "x": 20,
             "y": 76,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "observability"
           },
           {
             "id": "n2",
             "lines": [
-              "Rehearse and",
-              "record untested"
+              "Practice",
+              "And note what you could not test"
             ],
             "x": 20,
             "y": 148,
             "w": 240,
-            "h": 44
+            "h": 44,
+            "icon": "ms-rule"
           }
         ],
         "edges": [

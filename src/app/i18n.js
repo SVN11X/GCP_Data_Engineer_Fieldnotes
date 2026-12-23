@@ -199,7 +199,7 @@ export const UI = {
       prev: 'Prev',
       next: 'Next',
       showAll: 'Show all',
-      clickHint: 'Click a node or use Next to trace the flow',
+      clickHint: 'Click a box or use Next to trace the flow',
     },
   },
   es: {
@@ -400,7 +400,7 @@ export const UI = {
       prev: 'Anterior',
       next: 'Siguiente',
       showAll: 'Ver todo',
-      clickHint: 'Haz clic en un nodo o pulsa Siguiente para seguir el flujo',
+      clickHint: 'Haz clic en una caja o pulsa Siguiente para seguir el flujo',
     },
   },
 };

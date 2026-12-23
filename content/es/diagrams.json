@@ -19,197 +19,197 @@
     ]
   },
   "lesson-identity-boundaries": {
-    "title": "Identidades y fronteras de red privada",
-    "description": "Workers privados de Dataflow leen Cloud Storage y escriben en BigQuery mientras VPC Service Controls e IAM hacen cumplir el perímetro y los roles.",
+    "title": "Dos protecciones alrededor de los datos",
+    "description": "Los workers leen archivos y escriben una tabla sin usar el internet público. IAM dice qué pueden hacer. VPC Service Controls impide que los datos salgan.",
     "nodes": {
-      "src": { "title": "Bucket crudo", "subtitle": "Dentro del perímetro de servicio" },
-      "worker": { "title": "Workers privados", "subtitle": "Sin IPs públicas" },
-      "bq": { "title": "Dataset curado", "subtitle": "Tabla de destino autorizada" },
-      "vpcsc": { "title": "VPC Service Controls", "subtitle": "Bloquea exfiltración de datos" },
-      "iam": { "title": "Cuenta de servicio worker", "subtitle": "Roles acotados al recurso" }
+      "src": { "title": "Bucket con archivos", "subtitle": "Dentro de la zona protegida" },
+      "worker": { "title": "Workers de Dataflow", "subtitle": "No tienen dirección pública" },
+      "bq": { "title": "Tabla de BigQuery", "subtitle": "Los workers escriben aquí" },
+      "vpcsc": { "title": "Service Controls", "subtitle": "Los datos no pueden salir" },
+      "iam": { "title": "Cuenta de los workers", "subtitle": "Solo los roles que necesita" }
     },
-    "edges": { "e1": "Lee privado", "e2": "Escribe filas", "e3": "Protege", "e4": "Protege", "e5": "Autoriza" },
+    "edges": { "e1": "Lee", "e2": "Escribe filas", "e3": "Protege", "e4": "Protege", "e5": "Da permiso" },
     "steps": [
-      "Los workers sin IP pública acceden a las APIs de Google mediante Private Google Access.",
-      "La cuenta de servicio del worker solo tiene lectura en el bucket y escritura en el dataset.",
-      "VPC Service Controls bloquea copiar datos hacia un proyecto externo incluso si se filtra una credencial."
+      "Los workers no tienen dirección pública. Private Google Access es el camino que les permite llegar a los servicios de Google.",
+      "La cuenta de los workers puede leer el bucket y escribir en el dataset. No puede hacer nada más.",
+      "Si alguien roba una contraseña, VPC Service Controls todavía le impide copiar los datos a un proyecto fuera de la zona."
     ]
   },
   "lesson-region-recovery-design": {
-    "title": "Mapa de residencia dual-region y recuperación",
-    "description": "Las escrituras replican entre dos regiones explícitas dentro del mismo límite legal mientras la conmutación protege RPO y RTO.",
+    "title": "Dos regiones dentro del mismo país",
+    "description": "Los archivos se copian a una segunda región que la ley también permite. Si se pierde la primera región, el trabajo sigue en la segunda.",
     "nodes": {
-      "primary": { "title": "Región primaria", "subtitle": "Escrituras y trabajos activos" },
-      "replica": { "title": "Región par", "subtitle": "Copia Turbo Replication" },
-      "analytics": { "title": "Dataset regional", "subtitle": "Consultas SQL locales" },
-      "policy": { "title": "Política de ubicaciones", "subtitle": "Impone residencia legal" }
+      "primary": { "title": "Primera región", "subtitle": "Aquí corre el trabajo diario" },
+      "replica": { "title": "Segunda región", "subtitle": "Guarda una copia reciente" },
+      "analytics": { "title": "Dataset de BigQuery", "subtitle": "En el mismo lugar" },
+      "policy": { "title": "Regla de lugares", "subtitle": "Lista las regiones permitidas" }
     },
-    "edges": { "e1": "Replica", "e2": "Carga local", "e3": "Restringe", "e4": "Restringe" },
+    "edges": { "e1": "Copia", "e2": "Carga", "e3": "Limita", "e4": "Limita" },
     "steps": [
-      "La política de organización restringe almacenamiento y cómputo a los países aprobados.",
-      "Los buckets dual-region con Turbo Replication mantienen el RPO bajo 15 minutos dentro de una frontera legal.",
-      "Ubicar BigQuery junto a Cloud Storage evita costos de tráfico entre regiones y fallos de carga."
+      "Una regla de la organización permite crear recursos solo en los lugares aprobados.",
+      "Un bucket dual-region guarda los archivos en dos regiones. Con turbo replication, la meta es copiar cada archivo nuevo en 15 minutos o menos.",
+      "Mantén BigQuery y Cloud Storage en el mismo lugar. Si están lejos, puedes pagar por la red o la carga puede fallar."
     ]
   },
   "lesson-portability": {
-    "title": "Formatos abiertos y pipelines portables",
-    "description": "Formatos abiertos como Apache Iceberg y Parquet en Cloud Storage permiten consultar los mismos datos gobernados desde BigQuery y Spark sin dependencia.",
+    "title": "Un solo grupo de archivos y dos herramientas",
+    "description": "Los archivos se quedan en un formato abierto, que muchas herramientas pueden leer. BigQuery y Spark usan los mismos archivos y nadie hace copias.",
     "nodes": {
-      "iceberg": { "title": "Iceberg / Parquet abierto", "subtitle": "Almacenamiento sin amarre" },
-      "bq": { "title": "BigLake / BigQuery", "subtitle": "Motor SQL administrado" },
-      "spark": { "title": "Dataproc / Spark", "subtitle": "Cómputo open-source" },
-      "catalog": { "title": "Knowledge Catalog", "subtitle": "Gobierno unificado (Dataplex)" }
+      "iceberg": { "title": "Archivos abiertos", "subtitle": "Formato Iceberg o Parquet" },
+      "bq": { "title": "BigQuery", "subtitle": "Los lee con SQL" },
+      "spark": { "title": "Spark", "subtitle": "Lee los mismos archivos" },
+      "catalog": { "title": "Knowledge Catalog", "subtitle": "Explica cada tabla" }
     },
-    "edges": { "e1": "Consulta SQL", "e2": "Lee abierto", "e3": "Gobierna", "e4": "Gobierna" },
+    "edges": { "e1": "Lee", "e2": "Lee", "e3": "Describe", "e4": "Describe" },
     "steps": [
-      "Guardar archivos abiertos Parquet o Iceberg evita quedar atado a un solo motor propietario.",
-      "BigQuery y Spark leen los mismos archivos sin duplicar copias ni pipelines.",
-      "Knowledge Catalog (antes Dataplex Universal Catalog) mantiene descubrimiento, linaje y políticas consistentes."
+      "Con un formato abierto puedes cambiar de herramienta después sin convertir los archivos.",
+      "BigQuery y Spark leen los mismos archivos. Hay una sola versión de los datos, así que los dos equipos ven los mismos números.",
+      "Knowledge Catalog, antes llamado Dataplex Universal Catalog, te ayuda a encontrar cada tabla, saber de dónde viene y saber qué significa."
     ]
   },
   "lesson-cdc-cutover": {
-    "title": "Migración CDC sin caída y traspaso (cutover)",
-    "description": "Datastream captura inserciones, cambios y borrados tras la carga inicial para mantener BigQuery sincronizado hasta el corte.",
+    "title": "Copiar una base de datos viva sin detenerla",
+    "description": "Datastream copia las filas que existen y después cada cambio nuevo. BigQuery se mantiene al día hasta el día en que cambias de sistema.",
     "nodes": {
-      "oltp": { "title": "Base OLTP origen", "subtitle": "Flujo WAL o binlog" },
-      "cdc": { "title": "Datastream CDC", "subtitle": "Carga inicial y cambios" },
-      "bq": { "title": "Réplica BigQuery", "subtitle": "Merge de cambios y borrados" }
+      "oltp": { "title": "Base de datos viva", "subtitle": "Anota cada cambio" },
+      "cdc": { "title": "Datastream", "subtitle": "Lee la lista de cambios" },
+      "bq": { "title": "Copia en BigQuery", "subtitle": "Los aplica en orden" }
     },
-    "edges": { "e1": "Lee logs", "e2": "Aplica CDC" },
+    "edges": { "e1": "Envía cambios", "e2": "Aplica cambios" },
     "steps": [
-      "Datastream lee el registro de transacciones en vez de bloquear las tablas productivas.",
-      "Las actualizaciones y eliminaciones se fusionan de forma continua en BigQuery usando la clave primaria."
+      "La base de datos escribe cada cambio en un registro, que es una lista en orden. Datastream lee esa lista, así que la tienda puede seguir trabajando.",
+      "BigQuery usa la clave de cada fila para encontrarla. Después cambia la fila o la borra."
     ]
   },
   "lesson-transfer-decisions": {
-    "title": "Elegir la herramienta correcta de migración",
-    "description": "Usa Storage Transfer Service para mover archivos en línea desde otras nubes o servidores propios, Transfer Appliance para cientos de TB con enlace lento y DMS para bases operacionales.",
+    "title": "¿Qué estás moviendo?",
+    "description": "Los archivos con buena red usan Storage Transfer Service. Los archivos con red lenta viajan en un Transfer Appliance. Las bases de datos vivas usan Database Migration Service.",
     "nodes": {
-      "assess": { "title": "Medir volumen y enlace", "subtitle": "TB y ancho de banda" },
-      "sts": { "title": "Storage Transfer", "subtitle": "Sincronización online" },
-      "appliance": { "title": "Transfer Appliance", "subtitle": "Envío físico de PB" },
-      "dms": { "title": "Database Migration", "subtitle": "Traspaso OLTP continuo" }
+      "assess": { "title": "Mide primero", "subtitle": "Cuántos datos, qué velocidad" },
+      "sts": { "title": "Storage Transfer", "subtitle": "Copia archivos por red" },
+      "appliance": { "title": "Transfer Appliance", "subtitle": "Un dispositivo que envías" },
+      "dms": { "title": "Database Migration", "subtitle": "Mueve una base viva" }
     },
-    "edges": { "e1": "Archivos online", "e2": "Enlace lento", "e3": "BD viva" },
+    "edges": { "e1": "Buena red", "e2": "Red lenta", "e3": "Base viva" },
     "steps": [
-      "Usa Storage Transfer Service cuando el ancho de banda permite transferir dentro de tu ventana.",
-      "Pide Transfer Appliance si subir cientos de TB por red tardaría meses.",
-      "Usa Database Migration Service (DMS) para migrar bases OLTP hacia Cloud SQL o AlloyDB."
+      "Usa Storage Transfer Service cuando tu conexión puede copiar los archivos antes del plazo.",
+      "Pide un Transfer Appliance cuando la copia por red tardaría meses. Llenas el dispositivo y lo devuelves.",
+      "Usa Database Migration Service para mover la base de datos de una aplicación a Cloud SQL o AlloyDB."
     ]
   },
   "lesson-managed-kafka": {
-    "title": "Elegir entre Managed Kafka y Pub/Sub",
-    "description": "Elige Managed Service for Apache Kafka para clientes Kafka y offsets por partición, o Pub/Sub para mensajería global sin servidores.",
+    "title": "¿Tus programas ya usan Kafka?",
+    "description": "Si ya lo usan, elige Managed Service for Apache Kafka y conserva tu código. Si empiezas algo nuevo, Pub/Sub es más simple.",
     "nodes": {
-      "clients": { "title": "Productores de eventos", "subtitle": "Revisar protocolo cliente" },
-      "kafka": { "title": "Managed Kafka", "subtitle": "API Kafka y offsets" },
-      "pubsub": { "title": "Cloud Pub/Sub", "subtitle": "Escala global serverless" }
+      "clients": { "title": "Tus programas", "subtitle": "¿Usan Kafka?" },
+      "kafka": { "title": "Managed Kafka", "subtitle": "Conserva tu código Kafka" },
+      "pubsub": { "title": "Pub/Sub", "subtitle": "Sin servidores que dimensionar" }
     },
-    "edges": { "e1": "API Kafka", "e2": "Cero ops" },
+    "edges": { "e1": "Sí, ya", "e2": "No, es nuevo" },
     "steps": [
-      "Managed Service for Apache Kafka reemplaza a Pub/Sub Lite y conserva grupos de consumidores y offsets de Kafka.",
-      "Pub/Sub elimina el dimensionamiento de particiones y escala de forma automática a nivel global."
+      "Managed Service for Apache Kafka funciona con programas que ya usan Kafka. Cada lector sigue recordando dónde se quedó.",
+      "Con Pub/Sub no eliges la cantidad de máquinas. Crece y se reduce sola según la cantidad de mensajes."
     ]
   },
   "lesson-dataflow-bottlenecks": {
-    "title": "Diagnosticar claves calientes y fusión en Dataflow",
-    "description": "Si un worker llega al 100% de CPU mientras otros descansan, rompe la fusión con Reshuffle o reparte la clave caliente antes de sumar workers.",
+    "title": "Un worker está lleno y los demás están libres",
+    "description": "Si una clave tiene casi todos los registros, un worker hace casi todo el trabajo. Reparte esa clave antes de añadir más workers.",
     "nodes": {
-      "skew": { "title": "Flujo con sesgo", "subtitle": "Una clave domina" },
-      "shuffle": { "title": "Reshuffle / Fan-out", "subtitle": "Rompe la fusión" },
-      "workers": { "title": "Workers balanceados", "subtitle": "Streaming Engine paralelo" },
-      "mon": { "title": "Métricas Dataflow", "subtitle": "CPU y lag de sistema" }
+      "skew": { "title": "Una clave muy cargada", "subtitle": "Tiene casi todos los registros" },
+      "shuffle": { "title": "Reparte el trabajo", "subtitle": "Primero totales parciales" },
+      "workers": { "title": "Varios workers", "subtitle": "Cada uno hace una parte" },
+      "mon": { "title": "Métricas de Dataflow", "subtitle": "Muestran quién está ocupado" }
     },
-    "edges": { "e1": "Distribuye", "e2": "Escala parejo", "e3": "Mide" },
+    "edges": { "e1": "Se reparte", "e2": "Va a", "e3": "Mide" },
     "steps": [
-      "Revisa la CPU por etapa y avisos de hot-key en Dataflow antes de subir el máximo de workers.",
-      "Combine con fan-out reparte una clave caliente entre workers. Reshuffle resuelve otro problema, los pasos fusionados que no pueden correr en paralelo."
+      "Mira la CPU de cada paso y los avisos sobre claves calientes. Una clave caliente es una con demasiados registros.",
+      "Varios workers suman totales parciales de la clave caliente y después se unen los totales. Si el problema es que Dataflow unió dos pasos en uno, Reshuffle los separa."
     ]
   },
   "lesson-beam-triggers": {
-    "title": "Ventanas, triggers y paneles tardíos en Beam",
-    "description": "Las ventanas agrupan por tiempo del evento, los triggers emiten resultados tempranos o tardíos y el modo de acumulación define cómo combinar paneles.",
+    "title": "Una ventana puede mostrar su resultado más de una vez",
+    "description": "Una ventana agrupa los eventos por la hora en que ocurrieron. Puede mostrar pronto un primer resultado y corregirlo cuando llegan eventos tardíos.",
     "nodes": {
-      "win": { "title": "Ventana event-time", "subtitle": "Agrupa por hora real" },
-      "trig": { "title": "Trigger temprano y tardío", "subtitle": "Emite paneles parciales" },
-      "sink": { "title": "Destino analítico", "subtitle": "Recibe paneles acumulados" }
+      "win": { "title": "Ventana", "subtitle": "Agrupa eventos por hora" },
+      "trig": { "title": "Trigger", "subtitle": "Decide cuándo mostrar resultados" },
+      "sink": { "title": "Tabla de BigQuery", "subtitle": "Suma o reemplaza" }
     },
-    "edges": { "e1": "Evalúa", "e2": "Emite paneles" },
+    "edges": { "e1": "Está lista", "e2": "Envía resultados" },
     "steps": [
-      "Usa disparos tempranos para estimaciones rápidas y tardíos dentro de Allowed Lateness para correcciones.",
-      "Alinea el modo accumulating o discarding con la forma en que BigQuery agrega los paneles."
+      "Un resultado temprano es rápido pero no está completo. Un resultado posterior incluye los eventos tardíos, si llegan dentro del tiempo permitido.",
+      "Si cada resultado es el total completo, la tabla debe reemplazar el anterior. Si cada resultado trae solo lo nuevo, la tabla debe sumarlo."
     ]
   },
   "lesson-write-contracts": {
-    "title": "Métodos de escritura en BigQuery: carga vs Storage Write API",
-    "description": "Usa cargas batch gratuitas desde Cloud Storage para archivos periódicos y Storage Write API para streaming de baja latencia, con escritura exactly-once si tu aplicación gestiona los offsets del stream.",
+    "title": "Dos formas de escribir en BigQuery",
+    "description": "Si los datos pueden esperar, carga archivos. Si deben llegar en segundos, usa la Storage Write API.",
     "nodes": {
-      "in": { "title": "Salida del pipeline", "subtitle": "Definir contrato de escritura" },
-      "load": { "title": "Carga batch", "subtitle": "Archivos gratis" },
-      "swapi": { "title": "Storage Write API", "subtitle": "Streaming de baja latencia" }
+      "in": { "title": "Datos nuevos", "subtitle": "¿Pueden esperar unos minutos?" },
+      "load": { "title": "Carga de archivos", "subtitle": "Cargar no se cobra" },
+      "swapi": { "title": "Storage Write API", "subtitle": "Filas en segundos" }
     },
-    "edges": { "e1": "Archivos por hora", "e2": "Tiempo real" },
+    "edges": { "e1": "Pueden esperar", "e2": "No pueden esperar" },
     "steps": [
-      "Las cargas batch desde Cloud Storage son gratuitas y convienen si toleras minutos de latencia.",
-      "Storage Write API reemplaza los streaming inserts antiguos con menor costo. Los streams que crea tu aplicación pueden escribir exactly-once, el stream por defecto puede duplicar filas."
+      "Cargar archivos desde Cloud Storage no se cobra si usas los slots compartidos. Conviene para datos que pueden esperar unos minutos.",
+      "La Storage Write API puede escribir cada fila una sola vez si tu programa crea el stream y numera las filas. El stream por defecto puede repetir filas."
     ]
   },
   "lesson-ai-enrichment": {
-    "title": "Enriquecimiento con Gemini directo en BigQuery",
-    "description": "BigQuery invoca modelos remotos de Gemini mediante una conexión Cloud Resource para clasificar y resumir texto desde SQL sin exportar datos.",
+    "title": "Preguntar a Gemini desde BigQuery",
+    "description": "Con SQL envías cada texto a un modelo Gemini y guardas su respuesta en una tabla. No tienes que exportar los datos.",
     "nodes": {
-      "tbl": { "title": "Tabla de texto BigQuery", "subtitle": "Tickets o documentos" },
-      "gem": { "title": "Modelo Gemini remoto", "subtitle": "ML.GENERATE_TEXT" },
-      "out": { "title": "Tabla enriquecida", "subtitle": "Etiquetas JSON limpias" },
-      "conn": { "title": "Conexión Cloud Resource", "subtitle": "Rol Vertex AI User" }
+      "tbl": { "title": "Tabla con textos", "subtitle": "Reseñas, mensajes o documentos" },
+      "gem": { "title": "Modelo Gemini", "subtitle": "Lee cada texto" },
+      "out": { "title": "Tabla con etiquetas", "subtitle": "Guarda cada respuesta" },
+      "conn": { "title": "Conexión", "subtitle": "Su cuenta puede usar Gemini" }
     },
-    "edges": { "e1": "Envía prompts", "e2": "Guarda salida", "e3": "Autentica" },
+    "edges": { "e1": "Envía texto", "e2": "Guarda respuestas", "e3": "Da permiso" },
     "steps": [
-      "ML.GENERATE_TEXT y AI.GENERATE_TEXT invocan a Gemini directo en SQL sin mantener ETLs externos en Python.",
-      "Otorga roles/aiplatform.user a la cuenta de servicio de la conexión para consultar Vertex AI de forma segura.",
-      "Materializa los resultados en una tabla para que los dashboards no cobren otra vez la llamada al modelo."
+      "Las funciones de SQL ML.GENERATE_TEXT y AI.GENERATE_TEXT preguntan al modelo. No necesitas otro programa.",
+      "BigQuery llama al modelo con la cuenta de la conexión. Da a esa cuenta el rol roles/aiplatform.user.",
+      "Guarda las respuestas en una tabla. Si cada tablero preguntara otra vez al modelo, pagarías otra vez cada vez."
     ]
   },
   "lesson-spark-execution": {
-    "title": "Elegir Managed Spark serverless vs clústeres Dataproc",
-    "description": "Usa Managed Service for Apache Spark serverless para cero gestión en lotes Spark, o clústeres efímeros Dataproc si necesitas paquetes a medida.",
+    "title": "Dos formas de ejecutar Spark",
+    "description": "Si el trabajo no necesita nada especial, usa Managed Service for Apache Spark en modo serverless. Si necesita sus propios programas instalados, usa un clúster y apágalo al final.",
     "nodes": {
-      "job": { "title": "Trabajo Spark actual", "subtitle": "Código PySpark o Scala" },
-      "sl": { "title": "Managed Spark serverless", "subtitle": "Lote autoaprovisionado" },
-      "ephem": { "title": "Clúster efímero GCE", "subtitle": "Paquetes a medida y GCS" }
+      "job": { "title": "Tu trabajo de Spark", "subtitle": "¿Necesita algo especial?" },
+      "sl": { "title": "Spark serverless", "subtitle": "Google administra las máquinas" },
+      "ephem": { "title": "Clúster temporal", "subtitle": "Eliges qué tiene" }
     },
-    "edges": { "e1": "Cero ops", "e2": "Clúster propio" },
+    "edges": { "e1": "No", "e2": "Sí" },
     "steps": [
-      "El modo serverless de Managed Service for Apache Spark (antes Dataproc) evita dimensionar clústeres, pagar por inactividad y aplicar parches del sistema.",
-      "Guarda siempre los datos en Cloud Storage en vez de HDFS para apagar los clústeres efímeros al terminar."
+      "En modo serverless no eliges las máquinas ni las actualizas. No pagas por ellas cuando termina el trabajo.",
+      "Guarda los archivos en Cloud Storage y no en los discos del clúster. Así puedes borrar el clúster cuando termina el trabajo."
     ]
   },
   "lesson-beam-portability": {
-    "title": "Modelo unificado de Apache Beam y runners",
-    "description": "Escribe un solo pipeline en Apache Beam con PCollections y transformaciones, y ejecútalo en Dataflow, Flink o Spark sin reescribir la lógica.",
+    "title": "Escribir el código una vez y elegir dónde corre",
+    "description": "Describes los pasos en Apache Beam. El programa que los ejecuta es el runner. Dataflow es uno, y Spark y Flink son otros.",
     "nodes": {
-      "code": { "title": "Código Apache Beam", "subtitle": "Lote y streaming juntos" },
-      "df": { "title": "Runner Dataflow", "subtitle": "Serverless en GCP" },
-      "alt": { "title": "Runner Spark / Flink", "subtitle": "Portabilidad multinube" }
+      "code": { "title": "Código Apache Beam", "subtitle": "Tus pasos, escritos una vez" },
+      "df": { "title": "Dataflow", "subtitle": "Google administra las máquinas" },
+      "alt": { "title": "Spark o Flink", "subtitle": "También fuera de Google Cloud" }
     },
-    "edges": { "e1": "Corre gestionado", "e2": "Corre portable" },
+    "edges": { "e1": "Corre en", "e2": "Corre en" },
     "steps": [
-      "Dataflow es el runner completamente administrado en GCP con autoescalado y Streaming Engine.",
-      "El mismo código Beam corre en Spark o Flink cuando el requisito exige portabilidad fuera de GCP."
+      "Dataflow ejecuta el código en Google Cloud. Añade y quita workers por sí solo.",
+      "Los mismos pasos pueden correr en Spark o Flink en otro lugar. Pruébalos otra vez, porque cada runner admite cosas distintas."
     ]
   },
   "lesson-dataform-quality": {
-    "title": "DAG SQLX de Dataform y aserciones de calidad",
-    "description": "Dataform compila transformaciones SQLX versionadas en BigQuery y bloquea la publicación si fallan las reglas de unicidad, nulos o filas.",
+    "title": "Revisar los datos antes de publicarlos",
+    "description": "Dataform construye las tablas en orden y busca filas malas. Si una prueba falla, las tablas que la esperan no se actualizan.",
     "nodes": {
-      "stg": { "title": "Tablas staging", "subtitle": "Filas recién cargadas" },
-      "df": { "title": "Dataform SQLX", "subtitle": "DAG y aserciones" },
-      "mart": { "title": "Data mart productivo", "subtitle": "Publica solo si pasa" }
+      "stg": { "title": "Filas nuevas", "subtitle": "Acaban de llegar" },
+      "df": { "title": "Dataform", "subtitle": "Construye tablas y las revisa" },
+      "mart": { "title": "Tabla publicada", "subtitle": "Solo si pasan las pruebas" }
     },
-    "edges": { "e1": "Compila SQL", "e2": "Bloquea publicación" },
+    "edges": { "e1": "Van a", "e2": "Si pasa" },
     "steps": [
-      "Los archivos SQLX usan ref() para construir un DAG versionado en Git que se ejecuta dentro de BigQuery.",
-      "Las aserciones detienen el flujo antes de que claves duplicadas o nulos lleguen a Looker."
+      "Con ref() dices qué tabla necesita cada una. Dataform lo usa para saber el orden y BigQuery hace el trabajo.",
+      "Una prueba, llamada aserción, busca claves repetidas o valores vacíos. Si encuentra una, las tablas que dependen de ella esperan."
     ]
   }
 }

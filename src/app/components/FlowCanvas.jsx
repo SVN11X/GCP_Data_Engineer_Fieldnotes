@@ -228,7 +228,7 @@ export function lessonDiagramToFlow(dg) {
         data: {
           title,
           subtitle,
-          icon: gcpIconFor(fullText),
+          icon: n.icon || gcpIconFor(fullText),
           tone,
           order: nodes.length + 1,
           detail: subtitle ? `${title}: ${subtitle}` : title,
