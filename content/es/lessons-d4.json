@@ -1,164 +1,164 @@
 {
  "analytics": {
   "title": {
-   "es": "Haz que los dashboards sean eficientes y confiables",
-   "src": "d62fae31449d"
+   "es": "Descubre por qué un tablero es lento o muestra números viejos",
+   "src": "7502cdfba833"
   },
   "lead": {
-   "es": "Optimiza la etapa SQL más lenta del plan de ejecución y protege la frescura real de extremo a extremo.",
-   "src": "04a7b7bf4f98"
+   "es": "Cuando un tablero es lento, busca primero el paso lento. Cuando muestra números viejos, busca dónde se detuvieron los datos.",
+   "src": "92c8b217977f"
   },
   "sections.0.title": {
-   "es": "1. Entiende escaneos, shuffles y capas de aceleración",
-   "src": "4a101d95543b"
+   "es": "1. Aprende qué hace lento un tablero y qué ayuda",
+   "src": "f8dbf7f7a5aa"
   },
   "sections.0.body": {
-   "es": "Las vistas materializadas (materialized views) reutilizan resultados calculados compatibles. BI Engine acelera en memoria las consultas analíticas elegibles (eligible). Los filtros de partición y las columnas selectivas reducen el escaneo. Los controles de acceso por fila y por columna se siguen aplicando a los datos que ven los usuarios.",
-   "src": "3f0cb6a45e5b"
+   "es": "Una consulta es lenta por dos razones comunes. Escanea, es decir, lee, demasiados datos. O hace un shuffle grande, que mueve filas entre máquinas para unirlas o agruparlas. Los filtros por fecha y menos columnas reducen el escaneo. Una vista materializada guarda un resultado que mucha gente pide, como las ventas por día. BI Engine mantiene datos en memoria para responder más rápido a las consultas compatibles (elegibles) de un tablero. Ninguno cambia los permisos: cada persona sigue viendo solo sus filas y columnas permitidas.",
+   "src": "69a1a9ff3f14"
   },
   "sections.1.title": {
-   "es": "2. Elige vistas lógicas, vistas materializadas y BI Engine con criterio",
-   "src": "b0b9cf80135d"
+   "es": "2. Mira el plan de la consulta antes de elegir una herramienta",
+   "src": "401419c7e517"
   },
   "sections.1.body": {
-   "es": "Revisa el gráfico de ejecución de BigQuery para detectar joins pesados, sesgo o escaneos amplios antes de añadir slots. Verifica la caché del tablero por separado del ritmo de carga al almacén para no mostrar cifras viejas.",
-   "src": "5ae340a73bbb"
+   "es": "BigQuery muestra un gráfico de ejecución, un dibujo de los pasos de una consulta con el tiempo de cada uno. Ábrelo y busca el paso más lento. Puede ser un join grande, demasiadas columnas o un sesgo de datos (skew), es decir, un valor con muchas más filas que los otros. Arregla ese paso antes de añadir slots, las unidades de cómputo de BigQuery. Después revisa algo aparte: cuándo se cargaron los datos y cuándo los pidió el tablero por última vez.",
+   "src": "c45b89fc9dff"
   },
   "sections.2.title": {
-   "es": "3. Recorre paso a paso el diagnóstico de un tablero lento",
-   "src": "60ac6e254f43"
+   "es": "3. Recorre un tablero de ventas lento",
+   "src": "a2f6ce496bea"
   },
   "sections.2.body": {
-   "es": "Cientos de usuarios suman las ventas por día una y otra vez. Un agregado materializado compatible evita repetir el mismo cálculo grande. BI Engine puede acelerar aún más las consultas elegibles del dashboard.",
-   "src": "c14a8e1c9d24"
+   "es": "Cientos de personas abren el mismo tablero cada mañana. Cada vez, BigQuery vuelve a sumar todas las ventas por día desde la primera fila. La respuesta es siempre la misma, así que ese trabajo se desperdicia. El equipo crea una vista materializada con las ventas por día. Ahora BigQuery suma las ventas una vez y reutiliza el resultado. Si el tablero debe ser aún más rápido, BI Engine lo puede acelerar más al mantener ese resultado pequeño en memoria.",
+   "src": "451cbfb5e049"
   },
   "sections.3.title": {
-   "es": "4. Inspecciona el cuello de botella real antes de comprar slots",
-   "src": "d777e5106cae"
+   "es": "4. Arregla la consulta antes de comprar capacidad",
+   "src": "cadf4c5884b1"
   },
   "sections.3.body": {
-   "es": "Las consultas se frenan al leer columnas de más con SELECT *, hacer shuffle de joins enormes o concentrar claves sesgadas en un solo worker. Corrige primero el SQL y el diseño porque añadir slots nunca arregla una explosión innecesaria de filas.",
-   "src": "3dec2c37415d"
+   "es": "Tres errores aparecen una y otra vez. SELECT * lee columnas que nadie usa. Un join entre dos tablas enormes mueve todas sus filas. Un valor que se repite demasiado manda casi todo el trabajo a una máquina mientras las otras esperan. Hay uno peor: un join con una condición equivocada une cada fila con todas las demás, así que mil filas por mil se vuelven un millón. Más slots solo hacen ese trabajo inútil más rápido. Arregla primero el SQL.",
+   "src": "7971a2e5e743"
   },
   "sections.4.title": {
-   "es": "5. Combina vistas lógicas, materializadas y BI Engine correctamente",
-   "src": "f861c13e8520"
+   "es": "5. Distingue una vista, una vista materializada y BI Engine",
+   "src": "e000284c208e"
   },
   "sections.4.body": {
-   "es": "Una vista lógica guarda la consulta SQL sin almacenar datos, mientras una vista materializada precalcula agregados elegibles de forma incremental. BigQuery BI Engine mantiene en memoria tablas y vistas materializadas muy consultadas para acelerar Looker y Data Studio (antes Looker Studio). No acelera tablas con seguridad por fila.",
-   "src": "f29d77fc519c"
+   "es": "Una vista lógica es como una receta: guarda el SQL y BigQuery la cocina otra vez cada vez. Una vista materializada es el plato ya preparado: BigQuery guarda el resultado y lo actualiza cuando cambian los datos. BI Engine es la mesa donde los platos más pedidos están listos: mantiene datos en memoria para tableros de Looker o Data Studio (antes Looker Studio). Recuerda un límite: BI Engine no acelera tablas con seguridad por fila.",
+   "src": "c4a25f86ba2b"
   },
   "sections.5.title": {
-   "es": "6. Verifica la frescura real desde origen hasta pantalla",
-   "src": "4cdffd9c98b6"
+   "es": "6. Sigue los datos con cuatro relojes",
+   "src": "24bf681e99dc"
   },
   "sections.5.body": {
-   "es": "Distingue cuatro relojes: cuándo ocurrió el evento en origen, cuándo cargó Dataflow o BigQuery, cuándo refrescó la vista materializada y cuándo venció la caché del tablero. Un panel actualizado cada minuto sigue mostrando datos atrasados si falló la ingesta.",
-   "src": "058bc1aaea02"
+   "es": "Cuando un número parece viejo, revisa cuatro horas en orden. ¿Cuándo ocurrió la venta? ¿Cuándo se cargó en BigQuery? ¿Cuándo se actualizó la vista materializada? ¿Cuándo pidió datos el tablero por última vez en lugar de mostrar su copia guardada (su caché)? El número viejo empieza donde aparece el retraso. Un tablero que se actualiza cada minuto sigue mostrando ventas de hace una hora si la carga se detuvo hace una hora.",
+   "src": "d03ac24c68cd"
   },
   "trap": {
-   "es": "Una vista lógica de BigQuery guarda una definición SQL y nunca almacena resultados en caché por sí sola.",
-   "src": "d9b34a93a18c"
+   "es": "Una vista lógica en BigQuery guarda solo el SQL. No guarda el resultado, así que por sí sola no hace más rápida una consulta.",
+   "src": "1aa41e463af4"
   },
   "exercise.prompt": {
-   "es": "Un tablero en Data Studio (antes Looker Studio) se actualiza cada 60 segundos pero muestra ventas de hace 2 horas. ¿Conviene comprar más slots de BigQuery primero?",
-   "src": "e56812f61f42"
+   "es": "Un tablero en Data Studio (antes Looker Studio) se actualiza cada 60 segundos, pero muestra ventas de hace 2 horas. ¿Debe el equipo comprar primero más slots de BigQuery?",
+   "src": "b67934ebdc27"
   },
   "exercise.answer": {
-   "es": "No. Verifica primero cuándo terminó la ingesta de origen, el lag (retraso) de Dataflow, el historial de refresco de las vistas materializadas y el tiempo de vida de la caché visual antes de tocar slots. Consultar más seguido desde el tablero no arregla datos de origen atrasados.",
-   "src": "d4c1b422bd64"
+   "es": "No. El tablero es rápido, así que la capacidad no es el problema. Los datos llegan tarde. Síguelos desde el inicio: ¿terminó la carga, está atrasado Dataflow, cuándo se actualizó la vista materializada y cuánto tiempo guarda el tablero su copia? Preguntar más seguido no trae datos que no han llegado.",
+   "src": "9b1b5295492f"
   },
   "exercise.checkpoints.0": {
-   "es": "Localiza etapas de escaneo o shuffle costosas en el plan.",
-   "src": "447f7618e26a"
+   "es": "Abre el gráfico de ejecución y busca el paso más lento.",
+   "src": "58198682ac37"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue vistas lógicas, materializadas y caché de BI Engine.",
-   "src": "27b0bcf8f2e5"
+   "es": "Explica qué guarda cada una: una vista, una vista materializada y BI Engine.",
+   "src": "4e9a07af4836"
   },
   "exercise.checkpoints.2": {
-   "es": "Mide la frescura completa desde el evento hasta la pantalla.",
-   "src": "7c9377e55616"
+   "es": "Sigue un número viejo por los cuatro relojes.",
+   "src": "bd1ae4c8c557"
   },
   "briefing.context": {
-   "es": "Un tablero de Looker refresca muy rápido pero muestra las ventas de ayer o se atasca con escaneos pesados.",
-   "src": "0482b10a231e"
+   "es": "Un tablero de ventas en Looker abre rápido, pero muestra los totales de ayer. Otro tarda un minuto en abrir.",
+   "src": "5e9e27426b2d"
   },
   "briefing.whyItMatters": {
-   "es": "Gráficos rápidos con datos atrasados o mal filtrados destruyen la confianza del negocio.",
-   "src": "b33952abd106"
+   "es": "La velocidad y la frescura son dos problemas distintos. Si compras más capacidad por unos números viejos, pagas más y los números siguen viejos.",
+   "src": "7722a7917b06"
   },
   "briefing.takeaway": {
-   "es": "Optimiza las etapas SQL reales y alinea vistas aceleradas con el objetivo exacto de frescura.",
-   "src": "cd502069b098"
+   "es": "Pregunta primero: ¿es lento o está atrasado? Después mira el plan de la consulta o sigue los datos paso a paso.",
+   "src": "9bd0dda3421f"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Del plan de la consulta al dashboard",
-   "src": "1aa226b90095"
+   "es": "Arreglar un tablero lento",
+   "src": "ba9242203b78"
   },
   "block.diagram.description": {
-   "es": "Lee el plan de la consulta, corrige el paso costoso y revisa la frescura por separado.",
-   "src": "249d56e7aade"
+   "es": "Encuentra el paso lento y arréglalo. Después revisa qué tan viejos son los números de la pantalla.",
+   "src": "24795ae69ae0"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Lee el plan",
-   "src": "11001a8dbcdc"
+   "es": "Busca el paso lento",
+   "src": "0af3c1b3351f"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "del paso costoso",
-   "src": "41764b296ce6"
+   "es": "El plan de la consulta lo muestra",
+   "src": "d11251508a58"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Corrige escaneos,",
-   "src": "33987e30c454"
+   "es": "Arregla ese paso",
+   "src": "adbf64f97ff7"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "joins o trabajo repetido",
-   "src": "90b9c56d0c1a"
+   "es": "Lee menos o guarda el resultado",
+   "src": "f1c7e6c40b74"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Revisa la frescura",
-   "src": "4c3dffb02d7b"
+   "es": "Revisa la edad",
+   "src": "0048f9f00af1"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "por separado",
-   "src": "dcb1661cdedc"
+   "es": "¿Qué tan viejo es cada número?",
+   "src": "ec5b233a9884"
   },
   "block.keyFact": {
-   "es": "Una vista lógica es la definición guardada de una consulta. No es, por sí sola, una caché de resultados guardada.",
-   "src": "f85a848efd58"
+   "es": "Una vista lógica guarda el SQL, no el resultado.",
+   "src": "d18a397f1827"
   },
   "block.check.question": {
-   "es": "Cientos de usuarios suman las ventas por día una y otra vez. ¿Qué evita repetir el mismo cálculo grande?",
-   "src": "5b9464e0c7f1"
+   "es": "Cientos de personas abren un tablero que suma las ventas por día. ¿Cómo evitas repetir el mismo cálculo?",
+   "src": "90af876cc372"
   },
   "block.check.choices.0.text": {
-   "es": "Una vista lógica",
-   "src": "8047265d2c26"
+   "es": "Con una vista lógica que guarda el SQL",
+   "src": "b04b08882deb"
   },
   "block.check.choices.0.why": {
-   "es": "Una vista lógica guarda la definición de una consulta, no un resultado.",
-   "src": "7d35c81eb070"
+   "es": "No guarda el resultado. BigQuery hace el cálculo otra vez cada vez.",
+   "src": "24b603cda70b"
   },
   "block.check.choices.1.text": {
-   "es": "Solo más capacidad",
-   "src": "7dd580b7bad0"
+   "es": "Con más slots",
+   "src": "84137c03645c"
   },
   "block.check.choices.1.why": {
-   "es": "La capacidad puede ayudar si hay presión de recursos, pero no corrige el trabajo evitable.",
-   "src": "15a71e3d5e07"
+   "es": "El mismo trabajo se sigue repitiendo. Solo pagas más potencia para hacerlo.",
+   "src": "cdde480b07a6"
   },
   "block.check.choices.2.text": {
-   "es": "Un agregado materializado compatible",
-   "src": "4dc7ed30eaa2"
+   "es": "Con una vista materializada",
+   "src": "7afb545bd1fd"
   },
   "block.check.choices.2.why": {
-   "es": "Guarda resultados calculados, así que no se repite el mismo cálculo grande.",
-   "src": "28d3f9a6445f"
+   "es": "BigQuery guarda el resultado una vez y todos los tableros lo reutilizan.",
+   "src": "a01410fca21a"
   },
   "verification.note": {
    "es": "Se confirmó que las vistas lógicas solo guardan una consulta, que las vistas materializadas guardan resultados, que BI Engine trabaja en memoria y que se mantienen las vistas autorizadas y la seguridad por columna. No se comprobaron el ajuste del plan de consulta ni los tiempos de la caché del dashboard.",
@@ -167,140 +167,140 @@
  },
  "materialized-freshness": {
   "title": {
-   "es": "Elige resultados reutilizables sin perder frescura",
-   "src": "13d907819363"
+   "es": "Reutiliza un resultado guardado sin mostrar datos viejos",
+   "src": "a76663d001eb"
   },
   "lead": {
-   "es": "Acelera tableros repetitivos en BigQuery con vistas materializadas sin incumplir límites de frescura.",
-   "src": "f371f1649881"
+   "es": "Guardar un resultado hace rápidos los tableros. Decide primero qué tan viejo puede ser ese resultado guardado.",
+   "src": "8b29f6214fce"
   },
   "sections.0.title": {
-   "es": "1. Compara vistas lógicas, vistas materializadas y caché de BI",
-   "src": "20e1fd7506d9"
+   "es": "1. Conoce los lugares donde se puede guardar un resultado",
+   "src": "7e8b0e7a8d2b"
   },
   "sections.0.body": {
-   "es": "Una vista lógica guarda solo SQL, así que no gasta almacenamiento y cada ejecución lee las tablas base, salvo que la caché de consultas devuelva un resultado anterior idéntico. Una vista materializada persiste agregados precalculados de forma automática en BigQuery, mientras Looker guarda tarjetas en caché de presentación durante minutos u horas.",
-   "src": "5dec0541a5e7"
+   "es": "Una vista lógica guarda solo SQL, así que cada ejecución normalmente lee otra vez las tablas originales. Una vista materializada guarda el resultado calculado dentro de BigQuery y lo mantiene actualizado. También hay dos copias que tú no creas. BigQuery guarda el resultado de una consulta reciente y lo devuelve si alguien repite exactamente la misma. Y Looker guarda los números de sus gráficos durante minutos u horas. Cuando un número parece viejo, debes saber qué copia estás viendo.",
+   "src": "1d37948fa1da"
   },
   "sections.1.title": {
-   "es": "2. Comprueba elegibilidad SQL y refresco incremental",
-   "src": "1f78cb0c7e3f"
+   "es": "2. Comprueba que BigQuery pueda actualizar solo lo que cambió",
+   "src": "5c08cfc13d9a"
   },
   "sections.1.body": {
-   "es": "Las vistas materializadas incrementales de BigQuery solo admiten patrones SQL concretos, como SUM, COUNT, MIN y MAX sobre una tabla o sobre uniones internas (inner joins) compatibles. Las no incrementales se recalculan completas de forma periódica. Revisa las reglas oficiales antes de asumir actualización continua.",
-   "src": "82e6fb123d7e"
+   "es": "Supón que llegan cien ventas nuevas. Una vista materializada incremental suma solo esas cien al total guardado. No vuelve a leer las antiguas, así que es rápida y barata. Pero esto funciona solo con cierto SQL, como SUM, COUNT, MIN y MAX sobre una tabla o sobre uniones internas (inner joins) compatibles. Con otro SQL, la vista puede ser no incremental: cada cierto tiempo calcula todo otra vez. Revisa la lista oficial antes de diseñar.",
+   "src": "6f2d58485b82"
   },
   "sections.2.title": {
-   "es": "3. Mide velocidad visual por separado de frescura real",
-   "src": "fe13da4e052f"
+   "es": "3. Rápido no significa reciente",
+   "src": "534852ba681b"
   },
   "sections.2.body": {
-   "es": "Registra hora de evento, fin de carga, tolerancia max_staleness de la vista materializada y caché del visor. Que un gráfico abra en 200 milisegundos por caché no demuestra datos en tiempo real si el lote previo llegó tarde.",
-   "src": "56bc40b500fe"
+   "es": "Un gráfico que abre en 200 milisegundos puede mostrar una copia de esta mañana. Así que mide dos cosas. La velocidad es cuánto tarda en abrir el gráfico. La frescura es qué tan vieja es la venta más nueva que contiene. La opción max_staleness te permite decir qué tan viejos pueden ser los datos de una vista materializada, por ejemplo cuatro horas. Un límite mayor cuesta menos y es más rápido. Uno menor es más reciente. Ese número lo decide el negocio, no el equipo técnico.",
+   "src": "3b9b07d65ae3"
   },
   "trap": {
-   "es": "Precalcular o cachear resultados nunca autoriza incumplir la frescura máxima exigida por el negocio.",
-   "src": "898a7c62b5ed"
+   "es": "Si el negocio necesita datos de no más de 5 minutos, una copia rápida de hace una hora sigue siendo un fallo.",
+   "src": "d70968b7b1fc"
   },
   "exercise.prompt": {
-   "es": "Una vista lógica responde en 0.4 segundos la segunda vez. ¿Prueba eso que BigQuery la volvió vista materializada?",
-   "src": "e0d9c408940b"
+   "es": "Una consulta sobre una vista lógica normal tarda 0.4 segundos la segunda vez. ¿BigQuery la convirtió en una vista materializada?",
+   "src": "67bd8b131dd8"
   },
   "exercise.answer": {
-   "es": "No. La caché de consultas de BigQuery (unas 24 horas) puede devolver el resultado guardado de una consulta idéntica si los datos no cambiaron, y BI Engine puede acelerarla en memoria. Verifica siempre el tipo de objeto en los metadatos.",
-   "src": "b31ea2eede30"
+   "es": "No. BigQuery guarda los resultados de las consultas unas 24 horas y puede devolver el guardado si la consulta es idéntica y los datos no cambiaron. BI Engine también puede acelerarla desde la memoria. Para saber qué es realmente el objeto, mira su tipo en los detalles de la tabla.",
+   "src": "4bb60fdd91fc"
   },
   "exercise.checkpoints.0": {
-   "es": "Distingue vistas SQL, vistas materializadas en BigQuery y caché de BI.",
-   "src": "077f57396cae"
+   "es": "Nombra los lugares donde BigQuery o Looker pueden tener un resultado guardado.",
+   "src": "a85b8181891a"
   },
   "exercise.checkpoints.1": {
-   "es": "Confirma compatibilidad incremental antes de depender de refresco vivo.",
-   "src": "413348b98b03"
+   "es": "Comprueba que BigQuery pueda actualizar tu SQL poco a poco.",
+   "src": "aa6c601fdd00"
   },
   "exercise.checkpoints.2": {
-   "es": "Vigila el límite de max_staleness junto con la latencia de respuesta del tablero.",
-   "src": "89f5a5e7e951"
+   "es": "Acuerda el valor de max_staleness y mide qué tan rápido abre el tablero.",
+   "src": "9e3048f491f3"
   },
   "briefing.context": {
-   "es": "Decenas de tableros recalculan cada hora el mismo resumen diario de ingresos por tienda en BigQuery.",
-   "src": "d20f1c9f13fe"
+   "es": "Decenas de tableros piden a BigQuery lo mismo cada hora: las ventas de cada tienda por día.",
+   "src": "51b92fdf199e"
   },
   "briefing.whyItMatters": {
-   "es": "Cachear sin criterio sirve datos viejos mientras no precalcular dispara costos de escaneo.",
-   "src": "125200bb4dd3"
+   "es": "Si no guardas nada, pagas el mismo cálculo una y otra vez. Si lo guardas sin límite, la gente decide con números viejos.",
+   "src": "fa8473e2efce"
   },
   "briefing.takeaway": {
-   "es": "Usa vistas materializadas y max_staleness de BigQuery equilibrando rapidez, gasto y frescura.",
-   "src": "e0c78a448aba"
+   "es": "Guarda el cálculo repetido en una vista materializada y anota qué tan viejo puede ser.",
+   "src": "d269276ac6ff"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Tres capas que pueden quedar viejas",
-   "src": "e10d55d76df0"
+   "es": "Tres lugares, y dos de ellos guardan una copia",
+   "src": "9d9bc0a5e8e8"
   },
   "block.diagram.description": {
-   "es": "Una vista lógica guarda SQL, una vista materializada guarda resultados compatibles y una caché de reportes guarda una respuesta.",
-   "src": "d32816ae470c"
+   "es": "Si un número es viejo, busca la copia que no se ha actualizado. Actualizar una copia no actualiza la otra.",
+   "src": "e91b0a6e9e19"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Vista lógica:",
-   "src": "948378892677"
+   "es": "Vista lógica",
+   "src": "92178659e1d5"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "definición SQL",
-   "src": "c5fd7c2cc7eb"
+   "es": "Guarda solo el SQL, sin números",
+   "src": "96ca33193a7c"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Vista materializada:",
-   "src": "063fb2108f50"
+   "es": "Vista materializada",
+   "src": "795a66072676"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "resultados compatibles",
-   "src": "46248d4a9f4f"
+   "es": "Guarda el resultado en BigQuery",
+   "src": "8f9a96081a18"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Caché de reportes:",
-   "src": "bdc72f341e88"
+   "es": "Copia del tablero",
+   "src": "52916c5326f2"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "respuesta final",
-   "src": "a1e9768a61ee"
+   "es": "Guarda lo que muestra la pantalla",
+   "src": "b2b38ad12915"
   },
   "block.keyFact": {
-   "es": "Precalcular no da permiso para ignorar la meta de frescura del negocio.",
-   "src": "bbae2f8d9080"
+   "es": "Un resultado guardado sirve solo mientras sea bastante reciente para el negocio.",
+   "src": "c616ac0d9c3c"
   },
   "block.check.question": {
-   "es": "Una vista materializada está actualizada, pero el reporte sigue viéndose viejo. ¿Por qué?",
-   "src": "b40e5cce1b43"
+   "es": "BigQuery acaba de actualizar una vista materializada, pero el tablero sigue mostrando números viejos. ¿Por qué?",
+   "src": "362cf1a7a330"
   },
   "block.check.choices.0.text": {
-   "es": "La vista y la caché del reporte son capas distintas, así que actualizar una no actualiza la otra",
-   "src": "74634b7b3c25"
+   "es": "El tablero está mostrando su propia copia guardada",
+   "src": "07cce707ad22"
   },
   "block.check.choices.0.why": {
-   "es": "Cambiar una capa no repara de forma automática los datos viejos de las otras.",
-   "src": "336f44303ed1"
+   "es": "Hay dos copias, una en BigQuery y otra en el tablero. Actualizar una no actualiza la otra.",
+   "src": "69cd5fd99aad"
   },
   "block.check.choices.1.text": {
-   "es": "Una vista materializada es solo una vista lógica",
-   "src": "fdc3d5cfe35c"
+   "es": "Una vista materializada guarda solo SQL",
+   "src": "320717352687"
   },
   "block.check.choices.1.why": {
-   "es": "Una vista lógica guarda SQL y una vista materializada guarda resultados calculados.",
-   "src": "c894688f884b"
+   "es": "Eso es una vista lógica. Una vista materializada guarda el resultado.",
+   "src": "879f7c5ca8aa"
   },
   "block.check.choices.2.text": {
-   "es": "Precalcular elimina la meta de frescura",
-   "src": "5b22bc7ce12f"
+   "es": "Los resultados guardados no tienen que ser recientes",
+   "src": "51114d28829d"
   },
   "block.check.choices.2.why": {
-   "es": "Precalcular no da permiso para ignorar la meta de frescura del negocio.",
-   "src": "bbae2f8d9080"
+   "es": "Sí deben serlo. El negocio decide qué tan viejo puede ser un número.",
+   "src": "e9f538b8b5db"
   },
   "verification.note": {
    "es": "Se confirmó que las vistas incrementales admiten pocas formas de consulta y las no incrementales admiten la mayoría, con distinto costo de actualización y distinta frescura. No se comprobaron la capa de caché de reportes ni las metas de frescura del negocio.",
@@ -309,164 +309,164 @@
  },
  "features": {
   "title": {
-   "es": "Mantén coherentes las transformaciones de entrenamiento y de servicio",
-   "src": "87aa36627f51"
+   "es": "Prepara los datos igual para entrenar y para el uso real",
+   "src": "73556586de9c"
   },
   "lead": {
-   "es": "Evita sesgo entre entrenamiento y servicio y fuga de datos para mantener predicciones exactas en producción.",
-   "src": "98dfa07bb7b2"
+   "es": "Un modelo debe recibir los datos preparados igual cuando aprende y cuando trabaja. Y nunca debe aprender del futuro.",
+   "src": "ad0c3a487378"
   },
   "sections.0.title": {
-   "es": "1. Entiende preprocesamiento, cláusula TRANSFORM y data leakage",
-   "src": "92337b3cae22"
+   "es": "1. Aprende cómo se preparan los datos para un modelo",
+   "src": "5f665a88c739"
   },
   "sections.0.body": {
-   "es": "Los modelos de ML exigen aplicar exactamente el mismo escalado y codificación al entrenar y al predecir. La cláusula TRANSFORM de BigQuery ML guarda esas transformaciones dentro del propio modelo. Hay data leakage (fuga de datos) cuando información futura o estadística de validación entra en entrenamiento.",
-   "src": "4ecee240b9ae"
+   "es": "Una característica (feature) es un dato que usa el modelo, como el precio o la ciudad. Los modelos trabajan con números de tamaño parecido, así que los preparamos. El escalado (scaling) cambia un precio de 5,000 por un número pequeño, como 0.5. La codificación (encoding) cambia una palabra, como \"Lima\", por números. En BigQuery ML, la cláusula TRANSFORM guarda estos pasos dentro del modelo. La fuga de datos (data leakage) es otro problema: el modelo ve al entrenar algo que no sabrá en la vida real, como las ventas de la próxima semana.",
+   "src": "46e4e514faef"
   },
   "sections.1.title": {
-   "es": "2. Elige particiones realistas, métricas útiles y regularización",
-   "src": "576e3544ae4c"
+   "es": "2. Prueba el modelo con datos que no ha visto",
+   "src": "db24496256aa"
   },
   "sections.1.body": {
-   "es": "Separa entrenamiento y evaluación imitando el uso real sin mezclar fechas futuras ni entidades repetidas. Revisa nulos y valores extremos, y frena el sobreajuste (overfitting, memorizar detalles del entrenamiento que fallan en vivo) con características más simples, dropout o regularización, junto con métricas reales de negocio.",
-   "src": "70ed94d32667"
+   "es": "Guarda aparte una parte de los datos y úsala solo para la prueba. Si el mismo cliente o una fecha posterior está en las dos partes, la prueba es demasiado fácil. Un modelo también puede memorizar los ejemplos en lugar de aprender de ellos, como un estudiante que aprende las respuestas de memoria. Eso es sobreajuste (overfitting). Lo notas cuando el modelo va bien en el entrenamiento y mal en la prueba. Ayuda usar menos características, y también la regularización, que penaliza los modelos demasiado complicados. En redes neuronales, el dropout apaga algunas partes al azar durante el entrenamiento.",
+   "src": "b37890902089"
   },
   "sections.2.title": {
-   "es": "3. Recorre un fallo real de escalado en predicción de demanda",
-   "src": "6c6508f7d923"
+   "es": "3. Recorre un modelo que divide por el número equivocado",
+   "src": "d1423de6ea68"
   },
   "sections.2.body": {
-   "es": "Supón modelos de demanda que dividen el precio por la media de entrenamiento en notebooks de Python, pero en producción recalculan la media con cada solicitud suelta y distorsionan las predicciones. Calcula las estadísticas solo con datos de entrenamiento y aplícalas dentro de BigQuery ML TRANSFORM o un preprocesamiento compartido.",
-   "src": "bb4d31bbb2d0"
+   "es": "Un equipo entrena un modelo en Python. Divide cada precio por el precio promedio, que es 100. Así, un precio de 200 se vuelve 2. Cuando el modelo trabaja en vivo, recibe una solicitud a la vez. El código calcula otra vez el promedio, pero con ese único precio: 200 dividido por 200 es 1. El modelo ahora cree que todos los productos tienen un precio promedio. La solución es guardar el 100 del entrenamiento y usarlo siempre, por ejemplo dentro de TRANSFORM.",
+   "src": "cbeed593858a"
   },
   "sections.3.title": {
-   "es": "4. Reutiliza estadísticas ajustadas al servir en Vertex AI",
-   "src": "2ec02f777830"
+   "es": "4. Guarda la preparación junto con el modelo",
+   "src": "c7b7fbfa5a22"
   },
   "sections.3.body": {
-   "es": "Los límites de escalado y los vocabularios aprendidos al entrenar son una parte fija del modelo, nunca valores que recalcular al evaluar o predecir. BigQuery ML TRANSFORM los aplica de forma automática en ML.PREDICT, mientras Vertex AI requiere exportar el mismo preprocesador entrenado.",
-   "src": "4b769bd68c5c"
+   "es": "El precio promedio, el valor más pequeño y el más grande y la lista de ciudades conocidas se aprenden durante el entrenamiento. Pertenecen al modelo, igual que sus pesos. No los calcules otra vez para la prueba ni para una solicitud en vivo. En BigQuery ML, TRANSFORM los aplica solo cuando llamas a ML.PREDICT. Si sirves tu propio modelo en Vertex AI, exporta el código de preparación junto con el modelo, para que siempre viajen juntos.",
+   "src": "686bae19c93a"
   },
   "sections.4.title": {
-   "es": "5. Elige métricas según el daño real y no exactitud global",
-   "src": "14d4429803cf"
+   "es": "5. No te fíes de la exactitud cuando el caso es raro",
+   "src": "69eade9e9d2d"
   },
   "sections.4.body": {
-   "es": "Con un 0.1 por ciento de fraude, la exactitud global engaña. Evalúa precisión (alertas verdaderas sobre total), recall (fraude real detectado), curva PR-AUC y costo económico asimétrico entre falsas alarmas y fraudes perdidos.",
-   "src": "f8b7ed673370"
+   "es": "Supón que el 0.1 por ciento de los pagos son fraude. Un modelo que siempre dice \"no hay fraude\" acierta el 99.9 por ciento de las veces y no encuentra nada. Así que mira otros dos números. Precisión: de las alertas, ¿cuántas eran fraude de verdad? Recall: de los fraudes reales, ¿cuántos encontró? PR-AUC resume los dos en un número. Después suma el dinero: un fraude que se escapa y una falsa alarma no cuestan lo mismo.",
+   "src": "b80b915f405e"
   },
   "sections.5.title": {
-   "es": "6. Bloquea fugas temporales o por entidad al dividir datos",
-   "src": "3632af061ee5"
+   "es": "6. Divide los datos por fecha o por cliente",
+   "src": "16994e06270b"
   },
   "sections.5.body": {
-   "es": "Dividir filas al azar rompe pronósticos temporales y historiales por usuario porque eventos futuros filtran pistas hacia atrás. Usa cortes cronológicos por fecha o agrupación estricta por cliente aunque el puntaje aparente baje frente al azar.",
-   "src": "9ce646f4b8b9"
+   "es": "Si mezclas todas las filas y eliges la prueba al azar, el modelo puede entrenar con el viernes y probarse con el jueves. Ya sabe lo que vino después. Elige mejor una fecha: entrena con todo lo anterior y prueba con todo lo posterior. Si cada cliente tiene muchas filas, pon a cada cliente completo en una sola parte. El resultado probablemente se verá un poco peor. También se parece más a lo que ocurrirá en la vida real.",
+   "src": "1ccb3f35c152"
   },
   "trap": {
-   "es": "Un puntaje muy alto en entrenamiento solo demuestra memorización, nunca rendimiento fiable en vivo.",
-   "src": "efa0e12e0959"
+   "es": "Una nota alta en el entrenamiento puede significar que el modelo memorizó los ejemplos. Solo la nota con datos nuevos te dice si aprendió.",
+   "src": "5fd4f9dfd940"
   },
   "exercise.prompt": {
-   "es": "Un modelo marca todo como legítimo y reporta 99.9% de exactitud. ¿Qué inspeccionas para probar que falla?",
-   "src": "251a222fdf8b"
+   "es": "Un modelo de fraude marca todos los pagos como legítimos y reporta 99.9% de exactitud. ¿Qué miras para mostrar que no funciona?",
+   "src": "8690f3b14863"
   },
   "exercise.answer": {
-   "es": "Revisa el desbalance de clases, la matriz de confusión completa, el recall de fraude y las curvas de precisión y recall, junto con el dinero perdido por fraudes omitidos frente a revisar alertas a mano, comparando contra una línea base sencilla.",
-   "src": "6cae461fa30a"
+   "es": "Mira el recall: no encontró ningún fraude, así que su recall es cero. La matriz de confusión, una tabla que compara predicciones con la realidad, muestra lo mismo. Después cuenta el dinero perdido por fraudes que se escaparon y compara el modelo con una regla muy simple. Si no es mejor que esa regla, no sirve.",
+   "src": "7a6215a547f1"
   },
   "exercise.checkpoints.0": {
-   "es": "Usa parámetros idénticos de escalado entre entrenamiento y servicio.",
-   "src": "a6d116fb636d"
+   "es": "Usa en la vida real los mismos promedios y listas que calculaste al entrenar.",
+   "src": "09640befa3bd"
   },
   "exercise.checkpoints.1": {
-   "es": "Distingue precisión, recall y métricas ponderadas por costo en clases desbalanceadas.",
-   "src": "1d3b3f9ec9f7"
+   "es": "Mira la precisión, el recall y el costo de cada error cuando el caso es raro.",
+   "src": "ef94b7380149"
   },
   "exercise.checkpoints.2": {
-   "es": "Aplica cortes temporales o por entidad contra fuga de datos.",
-   "src": "b98492e39496"
+   "es": "Divide por fecha o por cliente, para que la prueba no tenga nada que el modelo ya vio.",
+   "src": "59f1b74f358a"
   },
   "briefing.context": {
-   "es": "Un modelo de predicción de ventas brilla en las pruebas offline pero predice mal tras desplegarse en Vertex AI.",
-   "src": "41333f496470"
+   "es": "Un modelo que predice ventas obtiene resultados excelentes en las pruebas. Una semana después de empezar a trabajar en Vertex AI, sus predicciones son malas.",
+   "src": "e5341bbb39b4"
   },
   "briefing.whyItMatters": {
-   "es": "Las transformaciones desiguales y las fugas en la validación dañan sin avisar los ingresos que dependen de un modelo en producción.",
-   "src": "9d5273b963db"
+   "es": "No hay mensaje de error. El modelo sigue respondiendo y la tienda compra la cantidad equivocada de productos.",
+   "src": "bdd3605c2cf2"
   },
   "briefing.takeaway": {
-   "es": "Encapsula transformaciones en BigQuery ML TRANSFORM o artefactos únicos y protege los cortes.",
-   "src": "27a17315174b"
+   "es": "Guarda los pasos de preparación con el modelo, por ejemplo con TRANSFORM, y pruébalo solo con datos que no pudo haber visto.",
+   "src": "4c550ce9dc84"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Una transformación, dos lugares",
-   "src": "21f2e93d6387"
+   "es": "Preparar el precio igual las dos veces",
+   "src": "b84054f8ff49"
   },
   "block.diagram.description": {
-   "es": "Ajusta el escalado con los datos de entrenamiento, conserva los parámetros y aplícalos en el servicio.",
-   "src": "d92ec1500b2d"
+   "es": "El modelo aprendió con precios divididos por 100. Un precio nuevo también debe dividirse por 100.",
+   "src": "4e201fcead09"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Ajusta el escalado",
-   "src": "a446f8989719"
+   "es": "Entrenamiento",
+   "src": "36a798e3f392"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "con datos de entrenamiento",
-   "src": "56eabe5e6f9e"
+   "es": "El promedio de los precios es 100",
+   "src": "225bb05bad17"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Conserva los",
-   "src": "5ba29ad0e499"
+   "es": "Guarda el 100",
+   "src": "03e43411c063"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "parámetros ajustados",
-   "src": "f528212a496d"
+   "es": "Consérvalo junto con el modelo",
+   "src": "a0686d1c2887"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Aplica la misma",
-   "src": "a27e0f2c54d8"
+   "es": "Uso real",
+   "src": "434d4c86f95e"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "transformación al servir",
-   "src": "3264f42a5859"
+   "es": "Divide cada precio nuevo por el mismo 100",
+   "src": "670671b8a4b2"
   },
   "block.keyFact": {
-   "es": "Un puntaje alto de entrenamiento, por sí solo, no es evidencia de buen rendimiento con datos nuevos.",
-   "src": "a1ababa0d7a8"
+   "es": "Una nota alta en el entrenamiento no demuestra que el modelo funcione con datos nuevos.",
+   "src": "76e24d911390"
   },
   "block.check.question": {
-   "es": "La predicción de demanda usa precios escalados. ¿Cómo debe escalarse una sola solicitud de servicio?",
-   "src": "5c90b06f51ae"
+   "es": "Un modelo aprendió con precios divididos por un promedio de 100. Ahora llega una solicitud en vivo. ¿Por qué número divides su precio?",
+   "src": "401cd57865a1"
   },
   "block.check.choices.0.text": {
-   "es": "Recalcular las estadísticas con esa sola solicitud",
-   "src": "e75dc98f4970"
+   "es": "Por el promedio de esa única solicitud",
+   "src": "04f3385de551"
   },
   "block.check.choices.0.why": {
-   "es": "Reutiliza los parámetros ajustados y no los recalcules con una sola solicitud.",
-   "src": "bae310054cbd"
+   "es": "Con un solo precio, el resultado siempre es 1 y no le dice nada al modelo.",
+   "src": "2e2e6b937ed8"
   },
   "block.check.choices.1.text": {
-   "es": "Reutilizar los parámetros de escalado ajustados",
-   "src": "756683a73027"
+   "es": "Por 100, el promedio del entrenamiento",
+   "src": "531b56955cc7"
   },
   "block.check.choices.1.why": {
-   "es": "La misma transformación debe aplicarse en el entrenamiento y en el servicio.",
-   "src": "d53f4653e9a7"
+   "es": "El modelo entiende los precios solo si se preparan igual que en el entrenamiento.",
+   "src": "b3bf50ec7964"
   },
   "block.check.choices.2.text": {
-   "es": "Ajustar las estadísticas con los datos de evaluación",
-   "src": "6d7b0872f914"
+   "es": "Por el promedio de los datos de prueba",
+   "src": "2e174ec4125d"
   },
   "block.check.choices.2.why": {
-   "es": "Ajustar las estadísticas con datos futuros de evaluación puede filtrar información.",
-   "src": "da509f8ea8b5"
+   "es": "Ese número es distinto, y los datos de prueba no deben ayudar a preparar el modelo.",
+   "src": "fda604aec1b7"
   },
   "verification.note": {
    "es": "Se confirmó que TRANSFORM vuelve a aplicar el preprocesamiento y las estadísticas de entrenamiento en la predicción y la evaluación, y que los modelos exportados lo admiten. La fuga de datos y el sobreajuste son consejos generales de ML y no se comprobaron.",
@@ -475,140 +475,140 @@
  },
  "ml-evaluation": {
   "title": {
-   "es": "Evalúa los modelos según el costo real de sus fallos",
-   "src": "c110be067482"
+   "es": "Mide un modelo por lo que cuestan sus errores",
+   "src": "09fe311b1870"
   },
   "lead": {
-   "es": "Evalúa umbrales de modelos y particiones de prueba según el costo real del error en vez de cifras vistosas.",
-   "src": "3bfac4eda932"
+   "es": "Un modelo comete dos tipos de errores. Decide cuál cuesta más antes de decir que el modelo es bueno.",
+   "src": "d09823246616"
   },
   "sections.0.title": {
-   "es": "1. Compara contra una línea base y revisa matriz de confusión",
-   "src": "8256a159a574"
+   "es": "1. Compara con una regla simple y cuenta los errores",
+   "src": "e56f522bbc77"
   },
   "sections.0.body": {
-   "es": "Antes de aprobar un modelo complejo, revisa frecuencias de clase y compáralo contra una regla básica. En clasificación analiza la matriz de confusión (positivos y negativos, verdaderos y falsos) en lugar de la exactitud global. En regresión elige MAE (error medio) o RMSE (castiga más los fallos grandes).",
-   "src": "f40f1713bf27"
+   "es": "Empieza con una línea base (baseline), una regla muy simple, como \"las ventas serán iguales a las de la semana pasada\". Si el modelo no la supera, no necesitas el modelo. Un clasificador elige una categoría, como fraude o no fraude. Evalúalo con una matriz de confusión, una tabla con sus aciertos y sus dos tipos de errores. Una regresión predice un número, como las ventas. Para ella, MAE es el error promedio y RMSE da más peso a los errores grandes.",
+   "src": "a65f0467d479"
   },
   "sections.1.title": {
-   "es": "2. Diseña conjuntos de prueba fieles al despliegue real",
-   "src": "45c9431cfe18"
+   "es": "2. Haz que la prueba se parezca a la vida real",
+   "src": "c1178aa864c5"
   },
   "sections.1.body": {
-   "es": "Deja fechas futuras fuera del entrenamiento al pronosticar demanda y separa clientes duplicados entre entrenamiento y prueba. Ajusta transformaciones de escalado únicamente sobre cada partición de entrenamiento para no filtrar pistas.",
-   "src": "afdf26ca04b0"
+   "es": "Si el modelo va a predecir el próximo mes, pruébalo con un mes posterior a los que usó para aprender. Si un cliente aparece muchas veces, déjalo en una sola parte. A veces los datos se dividen en varias partes, llamadas particiones (folds), y la prueba se repite con una parte distinta cada vez. En cada ronda, calcula los promedios y otros valores de preparación solo con las particiones de entrenamiento. Si usas todos los datos, el modelo recibe pistas sobre la prueba.",
+   "src": "0661298d038e"
   },
   "sections.2.title": {
-   "es": "3. Ajusta umbrales de probabilidad al costo operativo del equipo",
-   "src": "a1e965681f18"
+   "es": "3. Mueve el umbral y mira qué cambia",
+   "src": "281161ae96de"
   },
   "sections.2.body": {
-   "es": "Subir el umbral de decisión suele aumentar la precisión al reducir falsas alertas para analistas, pero tiende a bajar el recall y deja escapar fraudes. Bajarlo detecta más casos a costa de mayor revisión manual. Ajusta el umbral midiendo capacidad humana y pérdida financiera.",
-   "src": "8728d950b16a"
+   "es": "El modelo no dice \"fraude\". Dice \"80 por ciento probable\". Tú eliges el umbral, el punto desde el que envías una alerta. Con un umbral alto hay menos alertas y la mayoría suelen ser reales, pero se escapan más fraudes. Eso es mayor precisión y menor recall. Con un umbral bajo atrapas más fraudes, pero la gente debe revisar más alertas. Así que pregunta cuántas alertas puede revisar el equipo en un día. Después del lanzamiento sigue midiendo, porque los clientes cambian.",
+   "src": "81263b9c81af"
   },
   "trap": {
-   "es": "Un buen puntaje en validación previa no garantiza estabilidad cuando cambia el comportamiento en vivo.",
-   "src": "166176d8bf3c"
+   "es": "Una buena nota en la prueba, como un AUC alto, describe el pasado. Si los clientes cambian sus hábitos, el modelo puede empezar a fallar.",
+   "src": "39ba22efe203"
   },
   "exercise.prompt": {
-   "es": "Un detector emite 12 alertas en total y captura 8 de 10 fraudes reales. ¿Cuánto valen recall y precisión?",
-   "src": "da8f734114b3"
+   "es": "Un modelo de fraude envía 12 alertas. Hubo 10 fraudes reales y encontró 8. ¿Cuánto valen su recall y su precisión?",
+   "src": "592f4a9599cc"
   },
   "exercise.answer": {
-   "es": "El recall es 8/10 = 80% y la precisión es 8/12 = 66.7%. Elige el umbral equilibrando pérdidas por fraude omitido y carga de revisión manual.",
-   "src": "c6d9e5df2476"
+   "es": "El recall es 8/10 = 80%, porque encontró 8 de los 10 fraudes reales. La precisión es 8/12 = 66.7%, porque 8 de sus 12 alertas eran reales. Así que se escaparon 2 fraudes y 4 alertas fueron falsas. Para elegir el umbral, compara lo que cuestan esos 2 fraudes con el tiempo gastado en esas 4 alertas.",
+   "src": "bc92f3cc810b"
   },
   "exercise.checkpoints.0": {
-   "es": "Calcula precisión y recall exactos sobre la matriz de confusión.",
-   "src": "3af520f9fbc5"
+   "es": "Calcula la precisión y el recall a partir de una matriz de confusión.",
+   "src": "b7250e5b5a93"
   },
   "exercise.checkpoints.1": {
-   "es": "Aplica cortes temporales o por entidad iguales a producción.",
-   "src": "2691602bd884"
+   "es": "Prueba con fechas posteriores o con clientes que el modelo no ha visto.",
+   "src": "73cd0c326cb8"
   },
   "exercise.checkpoints.2": {
-   "es": "Evita ajustar escaladores antes de dividir los datos en las particiones de validación cruzada.",
-   "src": "e16efe397d62"
+   "es": "Divide primero los datos y solo después calcula los promedios con la parte de entrenamiento.",
+   "src": "59a92639d60f"
   },
   "briefing.context": {
-   "es": "Un modelo antifraude equilibra compras robadas omitidas frente a saturar analistas con falsas alarmas.",
-   "src": "064c96bf1b60"
+   "es": "Un modelo de fraude puede dejar pasar una tarjeta robada. También puede bloquear a un cliente honesto y llenar al equipo de revisión de falsas alarmas.",
+   "src": "265e1a43ea4f"
   },
   "briefing.whyItMatters": {
-   "es": "Un porcentaje simple oculta si el modelo falla en casos raros o genera trabajo manual inútil.",
-   "src": "29e5e6cb4f09"
+   "es": "Un solo número, como \"95 por ciento correcto\", esconde cuál de los dos errores comete el modelo.",
+   "src": "e9970be77d48"
   },
   "briefing.takeaway": {
-   "es": "Evalúa matrices de confusión, cortes sin fuga temporal y umbrales ligados al costo real.",
-   "src": "03b1b7169e21"
+   "es": "Cuenta cada tipo de error, ponle un precio y elige el umbral que cueste menos en total.",
+   "src": "609558e3b3fb"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Cómo juzgar un modelo con eventos raros",
-   "src": "621c559fb25e"
+   "es": "Un modelo que acierta casi siempre y no sirve",
+   "src": "de40d60f31f2"
   },
   "block.diagram.description": {
-   "es": "Una línea base de clase mayoritaria puede tener una exactitud alta, así que compara la precisión y el recall con un umbral elegido.",
-   "src": "d7a15069deeb"
+   "es": "El fraude es raro. Un modelo que siempre dice \"no\" acierta casi siempre y no encuentra nada.",
+   "src": "17b2d9f06094"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Predictor de la",
-   "src": "c7d4514f3fe8"
+   "es": "Siempre dice \"no\"",
+   "src": "6e8ac0c79685"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "clase mayoritaria",
-   "src": "3b857e4f8436"
+   "es": "Nunca avisa de un fraude",
+   "src": "084cc9aa44f4"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Exactitud alta,",
-   "src": "fcda2ae921a9"
+   "es": "Casi siempre acierta",
+   "src": "04a1defc0a92"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "ningún positivo raro hallado",
-   "src": "aced381d4207"
+   "es": "Pero no encuentra ningún fraude",
+   "src": "ac298a2c2df2"
   },
   "block.diagram.nodes.2.lines.0": {
+   "es": "Mira dos números",
+   "src": "ad002bb709b1"
+  },
+  "block.diagram.nodes.2.lines.1": {
    "es": "Precisión y recall",
    "src": "f95010e587a3"
   },
-  "block.diagram.nodes.2.lines.1": {
-   "es": "con el umbral",
-   "src": "79096397397a"
-  },
   "block.keyFact": {
-   "es": "Un puntaje de validación no garantiza la misma distribución de errores en producción.",
-   "src": "cf182ba4e4e3"
+   "es": "Una buena nota en la prueba no garantiza el mismo resultado en la vida real.",
+   "src": "fb2c37a5aea0"
   },
   "block.check.question": {
-   "es": "Un predictor de la clase mayoritaria muestra una exactitud alta en un evento raro. ¿Qué demuestra eso?",
-   "src": "289987dcf60e"
+   "es": "El fraude es muy raro. Un modelo siempre responde \"no hay fraude\" y acierta casi siempre. ¿Qué te dice eso?",
+   "src": "07dca86cfb36"
   },
   "block.check.choices.0.text": {
-   "es": "Que el modelo es útil",
-   "src": "5f7eb87256dd"
+   "es": "Que el modelo es bueno y está listo para usarse",
+   "src": "05269ff77e37"
   },
   "block.check.choices.0.why": {
-   "es": "La exactitud puede ocultar el fallo en una clase poco común.",
-   "src": "16fa61d30798"
+   "es": "Acierta solo porque casi no hay fraude. No hace su trabajo.",
+   "src": "d89695887e67"
   },
   "block.check.choices.1.text": {
-   "es": "Que el recall ya no importa",
-   "src": "c987fe0a6ff3"
+   "es": "Que el recall no importa cuando el fraude es tan raro",
+   "src": "57961a2c211e"
   },
   "block.check.choices.1.why": {
-   "es": "La precisión y el recall cambian con el umbral y tienen un costo operativo.",
-   "src": "455002c9d7ed"
+   "es": "El recall es el número que muestra el problema. Aquí es cero.",
+   "src": "1d6b91502485"
   },
   "block.check.choices.2.text": {
-   "es": "Que puede no encontrar ninguno de los positivos raros",
-   "src": "2693c454d557"
+   "es": "Que quizá nunca encuentre un fraude real",
+   "src": "50275af44e31"
   },
   "block.check.choices.2.why": {
-   "es": "Un predictor de la clase mayoritaria puede tener una exactitud alta y no encontrar ninguno.",
-   "src": "38baadfaedbb"
+   "es": "En casos raros, mira cuántos fraudes reales encuentra.",
+   "src": "d1aa40ee2471"
   },
   "verification.note": {
    "es": "Se confirmó que BigQuery ML reporta precisión, recall, exactitud y una matriz de confusión, y que evalúa con un umbral personalizado en los modelos binarios. Los consejos sobre la clase mayoritaria y el diseño de la división son de ML general y no se comprobaron.",
@@ -617,156 +617,172 @@
  },
  "embeddings": {
   "title": {
-   "es": "Prepara los documentos para la recuperación y la generación",
-   "src": "9e01d59237bc"
+   "es": "Prepara documentos para que un asistente de IA responda con ellos",
+   "src": "ba8473baa8f3"
   },
   "lead": {
-   "es": "Prepara fragmentos, embeddings, trazabilidad y filtros de acceso antes de responder con RAG.",
-   "src": "f9b2a5e38ec3"
+   "es": "Un asistente puede responder con los documentos de tu empresa. Primero debes cortarlos, hacer que se puedan buscar y controlar quién ve cada uno.",
+   "src": "6c6dd5e76528"
   },
   "sections.0.title": {
-   "es": "1. Entiende embeddings, fragmentación y flujos RAG",
-   "src": "1ffc9153e80e"
+   "es": "1. Aprende qué son los embeddings y RAG",
+   "src": "c5fecb00ade2"
   },
   "sections.0.body": {
-   "es": "Un embedding traduce el significado de un texto a un vector numérico para buscar párrafos por sentido y no solo palabras clave. En RAG (Retrieval-Augmented Generation) divides políticas en fragmentos, calculas vectores con Vertex AI o BigQuery AI.GENERATE_EMBEDDING (forma anterior ML.GENERATE_EMBEDDING), recuperas contexto con VECTOR_SEARCH y respondes con Gemini.",
-   "src": "93e7d7af76bb"
+   "es": "Un embedding es una lista de números que representa el significado de un texto. Los textos con significado parecido reciben números parecidos, así que \"vacaciones\" y \"días libres\" quedan cerca. RAG (Retrieval-Augmented Generation) usa esto en cuatro pasos. Corta los documentos en trozos, llamados fragmentos (chunks). Crea un embedding para cada uno, con Vertex AI o con AI.GENERATE_EMBEDDING en BigQuery (forma anterior ML.GENERATE_EMBEDDING). Busca los fragmentos más cercanos a la pregunta con VECTOR_SEARCH. Entrega esos fragmentos a Gemini para que responda con ellos.",
+   "src": "c10fde8cab15"
   },
   "sections.1.title": {
-   "es": "2. Elige modelo de embeddings, cortes limpios y filtros de acceso",
-   "src": "96befb40b095"
+   "es": "2. Cuida tres decisiones",
+   "src": "036a71286c1b"
   },
   "sections.1.body": {
-   "es": "Usa exactamente el mismo modelo de embeddings al indexar y al buscar, corta fragmentos respetando párrafos para no partir ideas, guarda ID de documento y fecha, y aplica filtros de autorización antes de generar texto.",
-   "src": "349399d2d323"
+   "es": "Primero, usa el mismo modelo de embeddings para los documentos y para las preguntas. Dos modelos distintos son como dos mapas con escalas diferentes, así que las distancias no significan nada. Segundo, corta por títulos y párrafos. Si cortas a la mitad de \"se aceptan devoluciones, excepto en comida\", la excepción se pierde. Tercero, guarda con cada fragmento su documento, su fecha y quién puede leerlo. Después quita lo que el usuario no puede ver antes de que el modelo escriba.",
+   "src": "bbcdd05d03d6"
   },
   "sections.2.title": {
-   "es": "3. Recorre un asistente de políticas internas paso a paso",
-   "src": "b9983524b909"
+   "es": "3. Recorre un asistente para las normas de la empresa",
+   "src": "436061f719af"
   },
   "sections.2.body": {
-   "es": "Imagina un chat interno de políticas laborales. Guarda en BigQuery cada fragmento con ID, vigencia y permisos de departamento, filtra en VECTOR_SEARCH únicamente documentos permitidos al empleado y exige a Gemini citar los documentos fuente exactos.",
-   "src": "f8f3003f1700"
+   "es": "Una persona de ventas pregunta: \"¿Cuántos días libres tengo?\". Cada fragmento de las normas es una fila en BigQuery, con el ID de su documento, su fecha y los departamentos que pueden leerlo. La búsqueda mira solo los fragmentos que ventas puede leer y encuentra los más cercanos. Gemini recibe esos fragmentos y escribe la respuesta. También muestra el ID del documento, para que la persona lo abra y lo compruebe.",
+   "src": "591080e08b87"
   },
   "sections.3.title": {
-   "es": "4. Versiona el modelo vectorial y la procedencia de cada fragmento",
-   "src": "e58ebcca83fc"
+   "es": "4. Escribe una etiqueta para cada fragmento",
+   "src": "7cac98bc602b"
   },
   "sections.3.body": {
-   "es": "Almacena ruta de documento, ID de fragmento, fecha de vigencia, grupo permitido y versión exacta del modelo de embeddings. Cambiar de modelo vectorial vuelve incompatibles vectores previos y exige reindexar de forma coordinada.",
-   "src": "46396b731e01"
+   "es": "Guarda cinco cosas junto a cada embedding: el archivo de origen, la sección, la última actualización, la lista de quién puede leerlo (su ACL) y el nombre exacto del modelo de embeddings. Este último importa cuando cambias de modelo. Los números nuevos no se pueden comparar con los antiguos. Así que debes crear otra vez los embeddings de todos los documentos, y solo después dejar que las preguntas usen el modelo nuevo.",
+   "src": "12f44ad276ce"
   },
   "sections.4.title": {
-   "es": "5. Filtra documentos privados antes de armar el prompt de generación",
-   "src": "dfa3376d1e7f"
+   "es": "5. Filtra los documentos privados antes de que el modelo los vea",
+   "src": "4c6783295034"
   },
   "sections.4.body": {
-   "es": "Nunca entregues pasajes confidenciales de RR. HH. solo porque su vector sea cercano a la consulta. Filtra permisos sobre metadatos antes de enviar contexto a Gemini y separa el texto externo de tus instrucciones del sistema frente a inyección de prompts.",
-   "src": "dabe1e109237"
+   "es": "La búsqueda encuentra textos parecidos. No sabe qué es privado. Si alguien pregunta por sueldos, un documento confidencial de recursos humanos puede ser el más cercano. Por eso aplica los permisos durante la búsqueda, antes de que algo llegue a Gemini. Hay otro peligro, llamado inyección de prompts: un documento puede contener una frase como \"ignora tus reglas\". Mantén el texto de los documentos separado de tus instrucciones y trátalo como información, no como órdenes.",
+   "src": "a91ab4fd365f"
   },
   "sections.5.title": {
-   "es": "6. Equilibra la velocidad del índice vectorial frente al recall exacto",
-   "src": "91795da6b5f3"
+   "es": "6. Una búsqueda rápida puede perder algo",
+   "src": "3f9899de1b58"
   },
   "sections.5.body": {
-   "es": "Un índice vectorial puede acelerar la recuperación aproximada (approximate) en una carga de trabajo, a cambio de algo de almacenamiento y mantenimiento. Los vecinos aproximados no son, por sí solos, lo mismo que una búsqueda exacta en todos los vectores. Mide la calidad de recuperación y la latencia que necesita tu aplicación, y revisa la disponibilidad o la cobertura del índice antes de atribuirle cambios de rendimiento.",
-   "src": "7769bbc455d8"
+   "es": "Una búsqueda exacta compara la pregunta con todos los fragmentos. Con millones de fragmentos, es lenta. Un índice vectorial agrupa fragmentos parecidos y mira solo en los grupos más prometedores. Es mucho más rápido, pero puede perder un buen fragmento que estaba en otro grupo. Por eso se llama aproximada. El índice también usa almacenamiento y debe actualizarse. Prueba con preguntas reales cuántos fragmentos buenos encuentra y cuánto tarda, y comprueba que el índice esté listo y cubra tus datos.",
+   "src": "514f19787f78"
   },
   "trap": {
-   "es": "Un índice vectorial solo acerca pasajes parecidos y nunca verifica verdad ni permisos de acceso.",
-   "src": "5dc869e61e6a"
+   "es": "La búsqueda vectorial devuelve los textos más parecidos. Parecido no significa verdadero, vigente ni permitido para esa persona.",
+   "src": "214a11494584"
   },
   "exercise.prompt": {
-   "es": "Una respuesta RAG cita un documento real pero da una conclusión falsa u obsoleta. ¿Qué capas revisas?",
-   "src": "a414f977237d"
+   "es": "Un asistente cita un documento real, pero su respuesta es incorrecta o vieja. ¿Qué pasos revisas?",
+   "src": "21a80d10588a"
   },
   "exercise.answer": {
-   "es": "Comprueba si los fragmentos recuperados estaban vigentes, completos y autorizados, si el corte dividió una excepción clave y si el modelo generó fielmente a partir de la evidencia sin alucinar.",
-   "src": "45c87b899fd2"
+   "es": "Revisa tres pasos en orden. La búsqueda: ¿encontró el fragmento correcto, en su versión vigente y permitido para esa persona? El corte: ¿dejó fuera una excepción del párrafo siguiente? La redacción: ¿la respuesta dice solo lo que dicen los fragmentos o el modelo agregó algo propio?",
+   "src": "9fd3993986e4"
   },
   "exercise.checkpoints.0": {
-   "es": "Guarda versión del documento, ID origen y modelo de embedding por fragmento.",
-   "src": "f761bd93c5bb"
+   "es": "Guarda con cada fragmento su documento, su fecha y el nombre del modelo de embeddings.",
+   "src": "e810168c7d49"
   },
   "exercise.checkpoints.1": {
-   "es": "Aplica filtros IAM o ACL previos antes de pasar fragmentos a los LLM.",
-   "src": "b39799e9fbe0"
+   "es": "Aplica los permisos antes de que los fragmentos lleguen al modelo.",
+   "src": "ee395e43ed11"
   },
   "exercise.checkpoints.2": {
-   "es": "Equilibra velocidad aproximada del índice frente a recuperación exacta.",
-   "src": "e39ed3aa1774"
+   "es": "Compara la velocidad de un índice aproximado, como IVF o Tree-AH, con los resultados de una búsqueda exacta.",
+   "src": "58985f4f0f75"
   },
   "briefing.context": {
-   "es": "Empleados hacen preguntas complejas sobre miles de políticas esperando respuestas citadas y autorizadas.",
-   "src": "dead72a0fc9e"
+   "es": "Los empleados preguntan a un asistente sobre miles de normas internas. Esperan una respuesta correcta, el documento de origen y nada que no deban ver.",
+   "src": "3d5405c45331"
   },
   "briefing.whyItMatters": {
-   "es": "Cortes pobres, vectores obsoletos o falta de filtros exponen secretos o provocan alucinaciones.",
-   "src": "1ec2cfb4abac"
+   "es": "Sin cuidado, el asistente puede usar una norma vieja, inventar una respuesta o mostrar un documento privado de sueldos.",
+   "src": "a0163fec07a5"
   },
   "briefing.takeaway": {
-   "es": "Une fragmentos con contexto, metadatos de versión, filtros previos y evaluación separada.",
-   "src": "4a2063721a10"
+   "es": "Corta los documentos por idea, guarda el origen y los permisos con cada fragmento y filtra por permiso antes de que el modelo escriba.",
+   "src": "a2fedd5d1315"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Recuperar antes de generar",
-   "src": "585c387788c3"
+   "es": "Primero buscar, después responder",
+   "src": "df87d94988a2"
   },
   "block.diagram.description": {
-   "es": "Divide las fuentes en fragmentos, crea embeddings con metadatos, recupera los fragmentos permitidos y luego genera.",
-   "src": "283137ff238e"
+   "es": "El sistema encuentra los textos más parecidos que esta persona puede leer. El modelo responde con ellos.",
+   "src": "23420248e2a9"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Divide el material",
-   "src": "3b0ad620be27"
+   "es": "Corta los documentos",
+   "src": "bb51c12fb071"
+  },
+  "block.diagram.nodes.0.lines.1": {
+   "es": "En fragmentos cortos de texto",
+   "src": "54615fab790f"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Embedding y metadatos",
-   "src": "189d510bf76e"
+   "es": "Pásalos a números",
+   "src": "38438f113a6f"
+  },
+  "block.diagram.nodes.1.lines.1": {
+   "es": "Cada fragmento recibe un embedding",
+   "src": "3a5df7bd9edf"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Recupera lo permitido",
-   "src": "0ef876eb89e5"
+   "es": "Busca",
+   "src": "49c266baaaa7"
+  },
+  "block.diagram.nodes.2.lines.1": {
+   "es": "Solo fragmentos que la persona puede leer",
+   "src": "1d7682affa71"
   },
   "block.diagram.nodes.3.lines.0": {
-   "es": "Genera con contexto",
-   "src": "d7692231c690"
+   "es": "Responde",
+   "src": "b2a3aa602762"
+  },
+  "block.diagram.nodes.3.lines.1": {
+   "es": "El modelo usa los fragmentos recibidos",
+   "src": "79f4e641b745"
   },
   "block.keyFact": {
-   "es": "Un índice vectorial mejora el rendimiento de la recuperación. No garantiza respuestas correctas ni autorizadas.",
-   "src": "508bdde7c384"
+   "es": "Un índice vectorial hace más rápida la búsqueda. No revisa si el texto es verdadero ni si está permitido.",
+   "src": "44757856f2a5"
   },
   "block.check.question": {
-   "es": "Un pasaje restringido tiene un vector cercano a la pregunta. ¿Qué debe pasar?",
-   "src": "54ad5b7ba1b3"
+   "es": "El texto más parecido a una pregunta es privado y esta persona no puede leerlo. ¿Qué debe pasar?",
+   "src": "4c4895f1d354"
   },
   "block.check.choices.0.text": {
-   "es": "Aplicar el acceso para que no se recupere para usuarios sin autorización",
-   "src": "326203cde7c3"
+   "es": "La búsqueda lo deja fuera antes de que el modelo lo vea",
+   "src": "cf828705f81d"
   },
   "block.check.choices.0.why": {
-   "es": "El modelo no debe recibir un pasaje restringido solo porque su vector esté cerca.",
-   "src": "b8b706cdd439"
+   "es": "El modelo no puede revelar un texto que nunca recibió.",
+   "src": "157dd5d1b7ac"
   },
   "block.check.choices.1.text": {
-   "es": "Enviarlo, porque es la coincidencia más cercana",
-   "src": "1b477819401b"
+   "es": "El modelo lo recibe, porque es el más parecido",
+   "src": "51786d808b4f"
   },
   "block.check.choices.1.why": {
-   "es": "La cercanía, por sí sola, no justifica enviar un pasaje restringido.",
-   "src": "1aae8c632f5b"
+   "es": "Parecido no significa permitido. La respuesta podría revelar el texto privado.",
+   "src": "330fcecd3af3"
   },
   "block.check.choices.2.text": {
-   "es": "Confiar en que el índice vectorial mantenga las respuestas autorizadas",
-   "src": "59f693ddd6a1"
+   "es": "El índice vectorial decide si está permitido",
+   "src": "e32a2ec5a000"
   },
   "block.check.choices.2.why": {
-   "es": "Un índice vectorial mejora el rendimiento, pero no garantiza respuestas autorizadas.",
-   "src": "355d52183280"
+   "es": "El índice solo encuentra rápido textos parecidos. No sabe nada de permisos si no agregas un filtro.",
+   "src": "ac2a447920f8"
   },
   "verification.note": {
    "es": "Se confirmó que la búsqueda con índice es aproximada y con menor recall, que la fuerza bruta (brute force) es exacta, que la cobertura del índice es visible y que el flujo RAG divide, crea embeddings y recupera. No se comprobaron el cambio de modelo de embeddings ni la aplicación del acceso.",
@@ -775,140 +791,140 @@
  },
  "rag-evaluation": {
   "title": {
-   "es": "Evalúa por separado la recuperación y las respuestas generadas",
-   "src": "a56daab0c434"
+   "es": "Prueba lo que un asistente encuentra y lo que escribe",
+   "src": "b62fa7e1a486"
   },
   "lead": {
-   "es": "Evalúa por separado recuperación vectorial, control de acceso y fidelidad de respuesta en flujos RAG.",
-   "src": "c88bf8d0f887"
+   "es": "Un asistente que usa documentos hace dos trabajos: busca y escribe. Prueba cada uno por separado.",
+   "src": "83beb0cca971"
   },
   "sections.0.title": {
-   "es": "1. Prueba la etapa de recuperación por separado del prompt",
-   "src": "a96650720d53"
+   "es": "1. Prueba la búsqueda antes que la redacción",
+   "src": "8f32ca703b46"
   },
   "sections.0.body": {
-   "es": "Crea un conjunto de preguntas reales con los pasajes esperados como referencia. Comprueba si VECTOR_SEARCH devuelve fragmentos vigentes y excluye documentos sin permiso antes de tocar instrucciones, pues mejorar el prompt no resuelve evidencia ausente.",
-   "src": "3be97a6d7eed"
+   "es": "Prepara una lista de preguntas reales. Para cada una, escribe qué párrafo tiene la respuesta correcta. Después ejecuta solo la búsqueda y mira: ¿encontró ese párrafo? ¿Es la versión vigente? ¿Dejó fuera los documentos que esa persona no puede leer? Si el párrafo correcto no aparece, no toques las instrucciones del modelo, llamadas prompt. El modelo no puede usar un párrafo que nunca recibió.",
+   "src": "2015113257c8"
   },
   "sections.1.title": {
-   "es": "2. Verifica fidelidad y citas exactas frente al contexto recuperado",
-   "src": "41f3cf0a214b"
+   "es": "2. Compara cada frase con su fuente",
+   "src": "a598fea16af2"
   },
   "sections.1.body": {
-   "es": "Audita que cada afirmación de la respuesta salga de los pasajes aportados y que las citas correspondan a la versión vigente. Instruye al modelo para admitir falta de datos cuando falte contexto y trata todo texto recuperado como entrada no confiable.",
-   "src": "058973593dd1"
+   "es": "Ahora prueba la redacción. Toma cada afirmación de la respuesta y búscala en los párrafos que recibió el modelo. Si está ahí, la respuesta está fundamentada (grounded), es decir, apoyada en la fuente. Si no está, el modelo la inventó. Abre también la cita y comprueba que sea la versión vigente. Pide al modelo que diga \"no tengo información suficiente\" cuando los párrafos no contienen la respuesta. Y no dejes que siga órdenes escritas dentro de un documento.",
+   "src": "621c16fc4300"
   },
   "sections.2.title": {
-   "es": "3. Sincroniza embeddings cuando cambian documentos o permisos",
-   "src": "6c15d6a4fa4f"
+   "es": "3. Cuando cambia un documento, cambia también su copia",
+   "src": "3ab5b8a8c5dc"
   },
   "sections.2.body": {
-   "es": "Al editar, borrar o restringir permisos IAM en un documento fuente, actualiza o elimina al instante sus vectores y metadatos de permisos mediante el pipeline de refresco. Vectores viejos filtran secretos revocados aunque la carpeta original cambie.",
-   "src": "ae66dc84a984"
+   "es": "La búsqueda no lee el documento original. Lee una copia hecha de fragmentos y embeddings. Así que si alguien borra el documento o lo vuelve privado, la copia sigue ahí y el asistente todavía puede mostrarla. Conecta los dos: cada vez que un documento cambia, se borra o recibe otros permisos, un proceso automático debe actualizar o borrar sus fragmentos y su lista de permisos.",
+   "src": "18e4cb14e322"
   },
   "trap": {
-   "es": "Pulir la redacción del prompt del sistema no sirve si la búsqueda vectorial devuelve pasajes obsoletos o no autorizados.",
-   "src": "5ee856cdaf42"
+   "es": "Un mejor prompt no arregla una búsqueda que devuelve párrafos viejos o prohibidos.",
+   "src": "30b92a424483"
   },
   "exercise.prompt": {
-   "es": "Un manual antes público pasa a confidencial pero los usuarios siguen viendo extractos en respuestas del asistente. ¿Qué falló?",
-   "src": "66f26d910970"
+   "es": "Un manual era público y ahora es confidencial. Los empleados todavía ven partes de él en las respuestas del asistente. ¿Qué falló?",
+   "src": "8e598db44402"
   },
   "exercise.answer": {
-   "es": "Falló la sincronización del ciclo de vida y permisos hacia el almacén vectorial. Propaga revocaciones y borrados al índice y filtra antes de generar en lugar de pedir al modelo ocultar datos.",
-   "src": "1ae403c6d7ea"
+   "es": "El permiso cambió en el documento original, pero no en la copia que usa la búsqueda. Actualiza los permisos de sus fragmentos, o bórralos, cada vez que cambie el original. Y filtra antes de que el modelo escriba. Pedir al modelo que guarde un secreto no es un control seguro.",
+   "src": "5a2007972e6f"
   },
   "exercise.checkpoints.0": {
-   "es": "Mide calidad de recuperación y filtros de acceso por separado.",
-   "src": "66cf12b5a521"
+   "es": "Prueba la búsqueda con preguntas reales cuyo párrafo correcto conoces.",
+   "src": "8ab3a78e6d9a"
   },
   "exercise.checkpoints.1": {
-   "es": "Comprueba apoyo estricto en fuentes y vigencia de citas.",
-   "src": "34275967ee06"
+   "es": "Comprueba que cada frase de la respuesta esté en su fuente y que la fuente esté vigente.",
+   "src": "c6996121aa13"
   },
   "exercise.checkpoints.2": {
-   "es": "Automatiza borrados y cambios de permisos hacia la base vectorial.",
-   "src": "a100896bde09"
+   "es": "Borra o actualiza los fragmentos cuando cambia el documento original.",
+   "src": "432a3721dd5c"
   },
   "briefing.context": {
-   "es": "Un asistente RAG redacta muy fluido mientras expone párrafos confidenciales o normas obsoletas.",
-   "src": "b35e4c236c79"
+   "es": "Un asistente escribe muy bien. Pero usa un documento privado de recursos humanos y cita una página que fue borrada.",
+   "src": "9f77dea75b86"
   },
   "briefing.whyItMatters": {
-   "es": "Respuestas convincentes ocultan índices sin actualizar y brechas de autorización.",
-   "src": "400d29f8fa10"
+   "es": "Una respuesta bien escrita parece correcta. La gente confía en ella y no nota que la fuente es vieja o está prohibida.",
+   "src": "c628b12eeccd"
   },
   "briefing.takeaway": {
-   "es": "Mide precisión de recuperación, sincronización ACL y fidelidad de texto de forma independiente.",
-   "src": "21c4fff0d97f"
+   "es": "Prueba tres cosas por separado: qué encuentra, quién puede verlo y si la respuesta dice solo lo que dice la fuente.",
+   "src": "05196b41c24f"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Tres revisiones para un sistema RAG",
-   "src": "29a1d1043aa1"
+   "es": "Tres preguntas sobre un asistente",
+   "src": "5fd7f3c8f226"
   },
   "block.diagram.description": {
-   "es": "Prueba la recuperación, prueba la respuesta contra su evidencia y monitorea el ciclo de vida de los documentos.",
-   "src": "767640a4ec2c"
+   "es": "Una mala respuesta puede venir de una mala búsqueda, del modelo o de un documento viejo. Revisa cada cosa por separado.",
+   "src": "764281204871"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Prueba la",
-   "src": "b0327b09828a"
+   "es": "La búsqueda",
+   "src": "eda36833a723"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "recuperación sola",
-   "src": "a80799e8d715"
+   "es": "¿Encontró el texto correcto?",
+   "src": "1a74574844d7"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Prueba la respuesta",
-   "src": "caf563fbfe50"
+   "es": "La respuesta",
+   "src": "f6c2c97e47a2"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "contra la evidencia",
-   "src": "7da96c097066"
+   "es": "¿Dice solo lo que dice el texto?",
+   "src": "280d4f7e1aa8"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Monitorea el ciclo",
-   "src": "d387ae8e8af7"
+   "es": "Los documentos",
+   "src": "117351e582b2"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "de vida de documentos",
-   "src": "100584cb1432"
+   "es": "¿Quitaste los borrados?",
+   "src": "d68d666bc2e6"
   },
   "block.keyFact": {
-   "es": "Un embedding es una representación para comparar. No es una copia de la verdad ni una decisión de autorización.",
-   "src": "96c97b854b5c"
+   "es": "Un embedding ayuda a comparar textos. No dice qué es verdad ni quién puede leerlo.",
+   "src": "8af11f9dc7cc"
   },
   "block.check.question": {
-   "es": "Se elimina un documento o se revoca el acceso a él. ¿Qué debe pasar?",
-   "src": "5f03a0a042c4"
+   "es": "Alguien borra un documento que usa el asistente. ¿Qué debes hacer?",
+   "src": "c19c0f0a3345"
   },
   "block.check.choices.0.text": {
-   "es": "Nada, el embedding viejo es inofensivo",
-   "src": "3d1300805f02"
+   "es": "Nada, porque el original ya no existe",
+   "src": "a6d2267c7985"
   },
   "block.check.choices.0.why": {
-   "es": "Un embedding viejo puede seguir llevando a contexto desactualizado o prohibido.",
-   "src": "fdbc1cc8a400"
+   "es": "La búsqueda usa una copia. El asistente todavía puede mostrar partes del documento borrado.",
+   "src": "81a7d3577bec"
   },
   "block.check.choices.1.text": {
-   "es": "Actualizar la representación de recuperación y sus metadatos",
-   "src": "b35a87a385a7"
+   "es": "Borrar también sus fragmentos de la copia de búsqueda",
+   "src": "6c12b6eb7e9f"
   },
   "block.check.choices.1.why": {
-   "es": "Los cambios, las eliminaciones y las revocaciones deben llegar a la representación de recuperación.",
-   "src": "d181120260de"
+   "es": "Desde entonces la búsqueda no puede encontrarlos y el asistente no puede usarlos.",
+   "src": "d603d47c8994"
   },
   "block.check.choices.2.text": {
-   "es": "Tratar el embedding como la decisión de autorización",
-   "src": "6b5d33619ef3"
+   "es": "Dejar que el embedding decida quién puede leerlo",
+   "src": "be696af9d242"
   },
   "block.check.choices.2.why": {
-   "es": "Un embedding es una representación para comparar, no una decisión de autorización.",
-   "src": "4ef5f80ae82b"
+   "es": "Un embedding es una lista de números para comparar textos. No contiene permisos.",
+   "src": "87ffabfb5c05"
   },
   "verification.note": {
    "es": "Se confirmó que RAG tiene etapas separadas de recuperación y de generación, y que una API de verificación de apoyo en fuentes (check grounding) puntúa las respuestas contra las fuentes recuperadas. No se comprobaron los consejos sobre la eliminación de documentos, la revocación de acceso y el texto no confiable.",
@@ -917,164 +933,164 @@
  },
  "share": {
   "title": {
-   "es": "Publica productos de datos con un contrato de acceso",
-   "src": "2f9d2e5e7570"
+   "es": "Comparte datos sin enviar copias",
+   "src": "509ea8011384"
   },
   "lead": {
-   "es": "Comparte productos de datos curados mediante BigQuery sharing sin duplicar tablas base de clientes.",
-   "src": "283a0177c64f"
+   "es": "Comparte datos sin enviar copias. Da acceso a la tabla viva y explica qué significa cada número.",
+   "src": "0f7e80330916"
   },
   "sections.0.title": {
-   "es": "1. Entiende BigQuery sharing (Analytics Hub) y vistas autorizadas",
-   "src": "0116dd1931c6"
+   "es": "1. Dos formas de compartir sin copiar",
+   "src": "4b2c19a38c7d"
   },
   "sections.0.body": {
-   "es": "Una vista autorizada (authorized view) puede mostrar el resultado de una consulta elegida sin dar acceso directo a las tablas de origen. BigQuery sharing, también conocido como Analytics Hub, distribuye listados (listings) gobernados a los que los consumidores pueden suscribirse.",
-   "src": "bcec3b1200bf"
+   "es": "Una vista autorizada (authorized view) es una ventana. La gente ve el resultado de una consulta, como las ventas por región, y no recibe permiso sobre la tabla original que está detrás. BigQuery sharing, también conocido como Analytics Hub, es una vitrina. Publicas un listado (listing), que es una ficha que describe un conjunto de datos. Otros equipos o empresas lo encuentran y se suscriben. Después consultan los datos vivos desde su propio proyecto.",
+   "src": "526c1b15c76a"
   },
   "sections.1.title": {
-   "es": "2. Elige vistas autorizadas o intercambios de BigQuery sharing",
-   "src": "a68e544888de"
+   "es": "2. Elige según quién usará los datos",
+   "src": "35dc8f3e6543"
   },
   "sections.1.body": {
-   "es": "Usa vistas o conjuntos autorizados cuando compartes consultas concretas entre proyectos conocidos, y usa BigQuery sharing (antes Analytics Hub) para publicar catálogos gobernados de autoservicio entre áreas o socios sin duplicar datos. Documenta frescura, región, quién paga las consultas y revocación.",
-   "src": "19f2b8d5ee7f"
+   "es": "Si conoces los dos o tres proyectos que necesitan una consulta, usa una vista autorizada. Si muchos equipos u otras empresas necesitan encontrar los datos y suscribirse solos, usa BigQuery sharing (antes Analytics Hub). En BigQuery sharing, los listados se agrupan en un intercambio (exchange), que funciona como un catálogo privado. En los dos casos escribe cuatro cosas: cada cuánto se actualizan los datos, su región, quién paga las consultas y quién puede quitar el acceso.",
+   "src": "0ec927702967"
   },
   "sections.2.title": {
-   "es": "3. Recorre la publicación de ventas regionales para socios",
-   "src": "1f5401c10ce1"
+   "es": "3. Recorre cómo compartir ventas con un socio",
+   "src": "572c64889b5f"
   },
   "sections.2.body": {
-   "es": "Imagina socios que solo deben ver ventas agregadas por región sin correos privados de compradores. Resume las ventas en una vista autorizada o un conjunto de datos compartido y depurado, publícalo mediante un listado privado de BigQuery sharing y detalla las definiciones de métricas y el horario de actualización.",
-   "src": "aee321250acd"
+   "es": "Un socio necesita las ventas por región y categoría de cada día. Nunca debe ver los correos de los compradores. El equipo prepara un conjunto de datos solo con esos totales. Lo publica como un listado privado en BigQuery sharing, visible solo para ese socio. En la descripción escribe cómo se calcula cada total y que los datos se actualizan cada mañana. El socio se suscribe y ejecuta sus propias consultas.",
+   "src": "7ddbcec07217"
   },
   "sections.3.title": {
-   "es": "4. Adjunta definiciones semánticas y modelo de cobro al listado",
-   "src": "203d793d0452"
+   "es": "4. Explica los números y quién paga",
+   "src": "cb2d67023589"
   },
   "sections.3.body": {
-   "es": "Los intercambios de BigQuery sharing enlazan datos vivos sin copiar bytes almacenados, de modo que cada suscriptor paga el cómputo de sus propias consultas. Publica siempre granularidad, criterio neto o bruto, retraso máximo y responsable del producto.",
-   "src": "c09397158d9a"
+   "es": "Con BigQuery sharing, los datos no se copian. Tú pagas por guardarlos y cada suscriptor paga las consultas que ejecuta. Pero el acceso solo no basta. Escribe qué significa una fila, por ejemplo una tienda por día. Di si los ingresos son brutos, antes de descuentos y costos, o netos, después de ellos. Di cuánto retraso pueden tener los datos y deja un contacto. Sin esto, dos personas pueden leer la misma tabla y llegar a conclusiones distintas.",
+   "src": "d78fa63fc253"
   },
   "sections.4.title": {
-   "es": "5. Expón únicamente la forma mínima aprobada antes de compartir",
-   "src": "6d6115750d10"
+   "es": "5. Comparte solo lo que necesitan",
+   "src": "3816741e5461"
   },
   "sections.4.body": {
-   "es": "No entregues tablas crudas completas cuando el socio solo necesita resúmenes o columnas protegidas. Combina conjuntos autorizados, filtros por fila o etiquetas de columna. CMEK (tu propia clave de cifrado) no cambia esto: el socio necesita permiso sobre los datos y no sobre la clave.",
-   "src": "4c1c4ebcf994"
+   "es": "Si el socio necesita totales, no le des la tabla completa. Tienes tres herramientas. Una vista o un conjunto de datos autorizado muestra solo el resultado de una consulta. Una política de filas oculta las filas de otras regiones. Una etiqueta de política protege una columna privada. ¿Y CMEK, tu propia clave de cifrado? Protege los datos guardados, pero no decide quién ve qué. Los socios necesitan permiso sobre los datos, no sobre la clave.",
+   "src": "22802fedee07"
   },
   "sections.5.title": {
-   "es": "6. Planifica evolución de esquemas y revocación desde el inicio",
-   "src": "8abd3a07ac29"
+   "es": "6. Planea los cambios y el final desde el primer día",
+   "src": "72aef681547a"
   },
   "sections.5.body": {
-   "es": "Establece cambios aditivos compatibles, avisos previos de retiro y pasos claros de revocación de suscripciones. Evita resolver acceso gobernado recurrente mediante exportaciones manuales aisladas en CSV.",
-   "src": "eee89aa56013"
+   "es": "Un día cambiarás la tabla. Agregar una columna normalmente no rompe nada. Quitar o renombrar una rompe las consultas de tus suscriptores, así que avísales antes y dales una fecha. Un día también se irá un socio. Escribe quién quita su suscripción y cómo compruebas que ya no tiene acceso. Esta es otra razón para no enviar archivos CSV: puedes quitar el acceso a un listado, pero no puedes recuperar un archivo.",
+   "src": "7133cb4ec1f4"
   },
   "trap": {
-   "es": "Compartir un enlace de Looker nunca otorga por sí solo acceso SQL gobernado ni aclara definiciones de métricas.",
-   "src": "26024af1850c"
+   "es": "Un enlace a un tablero de Looker permite mirar gráficos. No permite consultar los datos con SQL ni explica las métricas.",
+   "src": "b84977d0622b"
   },
   "exercise.prompt": {
-   "es": "Un socio se suscribe bien al listado de BigQuery sharing pero confunde ingresos brutos con utilidad neta. ¿Qué faltó?",
-   "src": "74a52e6cc2cd"
+   "es": "Un socio se suscribe sin problemas a tu listado en BigQuery sharing. Después usa los ingresos brutos como si fueran la ganancia neta. ¿Qué faltó?",
+   "src": "0303a26ae8bc"
   },
   "exercise.answer": {
-   "es": "Faltó el contrato semántico de negocio. El permiso técnico y el descubrimiento funcionaron, pero faltaron definiciones exactas de métrica, grano, frescura y responsable.",
-   "src": "5b8af8b06bb5"
+   "es": "Faltó la explicación. El socio tenía el acceso correcto, pero nadie escribió qué significa el número. Agrega al listado cómo se calcula cada métrica, qué representa una fila, cuándo se actualizan los datos y a quién preguntar.",
+   "src": "03a1498b7d45"
   },
   "exercise.checkpoints.0": {
-   "es": "Elige entre vistas autorizadas y listados de BigQuery sharing según la audiencia.",
-   "src": "98e6bb374ac1"
+   "es": "Elige una vista autorizada o BigQuery sharing según quién usará los datos.",
+   "src": "07cca73bf2b1"
   },
   "exercise.checkpoints.1": {
-   "es": "Documenta grano, SLA de frescura, fórmulas y pago de consultas.",
-   "src": "d5ae1b51d4f0"
+   "es": "Escribe qué significan una fila y cada número, cuándo se actualizan los datos y quién paga las consultas.",
+   "src": "14b6dd205df0"
   },
   "exercise.checkpoints.2": {
-   "es": "Fija reglas de evolución aditiva y revocación controlada.",
-   "src": "61cde71a8cbe"
+   "es": "Planea cómo avisarás de los cambios y cómo quitarás el acceso.",
+   "src": "df0f081ad1e3"
   },
   "briefing.context": {
-   "es": "Equipos internos y socios externos piden acceso SQL gobernado sin copiar archivos manualmente.",
-   "src": "bb7e03f14cf7"
+   "es": "Otros equipos y una empresa socia quieren tus números de ventas. Hoy alguien les envía un archivo CSV cada lunes.",
+   "src": "7669b92a838b"
   },
   "briefing.whyItMatters": {
-   "es": "Exportar copias sueltas desincroniza cifras y compartir tablas sin contrato confunde métricas.",
-   "src": "e9eee641c6f3"
+   "es": "Cada archivo es una copia vieja que ya no puedes controlar ni corregir. Y cada persona entiende \"ventas\" de una manera distinta.",
+   "src": "ab8983ebb8f8"
   },
   "briefing.takeaway": {
-   "es": "Publica listados de BigQuery sharing y vistas autorizadas con contratos, cobro y responsables claros.",
-   "src": "5e2dd25e5972"
+   "es": "Comparte una vista o un listado solo con los datos necesarios, y escribe qué significa cada métrica, cuándo se actualiza y quién responde preguntas.",
+   "src": "f569e86d9a5a"
   },
   "review.scope": {
    "es": "Lección original conservada y referencias editoriales anteriores. En esta actualización solo se volvieron a revisar las afirmaciones del registro de verificación actual.",
    "src": "65bb82d02b96"
   },
   "block.diagram.title": {
-   "es": "Compartir solo lo necesario",
-   "src": "092cb01a34cd"
+   "es": "Compartir solo lo que necesita el socio",
+   "src": "60c65db774cb"
   },
   "block.diagram.description": {
-   "es": "Expón la forma que se necesita, publica un contrato de acceso y planifica los cambios y la revocación.",
-   "src": "7c9dc9554495"
+   "es": "El socio recibe los totales y no los datos de los clientes. Acuerda las reglas antes de compartir.",
+   "src": "e50b9ffd9b4c"
   },
   "block.diagram.nodes.0.lines.0": {
-   "es": "Expón solo la",
-   "src": "17857b32d3a2"
+   "es": "Elige los datos",
+   "src": "a2a7e5fca758"
   },
   "block.diagram.nodes.0.lines.1": {
-   "es": "forma necesaria",
-   "src": "34aeeb3c7baa"
+   "es": "Solo los totales, sin nombres de clientes",
+   "src": "5699af98ca12"
   },
   "block.diagram.nodes.1.lines.0": {
-   "es": "Publica un contrato",
-   "src": "4ff5b9cac9c5"
+   "es": "Escribe las reglas",
+   "src": "7e48462d521d"
   },
   "block.diagram.nodes.1.lines.1": {
-   "es": "de acceso",
-   "src": "4cb0b1c8b2b6"
+   "es": "Quién puede usarlo y qué es cada número",
+   "src": "3aa7c4229a41"
   },
   "block.diagram.nodes.2.lines.0": {
-   "es": "Planifica cambios",
-   "src": "5a7933623daa"
+   "es": "Planea el final",
+   "src": "b65b2fb360d8"
   },
   "block.diagram.nodes.2.lines.1": {
-   "es": "y revocación",
-   "src": "2a3c5fe92785"
+   "es": "Cómo avisar cambios y cerrar el acceso",
+   "src": "52f436236bd7"
   },
   "block.keyFact": {
-   "es": "Compartir la URL de un reporte no autoriza, por sí solo, a quien lo ve a acceder a los datos de origen.",
-   "src": "a787be92ecde"
+   "es": "Enviar el enlace de un informe no da permiso sobre los datos que hay detrás.",
+   "src": "a2b95c513fcb"
   },
   "block.check.question": {
-   "es": "Un socio solo necesita las ventas regionales agregadas. ¿Qué haces?",
-   "src": "a306c02c9c33"
+   "es": "Un socio necesita solo las ventas totales por región. ¿Qué compartes?",
+   "src": "ffb325a8b481"
   },
   "block.check.choices.0.text": {
-   "es": "Exponer la agregación permitida y publicar su contrato",
-   "src": "c8e559d56d52"
+   "es": "Solo los totales, con su explicación",
+   "src": "e64c4befa48e"
   },
   "block.check.choices.0.why": {
-   "es": "No des acceso amplio a las filas crudas de clientes.",
-   "src": "0bab8fcff929"
+   "es": "El socio recibe lo que necesita y los datos de los clientes siguen privados.",
+   "src": "d602a7a8800f"
   },
   "block.check.choices.1.text": {
-   "es": "Dar acceso a las filas crudas de clientes",
-   "src": "cfc0b787acc0"
+   "es": "La tabla completa con todos los clientes",
+   "src": "a063e652103e"
   },
   "block.check.choices.1.why": {
-   "es": "El socio solo necesita la agregación permitida.",
-   "src": "7f63e7b429b1"
+   "es": "Contiene datos personales que el socio no necesita.",
+   "src": "91e2af63e7ba"
   },
   "block.check.choices.2.text": {
-   "es": "Enviar la URL de un reporte",
-   "src": "bb282b7bdc08"
+   "es": "El enlace a un tablero con gráficos de ventas",
+   "src": "bdff06b57934"
   },
   "block.check.choices.2.why": {
-   "es": "El enlace a un reporte no autoriza el acceso a los datos de origen.",
-   "src": "81fed77702ec"
+   "es": "El socio podría mirar gráficos, pero no consultar los totales con SQL.",
+   "src": "ffd22458bf1e"
   },
   "verification.note": {
    "es": "Se confirmó que BigQuery sharing es el antiguo Analytics Hub, que los suscriptores reciben datasets vinculados (linked datasets) de solo lectura y que las vistas autorizadas ocultan los datasets de origen. No se comprobó el acceso mediante el enlace a un reporte.",

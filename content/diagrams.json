@@ -317,313 +317,313 @@
     "id": "lesson-identity-boundaries",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Identity and private network boundaries",
-    "description": "Private Dataflow workers read from Cloud Storage and write to BigQuery while VPC Service Controls and IAM enforce perimeter and role boundaries.",
+    "title": "Two protections around the data",
+    "description": "The workers read files and write a table without using the public internet. IAM says what they can do. VPC Service Controls stops the data from leaving.",
     "macro": null,
     "dataPlane": [
-      { "id": "src", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Raw bucket", "subtitle": "Inside service perimeter" },
-      { "id": "worker", "order": 2, "icon": "dataflow", "category": "compute", "title": "Private workers", "subtitle": "No external IPs" },
-      { "id": "bq", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Curated dataset", "subtitle": "Authorized sink table" }
+      { "id": "src", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Bucket with files", "subtitle": "Inside the protected zone" },
+      { "id": "worker", "order": 2, "icon": "dataflow", "category": "compute", "title": "Dataflow workers", "subtitle": "They have no public address" },
+      { "id": "bq", "order": 3, "icon": "bigquery", "category": "analytics", "title": "BigQuery table", "subtitle": "The workers write here" }
     ],
     "transversalPlane": [
-      { "id": "vpcsc", "order": 4, "plane": "security", "icon": "vpc", "category": "security", "title": "VPC Service Controls", "subtitle": "Blocks data exfiltration" },
-      { "id": "iam", "order": 5, "plane": "security", "icon": "iam", "category": "security", "title": "Worker service account", "subtitle": "Scoped resource roles" }
+      { "id": "vpcsc", "order": 4, "plane": "security", "icon": "vpc", "category": "security", "title": "Service Controls", "subtitle": "Data cannot leave the zone" },
+      { "id": "iam", "order": 5, "plane": "security", "icon": "iam", "category": "security", "title": "Workers' account", "subtitle": "Only the roles it needs" }
     ],
     "edges": [
-      { "id": "e1", "from": "src", "to": "worker", "plane": "data", "verb": "Reads private" },
+      { "id": "e1", "from": "src", "to": "worker", "plane": "data", "verb": "Reads" },
       { "id": "e2", "from": "worker", "to": "bq", "plane": "data", "verb": "Writes rows" },
       { "id": "e3", "from": "vpcsc", "to": "src", "plane": "control", "style": "dashed", "verb": "Protects" },
       { "id": "e4", "from": "vpcsc", "to": "bq", "plane": "control", "style": "dashed", "verb": "Protects" },
-      { "id": "e5", "from": "iam", "to": "worker", "plane": "control", "style": "dashed", "verb": "Authorizes" }
+      { "id": "e5", "from": "iam", "to": "worker", "plane": "control", "style": "dashed", "verb": "Gives permission" }
     ],
     "steps": [
-      { "order": 1, "focus": ["src", "worker"], "edges": ["e1"], "caption": "Workers without public IPs reach Google APIs over Private Google Access." },
-      { "order": 2, "focus": ["iam", "worker"], "edges": ["e5"], "caption": "The worker service account holds only bucket reader and dataset writer roles." },
-      { "order": 3, "focus": ["vpcsc", "src", "bq"], "edges": ["e3", "e4"], "caption": "VPC Service Controls prevents copying data to an unauthorized external project even with leaked credentials." }
+      { "order": 1, "focus": ["src", "worker"], "edges": ["e1"], "caption": "The workers have no public address. Private Google Access is the road that lets them reach Google services." },
+      { "order": 2, "focus": ["iam", "worker"], "edges": ["e5"], "caption": "The workers' account can read the bucket and write in the dataset. It can do nothing else." },
+      { "order": 3, "focus": ["vpcsc", "src", "bq"], "edges": ["e3", "e4"], "caption": "If someone steals a password, VPC Service Controls still stops them from copying the data to a project outside the zone." }
     ]
   },
   {
     "id": "lesson-region-recovery-design",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Dual-region residency and recovery map",
-    "description": "Primary writes replicate across two explicit regions inside one legal boundary while cross-region failover preserves RPO and RTO targets.",
+    "title": "Two regions inside the same country",
+    "description": "The files are copied to a second region that the law also allows. If the first region is lost, the work continues in the second.",
     "macro": null,
     "dataPlane": [
-      { "id": "primary", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Primary region", "subtitle": "Active writes and jobs" },
-      { "id": "replica", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Paired region", "subtitle": "Turbo replication copy" },
-      { "id": "analytics", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Regional dataset", "subtitle": "Co-located SQL queries" }
+      { "id": "primary", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "First region", "subtitle": "The daily work runs here" },
+      { "id": "replica", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Second region", "subtitle": "It keeps a recent copy" },
+      { "id": "analytics", "order": 3, "icon": "bigquery", "category": "analytics", "title": "BigQuery dataset", "subtitle": "In the same place" }
     ],
     "transversalPlane": [
-      { "id": "policy", "order": 4, "plane": "security", "icon": "ms-shield-lock", "category": "security", "title": "Resource locations policy", "subtitle": "Enforces data residency" }
+      { "id": "policy", "order": 4, "plane": "security", "icon": "ms-shield-lock", "category": "security", "title": "Rule about places", "subtitle": "It lists the allowed regions" }
     ],
     "edges": [
-      { "id": "e1", "from": "primary", "to": "replica", "plane": "data", "verb": "Replicates" },
-      { "id": "e2", "from": "primary", "to": "analytics", "plane": "data", "verb": "Loads local" },
-      { "id": "e3", "from": "policy", "to": "primary", "plane": "control", "style": "dashed", "verb": "Restricts" },
-      { "id": "e4", "from": "policy", "to": "replica", "plane": "control", "style": "dashed", "verb": "Restricts" }
+      { "id": "e1", "from": "primary", "to": "replica", "plane": "data", "verb": "Copies" },
+      { "id": "e2", "from": "primary", "to": "analytics", "plane": "data", "verb": "Loads" },
+      { "id": "e3", "from": "policy", "to": "primary", "plane": "control", "style": "dashed", "verb": "Limits" },
+      { "id": "e4", "from": "policy", "to": "replica", "plane": "control", "style": "dashed", "verb": "Limits" }
     ],
     "steps": [
-      { "order": 1, "focus": ["policy", "primary", "replica"], "edges": ["e3", "e4"], "caption": "Organization policy locks storage and compute to approved countries." },
-      { "order": 2, "focus": ["primary", "replica"], "edges": ["e1"], "caption": "Dual-region buckets with turbo replication keep RPO under 15 minutes inside one legal boundary." },
-      { "order": 3, "focus": ["primary", "analytics"], "edges": ["e2"], "caption": "Co-locating BigQuery with Cloud Storage avoids cross-region egress and load failures." }
+      { "order": 1, "focus": ["policy", "primary", "replica"], "edges": ["e3", "e4"], "caption": "A rule of the organization allows new resources only in the approved places." },
+      { "order": 2, "focus": ["primary", "replica"], "edges": ["e1"], "caption": "A dual-region bucket keeps the files in two regions. With turbo replication, the goal is to copy each new file in 15 minutes or less." },
+      { "order": 3, "focus": ["primary", "analytics"], "edges": ["e2"], "caption": "Keep BigQuery and Cloud Storage in the same place. If they are far apart, you may pay for the network, or the load may fail." }
     ]
   },
   {
     "id": "lesson-portability",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Open table formats and portable pipelines",
-    "description": "Open formats like Apache Iceberg and Parquet in Cloud Storage let BigQuery and Spark query the same governed data without lock-in.",
+    "title": "One set of files and two tools",
+    "description": "The files stay in an open format, which many tools can read. BigQuery and Spark use the same files, and nobody makes copies.",
     "macro": null,
     "dataPlane": [
-      { "id": "iceberg", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Open Iceberg / Parquet", "subtitle": "Vendor-neutral storage" },
-      { "id": "bq", "order": 2, "icon": "bigquery", "category": "analytics", "title": "BigLake / BigQuery", "subtitle": "Managed SQL engine" },
-      { "id": "spark", "order": 3, "icon": "dataproc", "category": "compute", "title": "Dataproc / Spark", "subtitle": "Open-source compute" }
+      { "id": "iceberg", "order": 1, "icon": "cloud-storage", "category": "storage", "title": "Open files", "subtitle": "Iceberg or Parquet format" },
+      { "id": "bq", "order": 2, "icon": "bigquery", "category": "analytics", "title": "BigQuery", "subtitle": "Reads them with SQL" },
+      { "id": "spark", "order": 3, "icon": "dataproc", "category": "compute", "title": "Spark", "subtitle": "Reads the same files" }
     ],
     "transversalPlane": [
-      { "id": "catalog", "order": 4, "plane": "security", "icon": "dataplex", "category": "security", "title": "Knowledge Catalog", "subtitle": "Unified governance (Dataplex)" }
+      { "id": "catalog", "order": 4, "plane": "security", "icon": "dataplex", "category": "security", "title": "Knowledge Catalog", "subtitle": "Explains each table" }
     ],
     "edges": [
-      { "id": "e1", "from": "iceberg", "to": "bq", "plane": "data", "verb": "Queries SQL" },
-      { "id": "e2", "from": "iceberg", "to": "spark", "plane": "data", "verb": "Reads open" },
-      { "id": "e3", "from": "catalog", "to": "bq", "plane": "control", "style": "dashed", "verb": "Governs" },
-      { "id": "e4", "from": "catalog", "to": "spark", "plane": "control", "style": "dashed", "verb": "Governs" }
+      { "id": "e1", "from": "iceberg", "to": "bq", "plane": "data", "verb": "Reads" },
+      { "id": "e2", "from": "iceberg", "to": "spark", "plane": "data", "verb": "Reads" },
+      { "id": "e3", "from": "catalog", "to": "bq", "plane": "control", "style": "dashed", "verb": "Describes" },
+      { "id": "e4", "from": "catalog", "to": "spark", "plane": "control", "style": "dashed", "verb": "Describes" }
     ],
     "steps": [
-      { "order": 1, "focus": ["iceberg"], "edges": [], "caption": "Storing open Parquet or Iceberg files prevents data lock-in across engines." },
-      { "order": 2, "focus": ["iceberg", "bq", "spark"], "edges": ["e1", "e2"], "caption": "BigQuery and Spark both read the same source files without duplicating copies." },
-      { "order": 3, "focus": ["catalog", "bq", "spark"], "edges": ["e3", "e4"], "caption": "Knowledge Catalog (formerly Dataplex Universal Catalog) keeps discovery, lineage and access policies consistent across engines." }
+      { "order": 1, "focus": ["iceberg"], "edges": [], "caption": "With an open format, you can change the tool later without converting the files." },
+      { "order": 2, "focus": ["iceberg", "bq", "spark"], "edges": ["e1", "e2"], "caption": "BigQuery and Spark read the same files. There is one version of the data, so both teams see the same numbers." },
+      { "order": 3, "focus": ["catalog", "bq", "spark"], "edges": ["e3", "e4"], "caption": "Knowledge Catalog, called Dataplex Universal Catalog before, helps you find each table, know where it came from and know what it means." }
     ]
   },
   {
     "id": "lesson-cdc-cutover",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Zero-downtime CDC migration and cutover",
-    "description": "Datastream captures ongoing inserts, updates and deletes after the initial backfill so analytics stay synced until application cutover.",
+    "title": "Copy a live database without stopping it",
+    "description": "Datastream copies the existing rows and then each new change. BigQuery stays up to date until the day you change systems.",
     "macro": null,
     "dataPlane": [
-      { "id": "oltp", "order": 1, "icon": "cloud-sql", "category": "storage", "title": "Source OLTP DB", "subtitle": "WAL or binlog stream" },
-      { "id": "cdc", "order": 2, "icon": "datastream", "category": "compute", "title": "Datastream CDC", "subtitle": "Backfill plus changes" },
-      { "id": "bq", "order": 3, "icon": "bigquery", "category": "analytics", "title": "BigQuery replica", "subtitle": "Upsert and delete merge" }
+      { "id": "oltp", "order": 1, "icon": "cloud-sql", "category": "storage", "title": "Live database", "subtitle": "It notes each change" },
+      { "id": "cdc", "order": 2, "icon": "datastream", "category": "compute", "title": "Datastream", "subtitle": "Reads the list of changes" },
+      { "id": "bq", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Copy in BigQuery", "subtitle": "Applies them in order" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "oltp", "to": "cdc", "plane": "data", "verb": "Streams logs" },
-      { "id": "e2", "from": "cdc", "to": "bq", "plane": "data", "verb": "Applies CDC" }
+      { "id": "e1", "from": "oltp", "to": "cdc", "plane": "data", "verb": "Sends changes" },
+      { "id": "e2", "from": "cdc", "to": "bq", "plane": "data", "verb": "Applies changes" }
     ],
     "steps": [
-      { "order": 1, "focus": ["oltp", "cdc"], "edges": ["e1"], "caption": "Datastream reads database change logs instead of locking production tables." },
-      { "order": 2, "focus": ["cdc", "bq"], "edges": ["e2"], "caption": "Updates and deletes merge continuously into BigQuery using primary keys." }
+      { "order": 1, "focus": ["oltp", "cdc"], "edges": ["e1"], "caption": "The database writes each change in a log, which is a list in order. Datastream reads that list, so the store can keep working." },
+      { "order": 2, "focus": ["cdc", "bq"], "edges": ["e2"], "caption": "BigQuery uses the key of each row to find it. Then it changes the row or deletes it." }
     ]
   },
   {
     "id": "lesson-transfer-decisions",
     "archetype": "decision-tree",
     "direction": "ltr",
-    "title": "Choosing the right data migration tool",
-    "description": "Pick Storage Transfer Service for online file moves from other clouds or on-premises, Transfer Appliance for slow links with hundreds of terabytes, and DMS for databases.",
+    "title": "What are you moving?",
+    "description": "Files over a good network use Storage Transfer Service. Files over a slow network travel in a Transfer Appliance. Live databases use Database Migration Service.",
     "macro": null,
     "dataPlane": [
-      { "id": "assess", "order": 1, "icon": "migration", "category": "storage", "title": "Measure volume & link", "subtitle": "TB size and bandwidth" },
-      { "id": "sts", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Storage Transfer", "subtitle": "Fast network object sync" },
-      { "id": "appliance", "order": 3, "icon": "migration", "category": "compute", "title": "Transfer Appliance", "subtitle": "Offline shipping for PB" },
-      { "id": "dms", "order": 4, "icon": "cloud-sql", "category": "analytics", "title": "Database Migration", "subtitle": "Continuous OLTP cutover" }
+      { "id": "assess", "order": 1, "icon": "migration", "category": "storage", "title": "Measure first", "subtitle": "How much data, what speed" },
+      { "id": "sts", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Storage Transfer", "subtitle": "Copies files by network" },
+      { "id": "appliance", "order": 3, "icon": "migration", "category": "compute", "title": "Transfer Appliance", "subtitle": "A device you ship" },
+      { "id": "dms", "order": 4, "icon": "cloud-sql", "category": "analytics", "title": "Database Migration", "subtitle": "Moves a live database" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "assess", "to": "sts", "plane": "data", "verb": "Online files" },
-      { "id": "e2", "from": "assess", "to": "appliance", "plane": "data", "verb": "Slow link" },
-      { "id": "e3", "from": "assess", "to": "dms", "plane": "data", "verb": "Live DB" }
+      { "id": "e1", "from": "assess", "to": "sts", "plane": "data", "verb": "Good network" },
+      { "id": "e2", "from": "assess", "to": "appliance", "plane": "data", "verb": "Slow network" },
+      { "id": "e3", "from": "assess", "to": "dms", "plane": "data", "verb": "Live database" }
     ],
     "steps": [
-      { "order": 1, "focus": ["assess", "sts"], "edges": ["e1"], "caption": "Use Storage Transfer Service when network bandwidth can transfer files within your window." },
-      { "order": 2, "focus": ["assess", "appliance"], "edges": ["e2"], "caption": "Ship a Transfer Appliance when uploading hundreds of TB over a slow link would take months." },
-      { "order": 3, "focus": ["assess", "dms"], "edges": ["e3"], "caption": "Use Database Migration Service (DMS) to move OLTP databases to Cloud SQL or AlloyDB." }
+      { "order": 1, "focus": ["assess", "sts"], "edges": ["e1"], "caption": "Use Storage Transfer Service when your connection can copy the files before the deadline." },
+      { "order": 2, "focus": ["assess", "appliance"], "edges": ["e2"], "caption": "Order a Transfer Appliance when the copy by network would take months. You fill the device and send it back." },
+      { "order": 3, "focus": ["assess", "dms"], "edges": ["e3"], "caption": "Use Database Migration Service to move the database of an application to Cloud SQL or AlloyDB." }
     ]
   },
   {
     "id": "lesson-managed-kafka",
     "archetype": "decision-tree",
     "direction": "ltr",
-    "title": "Managed Kafka vs Pub/Sub selection",
-    "description": "Choose Managed Service for Apache Kafka for existing Kafka clients and partition-offset semantics; choose Pub/Sub for serverless global messaging.",
+    "title": "Do your programs already use Kafka?",
+    "description": "If they do, choose Managed Service for Apache Kafka and keep your code. If you start something new, Pub/Sub is simpler.",
     "macro": null,
     "dataPlane": [
-      { "id": "clients", "order": 1, "icon": "pubsub", "category": "storage", "title": "Event producers", "subtitle": "Check client protocol" },
-      { "id": "kafka", "order": 2, "icon": "pubsub", "category": "compute", "title": "Managed Kafka", "subtitle": "Kafka API and offsets" },
-      { "id": "pubsub", "order": 3, "icon": "pubsub", "category": "analytics", "title": "Cloud Pub/Sub", "subtitle": "Serverless global scale" }
+      { "id": "clients", "order": 1, "icon": "pubsub", "category": "storage", "title": "Your programs", "subtitle": "Do they use Kafka?" },
+      { "id": "kafka", "order": 2, "icon": "pubsub", "category": "compute", "title": "Managed Kafka", "subtitle": "Keeps your Kafka code" },
+      { "id": "pubsub", "order": 3, "icon": "pubsub", "category": "analytics", "title": "Pub/Sub", "subtitle": "No servers to size" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "clients", "to": "kafka", "plane": "data", "verb": "Kafka API" },
-      { "id": "e2", "from": "clients", "to": "pubsub", "plane": "data", "verb": "Zero ops" }
+      { "id": "e1", "from": "clients", "to": "kafka", "plane": "data", "verb": "Yes, already" },
+      { "id": "e2", "from": "clients", "to": "pubsub", "plane": "data", "verb": "No, new" }
     ],
     "steps": [
-      { "order": 1, "focus": ["clients", "kafka"], "edges": ["e1"], "caption": "Managed Service for Apache Kafka replaces legacy Pub/Sub Lite and preserves Kafka consumer groups and offsets." },
-      { "order": 2, "focus": ["clients", "pubsub"], "edges": ["e2"], "caption": "Pub/Sub requires zero partition sizing and scales automatically across global consumers." }
+      { "order": 1, "focus": ["clients", "kafka"], "edges": ["e1"], "caption": "Managed Service for Apache Kafka works with programs that already use Kafka. Each reader still remembers where it stopped." },
+      { "order": 2, "focus": ["clients", "pubsub"], "edges": ["e2"], "caption": "With Pub/Sub you do not choose the number of machines. It grows and shrinks by itself with the number of messages." }
     ]
   },
   {
     "id": "lesson-dataflow-bottlenecks",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Diagnosing Dataflow hot keys and fusion",
-    "description": "When one worker hits 100 percent CPU while others sit idle, break fusion with Reshuffle or fan out hot keys instead of only raising max workers.",
+    "title": "One worker is full and the others are free",
+    "description": "If one key has almost all the records, one worker does almost all the work. Divide that key before you add more workers.",
     "macro": null,
     "dataPlane": [
-      { "id": "skew", "order": 1, "icon": "pubsub", "category": "storage", "title": "Skewed key stream", "subtitle": "One hot key dominates" },
-      { "id": "shuffle", "order": 2, "icon": "dataflow", "category": "compute", "title": "Reshuffle / Fan-out", "subtitle": "Breaks stage fusion" },
-      { "id": "workers", "order": 3, "icon": "dataflow", "category": "analytics", "title": "Balanced workers", "subtitle": "Parallel Streaming Engine" }
+      { "id": "skew", "order": 1, "icon": "pubsub", "category": "storage", "title": "One very busy key", "subtitle": "It has most records" },
+      { "id": "shuffle", "order": 2, "icon": "dataflow", "category": "compute", "title": "Divide the work", "subtitle": "Partial totals first" },
+      { "id": "workers", "order": 3, "icon": "dataflow", "category": "analytics", "title": "Several workers", "subtitle": "Each one does a part" }
     ],
     "transversalPlane": [
-      { "id": "mon", "order": 4, "plane": "security", "icon": "cloud-monitoring", "category": "security", "title": "Dataflow metrics", "subtitle": "CPU and system lag" }
+      { "id": "mon", "order": 4, "plane": "security", "icon": "cloud-monitoring", "category": "security", "title": "Dataflow metrics", "subtitle": "Show who is busy" }
     ],
     "edges": [
-      { "id": "e1", "from": "skew", "to": "shuffle", "plane": "data", "verb": "Distributes" },
-      { "id": "e2", "from": "shuffle", "to": "workers", "plane": "data", "verb": "Scales even" },
+      { "id": "e1", "from": "skew", "to": "shuffle", "plane": "data", "verb": "Is divided" },
+      { "id": "e2", "from": "shuffle", "to": "workers", "plane": "data", "verb": "Goes to" },
       { "id": "e3", "from": "mon", "to": "workers", "plane": "control", "style": "dashed", "verb": "Measures" }
     ],
     "steps": [
-      { "order": 1, "focus": ["skew", "mon"], "edges": [], "caption": "Check Dataflow stage CPU and hot-key warnings before blindly increasing worker counts." },
-      { "order": 2, "focus": ["skew", "shuffle", "workers"], "edges": ["e1", "e2"], "caption": "Combine with fan-out spreads one hot key across workers. Reshuffle solves a different problem, steps fused together that cannot run in parallel." }
+      { "order": 1, "focus": ["skew", "mon"], "edges": [], "caption": "Look at the CPU of each step and at the warnings about hot keys. A hot key is one with too many records." },
+      { "order": 2, "focus": ["skew", "shuffle", "workers"], "edges": ["e1", "e2"], "caption": "Several workers add partial totals of the hot key, and then the totals are joined. If the problem is that Dataflow joined two steps in one, Reshuffle separates them." }
     ]
   },
   {
     "id": "lesson-beam-triggers",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Beam windows, triggers and late panes",
-    "description": "Windowing assigns event-time buckets, triggers control early and late firings, and accumulation mode defines whether panes replace or add deltas.",
+    "title": "A window can show its result more than once",
+    "description": "A window groups the events by the time they happened. It can show a first result early and correct it when late events arrive.",
     "macro": null,
     "dataPlane": [
-      { "id": "win", "order": 1, "icon": "dataflow", "category": "storage", "title": "Event-time window", "subtitle": "Groups by event time" },
-      { "id": "trig", "order": 2, "icon": "dataflow", "category": "compute", "title": "Early + Late trigger", "subtitle": "Fires speculative panes" },
-      { "id": "sink", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Downstream sink", "subtitle": "Handles accumulating panes" }
+      { "id": "win", "order": 1, "icon": "dataflow", "category": "storage", "title": "Window", "subtitle": "Groups events by time" },
+      { "id": "trig", "order": 2, "icon": "dataflow", "category": "compute", "title": "Trigger", "subtitle": "Decides when to show results" },
+      { "id": "sink", "order": 3, "icon": "bigquery", "category": "analytics", "title": "BigQuery table", "subtitle": "Adds or replaces" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "win", "to": "trig", "plane": "data", "verb": "Evaluates" },
-      { "id": "e2", "from": "trig", "to": "sink", "plane": "data", "verb": "Emits panes" }
+      { "id": "e1", "from": "win", "to": "trig", "plane": "data", "verb": "Is ready" },
+      { "id": "e2", "from": "trig", "to": "sink", "plane": "data", "verb": "Sends results" }
     ],
     "steps": [
-      { "order": 1, "focus": ["win", "trig"], "edges": ["e1"], "caption": "Use early firings for fast partial estimates and late firings within Allowed Lateness for corrections." },
-      { "order": 2, "focus": ["trig", "sink"], "edges": ["e2"], "caption": "Match accumulating vs discarding mode to how the downstream BigQuery table aggregates panes." }
+      { "order": 1, "focus": ["win", "trig"], "edges": ["e1"], "caption": "An early result is quick but not complete. A later result includes the late events, if they arrive within the allowed time." },
+      { "order": 2, "focus": ["trig", "sink"], "edges": ["e2"], "caption": "If each result is the full total, the table must replace the old one. If each result has only what is new, the table must add it." }
     ]
   },
   {
     "id": "lesson-write-contracts",
     "archetype": "decision-tree",
     "direction": "ltr",
-    "title": "BigQuery write methods: load vs Storage Write API",
-    "description": "Use free batch load jobs from Cloud Storage for periodic files; use BigQuery Storage Write API for low-latency high-throughput streams, with exactly-once writes when your application manages stream offsets.",
+    "title": "Two ways to write in BigQuery",
+    "description": "If the data can wait, load files. If it must arrive in seconds, use the Storage Write API.",
     "macro": null,
     "dataPlane": [
-      { "id": "in", "order": 1, "icon": "dataflow", "category": "compute", "title": "Pipeline output", "subtitle": "Choose write contract" },
-      { "id": "load", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Batch load job", "subtitle": "Free file loads" },
-      { "id": "swapi", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Storage Write API", "subtitle": "Low-latency streaming" }
+      { "id": "in", "order": 1, "icon": "dataflow", "category": "compute", "title": "New data", "subtitle": "Can it wait some minutes?" },
+      { "id": "load", "order": 2, "icon": "cloud-storage", "category": "storage", "title": "Load files", "subtitle": "No charge for loading" },
+      { "id": "swapi", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Storage Write API", "subtitle": "Rows arrive in seconds" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "in", "to": "load", "plane": "data", "verb": "Hourly files" },
-      { "id": "e2", "from": "in", "to": "swapi", "plane": "data", "verb": "Real time" }
+      { "id": "e1", "from": "in", "to": "load", "plane": "data", "verb": "Can wait" },
+      { "id": "e2", "from": "in", "to": "swapi", "plane": "data", "verb": "Cannot wait" }
     ],
     "steps": [
-      { "order": 1, "focus": ["in", "load"], "edges": ["e1"], "caption": "Batch loads from Cloud Storage are free and ideal when minutes of latency are acceptable." },
-      { "order": 2, "focus": ["in", "swapi"], "edges": ["e2"], "caption": "Storage Write API replaces legacy streaming inserts at lower cost. Streams your application creates can write exactly once, the default stream can duplicate rows." }
+      { "order": 1, "focus": ["in", "load"], "edges": ["e1"], "caption": "Loading files from Cloud Storage has no charge if you use the shared slots. It suits data that can wait some minutes." },
+      { "order": 2, "focus": ["in", "swapi"], "edges": ["e2"], "caption": "The Storage Write API can write each row exactly once if your program creates the stream and numbers the rows. The default stream can repeat rows." }
     ]
   },
   {
     "id": "lesson-ai-enrichment",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "In-warehouse Gemini enrichment with BigQuery ML",
-    "description": "BigQuery calls remote Gemini models over a Cloud Resource Connection so SQL analysts classify and summarize text without exporting data.",
+    "title": "Ask Gemini from BigQuery",
+    "description": "With SQL, you send each text to a Gemini model and save its answer in a table. You do not have to export the data.",
     "macro": null,
     "dataPlane": [
-      { "id": "tbl", "order": 1, "icon": "bigquery", "category": "storage", "title": "BigQuery text table", "subtitle": "Support tickets or docs" },
-      { "id": "gem", "order": 2, "icon": "vertex-ai", "category": "compute", "title": "Remote Gemini model", "subtitle": "ML.GENERATE_TEXT call" },
-      { "id": "out", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Enriched analytics table", "subtitle": "Structured JSON labels" }
+      { "id": "tbl", "order": 1, "icon": "bigquery", "category": "storage", "title": "Table with texts", "subtitle": "Reviews, messages or documents" },
+      { "id": "gem", "order": 2, "icon": "vertex-ai", "category": "compute", "title": "Gemini model", "subtitle": "Reads each text" },
+      { "id": "out", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Table with labels", "subtitle": "Saves each answer" }
     ],
     "transversalPlane": [
-      { "id": "conn", "order": 4, "plane": "security", "icon": "iam", "category": "security", "title": "Cloud Resource Connection", "subtitle": "Vertex AI User role" }
+      { "id": "conn", "order": 4, "plane": "security", "icon": "iam", "category": "security", "title": "Connection", "subtitle": "Its account may use Gemini" }
     ],
     "edges": [
-      { "id": "e1", "from": "tbl", "to": "gem", "plane": "data", "verb": "Sends prompts" },
-      { "id": "e2", "from": "gem", "to": "out", "plane": "data", "verb": "Writes output" },
-      { "id": "e3", "from": "conn", "to": "gem", "plane": "control", "style": "dashed", "verb": "Authenticates" }
+      { "id": "e1", "from": "tbl", "to": "gem", "plane": "data", "verb": "Sends text" },
+      { "id": "e2", "from": "gem", "to": "out", "plane": "data", "verb": "Saves answers" },
+      { "id": "e3", "from": "conn", "to": "gem", "plane": "control", "style": "dashed", "verb": "Gives permission" }
     ],
     "steps": [
-      { "order": 1, "focus": ["tbl", "gem"], "edges": ["e1"], "caption": "ML.GENERATE_TEXT and AI.GENERATE_TEXT call Gemini directly in SQL without building external Python ETL pipelines." },
-      { "order": 2, "focus": ["conn", "gem"], "edges": ["e3"], "caption": "Grant the connection service account roles/aiplatform.user to invoke Vertex AI securely." },
-      { "order": 3, "focus": ["gem", "out"], "edges": ["e2"], "caption": "Materialize enriched predictions into a table so downstream dashboards do not re-bill LLM calls." }
+      { "order": 1, "focus": ["tbl", "gem"], "edges": ["e1"], "caption": "The SQL functions ML.GENERATE_TEXT and AI.GENERATE_TEXT ask the model. You do not need another program." },
+      { "order": 2, "focus": ["conn", "gem"], "edges": ["e3"], "caption": "BigQuery calls the model with the account of the connection. Give that account the role roles/aiplatform.user." },
+      { "order": 3, "focus": ["gem", "out"], "edges": ["e2"], "caption": "Save the answers in a table. If each dashboard asked the model again, you would pay again each time." }
     ]
   },
   {
     "id": "lesson-spark-execution",
     "archetype": "decision-tree",
     "direction": "ltr",
-    "title": "Choosing Managed Spark serverless vs Dataproc clusters",
-    "description": "Use Managed Service for Apache Spark serverless for zero cluster ops on batch Spark; use ephemeral Dataproc on GCE clusters when you need custom init actions or HDFS tuning.",
+    "title": "Two ways to run Spark",
+    "description": "If the job needs nothing special, use Managed Service for Apache Spark in serverless mode. If it needs its own programs installed, use a cluster and turn it off at the end.",
     "macro": null,
     "dataPlane": [
-      { "id": "job", "order": 1, "icon": "dataproc", "category": "storage", "title": "Existing Spark job", "subtitle": "PySpark or Scala code" },
-      { "id": "sl", "order": 2, "icon": "dataproc", "category": "analytics", "title": "Managed Spark serverless", "subtitle": "Auto-provisioned batch" },
-      { "id": "ephem", "order": 3, "icon": "dataproc", "category": "compute", "title": "Ephemeral GCE cluster", "subtitle": "Custom packages + GCS" }
+      { "id": "job", "order": 1, "icon": "dataproc", "category": "storage", "title": "Your Spark job", "subtitle": "Needs something special?" },
+      { "id": "sl", "order": 2, "icon": "dataproc", "category": "analytics", "title": "Spark, serverless", "subtitle": "Google manages the machines" },
+      { "id": "ephem", "order": 3, "icon": "dataproc", "category": "compute", "title": "Temporary cluster", "subtitle": "You choose what it has" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "job", "to": "sl", "plane": "data", "verb": "Zero ops" },
-      { "id": "e2", "from": "job", "to": "ephem", "plane": "data", "verb": "Custom cluster" }
+      { "id": "e1", "from": "job", "to": "sl", "plane": "data", "verb": "No" },
+      { "id": "e2", "from": "job", "to": "ephem", "plane": "data", "verb": "Yes" }
     ],
     "steps": [
-      { "order": 1, "focus": ["job", "sl"], "edges": ["e1"], "caption": "The serverless mode of Managed Service for Apache Spark (formerly Dataproc) eliminates cluster sizing, idle costs and OS patching for standard Spark workloads." },
-      { "order": 2, "focus": ["job", "ephem"], "edges": ["e2"], "caption": "Always store data in Cloud Storage rather than HDFS so ephemeral clusters can shut down immediately after each job." }
+      { "order": 1, "focus": ["job", "sl"], "edges": ["e1"], "caption": "In serverless mode, you do not choose the machines or keep them updated. You do not pay for them when the job ends." },
+      { "order": 2, "focus": ["job", "ephem"], "edges": ["e2"], "caption": "Keep the files in Cloud Storage and not on the disks of the cluster. Then you can delete the cluster when the job ends." }
     ]
   },
   {
     "id": "lesson-beam-portability",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Apache Beam unified model and runners",
-    "description": "Write one Apache Beam pipeline describing PCollections and transforms, then execute it on Dataflow, Flink or Spark without rewriting business logic.",
+    "title": "Write the code once and choose where it runs",
+    "description": "You describe the steps in Apache Beam. The program that runs them is the runner. Dataflow is one, and Spark and Flink are others.",
     "macro": null,
     "dataPlane": [
-      { "id": "code", "order": 1, "icon": "dataflow", "category": "storage", "title": "Apache Beam code", "subtitle": "Unified batch and stream" },
-      { "id": "df", "order": 2, "icon": "dataflow", "category": "analytics", "title": "Dataflow runner", "subtitle": "Serverless on GCP" },
-      { "id": "alt", "order": 3, "icon": "dataproc", "category": "compute", "title": "Spark / Flink runner", "subtitle": "Multi-cloud portability" }
+      { "id": "code", "order": 1, "icon": "dataflow", "category": "storage", "title": "Apache Beam code", "subtitle": "Your steps, written once" },
+      { "id": "df", "order": 2, "icon": "dataflow", "category": "analytics", "title": "Dataflow", "subtitle": "Google manages the machines" },
+      { "id": "alt", "order": 3, "icon": "dataproc", "category": "compute", "title": "Spark or Flink", "subtitle": "Outside Google Cloud too" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "code", "to": "df", "plane": "data", "verb": "Runs managed" },
-      { "id": "e2", "from": "code", "to": "alt", "plane": "data", "verb": "Runs portable" }
+      { "id": "e1", "from": "code", "to": "df", "plane": "data", "verb": "Runs on" },
+      { "id": "e2", "from": "code", "to": "alt", "plane": "data", "verb": "Runs on" }
     ],
     "steps": [
-      { "order": 1, "focus": ["code", "df"], "edges": ["e1"], "caption": "Dataflow is the fully managed GCP runner with autoscaling and Streaming Engine." },
-      { "order": 2, "focus": ["code", "alt"], "edges": ["e2"], "caption": "The same Beam pipeline runs on Spark or Flink when multi-cloud portability is required." }
+      { "order": 1, "focus": ["code", "df"], "edges": ["e1"], "caption": "Dataflow runs the code in Google Cloud. It adds and removes workers by itself." },
+      { "order": 2, "focus": ["code", "alt"], "edges": ["e2"], "caption": "The same steps can run on Spark or Flink in another place. Test them again, because each runner supports different things." }
     ]
   },
   {
     "id": "lesson-dataform-quality",
     "archetype": "pipeline",
     "direction": "ltr",
-    "title": "Dataform SQLX DAG and quality assertions",
-    "description": "Dataform compiles version-controlled SQLX transformations in BigQuery and gates production tables behind unique, non-null and row-condition assertions.",
+    "title": "Check the data before you publish it",
+    "description": "Dataform builds the tables in order and looks for bad rows. If a check fails, the tables that wait for it are not updated.",
     "macro": null,
     "dataPlane": [
-      { "id": "stg", "order": 1, "icon": "bigquery", "category": "storage", "title": "Staging tables", "subtitle": "Raw ingested rows" },
-      { "id": "df", "order": 2, "icon": "workflows", "category": "compute", "title": "Dataform SQLX", "subtitle": "Dependency DAG + assertions" },
-      { "id": "mart", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Production data mart", "subtitle": "Published if checks pass" }
+      { "id": "stg", "order": 1, "icon": "bigquery", "category": "storage", "title": "New rows", "subtitle": "They have just arrived" },
+      { "id": "df", "order": 2, "icon": "workflows", "category": "compute", "title": "Dataform", "subtitle": "Builds tables and checks them" },
+      { "id": "mart", "order": 3, "icon": "bigquery", "category": "analytics", "title": "Published table", "subtitle": "Only if the checks pass" }
     ],
     "transversalPlane": [],
     "edges": [
-      { "id": "e1", "from": "stg", "to": "df", "plane": "data", "verb": "Compiles SQL" },
-      { "id": "e2", "from": "df", "to": "mart", "plane": "data", "verb": "Gates publish" }
+      { "id": "e1", "from": "stg", "to": "df", "plane": "data", "verb": "Go to" },
+      { "id": "e2", "from": "df", "to": "mart", "plane": "data", "verb": "If it passes" }
     ],
     "steps": [
-      { "order": 1, "focus": ["stg", "df"], "edges": ["e1"], "caption": "SQLX files use ref() to build a Git-versioned transformation DAG executed directly inside BigQuery." },
-      { "order": 2, "focus": ["df", "mart"], "edges": ["e2"], "caption": "Built-in assertions fail the workflow before duplicate keys or nulls reach Looker dashboards." }
+      { "order": 1, "focus": ["stg", "df"], "edges": ["e1"], "caption": "With ref() you say which table each one needs. Dataform uses it to know the order, and BigQuery does the work." },
+      { "order": 2, "focus": ["df", "mart"], "edges": ["e2"], "caption": "A check, called an assertion, looks for repeated keys or empty values. If it finds one, the tables that depend on it wait." }
     ]
   }
 ]

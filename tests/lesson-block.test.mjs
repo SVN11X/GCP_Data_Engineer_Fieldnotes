@@ -68,3 +68,9 @@ test('the video of a lesson block is lazy, captioned in two languages and absent
  assert.equal((html.match(/<track kind="captions"/g)||[]).length,2);
  assert.ok(!L.render(withBlock.find(l=>!l.block.video)).includes('<video'));
 });
+test('a diagram node that pins an icon names a file that exists, and every node has a title and an explanation',()=>{
+ for(const l of lessons.filter(l=>l.block))for(const n of l.block.diagram.nodes){
+  if(n.icon)assert.ok(fs.existsSync(`assets/icons/gcp/${n.icon}.svg`),l.id+' '+n.icon);
+  assert.equal(n.lines.length,2,l.id+' '+n.id);
+ }
+});

@@ -7,7 +7,7 @@ const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'
 const idOf=new Map(glossary.map(g=>[g.term,g.id])),basicsIds=basics.cards.flatMap(c=>c.terms).map(t=>idOf.get(t));
 
 /* Units, literal values, code names and words from outside the course. They need no definition. */
-const PLAIN=new Set(['GB','TB','KB','CPU','ID','IDs','URL','PM','GitHub','PDE','KafkaIO','GENERATE_EMBEDDING','ML.GENERATE_EMBEDDING','FORMAT_DATE','CURRENT_DATE','LEFT','INNER','RENAME','STRING','INT64','maximum_bytes_billed','order_id','event_time','order_total','parent_id']);
+const PLAIN=new Set(['GB','TB','KB','CPU','ID','IDs','URL','PM','GitHub','PDE','KafkaIO','GENERATE_EMBEDDING','ML.GENERATE_EMBEDDING','FORMAT_DATE','CURRENT_DATE','LEFT','INNER','RENAME','STRING','INT64','maximum_bytes_billed','order_id','order_date','item_type','event_time','order_total','parent_id']);
 /* Acronyms, mixed case names and identifiers are the words a newcomer cannot guess. */
 const TECHNICAL=/(?<![\p{L}\p{N}_`])(?:[A-Z][A-Za-z]*[A-Z][A-Za-z0-9]*|[A-Z]{2,}[A-Z0-9_]*|[a-z]+(?:_[a-z]+)+)(?![\p{L}\p{N}_])/gu;
 const unexplained=(texts,entries)=>{
