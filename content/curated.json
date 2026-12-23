@@ -13,25 +13,25 @@
         "letter": "A",
         "text": "A shared API key scoped across every project in the organization.",
         "html": "A shared API key scoped across every project in the organization.",
-        "why": "An API key does not replace the required IAM authorization."
+        "why": "An API key is a text string that identifies the caller application. It does not grant the IAM permissions the job needs, and sharing it across projects widens the risk."
       },
       {
         "letter": "B",
         "text": "A dedicated service account with only the required resource permissions.",
         "html": "A dedicated service account with only the required resource permissions.",
-        "why": "A dedicated workload identity limits the permissions and impact of this particular job."
+        "why": "This account is only for this job and can only touch what the job uses. If it is stolen or misused, the damage stays small."
       },
       {
         "letter": "C",
         "text": "The data engineer’s personal Project Owner credentials stored in config.",
         "html": "The data engineer’s personal Project Owner credentials stored in config.",
-        "why": "Personal ownership grants unrelated permissions and complicates automation."
+        "why": "Project Owner can do almost anything in the project, far more than one job needs. A person's credentials also break automation when that person leaves or changes password."
       },
       {
         "letter": "D",
         "text": "A shared organization-wide Editor service account reused by all jobs.",
         "html": "A shared organization-wide Editor service account reused by all jobs.",
-        "why": "A shared broad identity increases exposure across workloads."
+        "why": "The Editor role can change most resources. One account shared by all jobs means a problem in any job can affect everything."
       }
     ],
     "answer": [
@@ -39,7 +39,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A dedicated workload identity limits the permissions and impact of this particular job.",
+    "explanation": "Least privilege means giving only the permissions that are needed. Use a service account, an identity for programs, that is dedicated to one job. This limits what can go wrong.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -67,25 +67,25 @@
         "letter": "A",
         "text": "Maintain a firewall rule for every developer.",
         "html": "Maintain a firewall rule for every developer.",
-        "why": "Network rules cannot express all resource-level IAM operations."
+        "why": "A firewall rule controls network traffic. It cannot say who may create or edit a resource, and one rule per developer is hard to maintain."
       },
       {
         "letter": "B",
         "text": "Share one downloaded service account key.",
         "html": "Share one downloaded service account key.",
-        "why": "A shared key weakens accountability and creates a long-lived secret."
+        "why": "A downloaded key is a secret file that keeps working for a long time. If everyone uses it, you cannot tell who did what."
       },
       {
         "letter": "C",
         "text": "Assign roles to groups at the appropriate environment scope.",
         "html": "Assign roles to groups at the appropriate environment scope.",
-        "why": "Groups centralize membership while resource-scoped roles preserve environment boundaries."
+        "why": "When someone joins or leaves, you only change the group membership. Granting each group different roles in development and production keeps them separate."
       },
       {
         "letter": "D",
         "text": "Grant Owner to each developer in both environments.",
         "html": "Grant Owner to each developer in both environments.",
-        "why": "This discards the required separation."
+        "why": "Owner gives full control, including production. The question needs different permissions in each environment."
       }
     ],
     "answer": [
@@ -93,7 +93,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Groups centralize membership while resource-scoped roles preserve environment boundaries.",
+    "explanation": "A group is a list of people who get the same access. Grant roles to groups, separately for each environment. Then team changes need only a membership update.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -121,25 +121,25 @@
         "letter": "A",
         "text": "A row filter keeping only active customers.",
         "html": "A row filter keeping only active customers.",
-        "why": "This changes allowed records, not which fields are visible."
+        "why": "A row filter decides which customers appear. Analysts may see every row, and the ID column would still be visible."
       },
       {
         "letter": "B",
         "text": "More BigQuery slots.",
         "html": "More BigQuery slots.",
-        "why": "Compute capacity does not establish field-level authorization."
+        "why": "Slots are BigQuery computing power. More of them make queries faster but hide nothing."
       },
       {
         "letter": "C",
         "text": "A longer Cloud Storage retention period.",
         "html": "A longer Cloud Storage retention period.",
-        "why": "Object retention does not protect specific BigQuery columns."
+        "why": "Retention keeps Cloud Storage files from being deleted for a time. It does not control who sees a BigQuery column."
       },
       {
         "letter": "D",
-        "text": "Column-level access policies on the sensitive columns.",
-        "html": "Column-level access policies on the sensitive columns.",
-        "why": "Column policies restrict access to selected fields while allowing access to other columns."
+        "text": "Column access policies on sensitive fields.",
+        "html": "Column access policies on sensitive fields.",
+        "why": "It blocks just the ID columns for analysts. They can still read all rows and the other columns."
       }
     ],
     "answer": [
@@ -147,7 +147,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Column policies restrict access to selected fields while allowing access to other columns.",
+    "explanation": "Column-level security controls which fields a person can read. Row-level security controls which records. To hide certain fields from people, use column-level policies.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -174,25 +174,25 @@
         "letter": "A",
         "text": "A project budget alert.",
         "html": "A project budget alert.",
-        "why": "A spending notification is unrelated to record visibility."
+        "why": "A budget alert warns you about spending. It does not change which customers an agent can see."
       },
       {
         "letter": "B",
         "text": "An encryption key rotation schedule.",
         "html": "An encryption key rotation schedule.",
-        "why": "Key rotation does not express a per-record access predicate."
+        "why": "Key rotation replaces encryption keys over time. It does not decide which records a person sees."
       },
       {
         "letter": "C",
         "text": "Clustering by contract status.",
         "html": "Clustering by contract status.",
-        "why": "Clustering organizes storage and does not authorize readers."
+        "why": "Clustering sorts stored data to make queries cheaper and faster. Anyone with access can still read every row."
       },
       {
         "letter": "D",
         "text": "A BigQuery row access policy.",
         "html": "A BigQuery row access policy.",
-        "why": "A row policy filters the records an authorized identity can access."
+        "why": "The policy is a rule saved on the table. Support agents automatically get only rows where the contract is active."
       }
     ],
     "answer": [
@@ -200,7 +200,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A row policy filters the records an authorized identity can access.",
+    "explanation": "A row access policy filters which rows each user or group can read. Use it when the rule depends on the content of a record, such as contract status.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -227,25 +227,25 @@
         "letter": "A",
         "text": "A Managed Airflow scheduling interval on the DAG.",
         "html": "A Managed Airflow scheduling interval on the DAG.",
-        "why": "Workflow timing does not manage encryption keys."
+        "why": "Managed Airflow runs tasks on a schedule, and a DAG is the list of those tasks. Scheduling gives no control over keys."
       },
       {
         "letter": "B",
         "text": "A Pub/Sub ordering key attached to topic messages.",
         "html": "A Pub/Sub ordering key attached to topic messages.",
-        "why": "An ordering key relates messages, not encryption material."
+        "why": "An ordering key keeps related Pub/Sub messages in order. It is only a label, not an encryption key."
       },
       {
         "letter": "C",
         "text": "BigQuery table clustering on sensitive key columns.",
         "html": "BigQuery table clustering on sensitive key columns.",
-        "why": "Clustering changes data organization rather than key ownership."
+        "why": "Clustering sorts data by some columns to speed up queries. A key column here is not an encryption key."
       },
       {
         "letter": "D",
         "text": "Customer-managed encryption keys in Cloud KMS.",
         "html": "Customer-managed encryption keys in Cloud KMS.",
-        "why": "CMEK adds customer control over the encryption key lifecycle."
+        "why": "You create the key in Cloud KMS, Google's key service. You can rotate, disable or destroy it, which gives you control."
       }
     ],
     "answer": [
@@ -253,7 +253,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "CMEK adds customer control over the encryption key lifecycle.",
+    "explanation": "Google encrypts stored data by default. With customer-managed encryption keys (CMEK), you control the key that protects it. Choose CMEK when you must manage the key yourself.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -280,25 +280,25 @@
         "letter": "A",
         "text": "A larger Dataflow machine.",
         "html": "A larger Dataflow machine.",
-        "why": "Worker size does not establish exfiltration controls."
+        "why": "A bigger machine processes data faster. It does nothing to stop data from being copied out."
       },
       {
         "letter": "B",
         "text": "A new table naming convention.",
         "html": "A new table naming convention.",
-        "why": "Names do not enforce API access restrictions."
+        "why": "A naming convention organizes tables. A name cannot block anyone's request."
       },
       {
         "letter": "C",
         "text": "An extra dashboard filter.",
         "html": "An extra dashboard filter.",
-        "why": "A dashboard filter is not a general service-access boundary."
+        "why": "A filter only changes what one report shows. The data can still be read and copied through the APIs."
       },
       {
         "letter": "D",
         "text": "A VPC Service Controls perimeter.",
         "html": "A VPC Service Controls perimeter.",
-        "why": "A service perimeter adds a data-access boundary around supported services."
+        "why": "It draws a boundary around supported services. Requests that would move data outside it are blocked, even with valid IAM permissions."
       }
     ],
     "answer": [
@@ -306,7 +306,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A service perimeter adds a data-access boundary around supported services.",
+    "explanation": "IAM decides who may do something. A VPC Service Controls perimeter adds a limit on where data can go. Evaluate it to reduce exfiltration, the unauthorized copying of data.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -333,25 +333,25 @@
         "letter": "A",
         "text": "Assuming every transform executes only once.",
         "html": "Assuming every transform executes only once.",
-        "why": "Retries can execute transform code multiple times."
+        "why": "Dataflow can run the same code again after a failure. Assuming a single run could charge a customer twice."
       },
       {
         "letter": "B",
         "text": "Using processing time as the transaction ID.",
         "html": "Using processing time as the transaction ID.",
-        "why": "Retries may receive different processing timestamps."
+        "why": "The time changes on each attempt. The payment API would see every retry as a new transaction."
       },
       {
         "letter": "C",
         "text": "Disabling all monitoring.",
         "html": "Disabling all monitoring.",
-        "why": "Removing visibility does not prevent duplicate side effects."
+        "why": "Monitoring only lets you see what happens. Turning it off hides problems and prevents no duplicate charge."
       },
       {
         "letter": "D",
-        "text": "A stable transaction ID and an idempotent API operation.",
-        "html": "A stable transaction ID and an idempotent API operation.",
-        "why": "Dataflow processing guarantees do not automatically cover arbitrary external side effects."
+        "text": "A stable transaction ID and an idempotent API.",
+        "html": "A stable transaction ID and an idempotent API.",
+        "why": "The same ID goes with every attempt. An idempotent operation gives the same result if repeated, so the payment happens once."
       }
     ],
     "answer": [
@@ -359,7 +359,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dataflow processing guarantees do not automatically cover arbitrary external side effects.",
+    "explanation": "Dataflow may retry work, and its guarantees do not cover actions in outside systems. Send a stable ID to an idempotent API, so repeating a call adds no new effect.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -386,25 +386,25 @@
         "letter": "A",
         "text": "Compare the table display names only.",
         "html": "Compare the table display names only.",
-        "why": "Matching names does not validate the data."
+        "why": "Two tables can share a name and hold different data. Names prove nothing about the values."
       },
       {
         "letter": "B",
         "text": "Check only whether the destination table exists.",
         "html": "Check only whether the destination table exists.",
-        "why": "Existence does not show completeness or correct values."
+        "why": "A table can exist and be empty or half loaded. The question asks whether the data stayed correct."
       },
       {
         "letter": "C",
         "text": "Delete the source immediately.",
         "html": "Delete the source immediately.",
-        "why": "Deletion removes a useful validation and recovery reference."
+        "why": "Without the source you cannot compare anything or recover lost data. Keep it until the migration is validated."
       },
       {
         "letter": "D",
         "text": "Reconcile row counts and business totals with the source.",
         "html": "Reconcile row counts and business totals with the source.",
-        "why": "Completion status alone does not demonstrate data fidelity."
+        "why": "Comparing row counts and totals such as sales, known as reconciliation, checks the data itself. It can reveal missing, repeated or changed values."
       }
     ],
     "answer": [
@@ -412,7 +412,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Completion status alone does not demonstrate data fidelity.",
+    "explanation": "A job that ends without errors only shows that it ran. To prove the data is right, compare row counts and business totals between source and destination.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -440,25 +440,25 @@
         "letter": "A",
         "text": "Only in Airflow task logs.",
         "html": "Only in Airflow task logs.",
-        "why": "Logs document execution and are not the intended data storage layer."
+        "why": "Logs are records of what a task did. They are not made to store the results of a job."
       },
       {
         "letter": "B",
         "text": "Only in the browser cache.",
         "html": "Only in the browser cache.",
-        "why": "A browser cache cannot serve as shared persistent pipeline storage."
+        "why": "A browser cache is temporary storage on one person's computer. A Spark cluster cannot rely on it."
       },
       {
         "letter": "C",
         "text": "Only in worker-local temporary directories.",
         "html": "Only in worker-local temporary directories.",
-        "why": "Temporary workers are not the durable system of record."
+        "why": "Workers are the machines of the cluster. When the cluster is deleted, their temporary folders disappear too."
       },
       {
         "letter": "D",
         "text": "In a separate durable object-storage layer.",
         "html": "In a separate durable object-storage layer.",
-        "why": "Separating persistent storage from temporary compute avoids tying data survival to the cluster."
+        "why": "Object storage such as Cloud Storage exists apart from the cluster. The results stay even after the cluster is deleted."
       }
     ],
     "answer": [
@@ -466,7 +466,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Separating persistent storage from temporary compute avoids tying data survival to the cluster.",
+    "explanation": "Compute is temporary and storage should last. Save results in Cloud Storage or another durable service, so you can delete the cluster after each weekly run.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -493,25 +493,25 @@
         "letter": "A",
         "text": "BI Engine.",
         "html": "BI Engine.",
-        "why": "BI Engine accelerates analysis rather than replicating source changes."
+        "why": "BI Engine keeps data in memory to make dashboards and queries faster. It does not copy changes from a source database."
       },
       {
         "letter": "B",
         "text": "A dashboard screenshot.",
         "html": "A dashboard screenshot.",
-        "why": "A screenshot is neither structured ingestion nor change capture."
+        "why": "A screenshot is just an image. It cannot load rows or notice changes."
       },
       {
         "letter": "C",
         "text": "Datastream.",
         "html": "Datastream.",
-        "why": "Datastream captures supported database changes and can deliver them into analytical destinations."
+        "why": "Datastream reads the inserts, updates and deletes of supported databases. It can deliver them continuously into BigQuery."
       },
       {
         "letter": "D",
         "text": "Transfer Appliance alone.",
         "html": "Transfer Appliance alone.",
-        "why": "An offline bulk device does not continuously capture database changes."
+        "why": "Transfer Appliance is a physical device for shipping large amounts of data once. It does not capture later changes."
       }
     ],
     "answer": [
@@ -519,7 +519,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Datastream captures supported database changes and can deliver them into analytical destinations.",
+    "explanation": "Change data capture (CDC) means copying each new change from a database as it happens. Datastream is the Google Cloud service for that.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -546,25 +546,25 @@
         "letter": "A",
         "text": "That more parallel clients can exceed the link’s hard capacity.",
         "html": "That more parallel clients can exceed the link’s hard capacity.",
-        "why": "Parallelism cannot exceed a true shared bandwidth cap."
+        "why": "Extra clients share the same link. A hard limit of 20 Mb/s stays at 20 Mb/s."
       },
       {
         "letter": "B",
         "text": "That compression always makes the transfer finish in hours.",
         "html": "That compression always makes the transfer finish in hours.",
-        "why": "The compression ratio is unspecified and cannot be assumed."
+        "why": "Compression shrinks some data a lot and other data barely. The question gives no information, so you cannot count on it."
       },
       {
         "letter": "C",
         "text": "That a SQL view reduces the network volume to zero.",
         "html": "That a SQL view reduces the network volume to zero.",
-        "why": "A view does not move the required underlying data."
+        "why": "A view is a saved query. It moves no data to the destination."
       },
       {
         "letter": "D",
         "text": "A transfer path whose capacity can meet the deadline.",
         "html": "A transfer path whose capacity can meet the deadline.",
-        "why": "At that bandwidth, ideal transfer time is measured in years; validate capacity before optimizing software."
+        "why": "At 20 Mb/s, 1 PB takes more than 12 years. You need more bandwidth or a physical transfer before tuning any tool."
       }
     ],
     "answer": [
@@ -572,7 +572,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "At that bandwidth, ideal transfer time is measured in years; validate capacity before optimizing software.",
+    "explanation": "First check the math: data size divided by link speed. Here the transfer would take years, far beyond six months. So choose a path with enough capacity before optimizing software.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -600,25 +600,25 @@
         "letter": "A",
         "text": "The user reading the exam question.",
         "html": "The user reading the exam question.",
-        "why": "The term describes a data flow component."
+        "why": "A sink is a part of the pipeline's data flow. The person reading the question is not part of it."
       },
       {
         "letter": "B",
         "text": "The service generating all original events.",
         "html": "The service generating all original events.",
-        "why": "That describes the source."
+        "why": "Where the events come from is called the source. The sink is at the other end, where results go."
       },
       {
         "letter": "C",
         "text": "Only the pipeline’s encryption key.",
         "html": "Only the pipeline’s encryption key.",
-        "why": "A key protects access and is not the output destination."
+        "why": "An encryption key protects data from unauthorized reading. It does not receive the pipeline's output."
       },
       {
         "letter": "D",
         "text": "The destination receiving the processed output.",
         "html": "The destination receiving the processed output.",
-        "why": "The source supplies input; the sink accepts the result."
+        "why": "The sink is where the pipeline writes its results, such as a BigQuery table."
       }
     ],
     "answer": [
@@ -626,7 +626,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The source supplies input; the sink accepts the result.",
+    "explanation": "A pipeline is a series of steps that move and process data. It reads from a source and writes to a sink, the final destination.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -658,25 +658,25 @@
         "letter": "A",
         "text": "A wider event-time window and longer allowed lateness on the pipeline.",
         "html": "A wider event-time window and longer allowed lateness on the pipeline.",
-        "why": "Windowing does not change the network path."
+        "why": "Windows and lateness decide how events are grouped by time. They do not let workers reach any network address."
       },
       {
         "letter": "B",
         "text": "A downloaded service account JSON key embedded inside the pipeline code.",
         "html": "A downloaded service account JSON key embedded inside the pipeline code.",
-        "why": "Exposing a key neither fixes the network nor protects the account."
+        "why": "A JSON key is a password-like file for a service account. Putting it in code risks leaking it and does not fix the network path."
       },
       {
         "letter": "C",
         "text": "A BigQuery materialized view refreshing every minute in the same region.",
         "html": "A BigQuery materialized view refreshing every minute in the same region.",
-        "why": "A query optimization does not create worker network reachability."
+        "why": "A materialized view stores query results to answer faster. It does not give workers a way to reach Google APIs."
       },
       {
         "letter": "D",
         "text": "Private Google Access with correctly configured routing and permissions.",
         "html": "Private Google Access with correctly configured routing and permissions.",
-        "why": "Private API reachability and identity permissions must both support the job."
+        "why": "This setting lets machines without external IP addresses reach Google APIs. Routes and permissions must also be correct."
       }
     ],
     "answer": [
@@ -684,7 +684,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Private API reachability and identity permissions must both support the job.",
+    "explanation": "Private Google Access is a subnet setting for reaching Google APIs without a public IP address. The job needs both that network path and the right permissions.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -711,25 +711,25 @@
         "letter": "A",
         "text": "Use Pub/Sub as the Spark execution engine.",
         "html": "Use Pub/Sub as the Spark execution engine.",
-        "why": "Pub/Sub transports messages; it does not execute Spark jobs."
+        "why": "Pub/Sub carries messages between systems. It cannot run Spark code."
       },
       {
         "letter": "B",
         "text": "Run everything inside a SQL view with no conversion.",
         "html": "Run everything inside a SQL view with no conversion.",
-        "why": "Spark application code is not automatically executable as a view."
+        "why": "A SQL view is a saved query. Spark programs cannot run inside one without being rewritten."
       },
       {
         "letter": "C",
         "text": "Dataproc / managed Apache Spark execution.",
         "html": "Dataproc / managed Apache Spark execution.",
-        "why": "Managed Spark/Hadoop tooling preserves the existing processing model with less immediate rewriting."
+        "why": "Dataproc runs Spark and Hadoop for you, so your current code keeps working with few changes."
       },
       {
         "letter": "D",
         "text": "Rewrite every job as a dashboard calculation.",
         "html": "Rewrite every job as a dashboard calculation.",
-        "why": "This changes the execution model and increases migration scope."
+        "why": "This means rebuilding every job another way. The question asks to keep the Spark code in a short migration."
       }
     ],
     "answer": [
@@ -737,7 +737,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Managed Spark/Hadoop tooling preserves the existing processing model with less immediate rewriting.",
+    "explanation": "Spark and Hadoop are tools that process large data across many machines. To keep that code with little rewriting, move it to Dataproc, Google's managed service for them.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -764,25 +764,25 @@
         "letter": "A",
         "text": "Cloud KMS.",
         "html": "Cloud KMS.",
-        "why": "KMS manages cryptographic keys."
+        "why": "Cloud KMS stores and manages encryption keys. It does not clean or combine data."
       },
       {
         "letter": "B",
         "text": "BigQuery reservation assignments.",
         "html": "BigQuery reservation assignments.",
-        "why": "Reservations allocate compute capacity."
+        "why": "Reservation assignments decide which projects use purchased BigQuery compute capacity. They do not build pipelines."
       },
       {
         "letter": "C",
         "text": "Pub/Sub snapshots.",
         "html": "Pub/Sub snapshots.",
-        "why": "Snapshots preserve message acknowledgement state."
+        "why": "A snapshot records which messages a subscription has not yet acknowledged, or confirmed. It does not transform data."
       },
       {
         "letter": "D",
         "text": "Cloud Data Fusion.",
         "html": "Cloud Data Fusion.",
-        "why": "Data Fusion provides visual integration and transformation capabilities."
+        "why": "Data Fusion lets you build integration and cleaning pipelines by connecting boxes on screen."
       }
     ],
     "answer": [
@@ -790,7 +790,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Data Fusion provides visual integration and transformation capabilities.",
+    "explanation": "Data Fusion is a visual tool for combining and cleaning data. Choose it when the team wants reusable pipelines with little or no code.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -817,25 +817,25 @@
         "letter": "A",
         "text": "An encryption key version.",
         "html": "An encryption key version.",
-        "why": "Key versions do not define transformation dependencies."
+        "why": "A key version is one copy of an encryption key. It has nothing to do with SQL steps or their order."
       },
       {
         "letter": "B",
         "text": "A browser translation extension alone.",
         "html": "A browser translation extension alone.",
-        "why": "Translation does not orchestrate warehouse transformations."
+        "why": "Translating web pages does not manage any data transformation in BigQuery."
       },
       {
         "letter": "C",
         "text": "Cloud Storage lifecycle rules.",
         "html": "Cloud Storage lifecycle rules.",
-        "why": "Lifecycle rules manage objects, not a SQL dependency graph."
+        "why": "These rules delete files or move them to cheaper storage by age or other conditions. They do not run SQL."
       },
       {
         "letter": "D",
         "text": "Dataform.",
         "html": "Dataform.",
-        "why": "Dataform organizes warehouse SQL as code with dependency and validation capabilities."
+        "why": "Dataform keeps SQL as versioned code, runs steps in dependency order and checks data with assertions."
       }
     ],
     "answer": [
@@ -843,7 +843,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dataform organizes warehouse SQL as code with dependency and validation capabilities.",
+    "explanation": "Dataform organizes BigQuery SQL as code. It knows which step depends on which, and assertions, which are data checks, catch bad results.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -871,25 +871,25 @@
         "letter": "A",
         "text": "One global window with no trigger strategy.",
         "html": "One global window with no trigger strategy.",
-        "why": "An unbounded global grouping alone does not produce the requested intervals."
+        "why": "A global window holds everything in one group. Without a trigger, a rule for when to output, it gives no five-minute results."
       },
       {
         "letter": "B",
         "text": "Session windows based on activity gaps.",
         "html": "Session windows based on activity gaps.",
-        "why": "Sessions have variable boundaries driven by activity."
+        "why": "Session windows end after a pause in activity, so their length varies. The question asks for equal five-minute blocks."
       },
       {
         "letter": "C",
         "text": "Sliding windows with overlapping periods.",
         "html": "Sliding windows with overlapping periods.",
-        "why": "Overlapping windows can place an event in multiple intervals."
+        "why": "Sliding windows overlap, so one event can count in several. The question requires intervals that do not overlap."
       },
       {
         "letter": "D",
         "text": "Fixed windows.",
         "html": "Fixed windows.",
-        "why": "Fixed windows divide event time into equal, non-overlapping intervals."
+        "why": "Fixed windows cut time into equal blocks, one after another. Each event falls in exactly one."
       }
     ],
     "answer": [
@@ -897,7 +897,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Fixed windows divide event time into equal, non-overlapping intervals.",
+    "explanation": "A window groups streaming data by time. For equal blocks that follow each other without overlapping, use fixed windows, also called tumbling windows.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -924,25 +924,25 @@
         "letter": "A",
         "text": "Daily table partitions.",
         "html": "Daily table partitions.",
-        "why": "Partitions organize storage; they do not define user activity sessions."
+        "why": "Partitions split a stored table into slices, here by day. They do not detect when a user stops being active."
       },
       {
         "letter": "B",
         "text": "A single window for all users forever.",
         "html": "A single window for all users forever.",
-        "why": "That never separates visits."
+        "why": "One endless window for everyone never closes a visit, so visits cannot be told apart."
       },
       {
         "letter": "C",
         "text": "Session windows with a thirty-minute gap.",
         "html": "Session windows with a thirty-minute gap.",
-        "why": "Session boundaries follow inactivity rather than fixed clock intervals."
+        "why": "A session window stays open while the user acts and closes after thirty quiet minutes, just like the definition."
       },
       {
         "letter": "D",
         "text": "Fixed windows of thirty minutes.",
         "html": "Fixed windows of thirty minutes.",
-        "why": "Activity crossing a clock boundary may be split even without inactivity."
+        "why": "These cut time at set clock points. A visit could be split in two even though the user never paused."
       }
     ],
     "answer": [
@@ -950,7 +950,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Session boundaries follow inactivity rather than fixed clock intervals.",
+    "explanation": "A session window follows each user's activity and ends after a set quiet time, called the gap. Use it when a pause defines the end of a visit.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -977,25 +977,25 @@
         "letter": "A",
         "text": "The worker’s current wall clock only.",
         "html": "The worker’s current wall clock only.",
-        "why": "That changes the business meaning to processing time."
+        "why": "The worker's clock shows when the data is processed, not when the event happened."
       },
       {
         "letter": "B",
         "text": "The timestamp of the last event received.",
         "html": "The timestamp of the last event received.",
-        "why": "An unrelated event should not redefine this event’s time."
+        "why": "Another event's time says nothing about when this event happened."
       },
       {
         "letter": "C",
         "text": "The job deployment date.",
         "html": "The job deployment date.",
-        "why": "Deployment time is unrelated to this event’s occurrence."
+        "why": "The date the job was launched has no link to when the event happened."
       },
       {
         "letter": "D",
         "text": "The original 10:02 event timestamp.",
         "html": "The original 10:02 event timestamp.",
-        "why": "Event time preserves when the event happened even when arrival order differs."
+        "why": "The event happened at 10:02, so it belongs to that window, even if it arrived late."
       }
     ],
     "answer": [
@@ -1003,7 +1003,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Event time preserves when the event happened even when arrival order differs.",
+    "explanation": "Event time is when something actually happened. Processing time is when the system handles it. Event-time windows use the original timestamp, whatever the arrival order.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1030,25 +1030,25 @@
         "letter": "A",
         "text": "An IAM role on the source.",
         "html": "An IAM role on the source.",
-        "why": "Authorization and event-time progress are distinct."
+        "why": "An IAM role is a set of permissions. It says nothing about time progress in a stream."
       },
       {
         "letter": "B",
         "text": "Proof that no earlier event can ever arrive.",
         "html": "Proof that no earlier event can ever arrive.",
-        "why": "A watermark is not an absolute arrival guarantee."
+        "why": "A watermark is only an estimate. Older events can still arrive after it has passed."
       },
       {
         "letter": "C",
         "text": "The maximum daily cloud bill.",
         "html": "The maximum daily cloud bill.",
-        "why": "It is a streaming-time concept, not a budget control."
+        "why": "A watermark is about event time in streaming, not about money spent."
       },
       {
         "letter": "D",
         "text": "An estimate of progress through event time.",
         "html": "An estimate of progress through event time.",
-        "why": "A watermark estimates completeness; late events can still occur."
+        "why": "It is the system's estimate of the time up to which events have probably arrived."
       }
     ],
     "answer": [
@@ -1056,7 +1056,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A watermark estimates completeness; late events can still occur.",
+    "explanation": "A watermark is an estimate of how complete the data is by event time. It helps decide when a window can close, but late events can still arrive.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1083,25 +1083,25 @@
         "letter": "A",
         "text": "Mark every record valid.",
         "html": "Mark every record valid.",
-        "why": "This defeats the data contract."
+        "why": "Calling bad records valid lets wrong data into the results. Nothing is left flagged for repair."
       },
       {
         "letter": "B",
         "text": "Retry malformed input forever without recording the reason.",
         "html": "Retry malformed input forever without recording the reason.",
-        "why": "Permanent bad data will not necessarily improve with retries."
+        "why": "A wrong data type stays wrong on every retry. Without the reason recorded, nobody can fix it."
       },
       {
         "letter": "C",
         "text": "Silently discard every invalid record.",
         "html": "Silently discard every invalid record.",
-        "why": "This removes evidence and can hide data loss."
+        "why": "Valid records would continue, but the bad ones disappear. The question asks to keep them for repair."
       },
       {
         "letter": "D",
-        "text": "Send valid records onward and invalid records to an error output with reasons.",
-        "html": "Send valid records onward and invalid records to an error output with reasons.",
-        "why": "Separate outputs preserve good throughput and retain the evidence needed for repair."
+        "text": "Pass valid records on. Send invalid ones and reasons to an error output.",
+        "html": "Pass valid records on. Send invalid ones and reasons to an error output.",
+        "why": "Good records keep flowing, and bad ones are saved with the reason they failed, ready to fix."
       }
     ],
     "answer": [
@@ -1109,7 +1109,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Separate outputs preserve good throughput and retain the evidence needed for repair.",
+    "explanation": "An error output, often called a dead-letter output, is a separate destination for records that fail. It keeps the pipeline running and keeps the evidence to fix them.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1137,25 +1137,25 @@
         "letter": "A",
         "text": "As a guarantee that payloads are valid JSON.",
         "html": "As a guarantee that payloads are valid JSON.",
-        "why": "The policy does not validate payload syntax."
+        "why": "The policy counts delivery attempts. It does not check what is inside the message."
       },
       {
         "letter": "B",
         "text": "As a replacement for all IAM configuration.",
         "html": "As a replacement for all IAM configuration.",
-        "why": "Dead-letter forwarding still requires the appropriate permissions."
+        "why": "Pub/Sub still needs IAM permissions to move messages to the dead-letter topic."
       },
       {
         "letter": "C",
         "text": "As a best-effort attempt bound requiring monitoring.",
         "html": "As a best-effort attempt bound requiring monitoring.",
-        "why": "Dead-letter forwarding and delivery-attempt tracking are approximate."
+        "why": "Best-effort means approximate, not guaranteed. The message may move after a few more or fewer attempts, so monitor it."
       },
       {
         "letter": "D",
         "text": "As an exact global business retry counter.",
         "html": "As an exact global business retry counter.",
-        "why": "The feature does not guarantee that exact business-level count."
+        "why": "Pub/Sub does not promise an exact count, so your business logic cannot rely on it."
       }
     ],
     "answer": [
@@ -1163,7 +1163,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dead-letter forwarding and delivery-attempt tracking in Pub/Sub are best-effort estimates rather than exact global counters, so monitor the dead-letter topic directly.",
+    "explanation": "A dead-letter topic receives messages that keep failing delivery. The attempt limit is approximate, not an exact counter, so monitor that topic directly.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1190,25 +1190,25 @@
         "letter": "A",
         "text": "The default stream with an assumption that all duplicates disappear.",
         "html": "The default stream with an assumption that all duplicates disappear.",
-        "why": "The default stream does not provide the same offset-based exactly-once contract."
+        "why": "The default stream is at-least-once, meaning a retry can write the same data twice. It has no offsets to prevent that."
       },
       {
         "letter": "B",
         "text": "A random new event ID on each retry.",
         "html": "A random new event ID on each retry.",
-        "why": "A changing identifier makes duplicate recognition harder."
+        "why": "A new ID on each retry makes the copy look like a different event, so duplicates are harder to detect."
       },
       {
         "letter": "C",
         "text": "A dashboard refresh interval.",
         "html": "A dashboard refresh interval.",
-        "why": "Refresh timing does not control ingestion write semantics."
+        "why": "How often a dashboard reloads has no effect on how data is written."
       },
       {
         "letter": "D",
         "text": "Application-created write streams with correctly managed offsets.",
         "html": "Application-created write streams with correctly managed offsets.",
-        "why": "Offsets make a repeated append at the same stream position identifiable and safe to retry."
+        "why": "With its own stream, the writer states each batch's position. BigQuery rejects a second write at the same position."
       }
     ],
     "answer": [
@@ -1216,7 +1216,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Offsets make a repeated append at the same stream position identifiable and safe to retry.",
+    "explanation": "The Storage Write API writes rows into BigQuery through streams. An offset is the position of a row in a stream. Streams your application creates use offsets to make retries safe.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -1244,25 +1244,25 @@
         "letter": "A",
         "text": "Ignore output validation after deployment.",
         "html": "Ignore output validation after deployment.",
-        "why": "A running job can still produce incorrect data."
+        "why": "A job can run without errors and still write wrong data. The output must be checked."
       },
       {
         "letter": "B",
         "text": "Cancel the old job and assume no in-flight work exists.",
         "html": "Cancel the old job and assume no in-flight work exists.",
-        "why": "Cancellation may interrupt work and needs explicit recovery planning."
+        "why": "Cancel stops at once, and data being processed can be lost. You would need a plan to recover it."
       },
       {
         "letter": "C",
         "text": "Turn off source retention first.",
         "html": "Turn off source retention first.",
-        "why": "That removes a potential replay path."
+        "why": "Retention keeps source messages so they can be read again. Turning it off removes that safety net."
       },
       {
         "letter": "D",
-        "text": "Plan a controlled replacement with retention, draining and reconciliation.",
-        "html": "Plan a controlled replacement with retention, draining and reconciliation.",
-        "why": "Incompatible changes require a replacement plan rather than assuming an in-place state update is safe."
+        "text": "Plan a replacement with retention, draining and reconciliation.",
+        "html": "Plan a replacement with retention, draining and reconciliation.",
+        "why": "Drain finishes the old job's work, retention allows rereading, and reconciliation means checking that nothing is missing or repeated."
       }
     ],
     "answer": [
@@ -1270,7 +1270,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Incompatible changes require a replacement plan rather than assuming an in-place state update is safe.",
+    "explanation": "An incompatible update cannot reuse the running job's saved state. Replace the job in a planned way: keep source messages, drain the old job and verify the results.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2689,25 +2689,25 @@
         "letter": "A",
         "text": "Review effective object-read access for the configured worker account.",
         "html": "Review effective object-read access for the configured worker account.",
-        "why": "The workers access the source under their actual workload identity."
+        "why": "The workers are the ones reading the bucket, using their own service account. Check that this account can actually read the objects."
       },
       {
         "letter": "B",
         "text": "Rotate the bucket encryption key without examining the error.",
         "html": "Rotate the bucket encryption key without examining the error.",
-        "why": "Rotation is not evidence that the missing authorization was repaired."
+        "why": "Rotating changes the encryption key. Nothing suggests a key problem, and it does not add the missing permission."
       },
       {
         "letter": "C",
         "text": "Grant the CI identity Project Owner so the workers inherit its access.",
         "html": "Grant the CI identity Project Owner so the workers inherit its access.",
-        "why": "A worker does not automatically inherit the submitter’s personal permissions."
+        "why": "CI is the automation that submits the job. Workers use their own account, so they do not inherit this access, and Project Owner is far too broad."
       },
       {
         "letter": "D",
         "text": "Grant BigQuery data viewer to every developer.",
         "html": "Grant BigQuery data viewer to every developer.",
-        "why": "That does not address the failing bucket read."
+        "why": "This gives people BigQuery read access. The failure is a worker reading a Cloud Storage bucket."
       }
     ],
     "answer": [
@@ -2715,7 +2715,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The failure is at the worker-to-source boundary. Inspect the identity attached to the job and its effective source permissions instead of broadening the submitter’s role.",
+    "explanation": "Permissions apply to the identity that makes the request. The job was created, but its workers read with a different account. Check that account on the bucket instead of widening CI access.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2744,25 +2744,25 @@
         "letter": "A",
         "text": "Commit the existing exported service account JSON private key directly into the shared CI repository.",
         "html": "Commit the existing exported service account JSON private key directly into the shared CI repository.",
-        "why": "This exposes the credential and does not shorten its lifetime."
+        "why": "Anyone who can read the repository could copy the key. The key also stays long-lived, which is what you want to change."
       },
       {
         "letter": "B",
         "text": "Grant every CI developer the Project Owner role directly and remove the workload service account.",
         "html": "Grant every CI developer the Project Owner role directly and remove the workload service account.",
-        "why": "This broadens access without meeting the stated credential goal."
+        "why": "It gives developers far more access than before. It does not shorten any credential."
       },
       {
         "letter": "C",
         "text": "Workload Identity Federation with appropriately restricted impersonation or direct access.",
         "html": "Workload Identity Federation with appropriately restricted impersonation or direct access.",
-        "why": "Federation can exchange a trusted external identity for short-lived Google credentials."
+        "why": "The CI platform proves its own identity and receives a Google credential that expires soon. No key file has to be stored."
       },
       {
         "letter": "D",
         "text": "Issue a long-lived Google Cloud API key as a full replacement for service account IAM authorization.",
         "html": "Issue a long-lived Google Cloud API key as a full replacement for service account IAM authorization.",
-        "why": "An API key does not replace the required resource permission model."
+        "why": "An API key is a long-lived string and does not carry the service account's permissions. It solves neither need."
       }
     ],
     "answer": [
@@ -2770,7 +2770,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Federation addresses how the external workload authenticates. Its effective data access should still follow least privilege, and trust conditions must restrict the external identities allowed to act.",
+    "explanation": "Workload Identity Federation lets an outside system use its own identity to get short-lived Google credentials. Keep least privilege, and limit which external identities are trusted.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2799,25 +2799,25 @@
         "letter": "A",
         "text": "Permission to view original or masked sensitive fields.",
         "html": "Permission to view original or masked sensitive fields.",
-        "why": "Column access and masking concern field visibility or representation."
+        "why": "Masking shows a disguised value, such as hiding most of an ID. The design must say who sees the real ID and who sees the masked one."
       },
       {
         "letter": "B",
         "text": "The report’s background color as an authorization boundary.",
         "html": "The report’s background color as an authorization boundary.",
-        "why": "Presentation styling does not restrict the underlying data."
+        "why": "A color changes how a report looks. It protects no data."
       },
       {
         "letter": "C",
         "text": "Allowed records for each reader population.",
         "html": "Allowed records for each reader population.",
-        "why": "Record visibility is a row-level business rule."
+        "why": "Support may read only active customers in its region, while analysts see all regions. That is a rule about which rows each group gets."
       },
       {
         "letter": "D",
         "text": "A single universal project Editor grant for both teams.",
         "html": "A single universal project Editor grant for both teams.",
-        "why": "That does not express the required row and field distinctions."
+        "why": "One broad role treats both teams the same. It cannot filter rows or mask fields."
       }
     ],
     "answer": [
@@ -2826,7 +2826,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "The constraints apply to different axes: which customer records can be read, and what sensitive-field representation is available. Evaluate effective grants along with the chosen row and column controls.",
+    "explanation": "Think of a table in two directions. Row policies decide which records each group reads. Column policies and masking decide how sensitive fields appear.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2856,25 +2856,25 @@
         "letter": "A",
         "text": "Encryption alone always makes the geographic restriction irrelevant.",
         "html": "Encryption alone always makes the geographic restriction irrelevant.",
-        "why": "Encryption does not automatically remove the stated location requirement."
+        "why": "Encrypted data is still stored in a place. The rule is about location, and encryption does not change it."
       },
       {
         "letter": "B",
         "text": "The warehouse location automatically controls every service and exported file.",
         "html": "The warehouse location automatically controls every service and exported file.",
-        "why": "A dataset setting does not configure every staging and processing resource."
+        "why": "The warehouse location applies to its own data. Exports and temporary files have their own location settings."
       },
       {
         "letter": "C",
         "text": "The staging copy must also be reviewed against the residency and privacy constraints.",
         "html": "The staging copy must also be reviewed against the residency and privacy constraints.",
-        "why": "Data handling requirements can apply beyond the final warehouse."
+        "why": "Staging is a temporary area used on the way to the warehouse. Customer data there is unmasked and outside the approved place, so it must be reviewed."
       },
       {
         "letter": "D",
         "text": "The export is compliant whenever its bucket name includes the approved location.",
         "html": "The export is compliant whenever its bucket name includes the approved location.",
-        "why": "A resource name does not establish actual placement or policy compliance."
+        "why": "A name is just text. It does not change where the files are physically stored."
       }
     ],
     "answer": [
@@ -2882,7 +2882,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Map all data copies and processing locations. Do not use the final dataset location as proof that staging, exports, logs and recovery copies meet the same approved handling requirements.",
+    "explanation": "Data residency means keeping data in approved places. Check every copy, including staging, exports, logs and backups. The final dataset location alone proves nothing about them.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2911,25 +2911,25 @@
         "letter": "A",
         "text": "Use a stable order ID with an idempotent or transactional API contract.",
         "html": "Use a stable order ID with an idempotent or transactional API contract.",
-        "why": "The external system must recognize repeated attempts for the same business operation."
+        "why": "Every retry sends the same order ID. The API sees it already processed that order and does not create it again."
       },
       {
         "letter": "B",
         "text": "Generate a new order ID on every retry.",
         "html": "Generate a new order ID on every retry.",
-        "why": "Changing the business identity prevents reliable duplicate recognition."
+        "why": "The API would treat each retry as a different order. That creates duplicates."
       },
       {
         "letter": "C",
         "text": "Assume Dataflow never executes transform code twice.",
         "html": "Assume Dataflow never executes transform code twice.",
-        "why": "Managed processing guarantees do not prohibit all repeated user-code execution."
+        "why": "Dataflow can run code more than once after failures. You cannot design on that assumption."
       },
       {
         "letter": "D",
         "text": "Acknowledge source messages before attempting the API call.",
         "html": "Acknowledge source messages before attempting the API call.",
-        "why": "Early acknowledgement can lose the recovery path and does not make the external effect atomic."
+        "why": "Acknowledging tells the source the message is done, so it is not sent again. If the call then fails, the order is lost."
       }
     ],
     "answer": [
@@ -2937,7 +2937,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Exactly-once processing is not automatically an exactly-once external side effect. Define the business identity and the API’s repeat behavior at that separate boundary.",
+    "explanation": "Exactly-once processing inside Dataflow does not reach outside systems. Give each order a stable ID, and use an API that ignores repeats (idempotent) or handles them as transactions.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -2966,25 +2966,25 @@
         "letter": "A",
         "text": "Check whether a join or flattening changed the business grain.",
         "html": "Check whether a join or flattening changed the business grain.",
-        "why": "A cardinality change can repeat an order-level amount."
+        "why": "A join combines tables, and flattening turns lists into rows. Either can repeat an order amount, which inflates revenue."
       },
       {
         "letter": "B",
         "text": "Declare success because equal counts prove all values match.",
         "html": "Declare success because equal counts prove all values match.",
-        "why": "The observed revenue difference contradicts that conclusion."
+        "why": "Equal counts do not prove equal values. The revenue is already different."
       },
       {
         "letter": "C",
         "text": "Replace all missing values with zero without checking their meaning.",
         "html": "Replace all missing values with zero without checking their meaning.",
-        "why": "That is not a justified general repair for the discrepancy."
+        "why": "Changing missing values hides their meaning. It is not an investigation and may distort totals more."
       },
       {
         "letter": "D",
         "text": "Reconcile stable business keys and financial totals against the source.",
         "html": "Reconcile stable business keys and financial totals against the source.",
-        "why": "Counts alone do not establish value fidelity."
+        "why": "Match each record by a stable business ID, such as the order number. Comparing amounts shows where the extra revenue appears."
       }
     ],
     "answer": [
@@ -2993,7 +2993,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "Validate the identity and meaning of each row, not only the number of rows. A duplicated amount, changed join grain or incorrect transformation can preserve a count metric while corrupting business totals.",
+    "explanation": "Equal row counts are not enough, because a repeated row can replace a missing one, or values can change. Check the business grain (what one row represents), keys and totals.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3022,25 +3022,25 @@
         "letter": "A",
         "text": "Storing tables in an open format automatically transfers IAM policy bindings, VPC rules and orchestration schedules.",
         "html": "Storing tables in an open format automatically transfers IAM policy bindings, VPC rules and orchestration schedules.",
-        "why": "File formats do not move cloud permission configurations."
+        "why": "A file format stores only data. Permissions, network rules and schedules must be rebuilt in the other cloud."
       },
       {
         "letter": "B",
         "text": "Achieving multi-cloud portability requires removing all catalog metadata, table schemas and quality assertions first.",
         "html": "Achieving multi-cloud portability requires removing all catalog metadata, table schemas and quality assertions first.",
-        "why": "Removing the data contract makes correct reuse harder."
+        "why": "Metadata (data that describes data), schemas and quality checks help others understand the files. Removing them makes reuse harder."
       },
       {
         "letter": "C",
         "text": "The format helps readability, but identities, networking, orchestration and semantics still need a portability plan.",
         "html": "The format helps readability, but identities, networking, orchestration and semantics still need a portability plan.",
-        "why": "Data representation is only one layer of portability."
+        "why": "Parquet can be read by many tools. Everything around the data still has to be planned."
       },
       {
         "letter": "D",
         "text": "Using Parquet guarantees that BigQuery, Spark and external query engines produce identical latency, billing and SQL behavior.",
         "html": "Using Parquet guarantees that BigQuery, Spark and external query engines produce identical latency, billing and SQL behavior.",
-        "why": "Engine semantics, capabilities and economics still differ."
+        "why": "Each engine has its own SQL features, speed and pricing. A shared format does not make them equal."
       }
     ],
     "answer": [
@@ -3048,7 +3048,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A reusable format helps multiple engines read data. The architecture must still account for authorization, schema evolution, network access, scheduling, query behavior and consumer contracts.",
+    "explanation": "Parquet is an open column-based file format that many engines read. It moves data, not the platform. Plan identities, networking, scheduling and the meaning of the data too.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3078,25 +3078,25 @@
         "letter": "A",
         "text": "Move durable data to supported object storage and run the compatible Spark workload on Managed Service for Apache Spark (formerly Dataproc).",
         "html": "Move durable data to supported object storage and run the compatible Spark workload on Managed Service for Apache Spark (formerly Dataproc).",
-        "why": "This preserves the existing execution model while separating data from the cluster lifecycle."
+        "why": "The jobs keep running on Spark with few code changes. Data lives outside the cluster, so you can modernize later."
       },
       {
         "letter": "B",
         "text": "Replace the existing Spark processing jobs with Pub/Sub topics and subscriptions without migrating batch compute.",
         "html": "Replace the existing Spark processing jobs with Pub/Sub topics and subscriptions without migrating batch compute.",
-        "why": "A messaging service does not execute the existing Spark transformation code."
+        "why": "Pub/Sub only carries messages. It cannot run Spark transformations."
       },
       {
         "letter": "C",
         "text": "Rewrite every existing Spark application into BigQuery scheduled SQL scripts before moving any durable datasets.",
         "html": "Rewrite every existing Spark application into BigQuery scheduled SQL scripts before moving any durable datasets.",
-        "why": "A complete rewrite conflicts with the stated short-term compatibility constraint."
+        "why": "Rewriting everything is a large change. The company wants minimal changes and has a fixed near deadline."
       },
       {
         "letter": "D",
         "text": "Store the only durable copy of raw and processed datasets inside ephemeral local HDFS worker directories.",
         "html": "Store the only durable copy of raw and processed datasets inside ephemeral local HDFS worker directories.",
-        "why": "That ties data survival to temporary compute."
+        "why": "HDFS is the file system on the cluster's own disks. If the cluster is deleted, the only copy is lost."
       }
     ],
     "answer": [
@@ -3104,7 +3104,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A migration can preserve a compatible execution model before later modernization. Validate libraries and input/output contracts, and keep durable state independent of disposable compute.",
+    "explanation": "Migrate in stages. First move the Spark jobs to a managed Spark service with little change, and keep data in object storage. Modernize after meeting the deadline.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3133,25 +3133,25 @@
         "letter": "A",
         "text": "CDC coverage, caught-up state and business reconciliation at an agreed cutover boundary.",
         "html": "CDC coverage, caught-up state and business reconciliation at an agreed cutover boundary.",
-        "why": "The target must represent the intended source state, including changes during the copy."
+        "why": "CDC copies the changes made during the snapshot. The target must catch up and match business totals before you switch at the agreed moment (cutover)."
       },
       {
         "letter": "B",
         "text": "Confirming the legacy rollback snapshot was deleted early to force traffic onto the new target.",
         "html": "Confirming the legacy rollback snapshot was deleted early to force traffic onto the new target.",
-        "why": "Removing recovery options is not validation evidence."
+        "why": "The old copy lets you go back if something fails. Deleting it proves nothing about the data."
       },
       {
         "letter": "C",
         "text": "Confirming both source and target databases expose tables sharing the exact same display name.",
         "html": "Confirming both source and target databases expose tables sharing the exact same display name.",
-        "why": "Matching names do not verify current data or compatible semantics."
+        "why": "Same table names do not show that the data is current or means the same."
       },
       {
         "letter": "D",
         "text": "Confirming only that the initial bulk snapshot load finished with an HTTP 200 status code.",
         "html": "Confirming only that the initial bulk snapshot load finished with an HTTP 200 status code.",
-        "why": "That does not establish coverage of later source changes."
+        "why": "HTTP 200 only says a request succeeded. Changes made on the source during and after the load may be missing."
       }
     ],
     "answer": [
@@ -3159,7 +3159,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A successful backfill proves that the initial transfer finished. Cutover also needs change coverage, update and delete interpretation, acceptable lag, consumer validation and a rollback decision.",
+    "explanation": "A snapshot is a copy of one moment, and the source keeps changing. Before cutover, verify that updates and deletes arrived, the delay is acceptable and totals match. Have a rollback plan.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3186,27 +3186,27 @@
     "choices": [
       {
         "letter": "A",
-        "text": "The ideal transfer alone takes about 222 hours, so the proposed deadline cannot be met on that link.",
-        "html": "The ideal transfer alone takes about 222 hours, so the proposed deadline cannot be met on that link.",
-        "why": "10 × 10^12 bytes × 8 ÷ (100 × 10^6 bits/s) is 800,000 seconds."
+        "text": "The transfer alone takes about 222 hours, so the link misses the deadline.",
+        "html": "The transfer alone takes about 222 hours, so the link misses the deadline.",
+        "why": "10 × 10^12 bytes × 8 ÷ (100 × 10^6 bits/s) is 800,000 seconds. That is about 222 hours, not six."
       },
       {
         "letter": "B",
         "text": "Encryption guarantees that all source data compresses enough to fit six hours.",
         "html": "Encryption guarantees that all source data compresses enough to fit six hours.",
-        "why": "No such compression ratio is given or guaranteed."
+        "why": "Encryption does not shrink data, and encrypted data usually compresses poorly. The question gives no compression ratio."
       },
       {
         "letter": "C",
         "text": "It takes about 27.8 hours because bytes and bits can be treated as equal.",
         "html": "It takes about 27.8 hours because bytes and bits can be treated as equal.",
-        "why": "That mixes units and understates the transfer time."
+        "why": "One byte is 8 bits. Treating them as equal makes the time look 8 times shorter."
       },
       {
         "letter": "D",
         "text": "Ten parallel processes are sure to exceed the shared hard bandwidth cap.",
         "html": "Ten parallel processes are sure to exceed the shared hard bandwidth cap.",
-        "why": "Parallel clients cannot exceed a true shared link capacity limit."
+        "why": "All the processes share one link. Together they cannot go past its limit."
       }
     ],
     "answer": [
@@ -3214,7 +3214,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The lower bound is 800,000 seconds, about 222.2 hours or 9.3 days. Real overhead can make it longer. A shorter deadline needs a different capacity or transfer strategy, not an unsupported software-parallelism assumption.",
+    "explanation": "Convert bytes to bits, then divide by the link speed. The minimum is 800,000 seconds, about 222.2 hours or 9.3 days. A shorter deadline needs more capacity or another transfer method.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3243,25 +3243,25 @@
         "letter": "A",
         "text": "Remove primary keys so every update becomes an unrelated entity.",
         "html": "Remove primary keys so every update becomes an unrelated entity.",
-        "why": "That loses the identity required for current-state reconciliation."
+        "why": "Without a primary key (the column that identifies each entity), you cannot tell that both versions belong to the same one."
       },
       {
         "letter": "B",
         "text": "A conditional application rule preventing stale versions from overwriting newer state.",
         "html": "A conditional application rule preventing stale versions from overwriting newer state.",
-        "why": "The destination must enforce the chosen ordering rule."
+        "why": "The destination applies a change only if it is newer than what it has. Version 4 cannot overwrite version 5."
       },
       {
         "letter": "C",
         "text": "Always let the last processed event overwrite the row.",
         "html": "Always let the last processed event overwrite the row.",
-        "why": "Processing arrival does not prove source recency."
+        "why": "The delayed version 4 arrives last. It would replace version 5 with older data."
       },
       {
         "letter": "D",
         "text": "A source ordering/version contract that distinguishes newer and older changes.",
         "html": "A source ordering/version contract that distinguishes newer and older changes.",
-        "why": "The system needs a defined business ordering rather than arrival order."
+        "why": "The source marks each change with a version or order number. That shows which one is newer, whatever the arrival order."
       }
     ],
     "answer": [
@@ -3270,7 +3270,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "Current-state correctness depends on both a source version interpretation and an application rule that enforces it. Late arrivals should not silently reverse an already accepted newer state.",
+    "explanation": "CDC events can arrive late or out of order. Keep the current state correct with two things: a version from the source, and a rule that rejects older versions.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3299,25 +3299,25 @@
         "letter": "A",
         "text": "Replace the order ID with each subscriber’s processing timestamp.",
         "html": "Replace the order ID with each subscriber’s processing timestamp.",
-        "why": "That makes business duplicates harder to recognize."
+        "why": "A processing timestamp differs on each attempt. Two copies of one order would then look like two orders."
       },
       {
         "letter": "B",
         "text": "Assume the ordering key makes external payment calls transactional.",
         "html": "Assume the ordering key makes external payment calls transactional.",
-        "why": "Ordering and external transaction atomicity are different concerns."
+        "why": "An ordering key only keeps related messages in order. It does not stop a payment from being made twice."
       },
       {
         "letter": "C",
         "text": "A business-level idempotency rule using a stable order identity.",
         "html": "A business-level idempotency rule using a stable order identity.",
-        "why": "Subscription message delivery semantics do not merge distinct published business duplicates."
+        "why": "Your application uses the order ID to apply each order once. Idempotency means repeating the action does not change the result."
       },
       {
         "letter": "D",
         "text": "Nothing: all identical payloads are globally deduplicated forever.",
         "html": "Nothing: all identical payloads are globally deduplicated forever.",
-        "why": "The guarantee is not an unbounded payload-similarity service."
+        "why": "Exactly-once works per published message ID, within its limits. It does not compare content forever."
       }
     ],
     "answer": [
@@ -3325,7 +3325,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Distinguish a logical business order from an individual published message. The documented delivery guarantee does not automatically make separate publication attempts one business transaction.",
+    "explanation": "Exactly-once delivery avoids redelivering one acknowledged message. Publishing the same order twice creates two different messages. Your application must recognize the order by its own stable ID.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3354,25 +3354,25 @@
         "letter": "A",
         "text": "A promise of one universal event-time order across all unrelated keys.",
         "html": "A promise of one universal event-time order across all unrelated keys.",
-        "why": "The feature does not create that global business-event order."
+        "why": "Pub/Sub orders messages only within the same key. It gives no single order by event time across everything."
       },
       {
         "letter": "B",
         "text": "The documented regional publication and subscription ordering configuration.",
         "html": "The documented regional publication and subscription ordering configuration.",
-        "why": "Ordering has supported scope and configuration requirements."
+        "why": "Ordering must be enabled on the subscription, and related messages must be published in the same region."
       },
       {
         "letter": "C",
         "text": "A consistent ordering key for the related messages.",
         "html": "A consistent ordering key for the related messages.",
-        "why": "The key identifies which messages belong to an ordered sequence."
+        "why": "An ordering key is a label on each message. Messages with the same key are delivered in publish order."
       },
       {
         "letter": "D",
         "text": "A BigQuery clustering column with the same display name.",
         "html": "A BigQuery clustering column with the same display name.",
-        "why": "Warehouse layout does not configure message delivery ordering."
+        "why": "Clustering sorts stored BigQuery data. It has no effect on how Pub/Sub delivers messages."
       }
     ],
     "answer": [
@@ -3381,7 +3381,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "Pub/Sub ordering is key-scoped and subject to its documented configuration and regional behavior. It should not be generalized into a universal chronology of distributed real-world events.",
+    "explanation": "Pub/Sub ordering works per ordering key, not across all messages. Use the same key for related messages, publish them in one region and enable ordering on the subscription.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3409,25 +3409,25 @@
         "letter": "A",
         "text": "A new ordering key recreates the deleted payloads.",
         "html": "A new ordering key recreates the deleted payloads.",
-        "why": "Ordering does not recover missing history."
+        "why": "An ordering key only controls delivery order. It cannot bring back deleted message content."
       },
       {
         "letter": "B",
         "text": "Seek recreates any message ever published to the project.",
         "html": "Seek recreates any message ever published to the project.",
-        "why": "Seek works over retained history, not an infinite independent archive."
+        "why": "Seek can only replay what Pub/Sub still keeps. It is not a permanent archive of everything published."
       },
       {
         "letter": "C",
         "text": "The new setting cannot reconstruct messages no longer retained.",
         "html": "The new setting cannot reconstruct messages no longer retained.",
-        "why": "Replay requires the requested history to still exist under a supported retention mechanism."
+        "why": "Retention turned on today does not work backward. Messages already discarded last week are gone."
       },
       {
         "letter": "D",
         "text": "A longer acknowledgement deadline restores discarded past data.",
         "html": "A longer acknowledgement deadline restores discarded past data.",
-        "why": "An acknowledgement deadline is not a retrospective backup mechanism."
+        "why": "This deadline is the time a subscriber has to confirm a message. It does not restore discarded ones."
       }
     ],
     "answer": [
@@ -3435,7 +3435,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Configure and verify retention before relying on a rollback window. A timestamp seek changes delivery state for retained data; it does not restore history that has already disappeared.",
+    "explanation": "Seek moves a subscription back in time to deliver messages again. It only works with messages that are still retained, so turn retention on before you need it.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3463,25 +3463,25 @@
         "letter": "A",
         "text": "A Pub/Sub acknowledgement policy as the only file loader.",
         "html": "A Pub/Sub acknowledgement policy as the only file loader.",
-        "why": "A messaging acknowledgement policy does not extract object records into a warehouse."
+        "why": "Acknowledging a message only confirms receipt. It does not read files and load their rows into BigQuery."
       },
       {
         "letter": "B",
         "text": "A managed batch-load or supported recurring transfer into BigQuery.",
         "html": "A managed batch-load or supported recurring transfer into BigQuery.",
-        "why": "The file-arrival and freshness contract naturally fits batch ingestion."
+        "why": "Files arrive once a day and minutes do not matter, so a managed load on a schedule is enough."
       },
       {
         "letter": "C",
         "text": "A custom function that parses every row and uses streaming inserts regardless of volume.",
         "html": "A custom function that parses every row and uses streaming inserts regardless of volume.",
-        "why": "That adds custom streaming work without a stated need for streaming freshness."
+        "why": "You would write and maintain code and stream rows one by one. Nothing in the question needs data that fresh."
       },
       {
         "letter": "D",
         "text": "A permanent Spark cluster solely to copy bytes with no transformation need.",
         "html": "A permanent Spark cluster solely to copy bytes with no transformation need.",
-        "why": "Persistent compute adds operating and idle capacity concerns without justification."
+        "why": "A cluster that is always on costs money while idle. Copying files without changes does not need Spark."
       }
     ],
     "answer": [
@@ -3489,7 +3489,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Use the supported file format, compression, location and schema to select a batch ingestion path. Streaming can be useful for another latency contract but is not automatically better for daily files.",
+    "explanation": "Batch loading brings files into BigQuery in groups, on a schedule. When data arrives daily and need not be instantly fresh, evaluate it before any streaming solution.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3518,25 +3518,25 @@
         "letter": "A",
         "text": "Reuse the correct position for the same append and track successful progress consistently.",
         "html": "Reuse the correct position for the same append and track successful progress consistently.",
-        "why": "Offsets identify writes within the stream and must be managed against the acknowledged state."
+        "why": "Sending the same batch with the same position lets BigQuery see that it was already written."
       },
       {
         "letter": "B",
         "text": "Choose a fresh arbitrary offset on every retry.",
         "html": "Choose a fresh arbitrary offset on every retry.",
-        "why": "Arbitrary new positions do not identify the same append attempt."
+        "why": "A new random position does not show that this is a repeat of the same write."
       },
       {
         "letter": "C",
         "text": "Assume an offset in one stream deduplicates every producer’s business event globally.",
         "html": "Assume an offset in one stream deduplicates every producer’s business event globally.",
-        "why": "Offset scope is not an unlimited global business-ID contract."
+        "why": "An offset only counts within its own stream. It does not remove duplicates sent by other producers."
       },
       {
         "letter": "D",
         "text": "Use the dashboard’s refresh timestamp as the only write position.",
         "html": "Use the dashboard’s refresh timestamp as the only write position.",
-        "why": "Presentation time does not track the stream’s accepted append state."
+        "why": "The dashboard's refresh time says nothing about which rows the stream has accepted."
       }
     ],
     "answer": [
@@ -3544,7 +3544,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The stream offset must correspond to the intended append position and retry contract. Correct offset handling addresses repeated append attempts within that stream; it does not replace business event identity across unrelated streams.",
+    "explanation": "An offset is the position where rows are appended in a stream. When you retry, reuse the same offset and track which writes BigQuery confirmed. This works only within that stream.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3573,25 +3573,25 @@
         "letter": "A",
         "text": "Strip all event identifiers and pane metadata before writing so BigQuery appends each speculative pane independently.",
         "html": "Strip all event identifiers and pane metadata before writing so BigQuery appends each speculative pane independently.",
-        "why": "Removing identity makes correction and reconciliation less reliable."
+        "why": "Without identifiers or pane labels, the sink cannot tell an update from new data. Both panes would still be added."
       },
       {
         "letter": "B",
         "text": "Replace event time with worker processing time across every record so late updates never trigger a second pane.",
         "html": "Replace event time with worker processing time across every record so late updates never trigger a second pane.",
-        "why": "That changes the grouping problem rather than fixing the sink interpretation."
+        "why": "This changes which events are grouped together. The report would still add up repeated totals."
       },
       {
         "letter": "C",
         "text": "Make the sink/report interpret cumulative panes as replacements or otherwise avoid recounting earlier contributions.",
         "html": "Make the sink/report interpret cumulative panes as replacements or otherwise avoid recounting earlier contributions.",
-        "why": "The second cumulative total already includes the first three contributions."
+        "why": "The total 5 already contains the 3. The sink or report should replace 3 with 5, not add them."
       },
       {
         "letter": "D",
         "text": "Scale up Dataflow workers and buffer memory so an accumulated sum of 8 becomes a valid single-window count.",
         "html": "Scale up Dataflow workers and buffer memory so an accumulated sum of 8 becomes a valid single-window count.",
-        "why": "Compute capacity does not change the meaning of cumulative totals."
+        "why": "More workers and memory do not change the logic. Adding 3 and 5 would still be wrong."
       }
     ],
     "answer": [
@@ -3599,7 +3599,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Emission semantics and sink semantics must agree. For the stated cumulative totals, the final value is 5; summing both panes double-counts the earlier contributions.",
+    "explanation": "A pane is one partial result of a window. A cumulative pane includes everything counted before. The destination must replace the earlier value, never add them together.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3628,25 +3628,25 @@
         "letter": "A",
         "text": "Partition a BigQuery table by day and assume it defines sessions.",
         "html": "Partition a BigQuery table by day and assume it defines sessions.",
-        "why": "Storage partitions do not implement the user-activity grouping rule."
+        "why": "Daily partitions only organize stored data. They do not notice a pause of 20 minutes."
       },
       {
         "letter": "B",
         "text": "Use one global lifetime window with no visit-separation logic.",
         "html": "Use one global lifetime window with no visit-separation logic.",
-        "why": "That does not divide activity into the requested visits."
+        "why": "One window that never ends does not split activity into visits."
       },
       {
         "letter": "C",
         "text": "Use hourly fixed windows with no user key.",
         "html": "Use hourly fixed windows with no user key.",
-        "why": "That can mix users and split continuous visits at the clock boundary."
+        "why": "Hourly blocks cut a visit that crosses the hour. Without a user key, different users are also mixed."
       },
       {
         "letter": "D",
         "text": "Key by user and use session windows with the specified inactivity gap.",
         "html": "Key by user and use session windows with the specified inactivity gap.",
-        "why": "A session follows activity gaps for the entity rather than fixed clock boundaries."
+        "why": "The key separates each user. The session window closes after 20 quiet minutes, even across clock hours."
       }
     ],
     "answer": [
@@ -3654,7 +3654,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The business entity and inactivity rule define the grouping. A clock-aligned fixed interval or a storage partition has a different meaning from a user session.",
+    "explanation": "A session window groups activity until a pause of a chosen length. Key by user so each person has separate sessions. Fixed clock blocks do not follow activity.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3683,25 +3683,25 @@
         "letter": "A",
         "text": "Delete the dominant key’s records to improve the utilization chart.",
         "html": "Delete the dominant key’s records to improve the utilization chart.",
-        "why": "That changes the business result and hides data loss."
+        "why": "Deleting data makes the chart look better but gives a wrong result."
       },
       {
         "letter": "B",
         "text": "Assume that raising maximum workers alone must split any single key.",
         "html": "Assume that raising maximum workers alone must split any single key.",
-        "why": "More workers do not automatically remove a key-level serial boundary."
+        "why": "Records of one key are processed together. More workers alone do not split that work."
       },
       {
         "letter": "C",
         "text": "Evaluate a correctness-preserving partial aggregation and recombination design.",
         "html": "Evaluate a correctness-preserving partial aggregation and recombination design.",
-        "why": "A redesign must explain how distributed partial results recover the intended total."
+        "why": "Split the heavy key into partial sums and then combine them. You must check the total stays correct."
       },
       {
         "letter": "D",
         "text": "Inspect key distribution and the parallelism of the dominant aggregation.",
         "html": "Inspect key distribution and the parallelism of the dominant aggregation.",
-        "why": "One key can create a concentration of serial work."
+        "why": "Idle workers next to one large backlog suggest a single key holds most of the work."
       }
     ],
     "answer": [
@@ -3710,7 +3710,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "The evidence points toward concentrated keyed work, not proof of insufficient global worker count. Investigate the key boundary and test any redistribution strategy against known correct outputs.",
+    "explanation": "A hot key is one key with far more records than others. Its work lands on one place while other workers wait. Check the key distribution before adding machines.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3739,25 +3739,25 @@
         "letter": "A",
         "text": "Measure the actual fusion or parallelism bottleneck and add redistribution only where its correctness and overhead are justified.",
         "html": "Measure the actual fusion or parallelism bottleneck and add redistribution only where its correctness and overhead are justified.",
-        "why": "Redistribution can help particular boundaries but also adds work and does not universally solve hot keys."
+        "why": "Redistribution spreads data again among workers. It costs time, so add it only where measurements show a real need."
       },
       {
         "letter": "B",
         "text": "Keep default stage fusion in every case because Dataflow fusion optimization can never limit worker parallelism.",
         "html": "Keep default stage fusion in every case because Dataflow fusion optimization can never limit worker parallelism.",
-        "why": "Execution boundaries can matter, but need evidence."
+        "why": "Fusion can sometimes limit parallel work. You have to look at evidence, not assume it never happens."
       },
       {
         "letter": "C",
         "text": "Insert a Reshuffle step after every single DoFn transform because redistribution is free and increases job throughput.",
         "html": "Insert a Reshuffle step after every single DoFn transform because redistribution is free and increases job throughput.",
-        "why": "Materialization and network work can add overhead."
+        "why": "Reshuffle is not free. It saves and sends data over the network, which can slow the job."
       },
       {
         "letter": "D",
         "text": "Randomize all business keys across partitions at ingest and omit any downstream recombination or aggregation stage.",
         "html": "Randomize all business keys across partitions at ingest and omit any downstream recombination or aggregation stage.",
-        "why": "That can change aggregation semantics."
+        "why": "Random keys spread the data, but without combining it afterward the totals would be wrong."
       }
     ],
     "answer": [
@@ -3765,7 +3765,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Use stage-level evidence to justify a redistribution boundary. It is a targeted execution design choice, not a blanket optimization to apply without measuring cost or checking output semantics.",
+    "explanation": "Fusion means Dataflow joins several steps into one to run faster. Sometimes that limits parallel work. Measure first, and break fusion only where the gain justifies the cost.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3794,25 +3794,25 @@
         "letter": "A",
         "text": "Quarantine invalid data with identifiers, payload context and a validation reason.",
         "html": "Quarantine invalid data with identifiers, payload context and a validation reason.",
-        "why": "Permanent data errors need repairable evidence."
+        "why": "A date that is invalid will stay invalid. Setting it aside with its ID and reason allows someone to fix it."
       },
       {
         "letter": "B",
         "text": "Retry malformed dates forever without recording the payload.",
         "html": "Retry malformed dates forever without recording the payload.",
-        "why": "Repeating invalid input does not repair its value or preserve a useful diagnostic."
+        "why": "Retrying cannot repair a wrong date. Without the data recorded, nobody can investigate it."
       },
       {
         "letter": "C",
         "text": "Silently report success for all failed calls to keep the pipeline green.",
         "html": "Silently report success for all failed calls to keep the pipeline green.",
-        "why": "That hides missing or incorrect business output."
+        "why": "The pipeline would look healthy while results are missing or wrong."
       },
       {
         "letter": "D",
         "text": "Use bounded retry/backoff for appropriate transient failures and monitor unresolved work.",
         "html": "Use bounded retry/backoff for appropriate transient failures and monitor unresolved work.",
-        "why": "Temporary service failures may recover, but retries still need a limit and observation."
+        "why": "The API may come back soon. Retry a limited number of times with growing waits, and watch what stays unresolved."
       }
     ],
     "answer": [
@@ -3821,7 +3821,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "Data validation failures and transient service failures are different classes. Preserve bad records for controlled repair and use appropriate bounded retry for temporary dependency problems.",
+    "explanation": "Treat the two failures differently. Permanent errors go to quarantine, a holding place for repair. Temporary errors get limited retries with backoff, which means waiting longer each time.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3851,25 +3851,25 @@
         "letter": "A",
         "text": "Grant every analyst direct access to the private raw input to avoid validation.",
         "html": "Grant every analyst direct access to the private raw input to avoid validation.",
-        "why": "Broader access does not solve the model output contract."
+        "why": "Showing private raw data to more people does not fix a wrong label. It only adds exposure."
       },
       {
         "letter": "B",
         "text": "Accept the response as ground truth because the HTTP status succeeded.",
         "html": "Accept the response as ground truth because the HTTP status succeeded.",
-        "why": "A successful request can still produce an invalid or incorrect output."
+        "why": "HTTP success only means the call worked. The answer can still be outside the allowed labels."
       },
       {
         "letter": "C",
         "text": "Validate the model output and route the unsupported result to an explicit review or failure path.",
         "html": "Validate the model output and route the unsupported result to an explicit review or failure path.",
-        "why": "Transport success does not establish the validity of generated business data."
+        "why": "The pipeline checks the label and sends the bad case to be reviewed, without passing it as good data."
       },
       {
         "letter": "D",
         "text": "Invent a valid label silently so every row passes the schema.",
         "html": "Invent a valid label silently so every row passes the schema.",
-        "why": "That hides a quality error rather than resolving it."
+        "why": "Making up a label creates false data and hides that the model failed."
       }
     ],
     "answer": [
@@ -3877,7 +3877,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Model output is a fallible dependency result. Check the structured response and preserve the record identity and review reason rather than treating a successful transport status as data validation.",
+    "explanation": "An AI model can answer successfully and still be wrong. Validate its output against the expected values. Send failures to review, keeping the record's ID and the reason.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3906,25 +3906,25 @@
         "letter": "A",
         "text": "A supported stop/replacement strategy with explicit handling of in-flight work.",
         "html": "A supported stop/replacement strategy with explicit handling of in-flight work.",
-        "why": "Incompatible changes need a deliberate lifecycle transition."
+        "why": "An incompatible change cannot just be swapped in. You need a planned stop, often a drain, and a new job."
       },
       {
         "letter": "B",
         "text": "Source retention, output reconciliation and a usable recovery decision.",
         "html": "Source retention, output reconciliation and a usable recovery decision.",
-        "why": "Replacement success alone does not prove no data was lost or duplicated."
+        "why": "Retained messages can be read again. Reconciliation, which is comparing results, shows whether anything was lost or repeated."
       },
       {
         "letter": "C",
         "text": "Disable retention before the transition to reduce recovery options.",
         "html": "Disable retention before the transition to reduce recovery options.",
-        "why": "That discards a potential replay path."
+        "why": "The source can keep messages for you. Turning that off removes your way to recover."
       },
       {
         "letter": "D",
         "text": "A guarantee that any incompatible state change becomes safe with one update flag.",
         "html": "A guarantee that any incompatible state change becomes safe with one update flag.",
-        "why": "A flag is not proof of arbitrary state compatibility."
+        "why": "No flag makes every state change safe. Dataflow cannot reuse state that does not match the new code."
       }
     ],
     "answer": [
@@ -3933,7 +3933,7 @@
     ],
     "sourceAnswer": [],
     "required": 2,
-    "explanation": "Choose the lifecycle operation against compatibility and in-flight behavior. Retained input and an idempotent, reconciled output path support a controlled replacement and recovery strategy.",
+    "explanation": "State is what a streaming job remembers, such as open windows. When a change is incompatible with it, plan a replacement: handle work in progress, keep source messages and verify output.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -3963,25 +3963,25 @@
         "letter": "A",
         "text": "Remove the failing Dataform assertion from the SQLX repository because the staging table creation step succeeded cleanly.",
         "html": "Remove the failing Dataform assertion from the SQLX repository because the staging table creation step succeeded cleanly.",
-        "why": "Creation success is not evidence of uniqueness."
+        "why": "The table was created, but that does not prove its values are unique. Removing the check hides the problem."
       },
       {
         "letter": "B",
         "text": "Check that the curated action depends on the necessary assertion results using the supported dependency configuration.",
         "html": "Check that the curated action depends on the necessary assertion results using the supported dependency configuration.",
-        "why": "A table dependency is not automatically proof that all required assertions gate the consumer."
+        "why": "The final step may depend only on the table. It must also depend on the assertion, so a failure stops it."
       },
       {
         "letter": "C",
         "text": "Increase BigQuery dataset table expiration and time-travel retention while leaving the Dataform dependency graph unchanged.",
         "html": "Increase BigQuery dataset table expiration and time-travel retention while leaving the Dataform dependency graph unchanged.",
-        "why": "Historical retention does not establish an assertion gate."
+        "why": "These settings keep old data for longer. They do not stop a step from running after a failed check."
       },
       {
         "letter": "D",
         "text": "Assume any Dataform assertion failure blocks every downstream curated table automatically even without declared dependencies.",
         "html": "Assume any Dataform assertion failure blocks every downstream curated table automatically even without declared dependencies.",
-        "why": "The execution graph and configured assertion dependencies matter."
+        "why": "Dataform only blocks a step that declares that dependency. It is not automatic for every table."
       }
     ],
     "answer": [
@@ -3989,7 +3989,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A quality gate must be part of the downstream execution dependency. Test a known-invalid input and demonstrate that publication is blocked, rather than merely observing an assertion failure elsewhere.",
+    "explanation": "An assertion is a data check in Dataform. It blocks publishing only if the publishing step depends on it. Test with bad data to confirm the block works.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5482,25 +5482,25 @@
         "letter": "A",
         "text": "A supported gcloud storage cp operation.",
         "html": "A supported gcloud storage cp operation.",
-        "why": "The command supports ad hoc copies; verify credentials and paths."
+        "why": "This command copies files from your computer to Cloud Storage with no extra infrastructure. Check that your credentials and paths are right."
       },
       {
         "letter": "B",
         "text": "Order Transfer Appliance as the default for any folder size.",
         "html": "Order Transfer Appliance as the default for any folder size.",
-        "why": "Physical shipment is not the most direct candidate for the small ad hoc copy described."
+        "why": "Transfer Appliance is a physical device that you ship. It is for very large amounts, not a small folder."
       },
       {
         "letter": "C",
         "text": "Configure Datastream to read the local directory.",
         "html": "Configure Datastream to read the local directory.",
-        "why": "Datastream captures supported database changes rather than acting as a generic directory copier."
+        "why": "Datastream copies changes from databases. It does not copy folders of files."
       },
       {
         "letter": "D",
         "text": "Create a persistent Spark cluster just to run a single file copy.",
         "html": "Create a persistent Spark cluster just to run a single file copy.",
-        "why": "A persistent processing environment adds unnecessary operational scope to this simple movement requirement."
+        "why": "A cluster is a group of machines you pay for and manage. That is far too much for one copy."
       }
     ],
     "answer": [
@@ -5508,7 +5508,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The command supports ad hoc copies; verify credentials and paths.",
+    "explanation": "For a small, one-time copy of files, use the simplest tool: gcloud storage cp. Keep heavier services for large, repeated or database transfers.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5539,25 +5539,25 @@
         "letter": "A",
         "text": "Only the copied byte count.",
         "html": "Only the copied byte count.",
-        "why": "A byte count cannot prove that later database changes were captured."
+        "why": "The number of bytes shows how much was copied. It says nothing about changes made during the past week."
       },
       {
         "letter": "B",
-        "text": "A consistent reconciliation including subsequent changes and cutover rules.",
-        "html": "A consistent reconciliation including subsequent changes and cutover rules.",
-        "why": "The target must reflect the agreed state and changes before cutover."
+        "text": "A reconciliation covering later changes and cutover rules.",
+        "html": "A reconciliation covering later changes and cutover rules.",
+        "why": "The database kept changing after the copy. You need those changes applied, the data compared and clear rules for the switch (cutover)."
       },
       {
         "letter": "C",
         "text": "Only confirmation that the destination schema was created.",
         "html": "Only confirmation that the destination schema was created.",
-        "why": "A matching schema does not prove that records and subsequent changes were migrated correctly."
+        "why": "A schema is the structure of tables and columns. The structure can be right while records are missing."
       },
       {
         "letter": "D",
         "text": "Only the successful status of last week’s copy operation.",
         "html": "Only the successful status of last week’s copy operation.",
-        "why": "The copy status does not establish the target state after another week of source changes."
+        "why": "Success last week describes that moment only. The source has changed since then."
       }
     ],
     "answer": [
@@ -5565,7 +5565,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The target must reflect the agreed state and changes before cutover.",
+    "explanation": "A copy of a live database gets outdated. Before moving users to the new one, apply later changes, check that both match and define how to switch.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5596,25 +5596,25 @@
         "letter": "A",
         "text": "Replace the Kafka broker endpoint with a BigQuery table name.",
         "html": "Replace the Kafka broker endpoint with a BigQuery table name.",
-        "why": "A warehouse table does not implement the Kafka client protocol."
+        "why": "Kafka clients talk to a broker, the server that handles messages. A BigQuery table cannot answer them."
       },
       {
         "letter": "B",
         "text": "Write each message to a Cloud Storage object and leave clients unchanged.",
         "html": "Write each message to a Cloud Storage object and leave clients unchanged.",
-        "why": "An object-store write path does not by itself preserve Kafka consumers and their group behavior."
+        "why": "Writing files to Cloud Storage does not offer the Kafka protocol or consumer groups."
       },
       {
         "letter": "C",
         "text": "Managed Service for Apache Kafka.",
         "html": "Managed Service for Apache Kafka.",
-        "why": "The managed Kafka service is designed for the Kafka ecosystem."
+        "why": "It runs real Kafka for you, so existing clients and consumer groups can keep working."
       },
       {
         "letter": "D",
         "text": "A Pub/Sub subscription assumed to be an identical protocol.",
         "html": "A Pub/Sub subscription assumed to be an identical protocol.",
-        "why": "Similar topic terminology does not prove protocol or behavior compatibility."
+        "why": "Pub/Sub also has topics, but it is a different system. Kafka clients would need changes or adapters."
       }
     ],
     "answer": [
@@ -5622,7 +5622,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The managed Kafka service is designed for the Kafka ecosystem.",
+    "explanation": "Kafka is an open messaging system, and a consumer group is a set of readers that share the work. To keep Kafka clients as they are, evaluate Managed Service for Apache Kafka.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5653,25 +5653,25 @@
         "letter": "A",
         "text": "Nobody; managed tiered storage makes topic retention irrelevant.",
         "html": "Nobody; managed tiered storage makes topic retention irrelevant.",
-        "why": "Managed storage still requires deliberate retention and cost decisions."
+        "why": "The service manages storage, but you still decide how long messages are kept, which affects cost and recovery."
       },
       {
         "letter": "B",
         "text": "The BigQuery reservation administrator through query slots.",
         "html": "The BigQuery reservation administrator through query slots.",
-        "why": "Analytical slot allocation does not configure Kafka topic retention."
+        "why": "Slots are BigQuery compute units for queries. They have no control over Kafka topics."
       },
       {
         "letter": "C",
         "text": "The team owning the workload contract.",
         "html": "The team owning the workload contract.",
-        "why": "Workload owners must choose retention appropriate to recovery and policy."
+        "why": "Only the team that owns the workload knows how far back it must recover and what rules apply."
       },
       {
         "letter": "D",
         "text": "The Pub/Sub subscription through its acknowledgment deadline.",
         "html": "The Pub/Sub subscription through its acknowledgment deadline.",
-        "why": "A Pub/Sub acknowledgment configuration is not a Kafka topic retention policy."
+        "why": "That deadline belongs to Pub/Sub and concerns confirming messages. It does not set how long Kafka keeps data."
       }
     ],
     "answer": [
@@ -5679,7 +5679,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Workload owners must choose retention appropriate to recovery and policy.",
+    "explanation": "Retention is how long a topic keeps messages. A managed Kafka service runs the servers, but your team still chooses retention according to recovery needs and policy.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5714,25 +5714,25 @@
         "letter": "A",
         "text": "Treat every new message ID as a new purchase.",
         "html": "Treat every new message ID as a new purchase.",
-        "why": "Message identity and purchase identity are different contracts."
+        "why": "A retry gets a new message ID, so one purchase would be counted twice."
       },
       {
         "letter": "B",
         "text": "Preserve a stable purchase ID and use an idempotent business update.",
         "html": "Preserve a stable purchase ID and use an idempotent business update.",
-        "why": "A stable business key allows duplicate purchases to be recognized."
+        "why": "The purchase ID stays the same on every retry. The update can then apply the purchase only once."
       },
       {
         "letter": "C",
         "text": "Increase the acknowledgment deadline and assume distinct message IDs are deduplicated.",
         "html": "Increase the acknowledgment deadline and assume distinct message IDs are deduplicated.",
-        "why": "Acknowledgment timing does not identify two separately published messages as the same purchase."
+        "why": "A longer deadline gives more time to confirm one message. It does not link two different messages."
       },
       {
         "letter": "D",
         "text": "Remove all retention to disable replay.",
         "html": "Remove all retention to disable replay.",
-        "why": "Removing recovery options does not establish correctness."
+        "why": "Removing retention only loses the ability to read messages again. The duplicate purchase still happens."
       }
     ],
     "answer": [
@@ -5740,7 +5740,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A stable business key allows duplicate purchases to be recognized.",
+    "explanation": "A message ID identifies one published message, not one purchase. Give each purchase its own stable ID. Make the update idempotent, so repeating it has no extra effect.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5770,25 +5770,25 @@
         "letter": "A",
         "text": "Whether the source topic has a longer retention period.",
         "html": "Whether the source topic has a longer retention period.",
-        "why": "Retention supports recovery but does not define safe repeated requests to the external API."
+        "why": "Longer retention lets you read messages again. It does not say whether calling the API twice charges twice."
       },
       {
         "letter": "B",
         "text": "Only the worker CPU percentage.",
         "html": "Only the worker CPU percentage.",
-        "why": "CPU cannot prove a remote side effect is safe."
+        "why": "CPU use shows how busy the machines are. It tells nothing about repeated charges."
       },
       {
         "letter": "C",
         "text": "Whether the external API supports a safe idempotency contract.",
         "html": "Whether the external API supports a safe idempotency contract.",
-        "why": "A remote side effect needs its own repeated-request behavior."
+        "why": "A pipeline may retry a call. The API must recognize a repeat, so the account is charged once."
       },
       {
         "letter": "D",
         "text": "Whether the output table is partitioned by ingestion date.",
         "html": "Whether the output table is partitioned by ingestion date.",
-        "why": "A table partition does not make an external charge request idempotent."
+        "why": "Partitioning only organizes the output table. It does not change what happens at the external API."
       }
     ],
     "answer": [
@@ -5796,7 +5796,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "A remote side effect needs its own repeated-request behavior.",
+    "explanation": "A side effect is an action outside the pipeline, such as charging money. Processing guarantees do not cover it. Check that the API handles repeated requests safely, which is called idempotency.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5826,25 +5826,25 @@
         "letter": "A",
         "text": "A serverless batch in Managed Service for Apache Spark.",
         "html": "A serverless batch in Managed Service for Apache Spark.",
-        "why": "Workload-based Spark execution matches the stated shape; dependencies still need testing."
+        "why": "Serverless means you manage no cluster. It suits an isolated nightly job with its data in Cloud Storage."
       },
       {
         "letter": "B",
         "text": "A permanent cluster solely to retain temporary files.",
         "html": "A permanent cluster solely to retain temporary files.",
-        "why": "The premise does not require persistent local cluster state."
+        "why": "The job needs no state kept on a cluster. A permanent one would cost money while idle."
       },
       {
         "letter": "C",
         "text": "Use a Pub/Sub ordering key to provide the Spark runtime.",
         "html": "Use a Pub/Sub ordering key to provide the Spark runtime.",
-        "why": "Ordering keys govern message ordering rather than executing a Spark workload."
+        "why": "An ordering key only orders Pub/Sub messages. It cannot run Spark code."
       },
       {
         "letter": "D",
         "text": "Move the job to a Dataform assertion without translating its PySpark logic.",
         "html": "Move the job to a Dataform assertion without translating its PySpark logic.",
-        "why": "A warehouse SQL quality assertion does not directly replace arbitrary PySpark transformations."
+        "why": "A Dataform assertion is a SQL data check. It cannot run PySpark, which is Spark written in Python."
       }
     ],
     "answer": [
@@ -5852,7 +5852,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Workload-based Spark execution matches the stated shape; dependencies still need testing.",
+    "explanation": "A serverless Spark batch runs a job without you creating a cluster. It fits jobs that keep their data outside the machines. Still test that its libraries work there.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5880,25 +5880,25 @@
         "letter": "A",
         "text": "Every runtime dependency is necessarily supported.",
         "html": "Every runtime dependency is necessarily supported.",
-        "why": "Source-code retention does not establish runtime compatibility."
+        "why": "The same code can meet different library versions in the new place. That has to be tested."
       },
       {
         "letter": "B",
         "text": "Networking no longer matters.",
         "html": "Networking no longer matters.",
-        "why": "The job still needs access to its inputs and sinks."
+        "why": "The job must still reach the data it reads and the places it writes."
       },
       {
         "letter": "C",
         "text": "The environment and connectors still need compatibility tests.",
         "html": "The environment and connectors still need compatibility tests.",
-        "why": "Runtime, connector and identity assumptions require validation."
+        "why": "The new environment may differ in versions, connectors and permissions, so unchanged code still needs tests."
       },
       {
         "letter": "D",
         "text": "All historical files are automatically migrated.",
         "html": "All historical files are automatically migrated.",
-        "why": "Executing code does not imply that source data was moved."
+        "why": "Moving code does not move files. The data needs its own migration."
       }
     ],
     "answer": [
@@ -5906,7 +5906,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Keeping existing Spark code unchanged does not guarantee that runtime versions, external connectors and IAM permissions match, so test the target environment.",
+    "explanation": "Keeping Spark code unchanged does not guarantee it works elsewhere. Runtime versions, connectors to other systems and permissions can differ, so test in the target environment.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5934,25 +5934,25 @@
         "letter": "A",
         "text": "A trigger groups events; a window controls every emission.",
         "html": "A trigger groups events; a window controls every emission.",
-        "why": "This reverses the roles of grouping and result emission."
+        "why": "The roles are swapped. Windows do the grouping, and triggers decide when results come out."
       },
       {
         "letter": "B",
         "text": "A window groups events; a trigger controls emission.",
         "html": "A window groups events; a trigger controls emission.",
-        "why": "Windows and triggers answer the two separate timing questions."
+        "why": "A window decides which events belong together. A trigger decides when to output that group's result."
       },
       {
         "letter": "C",
         "text": "A topic groups event-time windows; a subscription defines all Beam triggers.",
         "html": "A topic groups event-time windows; a subscription defines all Beam triggers.",
-        "why": "Transport resources do not define the full Beam windowing and trigger contract."
+        "why": "Topics and subscriptions move messages in Pub/Sub. They do not define Beam's time grouping or output timing."
       },
       {
         "letter": "D",
         "text": "A worker groups every event by arrival order; autoscaling controls emission.",
         "html": "A worker groups every event by arrival order; autoscaling controls emission.",
-        "why": "Resource scaling is not the event-time grouping or result-emission policy."
+        "why": "Workers are machines, and autoscaling only changes how many there are. Neither sets grouping or output timing."
       }
     ],
     "answer": [
@@ -5960,7 +5960,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Windows and triggers answer the two separate timing questions.",
+    "explanation": "Unbounded data never ends, so it must be grouped. A window says which events go together. A trigger says when to emit, or output, the result.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -5989,25 +5989,25 @@
         "letter": "A",
         "text": "Every runner must have identical connector behavior and performance.",
         "html": "Every runner must have identical connector behavior and performance.",
-        "why": "A common model does not promise identical implementation behavior."
+        "why": "A shared model does not make runners identical. Connectors and speed can differ."
       },
       {
         "letter": "B",
         "text": "All tests can be deleted.",
         "html": "All tests can be deleted.",
-        "why": "A runner change introduces execution assumptions to test."
+        "why": "A new runner can behave differently. That is exactly when tests are needed."
       },
       {
         "letter": "C",
         "text": "The Beam pipeline logic can be reused, with target-runner capability and sink tests.",
         "html": "The Beam pipeline logic can be reused, with target-runner capability and sink tests.",
-        "why": "Model reuse and implementation verification are complementary."
+        "why": "The logic carries over, but you must test what the new runner supports and how it writes to each destination."
       },
       {
         "letter": "D",
         "text": "Event timestamps stop mattering.",
         "html": "Event timestamps stop mattering.",
-        "why": "Event-time semantics still affect unbounded results."
+        "why": "Event timestamps still decide which window each event goes into, on any runner."
       }
     ],
     "answer": [
@@ -6015,7 +6015,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Reusing a portable Beam model still requires verifying how the target runner executes transforms and how each sink handles writes and failures.",
+    "explanation": "A runner is the engine that executes a Beam pipeline, such as Dataflow. The code logic can be reused, but each runner and sink must be tested.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6044,25 +6044,25 @@
         "letter": "A",
         "text": "Replace every absence with zero without consulting the contract.",
         "html": "Replace every absence with zero without consulting the contract.",
-        "why": "Zero encodes a specific value that may not be justified."
+        "why": "Zero claims there was no discount. A missing field may mean something else."
       },
       {
         "letter": "B",
         "text": "Verify whether absence means unknown, no discount, or not applicable.",
         "html": "Verify whether absence means unknown, no discount, or not applicable.",
-        "why": "The data contract must define missing-value semantics."
+        "why": "An empty field can mean several things. Confirm which one before deciding how to fill it."
       },
       {
         "letter": "C",
         "text": "Mark the field required and assume historical rows are backfilled automatically.",
         "html": "Mark the field required and assume historical rows are backfilled automatically.",
-        "why": "A stricter contract does not create the missing historical business facts."
+        "why": "Making a field required does not invent values for old orders that never had it."
       },
       {
         "letter": "D",
         "text": "Assume accepted JSON proves the intended meaning.",
         "html": "Assume accepted JSON proves the intended meaning.",
-        "why": "Parsing success does not establish business semantics."
+        "why": "Valid JSON only means the text is well formed. It says nothing about what a missing value means."
       }
     ],
     "answer": [
@@ -6070,7 +6070,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Before filling missing discount fields with zero, confirm in the data contract whether null means no discount, unknown value or not applicable.",
+    "explanation": "A data contract is the agreement on what each field means. A missing value may mean unknown, none or not applicable. Check it before replacing it with a number.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6103,25 +6103,25 @@
         "letter": "A",
         "text": "NULLABLE to REQUIRED.",
         "html": "NULLABLE to REQUIRED.",
-        "why": "Making an existing nullable column required is not relaxation."
+        "why": "This makes the column stricter. Rows already holding no value would break the rule."
       },
       {
         "letter": "B",
         "text": "REPEATED to REQUIRED in place.",
         "html": "REPEATED to REQUIRED in place.",
-        "why": "This is not the documented relaxation operation."
+        "why": "BigQuery does not offer this change directly, and it is not what relaxation means."
       },
       {
         "letter": "C",
         "text": "REQUIRED to NULLABLE.",
         "html": "REQUIRED to NULLABLE.",
-        "why": "Relaxation allows previously required values to become nullable."
+        "why": "The column stops demanding a value and starts accepting NULL, which means empty."
       },
       {
         "letter": "D",
         "text": "Any mode to any other mode with no restrictions.",
         "html": "Any mode to any other mode with no restrictions.",
-        "why": "Mode modifications have documented constraints."
+        "why": "BigQuery limits which mode changes are allowed on an existing column."
       }
     ],
     "answer": [
@@ -6129,7 +6129,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Relaxation allows previously required values to become nullable.",
+    "explanation": "A column mode says whether a value is required, optional or a list. Relaxing means making it less strict: from REQUIRED to NULLABLE.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6854,25 +6854,25 @@
         "letter": "A",
         "text": "Retry the append without an offset, because BigQuery always removes duplicate rows.",
         "html": "Retry the append without an offset, because BigQuery always removes duplicate rows.",
-        "why": "Without offsets, a retried append can add the same rows again."
+        "why": "An offset is the row position within a stream. Without it, BigQuery cannot tell that a retry repeats the rows, so they can be added twice."
       },
       {
         "letter": "B",
         "text": "Retry the append with the same stream offset and ignore an ALREADY_EXISTS answer.",
         "html": "Retry the append with the same stream offset and ignore an ALREADY_EXISTS answer.",
-        "why": "An explicit offset makes the append idempotent. A repeated offset means the rows are already written."
+        "why": "If the first try worked, BigQuery answers ALREADY_EXISTS for that offset. If it failed, the retry writes the rows."
       },
       {
         "letter": "C",
         "text": "Switch to the default stream, which gives exactly-once delivery.",
         "html": "Switch to the default stream, which gives exactly-once delivery.",
-        "why": "The default stream gives at-least-once semantics, so retries can duplicate rows."
+        "why": "The default stream guarantees at-least-once delivery, not exactly-once. A retry can create duplicate rows."
       },
       {
         "letter": "D",
         "text": "Delete the table and reload everything from the source.",
         "html": "Delete the table and reload everything from the source.",
-        "why": "This is far more costly than needed and loses the benefit of offsets."
+        "why": "Reloading everything is slow and costly. It is not needed to retry one request."
       }
     ],
     "answer": [
@@ -6880,7 +6880,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "An explicit offset makes the append idempotent. A repeated offset means the rows are already written.",
+    "explanation": "A stream is a connection for writing rows. In a committed stream, send each append with its offset, the row position. Retrying the same offset is safe, because it is written only once.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6909,25 +6909,25 @@
         "letter": "A",
         "text": "An external table, and the Storage Object Viewer role for analysts on the bucket.",
         "html": "An external table, and the Storage Object Viewer role for analysts on the bucket.",
-        "why": "Direct bucket access bypasses the fine-grained controls the owner wants."
+        "why": "An external table reads files where they are. But this role lets analysts open the files directly and skip row and column rules."
       },
       {
         "letter": "B",
         "text": "A signed URL for each Parquet file.",
         "html": "A signed URL for each Parquet file.",
-        "why": "Signed URLs share files, not governed table access."
+        "why": "A signed URL is a temporary link to a file. It gives the whole file, with no column or row limits."
       },
       {
         "letter": "C",
         "text": "A Lakehouse (formerly BigLake) table over the files, with row and column policies.",
         "html": "A Lakehouse (formerly BigLake) table over the files, with row and column policies.",
-        "why": "BigLake delegates access through a connection, so analysts need table access and not bucket access."
+        "why": "The table reads the files through its own connection. Analysts query the table with its policies and need no bucket permission."
       },
       {
         "letter": "D",
         "text": "A nightly copy of every file into a public bucket.",
         "html": "A nightly copy of every file into a public bucket.",
-        "why": "A public copy removes access control."
+        "why": "A public bucket lets anyone read the files. It removes all protection."
       }
     ],
     "answer": [
@@ -6935,7 +6935,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "BigLake delegates access through a connection, so analysts need table access and not bucket access.",
+    "explanation": "Lakehouse (formerly BigLake) tables query files in Cloud Storage through a connection that holds the file access. Analysts only need access to the table, so row and column security apply.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -6964,25 +6964,25 @@
         "letter": "A",
         "text": "Write the pipeline with the Apache Beam SDK and choose the runner through pipeline options.",
         "html": "Write the pipeline with the Apache Beam SDK and choose the runner through pipeline options.",
-        "why": "The Beam model separates pipeline logic from the runner that executes it."
+        "why": "Apache Beam describes the processing once. A runner is the engine that executes it, and you pick it with a setting."
       },
       {
         "letter": "B",
         "text": "Call proprietary Dataflow service REST APIs directly from every custom transform and pipeline stage.",
         "html": "Call proprietary Dataflow service REST APIs directly from every custom transform and pipeline stage.",
-        "why": "Service calls inside transforms tie the logic to one service."
+        "why": "Those calls work only with Dataflow. Moving to another runner would mean rewriting them."
       },
       {
         "letter": "C",
         "text": "Rewrite the entire streaming and batch pipeline logic as scheduled BigQuery SQL stored procedures.",
         "html": "Rewrite the entire streaming and batch pipeline logic as scheduled BigQuery SQL stored procedures.",
-        "why": "This changes the processing model instead of keeping the pipeline portable."
+        "why": "This ties the logic to BigQuery. It is a rewrite for another engine, not a portable pipeline."
       },
       {
         "letter": "D",
         "text": "Keep all transformation code inside a single interactive notebook executed manually on a VM instance.",
         "html": "Keep all transformation code inside a single interactive notebook executed manually on a VM instance.",
-        "why": "A notebook does not define a portable execution model."
+        "why": "A notebook run by hand is not a pipeline that another engine can execute. It also depends on a person."
       }
     ],
     "answer": [
@@ -6990,7 +6990,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "The Beam model separates pipeline logic from the runner that executes it.",
+    "explanation": "Apache Beam separates what the pipeline does from where it runs. Write it with Beam and set the runner in the options. Check that the new runner supports the features you use.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7019,25 +7019,25 @@
         "letter": "A",
         "text": "A drain request before every update.",
         "html": "A drain request before every update.",
-        "why": "Draining stops the job and does not carry state to the new job."
+        "why": "Drain stops the job after finishing its data. The next job starts without the saved state you want to keep."
       },
       {
         "letter": "B",
         "text": "A transform name mapping from the old name to the new name.",
         "html": "A transform name mapping from the old name to the new name.",
-        "why": "Dataflow needs the mapping to match renamed steps during the compatibility check."
+        "why": "The mapping tells Dataflow that the old step and the renamed one are the same, so their state carries over."
       },
       {
         "letter": "C",
         "text": "A new Pub/Sub topic.",
         "html": "A new Pub/Sub topic.",
-        "why": "A new topic does not help match renamed transforms."
+        "why": "The problem is the renamed step, not where messages come from. A new topic does not solve it."
       },
       {
         "letter": "D",
         "text": "Nothing, because renamed transforms are matched automatically.",
         "html": "Nothing, because renamed transforms are matched automatically.",
-        "why": "A renamed transform fails the compatibility check without a mapping."
+        "why": "Dataflow matches steps by name. Without a mapping, the renamed step is not recognized and the update fails."
       }
     ],
     "answer": [
@@ -7045,7 +7045,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dataflow needs the mapping to match renamed steps during the compatibility check.",
+    "explanation": "A transform is one step of the pipeline, and state is what it remembers. To update a running job after renaming a step, give Dataflow a map from old names to new ones.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7074,25 +7074,25 @@
         "letter": "A",
         "text": "Cancel the job.",
         "html": "Cancel the job.",
-        "why": "Cancel stops processing immediately, and in-flight data can be lost."
+        "why": "Cancel stops everything at once. Data already read but not finished can be lost."
       },
       {
         "letter": "B",
         "text": "Delete the worker VMs.",
         "html": "Delete the worker VMs.",
-        "why": "This breaks the job in an uncontrolled way."
+        "why": "Removing the machines by hand breaks the job without finishing its data."
       },
       {
         "letter": "C",
         "text": "Pause the Pub/Sub topic.",
         "html": "Pause the Pub/Sub topic.",
-        "why": "This does not finish the data already read by the job."
+        "why": "Even if no new messages arrived, this would not finish the job's work or stop it cleanly."
       },
       {
         "letter": "D",
         "text": "Drain the job.",
         "html": "Drain the job.",
-        "why": "Drain stops reading new data and finishes buffered and in-flight data before the job ends."
+        "why": "Drain does both things asked: it stops reading new data and finishes what was already read."
       }
     ],
     "answer": [
@@ -7100,7 +7100,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Drain stops reading new data and finishes buffered and in-flight data before the job ends.",
+    "explanation": "Drain closes a streaming job gently. It stops taking new data and finishes what is in progress. Cancel stops immediately and can lose it.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7563,32 +7563,32 @@
     "domain": 1,
     "objective": "1.1",
     "lesson": "protect-data",
-    "text": "A healthcare pipeline ingests patient records into Cloud Storage before loading BigQuery. Compliance requires replacing national IDs with format-preserving tokens before analysts can query the table, while keeping the ability to re-identify rows for authorized auditors. What should you use?",
-    "html": "A healthcare pipeline ingests patient records into Cloud Storage before loading BigQuery. Compliance requires replacing national IDs with format-preserving tokens before analysts can query the table, while keeping the ability to re-identify rows for authorized auditors. What should you use?",
+    "text": "A healthcare pipeline stores patient records in Cloud Storage and then loads BigQuery. National IDs must become format-preserving tokens before analysts can query them. Authorized auditors must still be able to re-identify rows. What should you use?",
+    "html": "A healthcare pipeline stores patient records in Cloud Storage and then loads BigQuery. National IDs must become format-preserving tokens before analysts can query them. Authorized auditors must still be able to re-identify rows. What should you use?",
     "choices": [
       {
         "letter": "A",
         "text": "Cloud KMS customer-managed encryption keys (CMEK) configured on the Cloud Storage bucket and BigQuery dataset for encryption at rest.",
         "html": "Cloud KMS customer-managed encryption keys (CMEK) configured on the Cloud Storage bucket and BigQuery dataset for encryption at rest.",
-        "why": "CMEK encrypts storage at rest, but any analyst with BigQuery read permissions still sees the plaintext national IDs."
+        "why": "CMEK protects the stored files with your key. Analysts with read access still see the real IDs in query results."
       },
       {
         "letter": "B",
         "text": "Sensitive Data Protection (formerly Cloud DLP) de-identification with cryptographic tokenization before writing to BigQuery.",
         "html": "Sensitive Data Protection (formerly Cloud DLP) de-identification with cryptographic tokenization before writing to BigQuery.",
-        "why": "Sensitive Data Protection inspects and tokenizes PII fields with format-preserving encryption so analysts see tokens while authorized auditors can re-identify them."
+        "why": "It replaces each ID with a token of the same shape before loading. Analysts see tokens, and authorized auditors can reverse them."
       },
       {
         "letter": "C",
         "text": "Cloud Storage Object Versioning paired with a bucket retention policy and Uniform bucket-level access on the raw healthcare bucket.",
         "html": "Cloud Storage Object Versioning paired with a bucket retention policy and Uniform bucket-level access on the raw healthcare bucket.",
-        "why": "Retention and versioning protect objects from deletion, not from exposing sensitive column values."
+        "why": "These settings keep files from being deleted or control bucket access. They do not replace the ID values."
       },
       {
         "letter": "D",
         "text": "Standard BigQuery column descriptions and dataset labels marking the national ID field as restricted patient metadata for analysts.",
         "html": "Standard BigQuery column descriptions and dataset labels marking the national ID field as restricted patient metadata for analysts.",
-        "why": "Descriptions document metadata only and do not mask or tokenize field values."
+        "why": "Descriptions and labels only add notes about the data. The real values stay visible."
       }
     ],
     "answer": [
@@ -7596,7 +7596,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Use Sensitive Data Protection (formerly Cloud DLP) cryptographic tokenization when you need to mask PII before analytical access while retaining reversible re-identification for authorized workflows.",
+    "explanation": "Tokenization swaps a sensitive value for a substitute. Sensitive Data Protection (formerly Cloud DLP) can do it reversibly, keeping the format. Use it when analysts must not see the value but some people must recover it.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7625,25 +7625,25 @@
         "letter": "A",
         "text": "Configure a VPC Service Controls perimeter around the sensitive projects and restrict BigQuery and Cloud Storage APIs.",
         "html": "Configure a VPC Service Controls perimeter around the sensitive projects and restrict BigQuery and Cloud Storage APIs.",
-        "why": "VPC Service Controls creates a service perimeter that blocks unauthorized data exfiltration across project boundaries even when a caller holds valid IAM permissions."
+        "why": "The perimeter blocks moving data to projects outside it. It applies even if the stolen credential has valid IAM permissions."
       },
       {
         "letter": "B",
         "text": "Create a stricter VPC firewall egress rule on Compute Engine VMs to block outbound internet traffic from developer laptops.",
         "html": "Create a stricter VPC firewall egress rule on Compute Engine VMs to block outbound internet traffic from developer laptops.",
-        "why": "VM firewall rules only govern traffic from VMs and do not stop an external API call using a stolen credential."
+        "why": "This firewall rule filters traffic from virtual machines. Someone with a stolen credential can call the API from anywhere else."
       },
       {
         "letter": "C",
         "text": "Switch the BigQuery project from on-demand pricing to BigQuery Editions Enterprise Plus with private slot reservations.",
         "html": "Switch the BigQuery project from on-demand pricing to BigQuery Editions Enterprise Plus with private slot reservations.",
-        "why": "Pricing editions change compute billing, not data exfiltration boundaries."
+        "why": "Editions and slots change how you pay for computing. They do not limit where data can be copied."
       },
       {
         "letter": "D",
         "text": "Enable Uniform bucket-level access and Object Versioning on every Cloud Storage bucket inside the financial project.",
         "html": "Enable Uniform bucket-level access and Object Versioning on every Cloud Storage bucket inside the financial project.",
-        "why": "Uniform bucket-level access simplifies bucket IAM but does not block copying data to an attacker project."
+        "why": "These settings simplify bucket permissions and keep old versions. They do not stop an export to an outside bucket."
       }
     ],
     "answer": [
@@ -7651,7 +7651,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "VPC Service Controls mitigates data exfiltration by enforcing a service perimeter around Google Cloud APIs like BigQuery and Cloud Storage, complementing IAM.",
+    "explanation": "IAM checks who you are and what you may do. VPC Service Controls also checks whether data would leave a perimeter of projects. Add it to stop exfiltration with stolen credentials.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7673,32 +7673,32 @@
     "domain": 1,
     "objective": "1.1",
     "lesson": "region-recovery-design",
-    "text": "Regulation requires all customer files to stay strictly inside two named European regions while surviving the complete outage of one region with automatic replication. Which Cloud Storage location type fits?",
-    "html": "Regulation requires all customer files to stay strictly inside two named European regions while surviving the complete outage of one region with automatic replication. Which Cloud Storage location type fits?",
+    "text": "Regulation requires all customer files to stay strictly inside two specific European regions. The files must survive a complete outage of one region, with automatic replication. Which Cloud Storage location type fits?",
+    "html": "Regulation requires all customer files to stay strictly inside two specific European regions. The files must survive a complete outage of one region, with automatic replication. Which Cloud Storage location type fits?",
     "choices": [
       {
         "letter": "A",
         "text": "A single regional bucket with Object Versioning.",
         "html": "A single regional bucket with Object Versioning.",
-        "why": "A single region does not survive a full regional outage."
+        "why": "A region is one geographic area. Keeping old versions there does not help if the whole region is down."
       },
       {
         "letter": "B",
         "text": "A multi-region bucket in the EU.",
         "html": "A multi-region bucket in the EU.",
-        "why": "A multi-region can store replicas in any region within the broader geographic area rather than strictly two named regions."
+        "why": "In a multi-region, Google picks where copies go within a large area. You cannot limit them to two named regions."
       },
       {
         "letter": "C",
         "text": "A dual-region bucket configured with the two specific European regions.",
         "html": "A dual-region bucket configured with the two specific European regions.",
-        "why": "Dual-region buckets keep data strictly inside the two selected regions while providing geo-redundancy across them."
+        "why": "You choose both regions. Cloud Storage copies data between them automatically and keeps it only there."
       },
       {
         "letter": "D",
         "text": "Two separate single-region buckets synced weekly with a cron script.",
         "html": "Two separate single-region buckets synced weekly with a cron script.",
-        "why": "Manual weekly sync increases operational overhead and risks data loss during a regional outage."
+        "why": "A weekly script is not automatic replication you can rely on. A week of new files could be lost."
       }
     ],
     "answer": [
@@ -7706,7 +7706,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Use a dual-region Cloud Storage bucket when you need strict residency in two named regions plus automatic geo-redundancy.",
+    "explanation": "Location type decides where copies live. A region is one place, a dual-region is two, and a multi-region is a broad area. Choose dual-region for two specific regions with automatic copies.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7728,32 +7728,32 @@
     "domain": 1,
     "objective": "1.4",
     "lesson": "cdc-cutover",
-    "text": "You need to migrate an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime, and also continuously replicate order changes to BigQuery for real-time reporting. Which pair of Google Cloud services best matches each requirement?",
-    "html": "You need to migrate an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime, and also continuously replicate order changes to BigQuery for real-time reporting. Which pair of Google Cloud services best matches each requirement?",
+    "text": "You need to move an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime. You also need to replicate order changes continuously to BigQuery for real-time reporting. Which pair of Google Cloud services fits these two requirements?",
+    "html": "You need to move an on-premises PostgreSQL database to Cloud SQL for PostgreSQL with minimal downtime. You also need to replicate order changes continuously to BigQuery for real-time reporting. Which pair of Google Cloud services fits these two requirements?",
     "choices": [
       {
         "letter": "A",
         "text": "Storage Transfer Service for the live Cloud SQL migration and Transfer Appliance for continuous BigQuery reporting.",
         "html": "Storage Transfer Service for the live Cloud SQL migration and Transfer Appliance for continuous BigQuery reporting.",
-        "why": "Storage Transfer Service and Transfer Appliance move object files to Cloud Storage, not live database transactions."
+        "why": "Both move files or bulk data into Cloud Storage. Neither follows the changes of a live database."
       },
       {
         "letter": "B",
         "text": "BigQuery Data Transfer Service scheduled hourly to handle both the operational Cloud SQL cutover and CDC sync.",
         "html": "BigQuery Data Transfer Service scheduled hourly to handle both the operational Cloud SQL cutover and CDC sync.",
-        "why": "BigQuery Data Transfer Service schedules batch loads into BigQuery and does not migrate operational databases to Cloud SQL."
+        "why": "This service runs scheduled loads into BigQuery. It does not migrate a database to Cloud SQL, and hourly is not real time."
       },
       {
         "letter": "C",
         "text": "Managed Airflow (formerly Cloud Composer) running nightly pg_dump exports into Cloud Storage to feed both Cloud SQL and BigQuery tables.",
         "html": "Managed Airflow (formerly Cloud Composer) running nightly pg_dump exports into Cloud Storage to feed both Cloud SQL and BigQuery tables.",
-        "why": "Nightly dumps cause high downtime for migration and cannot deliver continuous low-latency replication."
+        "why": "pg_dump makes a full export of the database. Running it nightly causes long downtime and data up to a day old."
       },
       {
         "letter": "D",
         "text": "Database Migration Service (DMS) for the Cloud SQL migration and Datastream for continuous CDC replication to BigQuery.",
         "html": "Database Migration Service (DMS) for the Cloud SQL migration and Datastream for continuous CDC replication to BigQuery.",
-        "why": "DMS performs minimal-downtime operational database migrations to Cloud SQL or AlloyDB, while Datastream provides serverless CDC directly to BigQuery."
+        "why": "DMS keeps Cloud SQL in sync while you switch, so downtime is short. Datastream sends each later change to BigQuery without servers to manage."
       }
     ],
     "answer": [
@@ -7761,7 +7761,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Use Database Migration Service (DMS) to migrate operational databases with minimal cutover downtime, and Datastream for serverless continuous change data capture (CDC) into BigQuery.",
+    "explanation": "Database Migration Service (DMS) moves a database to a managed database with little downtime. Datastream does change data capture (CDC), sending ongoing changes to destinations such as BigQuery.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7790,25 +7790,25 @@
         "letter": "A",
         "text": "Managed Service for Apache Kafka on Google Cloud.",
         "html": "Managed Service for Apache Kafka on Google Cloud.",
-        "why": "Managed Service for Apache Kafka preserves Kafka client APIs, partitions and consumer-group offsets on a fully managed Google Cloud service."
+        "why": "It is real Kafka run by Google, so partitions, group offsets and producer code keep working."
       },
       {
         "letter": "B",
         "text": "Cloud Scheduler polling Cloud Storage buckets.",
         "html": "Cloud Scheduler polling Cloud Storage buckets.",
-        "why": "Cloud Scheduler triggers periodic jobs and is not a streaming message broker."
+        "why": "Cloud Scheduler only starts tasks at set times. It does not carry a stream of messages or use Kafka."
       },
       {
         "letter": "C",
         "text": "Keep deploying new workloads on Pub/Sub Lite.",
         "html": "Keep deploying new workloads on Pub/Sub Lite.",
-        "why": "Pub/Sub Lite is deprecated for new deployments and should be replaced by standard Pub/Sub or Managed Service for Apache Kafka."
+        "why": "Pub/Sub Lite is deprecated, meaning being retired, and closed to new customers. It will be shut down on January 31, 2027."
       },
       {
         "letter": "D",
         "text": "BigQuery scheduled queries reading raw JSON files.",
         "html": "BigQuery scheduled queries reading raw JSON files.",
-        "why": "Scheduled queries handle batch SQL analytics, not streaming partition offsets."
+        "why": "Scheduled queries analyze stored data in batches. They offer no partitions or consumer offsets to producers."
       }
     ],
     "answer": [
@@ -7816,7 +7816,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "When workloads need native Kafka partition semantics and consumer-group offsets on Google Cloud, choose Managed Service for Apache Kafka; otherwise use standard Pub/Sub for serverless messaging.",
+    "explanation": "A partition is a slice of a topic, and an offset marks how far a consumer group has read. To keep both with little code change, choose Managed Service for Apache Kafka.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7838,32 +7838,32 @@
     "domain": 2,
     "objective": "2.2",
     "lesson": "beam-triggers",
-    "text": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want speculative totals emitted every 5 minutes before the hour closes, and each update should include the running total from the start of the window rather than only the delta. Which trigger configuration fits?",
-    "html": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want speculative totals emitted every 5 minutes before the hour closes, and each update should include the running total from the start of the window rather than only the delta. Which trigger configuration fits?",
+    "text": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want early, speculative totals every 5 minutes before the hour closes. Each update should include the running total since the window started, not only the change. Which trigger configuration fits?",
+    "html": "A Dataflow streaming pipeline aggregates 1-hour event-time windows. Stakeholders want early, speculative totals every 5 minutes before the hour closes. Each update should include the running total since the window started, not only the change. Which trigger configuration fits?",
     "choices": [
       {
         "letter": "A",
         "text": "Default watermark trigger with discarding fired panes.",
         "html": "Default watermark trigger with discarding fired panes.",
-        "why": "The default trigger waits until the watermark passes the window end, so no speculative 5-minute updates appear."
+        "why": "The default trigger waits for the watermark to pass the window's end. There are no updates every 5 minutes."
       },
       {
         "letter": "B",
         "text": "AfterWatermark with early processing-time firings every 5 minutes and accumulating fired panes.",
         "html": "AfterWatermark with early processing-time firings every 5 minutes and accumulating fired panes.",
-        "why": "Early firings emit speculative results every 5 minutes, and accumulating mode includes all elements observed in that window so far."
+        "why": "Early firings give results every 5 minutes. Accumulating panes keep everything received so far, so each total is complete to date."
       },
       {
         "letter": "C",
         "text": "Global window without any trigger.",
         "html": "Global window without any trigger.",
-        "why": "A global window without a trigger never emits results in an unbounded stream."
+        "why": "A global window never ends, and without a suitable trigger it never outputs results for a stream."
       },
       {
         "letter": "D",
         "text": "AfterWatermark with early firings every 5 minutes and discarding fired panes.",
         "html": "AfterWatermark with early firings every 5 minutes and discarding fired panes.",
-        "why": "Discarding mode emits only the new delta since the last firing instead of the running window total."
+        "why": "Discarding panes empty themselves after each output. Each update would show only the change, not the running total."
       }
     ],
     "answer": [
@@ -7871,7 +7871,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Combine AfterWatermark early processing-time firings with accumulating fired panes when downstream consumers expect running cumulative totals before window closure.",
+    "explanation": "A trigger decides when a window outputs results, and each output is a pane. Early firings give previews. Accumulating mode repeats the running total, while discarding mode sends only new data.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7893,32 +7893,32 @@
     "domain": 2,
     "objective": "2.2",
     "lesson": "ai-enrichment",
-    "text": "A retail team stores customer support tickets in a BigQuery table and wants to classify ticket sentiment using Gemini on Vertex AI (now Gemini Enterprise Agent Platform) directly from SQL without exporting the table or managing custom Python workers. What is the most direct Google Cloud pattern?",
-    "html": "A retail team stores customer support tickets in a BigQuery table and wants to classify ticket sentiment using Gemini on Vertex AI (now Gemini Enterprise Agent Platform) directly from SQL without exporting the table or managing custom Python workers. What is the most direct Google Cloud pattern?",
+    "text": "A retail team stores customer support tickets in a BigQuery table. They want Gemini on Vertex AI (now Gemini Enterprise Agent Platform) to classify ticket sentiment directly from SQL. They do not want to export the table or manage custom Python workers. What is the most direct Google Cloud pattern?",
+    "html": "A retail team stores customer support tickets in a BigQuery table. They want Gemini on Vertex AI (now Gemini Enterprise Agent Platform) to classify ticket sentiment directly from SQL. They do not want to export the table or manage custom Python workers. What is the most direct Google Cloud pattern?",
     "choices": [
       {
         "letter": "A",
         "text": "Export the table to CSV on Compute Engine and call the model from a bash loop.",
         "html": "Export the table to CSV on Compute Engine and call the model from a bash loop.",
-        "why": "Exporting data and running manual VM loops adds heavy operational overhead and latency."
+        "why": "This exports the data and needs a machine and a script you maintain. The question rules out exporting."
       },
       {
         "letter": "B",
         "text": "Load all tickets into Memorystore and run SQL joins in Redis.",
         "html": "Load all tickets into Memorystore and run SQL joins in Redis.",
-        "why": "Memorystore is an in-memory cache and cannot invoke Vertex AI models from SQL."
+        "why": "Memorystore is a very fast temporary memory store. It does not call AI models from SQL."
       },
       {
         "letter": "C",
-        "text": "Create a BigQuery remote model connected to a Vertex AI Gemini endpoint and call ML.GENERATE_TEXT in SQL.",
-        "html": "Create a BigQuery remote model connected to a Vertex AI Gemini endpoint and call ML.GENERATE_TEXT in SQL.",
-        "why": "BigQuery remote models invoke Vertex AI Gemini models directly inside SQL via a Cloud resource connection without moving the warehouse data."
+        "text": "Create a BigQuery remote model for Vertex AI Gemini and call ML.GENERATE_TEXT in SQL.",
+        "html": "Create a BigQuery remote model for Vertex AI Gemini and call ML.GENERATE_TEXT in SQL.",
+        "why": "A remote model is a link from BigQuery to the Gemini model. You call it in SQL, and the table stays in BigQuery."
       },
       {
         "letter": "D",
         "text": "Replicate the table to Cloud SQL and install a local LLM plugin.",
         "html": "Replicate the table to Cloud SQL and install a local LLM plugin.",
-        "why": "Cloud SQL is a transactional database and is not designed for large-scale LLM batch enrichment."
+        "why": "This copies the data into a database for application transactions and adds software to maintain."
       }
     ],
     "answer": [
@@ -7926,7 +7926,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "BigQuery remote models let analysts and engineers enrich warehouse rows with Vertex AI Gemini models directly in SQL using ML.GENERATE_TEXT (or AI.GENERATE_TEXT) over a governed Cloud resource connection.",
+    "explanation": "BigQuery can call AI models from SQL. A remote model points to Gemini through a Cloud resource connection, a secure link. Functions such as ML.GENERATE_TEXT or AI.GENERATE_TEXT then process the rows.",
     "sourceExplanation": "",
     "sources": [],
     "references": [
@@ -7955,25 +7955,25 @@
         "letter": "A",
         "text": "Dataform using SQLX definitions, dependencies and built-in assertions.",
         "html": "Dataform using SQLX definitions, dependencies and built-in assertions.",
-        "why": "Dataform provides Git-backed SQLX workflows, automatic DAG dependency resolution, incremental tables and assertions inside BigQuery."
+        "why": "Dataform covers all four needs: Git versions, step order by dependencies, incremental tables, which add only new data, and assertions."
       },
       {
         "letter": "B",
         "text": "Cloud Storage lifecycle rules.",
         "html": "Cloud Storage lifecycle rules.",
-        "why": "Lifecycle rules manage object storage classes and deletion, not SQL transformation graphs."
+        "why": "Lifecycle rules move or delete stored files. They do not run or order SQL."
       },
       {
         "letter": "C",
         "text": "Datastream continuous replication.",
         "html": "Datastream continuous replication.",
-        "why": "Datastream replicates operational database changes and does not orchestrate BigQuery SQL transformations."
+        "why": "Datastream copies changes from operational databases. It does not manage SQL transformations."
       },
       {
         "letter": "D",
         "text": "Forty independent BigQuery scheduled queries staggered by 10 minutes each.",
         "html": "Forty independent BigQuery scheduled queries staggered by 10 minutes each.",
-        "why": "Time-staggered scheduled queries lack dependency tracking, Git review and assertion gates."
+        "why": "Spacing queries by time does not guarantee the earlier one finished well. It gives no Git review or blocking checks."
       }
     ],
     "answer": [
@@ -7981,7 +7981,7 @@
     ],
     "sourceAnswer": [],
     "required": 1,
-    "explanation": "Dataform is the native analytics engineering tool for version-controlled SQLX transformations, dependency graphs, incremental builds and quality assertions inside BigQuery.",
+    "explanation": "Dataform manages connected SQL transformations in BigQuery. It keeps them in Git, runs them in dependency order, can update tables incrementally and can block publishing when a check fails.",
     "sourceExplanation": "",
     "sources": [],
     "references": [

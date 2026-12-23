@@ -1,375 +1,375 @@
 {
   "imp-3": {
-    "studySummary": "A single table that mixes patients and visits forces expensive self-joins that do not scale when the data grows 100 times. Normalizing into a patient table and a visits table removes the self-join and lets BigQuery or any SQL engine join on keys.",
+    "studySummary": "A self-join is when a query matches a table against itself, and it gets very expensive as data grows. Normalizing means splitting data into related tables so each fact is stored once. Separate patients from visits, then link them with a shared ID.",
     "choiceWhy": {
-      "A": "Incorrect. Adding memory and disk by a factor of 200 is brute force that raises cost and still leaves the self-join design that caused the slow reports.",
-      "B": "Incorrect. Sharding by date range limits reports to prespecified ranges and keeps the self-join, so it hides the design problem instead of fixing it.",
-      "C": "Correct. Splitting the master record into a patient table and a visits table removes the self-join, which is the root cause of the slow and failing reports.",
-      "D": "Incorrect. One table per clinic multiplies tables and forces UNION queries for consolidated reports, which adds maintenance and does not remove the self-join."
+      "A": "Incorrect. 200 times more memory and disk costs a lot. The design still needs the self-joins that make the reports slow or fail.",
+      "B": "Incorrect. Sharding means splitting one table into several smaller ones, here by date. Reports would only cover preset date ranges, and the self-join remains.",
+      "C": "Correct. One table holds each patient and another holds the visits. Reports join the two by an ID, so the costly self-join behind the failures disappears.",
+      "D": "Incorrect. Each clinic's table still mixes patients and visits, so the design problem stays. Combined reports would also need UNION, which stacks results from several queries."
     }
   },
   "imp-9": {
-    "studySummary": "In GoogleSQL, a wildcard table name must be written as one quoted identifier, with the asterisk inside the backticks, so the whole name is parsed as a single table path.",
+    "studySummary": "A wildcard table lets one query read many tables whose names start the same way. The asterisk stands for the part that changes. In GoogleSQL, put the whole name, asterisk included, inside backticks (`).",
     "choiceWhy": {
-      "A": "Incorrect. A name without a wildcard points to one table only, so it does not query the tables with similar names.",
-      "B": "Incorrect. A table name with a wildcard must be inside backticks (`). This one has none, so the query fails.",
-      "C": "Incorrect. Single quotes make a piece of text, not a table name, and the asterisk is outside them. BigQuery needs the whole wildcard name inside backticks.",
-      "D": "Correct. The wildcard sits inside the quoted table name. BigQuery requires backticks (`) there, so read the opening single quote as a typo in the source."
+      "A": "Incorrect. This name has no asterisk, so it points to one single table. It does not read the group of tables with similar names.",
+      "B": "Incorrect. The asterisk is there, but the name has no backticks (`). BigQuery requires them for a wildcard table name, so the query fails.",
+      "C": "Incorrect. The asterisk sits outside the quotes, so it is not part of the table name. Single quotes also mark text, not a table.",
+      "D": "Correct. The asterisk is inside the quoted name, as required. The quotes must really be backticks (`), so read the opening single quote as a typo in the source."
     }
   },
   "imp-10": {
-    "studySummary": "Least privilege in BigQuery is enforced with IAM roles, restricted API access and separating data into different tables or datasets. Cloud Audit Logs (formerly Stackdriver Audit Logging) only detects violations, and encryption or write blocking do not limit who can read.",
+    "studySummary": "Least privilege means each person can reach only what their job needs. In BigQuery you apply it with IAM roles, which are sets of permissions. You also limit who can use the API and split data into separate tables or datasets. Logs only detect, and encryption does not choose readers.",
     "choiceWhy": {
-      "A": "Incorrect. Disabling writes on some tables protects integrity but does not limit what each user can read, so it does not enforce minimum necessary access.",
-      "B": "Correct. Restricting access to tables by role uses IAM so each person gets only the permissions needed for their job.",
-      "C": "Incorrect. BigQuery already encrypts data at rest, and encryption does not decide which users are allowed to see the data.",
-      "D": "Correct. Limiting BigQuery API access to approved users removes access for everyone who does not need it, which is a direct least-privilege control.",
-      "E": "Correct. Separating data across several tables or datasets lets you grant access at a finer level, so users only reach the data they need.",
-      "F": "Incorrect. Cloud Audit Logs, formerly Stackdriver Audit Logging, detects policy violations after they happen and does not prevent them."
+      "A": "Incorrect. Blocking writes stops people from changing data. They can still read it all, and the question is about limiting the information each person sees.",
+      "B": "Correct. You grant each role access only to the tables its job needs. Each person then gets just the minimum information.",
+      "C": "Incorrect. BigQuery already encrypts stored data by default. Encryption protects the stored files, but it does not decide which users may see which data.",
+      "D": "Correct. The API is the interface that programs and tools use to reach BigQuery. Only approved users get in, so people who do not need the data are kept out.",
+      "E": "Correct. With data split into several tables or datasets, you can grant access to each piece separately. Users then reach only the pieces they need.",
+      "F": "Incorrect. Cloud Audit Logs, formerly Stackdriver Audit Logging, records who did what. It reveals violations after they happen, but it does not prevent them."
     }
   },
   "imp-20": {
-    "studySummary": "A Pub/Sub push subscription redelivers a message when the endpoint does not return a success response before the acknowledgement deadline expires. Duplicates from a push endpoint therefore point to slow or failing acknowledgements.",
+    "studySummary": "A push subscription means Pub/Sub sends each message to your web address. Your code must acknowledge it, which means reply that it was received, before a time limit. Otherwise Pub/Sub sends it again. Many duplicates usually mean slow or failed acknowledgements.",
     "choiceWhy": {
-      "A": "Incorrect. A large message body does not by itself cause redelivery, and Pub/Sub only limits message size and does not resend because of it.",
-      "B": "Incorrect. An out-of-date SSL certificate would make deliveries fail outright, not produce duplicates of messages that were handled.",
-      "C": "Incorrect. The number of messages published to a topic affects throughput, not whether a delivered message is sent again.",
-      "D": "Correct. If the endpoint does not acknowledge within the deadline, Pub/Sub assumes failure and delivers the same message again, which creates duplicates."
+      "A": "Incorrect. A big message is not sent again because of its size. Pub/Sub has a size limit, which is checked when the message is published.",
+      "B": "Incorrect. An SSL certificate proves the identity of your web address. If it expired, deliveries would fail, so the endpoint would not be processing messages and seeing repeats.",
+      "C": "Incorrect. A topic is the channel where messages are published. A high volume means more messages to deliver, but it does not by itself repeat them.",
+      "D": "Correct. When the reply does not arrive before the deadline, Pub/Sub assumes the delivery failed. It sends the same message again, and you see duplicates."
     }
   },
   "imp-21": {
-    "studySummary": "A unique identifier attached to each entry lets the pipeline remove retransmitted copies by key, without scanning all history. Hash comparisons against stored data are slower and need extra storage.",
+    "studySummary": "Deduplicating means removing repeated copies of the same data. The cheapest way is to give each entry a unique identifier when it is created. A retransmitted copy carries the same identifier, so you can spot it without comparing the whole content.",
     "choiceWhy": {
-      "A": "Correct. A globally unique identifier per entry lets the ingestion service drop a repeated entry by its key, which is the cheapest deduplication.",
-      "B": "Incorrect. Comparing each hash against all historical data means a growing lookup over everything ever received, which is slow and expensive.",
-      "C": "Incorrect. Using the full data entry as a primary key stores large keys in another database and indexes them, which wastes storage and time.",
-      "D": "Incorrect. Maintaining a separate table of hashes adds a database to operate and still needs a lookup for every entry, so it is less efficient."
+      "A": "Correct. A GUID is an ID that is practically never repeated. A resent entry keeps its ID, so checking that one value finds the copy efficiently.",
+      "B": "Incorrect. A hash is a short fingerprint computed from the data. Comparing it against all history gets slower and costlier as data piles up.",
+      "C": "Incorrect. A primary key is the value that identifies each row. Using the whole entry as the key stores large values again in another database, wasting space and time.",
+      "D": "Incorrect. This adds a second database table that you must maintain. It still requires computing and looking up a hash for every entry, which is more work."
     }
   },
   "imp-23": {
-    "studySummary": "For continuous IoT telemetry that must be processed, stored and analyzed in real time, the standard Google Cloud pattern is Pub/Sub for ingestion, Dataflow for streaming processing and BigQuery for analytics. Cloud Datastore is now Firestore in Datastore mode and is not an analytics engine.",
+    "studySummary": "Real-time processing means handling data as it arrives, not later in groups. For device data on Google Cloud, Pub/Sub receives the messages, Dataflow processes them continuously and BigQuery stores and analyzes them.",
     "choiceWhy": {
-      "A": "Incorrect. Firestore in Datastore mode (formerly Cloud Datastore) is an operational NoSQL store, and exporting to BigQuery is a batch step, not real-time analysis.",
-      "B": "Correct. Pub/Sub absorbs the device messages, Dataflow processes them as a stream and BigQuery stores them for analysis, which meets the real-time need at global scale.",
-      "C": "Incorrect. Writing to Cloud Storage and starting a Dataproc Hadoop cluster only when needed is batch processing, so results are not real time.",
-      "D": "Incorrect. Batch exporting logs into Cloud SQL for later analysis is not real time and Cloud SQL is not built for very large analytical datasets."
+      "A": "Incorrect. Cloud Datastore, now Firestore in Datastore mode, is a database for application records. Exporting to BigQuery happens in batches, meaning in groups later, not in real time.",
+      "B": "Correct. Pub/Sub absorbs messages from devices around the world. Dataflow processes the stream and BigQuery holds huge datasets for analysis, covering all three needs in real time.",
+      "C": "Incorrect. Dataproc is the managed service for Hadoop clusters, which are groups of servers. Starting one only when analysis is needed means working on stored data later.",
+      "D": "Incorrect. Batch exports arrive late, so this is not real time. Cloud SQL is a relational database that is not meant for very large analysis."
     }
   },
   "imp-31": {
-    "studySummary": "Draining a Dataflow streaming job stops it from reading new data and finishes the elements already in flight, so no data is lost when you replace it with an incompatible version. The new job then continues from the same Pub/Sub subscription.",
+    "studySummary": "Draining a Dataflow streaming job means it stops reading new data and finishes what it already took in. Use it when the new code is incompatible and cannot be updated in place. Then start the new job on the same Pub/Sub subscription so no data is lost.",
     "choiceWhy": {
-      "A": "Correct. Draining lets in-flight elements finish and windows close before the job stops, so replacing the pipeline does not lose data.",
-      "B": "Incorrect. A transform mapping only tells an in-place update how renamed transforms line up, and it cannot make an incompatible change compatible.",
-      "C": "Incorrect. Canceling the old pipeline stops it immediately and discards in-flight data, even if the new pipeline reuses the same subscription.",
-      "D": "Incorrect. A new subscription starts empty and ignores the backlog of the old subscription, so messages waiting there would be skipped."
+      "A": "Correct. Draining finishes the data in progress before the old job stops. The new version then continues from the subscription, so nothing is lost.",
+      "B": "Incorrect. A transform mapping tells an in-place update which renamed processing steps match the old ones. It cannot make an incompatible change work.",
+      "C": "Incorrect. Cancel stops the old job immediately and drops the data it was still processing. Reusing the subscription does not recover messages already acknowledged.",
+      "D": "Incorrect. A new subscription only receives messages published after it is created. Messages waiting in the old one are skipped, and canceling also drops data in progress."
     }
   },
   "imp-43": {
-    "studySummary": "A BigQuery view computes FullName on demand from the existing columns, so it needs no extra storage and no data rewrite. Copying the data into a new column or table adds storage and processing cost.",
+    "studySummary": "A view is a saved query that looks like a table. It computes its result each time you query it and stores no extra data. To show a value built from existing columns at the lowest cost, use a view instead of copying data.",
     "choiceWhy": {
-      "A": "Correct. A view concatenates FirstName and LastName at query time and stores nothing, which is the cheapest way to expose FullName.",
-      "B": "Incorrect. Adding a column and running UPDATE rewrites every row, which costs DML processing and extra storage for redundant data.",
-      "C": "Incorrect. A Dataflow job that reads the whole table and writes a new one pays for worker time and doubles stored data.",
-      "D": "Incorrect. Exporting to CSV, processing it in Dataproc and reloading adds export, cluster, and load steps and duplicates the data, so it is the most expensive."
+      "A": "Correct. The view joins first name, a space and last name when queried. It stores nothing new, so it avoids extra storage and rewriting data.",
+      "B": "Incorrect. UPDATE is DML, a command that changes rows. It would process the whole table of employees and store the same names a second time.",
+      "C": "Incorrect. A Dataflow job charges for the workers, the machines that run it. It also creates a second copy of the table, adding storage cost.",
+      "D": "Incorrect. This exports the data, processes it on a Dataproc cluster and loads it back. That is the most work, with extra compute and duplicated data."
     }
   },
   "imp-48": {
-    "studySummary": "BigQuery expects CSV files in UTF-8 by default. If the source uses another encoding and the load job is not told which one, the stored bytes can differ from the source file even though the load succeeds.",
+    "studySummary": "An encoding is the rule that turns characters into bytes. BigQuery assumes CSV files use UTF-8 unless the load job says otherwise. With another encoding, the load can succeed but the stored bytes differ from the file.",
     "choiceWhy": {
-      "A": "Incorrect. The load job defines the source format, and a mislabeled format would fail or misparse instead of loading with different bytes.",
-      "B": "Incorrect. Skipped invalid rows would reduce the row count and the question says the data imported fully.",
-      "C": "Correct. A file in an encoding other than UTF-8 is converted on load, so the stored bytes differ from the source, which explains the mismatch.",
-      "D": "Incorrect. An ETL step is not required to load CSV files into BigQuery, so skipping it does not change the bytes."
+      "A": "Incorrect. The load job states that the source is CSV. A wrong format would cause errors or badly split values, not a successful load with slightly different bytes.",
+      "B": "Incorrect. Skipped rows would mean data is missing. The question says the data was fully imported, so no rows were left out.",
+      "C": "Correct. If the file is not in UTF-8, BigQuery converts its bytes to UTF-8 while loading. The text arrives, but it no longer matches byte for byte.",
+      "D": "Incorrect. ETL means extracting, transforming and loading data. CSV files can be loaded directly without it, so skipping that step does not change bytes."
     }
   },
   "imp-53": {
-    "studySummary": "A GROUP BY on a column where most rows share the same value sends nearly all rows to one worker, which is data skew. The slow stage is constant no matter when the query runs.",
+    "studySummary": "BigQuery splits a query among many workers, which are units that process data in parallel. In a GROUP BY, rows with the same value go to the same worker. If one value dominates, that worker does almost all the work. This is called data skew.",
     "choiceWhy": {
-      "A": "Incorrect. Concurrency would make the query slow only at busy times, but the users see it slow all the time.",
-      "B": "Incorrect. Too many partitions would add metadata overhead and do not match a slow aggregation stage with a skewed read.",
-      "C": "Incorrect. NULL values in state or city do not affect a grouping on country, and NULL grouping is cheap.",
-      "D": "Correct. When most rows share one country value, a single worker aggregates almost everything, so that stage becomes the bottleneck."
+      "A": "Incorrect. Too many simultaneous queries would slow things only at busy times. The question says the query is slow no matter when it runs.",
+      "B": "Incorrect. Partitions are slices of a table, often by date. Too many add management overhead, but do not explain one grouping stage where the work is uneven.",
+      "C": "Incorrect. NULL means a missing value. The query groups by country, so missing values in state or city do not overload one worker.",
+      "D": "Correct. All rows with that country go to the same worker. It becomes the bottleneck, the slow step that everything else waits for, at any hour."
     }
   },
   "imp-54": {
-    "studySummary": "Pub/Sub collects bid events from servers worldwide into one stream, and a Dataflow pipeline reading a pull subscription processes them in real time to pick the first bid. That is the simplest managed way to collate events in a single place.",
+    "studySummary": "Pub/Sub is a messaging service that gathers events from servers anywhere into one stream. Dataflow can read that stream through a pull subscription, which means it asks for messages, and process them in real time. Together they collect events in one place.",
     "choiceWhy": {
-      "A": "Incorrect. A shared file with Hadoop processing is batch, hard to share across global servers, and cannot decide the first bid in real time.",
-      "B": "Incorrect. Pushing events to a custom endpoint that writes into Cloud SQL adds code to operate and Cloud SQL becomes a regional bottleneck for global traffic.",
-      "C": "Incorrect. A MySQL database per server queried periodically only reconciles later, so it cannot answer in real time.",
-      "D": "Correct. Pub/Sub brings every bid into one stream and Dataflow processes it as it arrives, so the first bid is found in real time."
+      "A": "Incorrect. Servers around the world cannot easily share one file. Hadoop processes stored data in batches, so it would not tell who bid first in real time.",
+      "B": "Incorrect. You would have to build and run your own endpoint, a web address that receives the messages. Cloud SQL also lives in one region and may struggle with global traffic.",
+      "C": "Incorrect. Each server keeps its own database, and a master copy is updated only now and then. The answer arrives late, not in real time.",
+      "D": "Correct. Every bid goes to one Pub/Sub stream as it happens. Dataflow reads and processes them continuously, and gives the item to the bid it processes first."
     }
   },
   "imp-88": {
-    "studySummary": "The Beam dead-letter pattern catches the exception in the DoFn and emits bad records through a tagged side output, which becomes a separate PCollection you can store and reprocess. Logs alone are not a reliable store for replaying data.",
+    "studySummary": "In Apache Beam, a DoFn is the code that processes each record. A dead-letter pattern catches the error for a bad record and sends that record to a separate output. That output is a PCollection, a set of data, which you can store and reprocess.",
     "choiceWhy": {
-      "A": "Incorrect. A filter that skips bad rows still leaves the rows only in logs, which are not a dependable source for reprocessing.",
-      "B": "Incorrect. A try catch that only logs the error leaves the bad records in logs, so they cannot be reprocessed reliably.",
-      "C": "Incorrect. Writing to Pub/Sub from inside the DoFn is a side effect that can repeat when Dataflow retries a bundle, and it couples the transform to an external system.",
-      "D": "Correct. A try catch with a tagged side output produces a PCollection of failed records that you store, such as in Pub/Sub, and reprocess later."
+      "A": "Incorrect. Skipping bad records leaves them only in logs, the program's text records. Logs are not a reliable place to recover all the failed data.",
+      "B": "Incorrect. A try catch block traps the error so the job continues. But the bad rows end up only in logs, so reprocessing all of them is not dependable.",
+      "C": "Incorrect. Publishing from inside the DoFn can repeat, because Dataflow retries groups of records after a failure. It also ties the processing code to an outside system.",
+      "D": "Correct. The side output, an extra output besides the main one, collects the failed records. You can store them in Pub/Sub and reprocess all of them later."
     }
   },
   "imp-94": {
-    "studySummary": "Enriching a Pub/Sub stream means a streaming job. Small static reference data that fits in memory is best passed as a side input, and BigQueryIO writes the enriched results to BigQuery.",
+    "studySummary": "A streaming job processes data that never stops arriving, such as Pub/Sub messages. To enrich it, meaning add reference information, small static data can be a side input. That is a copy each worker holds in memory. BigQueryIO reads and writes BigQuery.",
     "choiceWhy": {
-      "A": "Incorrect. A batch job cannot read an unbounded Pub/Sub source, so it cannot enrich a live stream.",
-      "B": "Incorrect. JdbcIO reads relational databases, which is unnecessary when the reference data is in BigQuery, and side outputs split results instead of enriching.",
-      "C": "Correct. A streaming job reads Pub/Sub, a side input broadcasts the small reference table to each worker and BigQueryIO writes the results.",
-      "D": "Incorrect. Side outputs create extra output collections, they do not bring static lookup data into the stream, so enrichment does not happen."
+      "A": "Incorrect. A batch job processes a fixed amount of data and then ends. Pub/Sub never ends, so this pipeline needs a streaming job.",
+      "B": "Incorrect. JdbcIO connects to relational databases, but the reference data is in BigQuery. Side outputs split records into extra outputs and add no information to them.",
+      "C": "Correct. PubSubIO reads the live messages and BigQueryIO reads the reference data and writes results. The side input gives each worker the small table to enrich each message.",
+      "D": "Incorrect. A side output is an additional output, not a way to bring data in. The reference data would never join the messages."
     }
   },
   "imp-100": {
-    "studySummary": "A Dataflow streaming pipeline writes rows into BigQuery continuously and scales with growth, so data is queryable within seconds. Loads or DML every 60 seconds add delay and scale poorly. BigQuery Storage Write API is the modern streaming path.",
+    "studySummary": "Streaming ingestion means writing rows continuously as they arrive. A Dataflow streaming pipeline does this into BigQuery, scales with growth and makes data queryable in seconds. The BigQuery Storage Write API is the current way to stream. Repeated loads or DML add delay and scale poorly.",
     "choiceWhy": {
-      "A": "Incorrect. Loading every 60 seconds creates 1,440 jobs a day, close to the limit of 1,500 per table. Waiting for each batch also adds delay and leaves no room for growth.",
-      "B": "Correct. A Dataflow streaming pipeline writes continuously to BigQuery, handles growth and keeps the data fresh within 1 minute.",
-      "C": "Incorrect. INSERT statements in batches count against DML limits and cost more than streaming ingestion, so they do not scale to this volume.",
-      "D": "Incorrect. MERGE is meant to apply updates and deletes to existing rows, not to ingest an append-only sensor stream every 60 seconds."
+      "A": "Incorrect. Loading every 60 seconds means 1,440 jobs a day, close to the limit of 1,500 per table. Each batch also adds delay and leaves little room to grow.",
+      "B": "Correct. Dataflow writes the sensor readings to BigQuery continuously and adds workers as volume grows. Data is available well within 1 minute.",
+      "C": "Incorrect. INSERT is a DML command, which changes table rows. Using it for repeated large batches is costlier than streaming and does not scale well for this volume.",
+      "D": "Incorrect. MERGE updates or deletes existing rows based on a match. Sensor readings are only new rows, so it adds needless work every 60 seconds."
     }
   },
   "imp-106": {
-    "studySummary": "Preemptible workers add cheap capacity, and graceful decommissioning lets YARN finish running work when you scale down. It does not protect against preemption. Cloud Monitoring (formerly Stackdriver) alerts do not preserve work either.",
+    "studySummary": "Preemptible workers are cheap machines that Google can take back at any time. Graceful decommissioning lets running tasks finish before you remove a worker yourself. It cannot stop Google from taking one back. Alerts from Cloud Monitoring, formerly Stackdriver, do not save work either.",
     "choiceWhy": {
-      "A": "Incorrect. Non-preemptible workers speed up the job but cost much more than preemptible workers, which breaks the low-cost goal.",
-      "B": "Incorrect. Forceful decommissioning removes nodes immediately, so tasks running there are lost and must restart.",
-      "C": "Incorrect. A script triggered by Cloud Monitoring (formerly Stackdriver) is fragile and reacts after the node is already going away.",
-      "D": "Correct. Preemptible workers are cheap, and graceful decommissioning lets running tasks finish when you remove nodes. It cannot stop Google from preempting a worker."
+      "A": "Incorrect. Regular workers would speed up the job, but they cost much more than preemptible ones. The question asks to minimize cost.",
+      "B": "Incorrect. Forceful decommissioning removes a worker at once. Tasks running on it are cut off and must start again, so work in progress is lost.",
+      "C": "Incorrect. A script started by a Cloud Monitoring alert is custom and fragile. It may react only when the worker is already being removed.",
+      "D": "Correct. Preemptible workers add cheap speed. Graceful decommissioning lets tasks finish when you remove workers, though it cannot stop Google from preempting them."
     }
   },
   "imp-110": {
-    "studySummary": "In Dataflow, a ParDo with a DoFn is the element-wise transform used to validate each record and simply not emit the corrupt ones. It filters bad data without changing the rest of the pipeline.",
+    "studySummary": "In Dataflow, a ParDo is a step that processes elements one at a time, using code called a DoFn. The code can check each record and output only the good ones. That is the usual way to filter out bad data.",
     "choiceWhy": {
-      "A": "Incorrect. A side input supplies lookup data to a transform, it does not remove elements from the main stream.",
-      "B": "Correct. A ParDo that checks each element and emits only valid ones discards the roughly 2% of corrupt records at low cost.",
-      "C": "Incorrect. Partition splits a collection into a fixed number of outputs, so it keeps the corrupt data instead of filtering it out.",
-      "D": "Incorrect. GroupByKey aggregates elements by key, it is not a filter, and on a stream it also needs windowing."
+      "A": "Incorrect. A side input brings extra reference data into a step. By itself it does not remove any element from the main stream.",
+      "B": "Correct. The ParDo checks every element and passes on only the valid ones. The corrupt 2% never reaches BigQuery.",
+      "C": "Incorrect. Partition divides data into a fixed number of groups. It separates the corrupt records but keeps them, so you would still need to discard them.",
+      "D": "Incorrect. GroupByKey gathers elements that share a key, a grouping value. It does not filter, and on a stream it also needs windows, which are time slices."
     }
   },
   "imp-117": {
-    "studySummary": "Pub/Sub gives at-least-once delivery and Dataflow scales workers automatically and groups data into windows, where your code can sort it by timestamp. Together they meet the need with the least operations work.",
+    "studySummary": "At least once means every message is delivered, possibly more than once. Pub/Sub guarantees that. Dataflow adds or removes workers automatically and groups data into time windows, where your code can sort it by timestamp. Both are managed, so you run no servers.",
     "choiceWhy": {
-      "A": "Incorrect. Self-managed Apache Kafka needs a cluster to operate, and Dataproc streaming needs its own autoscaling policies, so this adds operations work.",
-      "B": "Incorrect. Dataflow fits the processing need, but self-managed Apache Kafka adds a cluster to run when Pub/Sub is available as a managed service.",
-      "C": "Incorrect. Pub/Sub fits ingestion, but Dataproc needs cluster management and autoscaling policies, and Dataflow is the better fit for windowed streaming.",
-      "D": "Correct. Pub/Sub provides at-least-once delivery and scales on demand, and Dataflow autoscales and groups data into 1 hour windows."
+      "A": "Incorrect. Kafka is a messaging system that you would run on your own servers. Dataproc also needs a cluster and scaling rules, so this adds operations work.",
+      "B": "Incorrect. Dataflow handles the processing well. But running your own Kafka cluster is needless work when Pub/Sub does the same job as a managed service.",
+      "C": "Incorrect. Pub/Sub is a good choice for receiving messages. Dataproc requires managing a cluster and its autoscaling rules, while Dataflow does windowed streaming more simply.",
+      "D": "Correct. Pub/Sub delivers at least once and scales with load. Dataflow scales automatically and groups messages into 1 hour windows where they can be ordered."
     }
   },
   "imp-118": {
-    "studySummary": "Grant access at the dataset level: leads get the writer role to create and update tables, and analysts get the reader role to query without modifying. Project-wide roles would expose other departments' data.",
+    "studySummary": "A dataset is a container of tables, and you can grant access to each one separately. The WRITER role lets people create and change tables. The READER role lets them query only. Roles on the whole project would expose other departments' data.",
     "choiceWhy": {
-      "A": "Incorrect. Giving analysts the WRITER role lets them modify data, which breaks the query-only requirement.",
-      "B": "Correct. Dataset-level WRITER for leads allows creating and updating tables, and READER for analysts allows querying only, inside each department's own dataset.",
-      "C": "Incorrect. Project-level Owner and Editor roles are far too broad, and they give analysts write access to every department's data.",
-      "D": "Incorrect. A project-level Editor role for leads and Viewer for analysts applies to all datasets in the project, so each department would see the others' data."
+      "A": "Incorrect. WRITER lets analysts change data, but the question says they may query only.",
+      "B": "Correct. Each department gets its own dataset. Leads as WRITER can create and update tables, and analysts as READER can only query.",
+      "C": "Incorrect. Owner and Editor on the project reach far too much. Analysts could modify data, including other departments' data in the same project.",
+      "D": "Incorrect. Project roles apply to every dataset in the project. Each department would see the others' data, even though analysts only get Viewer."
     }
   },
   "imp-136": {
-    "studySummary": "When all workers sit at maximum CPU, raise the worker ceiling or use a larger machine type so Dataflow has more compute. Moving to another region or adding buffer databases adds latency and complexity.",
+    "studySummary": "A worker is a machine that runs part of your Dataflow pipeline. If all workers are at full CPU, give the job more compute. Allow more workers or use bigger machines. Extra buffer databases or a distant region do not add processing power.",
     "choiceWhy": {
-      "A": "Correct. Raising the maximum workers lets autoscaling add capacity at peak, which relieves the CPU limit.",
-      "B": "Correct. A larger machine type, instead of n1-standard-1, gives each worker more CPU so it can process records faster.",
-      "C": "Incorrect. Moving the pipeline to us-central1 separates it from the BigQuery dataset in the EU, which adds latency and may break data location rules.",
-      "D": "Incorrect. A Bigtable buffer table adds another write and another pipeline, which increases latency and operations without fixing the CPU limit.",
-      "E": "Incorrect. A Cloud Spanner buffer table adds cost and a second pipeline, and does not address the CPU bound workers."
+      "A": "Correct. With a higher limit, Dataflow can add workers automatically during peaks. The load is then shared and the CPU stops being the limit.",
+      "B": "Correct. The n1-standard-1 machine is very small. A bigger machine gives each worker more CPU to process records faster.",
+      "C": "Incorrect. Another location adds no CPU. Running in us-central1 also puts processing far from the EU dataset, adding delay and possibly breaking data location rules.",
+      "D": "Incorrect. A buffer is a temporary holding place. Writing to Bigtable first and adding a second pipeline means more work and delay, without fixing the busy CPUs.",
+      "E": "Incorrect. A Cloud Spanner table as a buffer adds cost and a second pipeline. The current workers would still be short of CPU."
     }
   },
   "imp-143": {
-    "studySummary": "A different windowing algorithm and trigger make the new job incompatible with an in-place update. Draining the old job finishes in-flight data, then you start a new job with the updated code, so no data is lost.",
+    "studySummary": "Windows group streaming data by time, and triggers decide when to output results. Changing them can make the new code incompatible with updating the running job. Then drain the old job, which finishes what it already took in, and start a new one.",
     "choiceWhy": {
-      "A": "Incorrect. An in-place update with the same job name fails when the windowing change is incompatible with the running job.",
-      "B": "Incorrect. A new job name with the update option does not apply, because update replaces a running job with a compatible one of the same name.",
-      "C": "Incorrect. Cancel stops the job immediately and drops in-flight data, so data is lost.",
-      "D": "Correct. Drain stops reading new input and flushes the data already in flight, then a new job with the new windowing starts without loss."
+      "A": "Incorrect. Update with the same job name replaces the running job in place. It only works with compatible changes, and this new windowing is not.",
+      "B": "Incorrect. The update option finds the running job by its name. With a new unique name there is no job to replace.",
+      "C": "Incorrect. Cancel stops the job immediately and discards the data still being processed. The question requires losing nothing.",
+      "D": "Correct. Drain stops reading new data and finishes the data in progress. The new job then starts with the new windowing without losing data."
     }
   },
   "imp-170": {
-    "studySummary": "A Pub/Sub snapshot captures the subscription's acknowledgement state at that moment, and Seek can replay messages from it. Taking a snapshot before deploying gives a recovery point even when acknowledged messages are not retained.",
+    "studySummary": "Acknowledging a message tells Pub/Sub it was handled, so it is not sent again. A snapshot saves which messages a subscription still has pending at that moment. Seek rewinds to it. Take one before a risky deployment to recover messages acknowledged by mistake.",
     "choiceWhy": {
-      "A": "Incorrect. The emulator validates logic on a local machine, but it cannot recover messages lost in production after a bad deployment.",
-      "B": "Correct. A snapshot taken before the deployment plus Seek redelivers every message that became available after it, so wrongly acknowledged messages can be recovered.",
-      "C": "Incorrect. Seeking to a timestamp only redelivers acknowledged messages if the subscription retains them, and this subscriber does not retain them.",
-      "D": "Incorrect. Dead-lettering captures messages that fail delivery attempts, not messages that the subscriber wrongly acknowledged."
+      "A": "Incorrect. The emulator is a local imitation of Pub/Sub for testing. It can catch bugs early, but it cannot recover messages lost in production.",
+      "B": "Correct. After a bad deployment, you seek to the snapshot. Messages that became available after it are delivered again, even if the new code acknowledged them.",
+      "C": "Incorrect. Seeking to a time only brings back acknowledged messages if they were retained, meaning kept. This subscriber does not retain them.",
+      "D": "Incorrect. A dead-letter topic collects messages that repeatedly fail delivery. Messages acknowledged by mistake count as successful, so they never get there."
     }
   },
   "imp-173": {
-    "studySummary": "A streaming Dataflow job reads Pub/Sub continuously and aggregates with fixed (tumbling) windows, and it autoscales with event volume. Functions and hourly batch jobs either cannot aggregate across messages or do not fit a Pub/Sub source.",
+    "studySummary": "A tumbling window is a fixed time block that does not overlap the next one, such as each hour. A streaming Dataflow job reads Pub/Sub nonstop, adds up events per window and adds workers as volume grows.",
     "choiceWhy": {
-      "A": "Incorrect. A function per message cannot aggregate across messages or hourly windows, and it would write to BigQuery one event at a time.",
-      "B": "Incorrect. A scheduled function pulling messages is limited by memory and time limits, so it does not scale to large volumes of events.",
-      "C": "Incorrect. A batch Dataflow job does not read the unbounded Pub/Sub source, and hourly runs add delay.",
-      "D": "Correct. A streaming Dataflow job aggregates with tumbling windows over disjoint intervals and scales automatically with large event volumes."
+      "A": "Incorrect. A Cloud Function, a small piece of code run per event, handles one message at a time here. It cannot total events across an hour.",
+      "B": "Incorrect. One function run has limited memory and time. It cannot reliably pull and process a very large hour of events.",
+      "C": "Incorrect. A batch job processes a fixed set of data and ends. Reading Pub/Sub, which never ends, calls for streaming, and hourly runs also add delay.",
+      "D": "Correct. The job reads events continuously and totals each separate hour with tumbling windows. Dataflow scales it for large volumes before loading BigQuery."
     }
   },
   "imp-178": {
-    "studySummary": "Side inputs are materialized and sent to each worker, which gets slow for large data. CoGroupByKey joins by key with a distributed shuffle, so the join scales better.",
+    "studySummary": "A side input is a dataset that each worker loads to use while processing. With large data this gets slow. CoGroupByKey joins two datasets by a shared key, spreading the work across workers.",
     "choiceWhy": {
-      "A": "Incorrect. Compressed Avro can read faster than gzip text, but the slowdown described comes from the join pattern, so it is not the first fix.",
-      "B": "Incorrect. Reducing the batch size makes more and smaller work units, and it does not remove the cost of the side input join.",
-      "C": "Incorrect. Retrying records that throw an error adds more work on failed records and does not speed up the job.",
-      "D": "Correct. CoGroupByKey performs the join by key as a distributed operation, instead of loading the whole side input on every worker."
+      "A": "Incorrect. Avro is a binary file format that can be read faster than gzip text. But this does not change the join, the likely cause among these options.",
+      "B": "Incorrect. Smaller batches, or groups of records, mean more groups to manage. The expensive side input join stays the same.",
+      "C": "Incorrect. Retrying failed records adds work, so it cannot make the job faster. Those errors already go to a dead-letter queue, a place for rejected records.",
+      "D": "Correct. CoGroupByKey sends records with the same key to the same place and joins them there. Workers no longer load the whole second dataset."
     }
   },
   "imp-181": {
-    "studySummary": "Making one HTTP call per element at tens of thousands of messages per second creates backpressure on the service. Batching elements into short time increments reduces the number of calls and smooths the load.",
+    "studySummary": "Backpressure happens when data arrives faster than a later step can take it, so work piles up. Calling an outside service once per element causes it at high volume. Grouping elements into short time batches means fewer calls.",
     "choiceWhy": {
-      "A": "Incorrect. Calling the service once per element at this rate floods the service with requests, which is the cause of the backpressure.",
-      "B": "Incorrect. Building the pipeline statically in the class definition does not reduce the number of calls to the service.",
-      "C": "Incorrect. Creating a new object in startBundle sets up per bundle resources, but it does not limit how many calls go to the service.",
-      "D": "Correct. Batching the work into ten-second increments sends fewer, larger requests, which lowers backpressure on the service."
+      "A": "Incorrect. One HTTP call, a web request, for every message means tens of thousands of requests per second. That overloads the service and builds backpressure.",
+      "B": "Incorrect. How the pipeline is declared in the code does not change how many requests reach the service. The pressure stays the same.",
+      "C": "Incorrect. startBundle runs once before each group of elements and can prepare a reusable object. That alone does not reduce the number of calls.",
+      "D": "Correct. Collecting messages for ten seconds lets you send them in groups. The service receives far fewer requests, so it keeps up better."
     }
   },
   "imp-184": {
-    "studySummary": "Streaming rows sit in a streaming buffer and cannot be changed by DML for up to 90 minutes. Moving staged data to production and clearing staging every three hours keeps one master dataset without extra load on ingestion or reporting.",
+    "studySummary": "Streamed rows wait briefly in a streaming buffer, a temporary area, before settling into the table. With the legacy streaming API, DML cannot change rows from the last 30 minutes. Move staging data to production every few hours and then empty staging.",
     "choiceWhy": {
-      "A": "Incorrect. An append-only staging table that updates production leaves both tables holding the same data, so there is not a single master dataset.",
-      "B": "Incorrect. Appending to staging and updating production every ninety minutes still keeps duplicate data and runs DML often.",
-      "C": "Correct. Moving staged data to production and emptying staging every three hours leaves one master dataset and spaces out the DML work.",
-      "D": "Incorrect. A thirty minute cycle runs DML very often and can touch rows still in the streaming buffer, which hurts performance."
+      "A": "Incorrect. Staging keeps growing and its changes are only copied to production. The same data stays in two places, not in one master dataset.",
+      "B": "Incorrect. Updating every ninety minutes also leaves staging rows in place. The duplication remains.",
+      "C": "Correct. Data moves to production and is deleted from staging, the holding table, so one master copy remains. Three hours leaves time for rows to leave the buffer.",
+      "D": "Incorrect. Every thirty minutes runs DML often and could hit rows still in the buffer. That can cause errors and extra load."
     }
   },
   "imp-195": {
-    "studySummary": "BigQuery is a serverless data warehouse with SQL, built for analytics on large result sets, and it can write results to destination tables. It needs little maintenance and charges for storage and queries instead of idle servers.",
+    "studySummary": "A data warehouse is a database built to analyze large amounts of data. BigQuery is one that is serverless, meaning you manage no servers. It uses SQL, saves query results into new tables and charges for storage and queries.",
     "choiceWhy": {
-      "A": "Incorrect. Cloud SQL is a transactional database that does not scale well for analytics over 10 TB of data and needs more tuning.",
-      "B": "Correct. BigQuery runs SQL analytics at this size with no servers to manage, and destination tables store large results for later queries.",
-      "C": "Incorrect. A self-managed MySQL cluster on Compute Engine means maintaining nodes, patching and scaling, which is not low maintenance.",
-      "D": "Incorrect. Cloud Spanner is built for global transactional workloads, which makes it costly for analytics on this data."
+      "A": "Incorrect. Cloud SQL is a relational database for daily application transactions. It is not suited to large analysis over more than 10 TB.",
+      "B": "Correct. BigQuery analyzes this volume with SQL and no servers to maintain. A destination table, chosen for a query's output, keeps large results for later queries.",
+      "C": "Incorrect. You would install MySQL on virtual machines and maintain it yourself. That means patches and scaling, so it is not low maintenance.",
+      "D": "Incorrect. Cloud Spanner is a relational database for worldwide transactions. It is expensive and not designed for this kind of analysis."
     }
   },
   "imp-221": {
-    "studySummary": "BigQuery Omni with BigLake tables queries data in place in AWS and Azure object stores from BigQuery, so data is not moved. The gsutil tool is replaced by gcloud storage, and copying files is exactly what the question wants to avoid.",
+    "studySummary": "An object store keeps files, such as those in AWS or Azure. BigQuery Omni with BigLake tables lets you query those files where they are, without copying them. Use it when the data should move as little as possible.",
     "choiceWhy": {
-      "A": "Incorrect. BigQuery Data Transfer Service copies files into BigQuery, which means moving data.",
-      "B": "Incorrect. A Dataflow pipeline that ingests files from Azure and AWS also copies the data and adds a pipeline to run.",
-      "C": "Incorrect. Copying with gsutil rsync (now gcloud storage rsync) moves the files into Cloud Storage and duplicates data.",
-      "D": "Correct. BigQuery Omni and BigLake tables query the files where they are stored in AWS and Azure, which moves as little data as possible."
+      "A": "Incorrect. This service copies data into BigQuery on a schedule. The question asks to move as little data as possible.",
+      "B": "Incorrect. The pipeline would also copy every file into BigQuery. It moves the data and adds something else to run.",
+      "C": "Incorrect. The rsync command copies files into Cloud Storage, today with gcloud storage, which replaces gsutil. That moves and duplicates the data.",
+      "D": "Correct. BigQuery Omni runs the query in the AWS or Azure region, next to the files. BigLake tables describe those files, so they stay where they are."
     }
   },
   "imp-223": {
-    "studySummary": "Dataform assertions run uniqueness and null checks as part of the SQL pipeline itself, so data quality is tested right after each table is built. They are the most direct way to add these checks in an ELT flow.",
+    "studySummary": "Dataform manages the SQL transformations inside BigQuery. An assertion is a data check written in that code, such as no duplicates or no empty values. It runs with the pipeline, right where the tables are built.",
     "choiceWhy": {
-      "A": "Incorrect. A UDF is a reusable function and it does not run checks across your final tables as a pipeline step.",
-      "B": "Incorrect. Dataplex data quality tasks can run checks, but they are a separate service to configure and are less integrated than assertions in the Dataform code.",
-      "C": "Correct. Dataform assertions such as uniqueKey and nonNull are defined in the project code and run with the pipeline, which integrates the checks efficiently.",
-      "D": "Incorrect. A Spark based stored procedure adds a different engine for a simple check, which is more work than a built-in assertion."
+      "A": "Incorrect. A UDF is a custom function you call inside queries. By itself it does not check your final tables as a pipeline step.",
+      "B": "Incorrect. Dataplex can check data quality, but it is a separate service to set up. That is less direct than checks inside the Dataform code.",
+      "C": "Correct. You declare checks such as uniqueKey and nonNull in the Dataform code. They run as part of the same pipeline with little effort.",
+      "D": "Incorrect. A stored procedure is saved code, and Spark is a separate processing engine. That is far more work for two simple checks."
     }
   },
   "imp-224": {
-    "studySummary": "Low system lag means each message is processed quickly, but a data freshness of about 40 seconds shows that messages wait in the subscription backlog. The job cannot keep up with the arrival rate, so optimize it or add workers.",
+    "studySummary": "System lag is how long data waits inside the job while being processed. Data freshness shows how old the data still being handled is. Low lag with high freshness means messages queue up in the subscription. Then speed up the job or add workers.",
     "choiceWhy": {
-      "A": "Incorrect. The advertising department's consumption does not change the freshness measured inside the Dataflow job.",
-      "B": "Incorrect. A system lag of about 5 seconds shows individual messages are processed quickly, not that they take more than 30 seconds.",
-      "G": "Correct. System lag is low but freshness is high, which means a backlog builds in the subscription, so optimizing the job or adding workers fixes it.",
-      "D": "Incorrect. The gap between eventTimestamp and publishTime is no more than 1 second, so the web server publishes on time."
+      "A": "Incorrect. The advertising team reads from the output topic. That does not affect how long the job takes to pick up incoming messages.",
+      "B": "Incorrect. A system lag of about 5 seconds means processing is quick. Messages do not spend more than 30 seconds being processed.",
+      "G": "Correct. Processing is fast, but about 40 seconds of freshness shows a backlog, a queue of waiting messages. Optimizing or adding workers drains it.",
+      "D": "Incorrect. Clicks reach Pub/Sub at most 1 second after happening. The web server is publishing on time."
     }
   },
   "imp-228": {
-    "studySummary": "To reprocess the past two days of delivered messages, the subscription must retain acknowledged messages and you then seek back by timestamp. The imported key lists only the retain flag, but the question asks for two actions and the reviewed answer pairs retention with Seek.",
+    "studySummary": "Pub/Sub normally discards a message once it is acknowledged. To reprocess the last two days, the subscription must keep acknowledged messages. Then you use Seek to go back to that time. The imported key lists only retention, but the question asks for two actions, so the reviewed answer adds Seek.",
     "choiceWhy": {
-      "A": "Incorrect. The clear retry policy flag changes how failed deliveries are retried and does not bring back messages that were already delivered.",
-      "B": "Incorrect. A snapshot captures the subscription state at the moment it is taken, so you cannot take one two days in the past.",
-      "C": "Incorrect. A new subscription only receives messages published after it is created, so it cannot replay the previous two days.",
-      "D": "Correct. The retain acknowledged messages option keeps delivered messages available for replay, which the two day reprocessing needs.",
-      "E": "Correct. Seek with a timestamp moves the subscription back to a past time so messages are redelivered, which works because acknowledged messages are retained."
+      "A": "Incorrect. This setting removes the rules for retrying failed deliveries. It does not bring back messages already delivered and acknowledged.",
+      "B": "Incorrect. A snapshot records the subscription's state at the moment you create it. You cannot create one dated two days in the past.",
+      "C": "Incorrect. A new subscription gets only messages published after it exists. It would not include what the current subscription already delivered.",
+      "D": "Correct. This keeps messages even after they are acknowledged, so there is something to replay. It must already be on during those two days.",
+      "E": "Correct. Seek moves the subscription back to the time you give. Pub/Sub delivers the retained messages again, and the new logic processes them."
     }
   },
   "imp-246": {
-    "studySummary": "To find every occurrence of street addresses, run a Sensitive Data Protection (formerly Cloud DLP) inspection job with the STREET_ADDRESS infoType on each table. A regex or a de-identification job does not search for the infoType reliably.",
+    "studySummary": "Sensitive Data Protection, formerly Cloud DLP, finds sensitive information by type, called an infoType. To locate every street address, run an inspection job with STREET_ADDRESS on each table. Word searches miss many addresses.",
     "choiceWhy": {
-      "A": "Incorrect. A SQL REGEXP_CONTAINS on the word street misses most real addresses and flags unrelated text, so it is unreliable.",
-      "B": "Correct. A deep inspection job with Sensitive Data Protection (formerly Cloud DLP) and the STREET_ADDRESS infoType finds the addresses in each table.",
-      "C": "Incorrect. A discovery scan profiles data to report where sensitive data lives, and it does not list every occurrence of street addresses.",
-      "D": "Incorrect. A de-identification job with masking transforms values, and it does not search for or report occurrences."
+      "A": "Incorrect. REGEXP_CONTAINS searches for a text pattern. Most addresses do not contain the word street, and other text can contain it.",
+      "B": "Correct. A deep inspection job reads the table contents and reports every match. The STREET_ADDRESS infoType recognizes addresses in many forms.",
+      "C": "Incorrect. Discovery builds a summary profile showing where sensitive data probably is. It does not list every single occurrence.",
+      "D": "Incorrect. De-identification hides or replaces values, here by masking them with symbols. The task is to retrieve the addresses, not to hide them."
     }
   },
   "imp-248": {
-    "studySummary": "A standard view adds no storage or refresh cost, although each report still pays to run its query. UNNEST flattens the nested components column so the vCPU filter can apply. A materialized view adds storage and refresh cost that this reporting does not justify.",
+    "studySummary": "A view is a saved query that stores no results, so it adds no storage or refresh cost. Each report still pays to run it. UNNEST turns a nested list into rows so you can filter on values such as vCPU.",
     "choiceWhy": {
-      "A": "Correct. A standard view with a filter plus UNNEST reads the nested vCPU values on demand and keeps cost lowest because it stores no results.",
-      "B": "Incorrect. A materialized view stores precomputed results, which adds storage and refresh cost, and a CTE does not unflatten the nested column.",
-      "C": "Incorrect. A view is the right low cost object, but a WITH expression does not flatten the nested components, so the vCPU filter would not work.",
-      "D": "Incorrect. A Dataflow batch job plus a new table adds a pipeline to run and duplicated storage for a simple filter."
+      "A": "Correct. UNNEST opens up the nested components so the filter can drop machines under 8 vCPU. The view stores nothing, keeping cost low.",
+      "B": "Incorrect. A materialized view stores precomputed results, adding storage and refresh cost. WITH only names a temporary query and does not flatten nested lists.",
+      "C": "Incorrect. The view itself is cheap. But WITH only names a temporary query, so by itself the nested vCPU values are not reachable for the filter.",
+      "D": "Incorrect. A Dataflow job and a new table add something to run and a copy of the data. A simple filter does not need that."
     }
   },
   "imp-268": {
-    "studySummary": "Draining the old Dataflow job finishes the 5 minute windows already in flight, so no data is lost, and starting the new job afterwards adds little delay. That keeps results consistent and stays well under the 10 minute latency limit.",
+    "studySummary": "Draining stops a streaming job from reading new data and finishes what it holds, including open windows. Then start the new version. No data is lost, and the pause stays short.",
     "choiceWhy": {
-      "A": "Incorrect. Updating in place can fail or leave state inconsistent when the new code changes the pipeline structure.",
-      "B": "Incorrect. Snapshots in Dataflow save streaming state, but restoring a new job from one is more complex than needed here and does not flush the open windows.",
-      "C": "Correct. Drain flushes the open 5 minute windows, so no data is lost, and the new pipeline starts right after, which keeps latency within 10 minutes.",
-      "D": "Incorrect. Cancel stops the job immediately and discards in-flight data, so data would be lost."
+      "A": "Incorrect. An update swaps the code while keeping the job's saved state. If the new code is not compatible, the update fails or results may not be consistent.",
+      "B": "Incorrect. A snapshot saves the streaming state for starting another job from it. It is more complex than needed and does not finish the open windows.",
+      "C": "Correct. Drain finishes the data in the 5-minute windows before stopping. The new job then reads what waited in Pub/Sub, within the 10 minute limit.",
+      "D": "Incorrect. Cancel stops immediately and throws away data still being processed. The question forbids losing data."
     }
   },
   "imp-276": {
-    "studySummary": "Setting a worker region with the --region flag lets the Dataflow service choose a healthy zone inside that region when the job is submitted, which protects a batch job from zonal failures at submission time.",
+    "studySummary": "A region is a geographic area with several zones, which are separate locations inside it. If you give Dataflow only the region, it chooses a healthy zone when you submit the job. That protects the launch from zone failures.",
     "choiceWhy": {
-      "A": "Incorrect. Submitting duplicate pipelines in different zones doubles cost and produces duplicate output without managing failures.",
-      "B": "Incorrect. A regional staging bucket protects the staged files, and it does not control where workers are created.",
-      "C": "Correct. Specifying a worker region lets Dataflow place workers in any available zone of that region, so a zonal failure does not block the job.",
-      "D": "Incorrect. An Eventarc trigger reacts to events after the fact and cannot resubmit a Dataflow job that failed at submission."
+      "A": "Incorrect. Two identical pipelines cost twice as much and write the results twice. A named zone can also still fail.",
+      "B": "Incorrect. The staging location holds the files needed to launch the job. It does not decide which zone runs the workers.",
+      "C": "Correct. With --region and no fixed zone, Dataflow picks an available zone in that region. One or more failed zones do not block the job.",
+      "D": "Incorrect. Eventarc runs actions after an event happens. It would add custom resubmission logic instead of avoiding the failure at launch."
     }
   },
   "imp-279": {
-    "studySummary": "Grant read-only on the shared dataset and give each analyst a separate dataset with edit rights on that dataset only. Dataset-level grants keep one analyst's workspace private from the others.",
+    "studySummary": "A dataset holds tables and can have its own permissions. Give analysts read-only access to the shared dataset. Then give each one a personal dataset where only that person can edit. Roles on the whole project reach every dataset.",
     "choiceWhy": {
-      "A": "Incorrect. A project-level Data Viewer role exposes every dataset, and a single shared workspace lets analysts see each other's tables.",
-      "B": "Incorrect. A project-level Data Editor role lets every analyst edit all datasets, including the shared one and other analysts' workspaces.",
-      "C": "Correct. Data Viewer on the shared dataset keeps it read-only, and Data Editor on each analyst's own dataset gives a private workspace.",
-      "D": "Incorrect. One shared workspace dataset means every analyst can see and change the others' tables, so it is not private."
+      "A": "Incorrect. Data Viewer on the project lets analysts read every dataset. With one shared workspace, they also see each other's tables.",
+      "B": "Incorrect. Data Editor on the whole project lets every analyst change all datasets, including the shared one and others' personal ones.",
+      "C": "Correct. Data Viewer on the shared dataset allows reading only. Data Editor on each personal dataset gives a private place to create tables.",
+      "D": "Incorrect. A single workspace dataset is shared by everyone. Analysts could see and change each other's tables, which must not happen."
     }
   },
   "imp-280": {
-    "studySummary": "Dataflow decides what is late by comparing event time with the watermark. Setting the expected arrival window and allowing late data lets late elements land in the correct window instead of being dropped.",
+    "studySummary": "Event time is when something happened, and data can arrive later. The watermark is Dataflow's estimate of how far event time is complete. Set it to match expected arrival and allow late data, so stragglers update the right window.",
     "choiceWhy": {
-      "A": "Correct. Watermarks define when a window is considered complete, and allowed lateness lets late elements still update the right window.",
-      "B": "Incorrect. Tumbling windows only change the window shape and do not change how late data is handled.",
-      "C": "Incorrect. Session windows group by activity gaps and do not address late data in a hopping window design.",
-      "D": "Incorrect. Making the hopping window longer delays results and still marks data as late once the watermark passes the window."
+      "A": "Correct. The watermark sets when a window is expected to be complete. Allowing late data lets records that arrive afterward still count in their window.",
+      "B": "Incorrect. Tumbling windows are fixed blocks that do not overlap. Changing the window shape does not change how late data is treated.",
+      "C": "Incorrect. Session windows group events separated by pauses in activity. They change the grouping and do not solve late arrivals.",
+      "D": "Incorrect. A wider hopping window, which overlaps with others, changes the results and delays them. It does not tell Dataflow how to handle late data."
     }
   },
   "imp-289": {
-    "studySummary": "Cloud Data Fusion with Wrangler is a visual, no-code way to clean and standardize fields, and it can run on a schedule. Dataproc Serverless is now Managed Service for Apache Spark, and a Spark job needs code.",
+    "studySummary": "To normalize data means to put values in one standard format. Cloud Data Fusion with Wrangler does that visually, without writing code, and can run on a schedule. Spark, SQL and Dataflow options need code.",
     "choiceWhy": {
-      "A": "Correct. Wrangler in Cloud Data Fusion normalizes phone and country values visually with no code and can be scheduled as a recurring job.",
-      "B": "Incorrect. Dataflow SQL has been shut down, and it also required writing SQL, so it is not a no-code option.",
-      "C": "Incorrect. A Spark job on Managed Service for Apache Spark (formerly Dataproc Serverless) requires writing Spark code, so it is not quick or no-code.",
-      "D": "Incorrect. Scheduled GoogleSQL queries in BigQuery require writing SQL, so they are not a no-code approach."
+      "A": "Correct. Wrangler is a point and click screen for cleaning phone and country formats. Data Fusion can then run that cleanup on a schedule, with no code.",
+      "B": "Incorrect. Dataflow SQL has been shut down. It also required writing SQL, which is code.",
+      "C": "Incorrect. Dataproc Serverless, now Managed Service for Apache Spark, runs Spark jobs. You must write the job's code, so it is neither quick nor code free.",
+      "D": "Incorrect. Scheduled queries can repeat the cleanup. But someone must write the GoogleSQL, so it does not meet the no coding requirement."
     }
   },
   "imp-290": {
-    "studySummary": "Exponential backoff spaces out retries so the consumer app is not overloaded, and a dead-letter topic different from the source stores messages after the maximum delivery attempts of 10. Using the same topic would loop failed messages back.",
+    "studySummary": "Exponential backoff means waiting longer before each new retry, which protects a struggling app. A dead-letter topic is a separate place for messages that keep failing. Pub/Sub sends them there after a set number of delivery attempts, here 10.",
     "choiceWhy": {
-      "A": "Incorrect. A longer acknowledgement deadline gives more time but it does not add gradual retries or a place to store failed messages.",
-      "B": "Incorrect. Immediate redelivery retries failed messages at once, which can overload a consumer app that is down.",
-      "C": "Incorrect. A dead-letter topic equal to the source topic sends failed messages back into the same flow, which creates a loop.",
-      "D": "Correct. Exponential backoff retries gradually, and a different dead-letter topic with 10 maximum delivery attempts stores messages that keep failing."
+      "A": "Incorrect. A longer acknowledgement deadline only gives the app more time to reply. It does not retry gradually or store failed messages in a topic.",
+      "B": "Incorrect. Immediate redelivery resends a failed message right away. That can overload the app just when it is struggling.",
+      "C": "Incorrect. Backoff is right, but the dead-letter topic is the source topic. Failed messages would return to the same flow and loop.",
+      "D": "Correct. Backoff spaces out the retries. After 10 attempts, the message goes to a different topic where it is kept for review."
     }
   },
   "imp-301": {
-    "studySummary": "Dataform is built for SQL based ELT in BigQuery. It gives developers a browser based environment, keeps SQL in Git as code, and schedules the pipelines.",
+    "studySummary": "ELT means loading data first and transforming it inside the warehouse. Dataform is made for that in BigQuery. Developers write SQL in a web editor, keep it in Git, a version history tool, and schedule it.",
     "choiceWhy": {
-      "A": "Correct. Dataform lets SQL developers build, version and schedule ELT pipelines in BigQuery in an intuitive workspace.",
-      "B": "Incorrect. Dataflow jobs read from Pub/Sub and need pipeline code, which does not fit a SQL focused ELT team.",
-      "C": "Incorrect. Data Fusion builds ETL pipelines visually, which is not the SQL as code ELT approach the team wants.",
-      "D": "Incorrect. Cloud Composer orchestrates tasks, but it does not give an SQL authoring environment and requires writing DAG code."
+      "A": "Correct. Dataform gives SQL developers an easy web workspace. It manages the SQL as code with versions and runs the pipelines on a schedule.",
+      "B": "Incorrect. Dataflow needs pipeline code in a programming language. That does not use the team's SQL skills or follow ELT.",
+      "C": "Incorrect. Data Fusion builds pipelines by dragging boxes, mainly ETL, which transforms before loading. It does not give the SQL as code workflow.",
+      "D": "Incorrect. Cloud Composer schedules and orders tasks using Python code. It is not an editor for developing SQL transformations."
     }
   },
   "imp-311": {
-    "studySummary": "Pub/Sub exactly-once delivery on a pull subscription ensures a message acknowledged successfully is not redelivered, so two sales agents do not process the same order. It adds no extra component to the workflow.",
+    "studySummary": "With exactly-once delivery, a pull subscription does not send a message again once it is successfully acknowledged, meaning confirmed as handled. It is a setting in Pub/Sub, so you add no new component.",
     "choiceWhy": {
-      "A": "Incorrect. A Deduplicate transform needs a Dataflow pipeline in front of the agents, which adds the complexity you want to avoid.",
-      "B": "Incorrect. A transactional database that tracks pending messages is another system to build and operate.",
-      "C": "Correct. Exactly-once delivery on the pull subscription stops a successfully acknowledged message from being delivered again, with no extra components.",
-      "D": "Incorrect. A second push subscription only observes orders and does not stop two agents from receiving the same message."
+      "A": "Incorrect. This needs a Dataflow pipeline between Pub/Sub and the agents. That adds the complexity the question wants to avoid.",
+      "B": "Incorrect. You would have to build a database and logic to track each pending order. It is much more to operate.",
+      "C": "Correct. You turn it on in the existing subscription. An order already confirmed by one agent is not delivered to another.",
+      "D": "Incorrect. Another subscription gets its own copy of every message. Watching orders that way does not stop two agents from taking one."
     }
   },
   "imp-349": {
-    "studySummary": "Session windows group a user's events by bursts of activity and close after a gap of inactivity. A 30 minute gap duration matches the definition of a site visit exactly.",
+    "studySummary": "A session window groups one user's events while activity continues, and closes after a quiet gap. When a visit ends after 30 minutes without activity, use a session window with a 30 minute gap.",
     "choiceWhy": {
-      "A": "Incorrect. A tumbling window with a 30 minute size cuts time into fixed blocks, so one visit can be split across two windows.",
-      "B": "Incorrect. Hopping windows with a 1 minute period overlap heavily and count the same clicks many times.",
-      "C": "Incorrect. Hopping windows of 30 minutes with a 30 minute period are the same as fixed windows and do not follow user activity.",
-      "D": "Correct. Session windows with a 30 minute gap start with activity and end after 30 minutes of inactivity, which is the definition of a visit."
+      "A": "Incorrect. Tumbling windows cut time into fixed 30 minute blocks. One visit could be split in two, or two visits merged.",
+      "B": "Incorrect. A hopping window starting every 1 minute overlaps with many others. The same click is counted repeatedly, and pauses are ignored.",
+      "C": "Incorrect. A 30 minute window every 30 minutes is just fixed blocks. It does not wait for the user to stop being active.",
+      "D": "Correct. Each user's window grows while clicks keep coming. It closes after 30 quiet minutes, exactly the definition of a visit."
     }
   }
 }
