@@ -1,1008 +1,1008 @@
 {
   "imp-12": {
     "studySummary": {
-      "es": "Para mantener separados a los clientes en BigQuery, da a cada cliente su propio conjunto de datos, limita ese conjunto a usuarios aprobados y concede roles de IAM por cliente. Las particiones, un conjunto de datos metido en una tabla o una sola cuenta de servicio no aíslan a los clientes.",
-      "src": "8588fa834195"
+      "es": "BigQuery guarda las tablas en conjuntos de datos (datasets), que son contenedores donde controlas el acceso. Para separar clientes, da a cada uno su propio conjunto. Luego permite solo usuarios aprobados, con roles de IAM (grupos de permisos).",
+      "src": "5ec4336f1edc"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Las particiones dividen una tabla por valor para rendimiento y costo, y no son una frontera de acceso entre clientes.",
-      "src": "aa939cf0a7c3"
+      "es": "Incorrecta. Las particiones son porciones de una tabla que mejoran velocidad y costo. La pregunta pide que un cliente no vea datos de otro, y las particiones no controlan quién ve qué.",
+      "src": "6cd272e8db67"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Un conjunto de datos por cliente es la unidad donde BigQuery concede acceso, así que cada cliente ve solo sus propios datos.",
-      "src": "9dbc457c80c6"
+      "es": "Correcta. BigQuery permite dar acceso a un conjunto de datos completo. Con un conjunto por cliente, cada uno puede entrar solo a sus propios datos.",
+      "src": "73c88d0a8365"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un conjunto de datos no puede ponerse dentro de una tabla, porque las tablas viven dentro de conjuntos de datos, así que esta opción no tiene sentido.",
-      "src": "b67e8d65d2e5"
+      "es": "Incorrecta. Está al revés, porque las tablas viven dentro de los conjuntos de datos. Un conjunto de datos no puede ponerse dentro de una tabla.",
+      "src": "ef77355e6dda"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Restringir el conjunto de datos de cada cliente a usuarios aprobados aplica el aislamiento con reglas de acceso explícitas.",
-      "src": "67055fc3a7cf"
+      "es": "Correcta. Solo los usuarios aprobados de un cliente pueden abrir su conjunto de datos. Así los demás clientes no pueden ver esos datos.",
+      "src": "3d3b79fce104"
     },
     "choiceWhy.E": {
-      "es": "Incorrecta. Permitir solo una cuenta de servicio rompe el requisito de que algunos clientes consultan BigQuery directamente con sus propias identidades.",
-      "src": "3841fee87338"
+      "es": "Incorrecta. Una cuenta de servicio es una identidad para programas. La pregunta dice que algunos clientes consultan BigQuery directamente, así que sus usuarios necesitan acceso.",
+      "src": "3c130c4b82c8"
     },
     "choiceWhy.F": {
-      "es": "Correcta. Dar a los usuarios de cada cliente los roles de IAM correctos les permite consultar su propio conjunto de datos y nada más.",
-      "src": "0cdadcac8a45"
+      "es": "Correcta. Los roles de IAM deciden qué puede hacer cada usuario del cliente. Los roles correctos le permiten consultar su propio conjunto de datos y nada más.",
+      "src": "9ea00359712f"
     }
   },
   "imp-24": {
     "studySummary": {
-      "es": "Una consulta única que convierte la columna de texto a TIMESTAMP y escribe una tabla de destino nueva cuesta un solo escaneo y corrige el tipo para todas las consultas futuras. Una vista recalcularía la conversión en cada consulta.",
-      "src": "58936c47761c"
+      "es": "TIMESTAMP es el tipo de columna para fecha y hora. Para cambiar el tipo una sola vez, consulta la tabla y guarda el resultado convertido en una tabla nueva. Una vista, que es una consulta guardada, convertiría de nuevo en cada uso.",
+      "src": "3bfb88642a7f"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Borrar y recargar la tabla repite todo el esfuerzo de carga cuando una consulta simple puede crear la tabla corregida.",
-      "src": "513d08a4af0a"
+      "es": "Incorrecta. Solo funciona después de cargar otra vez todos los archivos CSV. La pregunta pide el menor esfuerzo, y cargarlos ya tomó varios días.",
+      "src": "99116dd4dc03"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Agregar una columna y llenarla requiere un UPDATE que reescribe todas las filas, lo que es más esfuerzo y más costo que una consulta CREATE TABLE AS.",
-      "src": "cc01e9aa7d93"
+      "es": "Incorrecta. Llenar una columna nueva requiere un UPDATE, una instrucción que modifica filas existentes, sobre todas las filas. Es más trabajo que guardar el resultado de una consulta en una tabla nueva.",
+      "src": "8ae409ffd786"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una vista que convierte el texto en cada consulta repite la conversión cada vez, lo que hace costosas computacionalmente las consultas futuras.",
-      "src": "4c52ed9a5fcd"
+      "es": "Incorrecta. La vista convierte el texto cada vez que alguien la consulta. La pregunta pide evitar que las consultas futuras sean costosas en cómputo.",
+      "src": "c155f971eff4"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Agregar dos columnas y recargar todos los datos en modo append es un proceso complejo con filas duplicadas y una marca extra que seguir.",
-      "src": "14c06ac5cb89"
+      "es": "Incorrecta. Vuelve a cargar todos los datos y conserva las filas viejas, así que quedan duplicadas. Además tendrías que filtrar siempre por la marca extra. No es el menor esfuerzo.",
+      "src": "812e5d5f5bb7"
     },
     "choiceWhy.E": {
-      "es": "Correcta. Ejecutar una consulta con la función de conversión integrada hacia una tabla de destino crea la columna TIMESTAMP una sola vez, con poco esfuerzo y consultas futuras baratas.",
-      "src": "da4c874b2e36"
+      "es": "Correcta. Una consulta convierte el texto y guarda el resultado en una tabla nueva. Conviertes una sola vez, así que las consultas posteriores leen una columna TIMESTAMP real sin cómputo extra.",
+      "src": "624591f5ff58"
     }
   },
   "imp-26": {
     "studySummary": {
-      "es": "Para proteger los datos privados de los usuarios frente a un consultor externo, mantén los datos reales fuera de su alcance y deja que desarrolle contra una muestra anonimizada en un proyecto separado. Los roles sobre el proyecto real expondrían los datos.",
-      "src": "4c672c9c28a4"
+      "es": "Los datos privados están más seguros si una persona externa nunca los recibe. Da al consultor una muestra anonimizada, es decir, sin datos personales reconocibles, en un proyecto aparte. Cualquier rol que llegue a los datos reales los expone.",
+      "src": "c0c476e3f7b3"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El rol Viewer en el proyecto permite al consultor leer los datos privados, que es la exposición que se quiere evitar.",
-      "src": "e526143a1068"
+      "es": "Incorrecta. El rol Viewer da acceso de lectura en el proyecto. El consultor podría ver datos privados, justo lo que la pregunta quiere evitar.",
+      "src": "e575168af316"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. El rol Dataflow Developer en el proyecto permite al consultor ejecutar trabajos que tocan los datos reales, así que los datos no quedan protegidos.",
-      "src": "c528b5e9ffb0"
+      "es": "Incorrecta. El rol Dataflow Developer permite al consultor ejecutar y cambiar trabajos en tu proyecto. Esos trabajos pueden procesar los datos reales, así que no se protege la privacidad.",
+      "src": "fc5234a24138"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una cuenta de servicio en la que el consultor inicia sesión es una credencial compartida que sigue dando acceso a los datos reales y rompe la trazabilidad.",
-      "src": "830d5f87ba55"
+      "es": "Incorrecta. Una cuenta de servicio es una identidad pensada para programas. Prestarla a una persona sigue exponiendo los datos reales, y no puedes saber quién hizo qué.",
+      "src": "8adb048e562c"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Una muestra anonimizada en otro proyecto permite al consultor escribir y probar la transformación sin ver nunca datos privados.",
-      "src": "6defb6df8bbb"
+      "es": "Correcta. El consultor puede escribir y probar la transformación con datos parecidos a los reales. Nunca ve información privada, porque la muestra está anonimizada y en otro proyecto.",
+      "src": "b68f3b316c7b"
     }
   },
   "imp-52": {
     "studySummary": {
-      "es": "Un trabajo automatizado debe ejecutarse con una cuenta de servicio que tenga solo los permisos que necesita: leer los archivos del bucket y escribir en BigQuery. El rol Project Owner o una cuenta personal son mucho más amplios de lo necesario.",
-      "src": "3e6844554b77"
+      "es": "Una cuenta de servicio es una identidad para programas, así los trabajos corren sin una persona. Dale solo los permisos que el trabajo necesita, lo que se llama mínimo privilegio. Aquí es leer los archivos y escribir en BigQuery.",
+      "src": "d36fc0696dbe"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Restringir el bucket a una persona deja el trabajo manual y atado a la cuenta de una sola persona, así que no automatiza nada.",
-      "src": "14c960f38e46"
+      "es": "Incorrecta. Un bucket es un contenedor de archivos en Cloud Storage. Que solo tú lo veas deja el trabajo atado a tu cuenta y no automatiza nada.",
+      "src": "71a8be61501d"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una cuenta de servicio con Project Owner obtiene control total de todo el proyecto, lo que rompe el mínimo privilegio.",
-      "src": "c96065ff58a6"
+      "es": "Incorrecta. Correría de forma automática, pero Project Owner da control total de todo el proyecto. Es mucho más de lo que el trabajo necesita.",
+      "src": "b8ffcd70ac4b"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una cuenta de servicio que puede leer los archivos por lotes y escribir en BigQuery tiene solo el acceso que el trabajo necesita y corre sin una persona.",
-      "src": "a3e5e98cc172"
+      "es": "Correcta. El trabajo corre solo, sin una persona. Solo puede leer los archivos por lotes y escribir en BigQuery, lo que mantiene los datos seguros.",
+      "src": "cbf69c5fec91"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una cuenta de usuario con el rol Project Viewer no puede escribir en BigQuery, y una cuenta personal no es adecuada para automatizar.",
-      "src": "11a99111d77a"
+      "es": "Incorrecta. Project Viewer es un rol de solo lectura, así que no permite escribir en BigQuery. Además, la cuenta de una persona es mala opción para automatizar.",
+      "src": "1ad0207e5f67"
     }
   },
   "imp-64": {
     "studySummary": {
-      "es": "Una cuenta de servicio representa a la aplicación, así que los usuarios finales nunca se autentican en BigQuery ni reciben acceso al conjunto de datos. Cuando la app corre en Google Cloud, conviene preferir una cuenta de servicio adjunta o la suplantación en lugar de una clave privada descargada, pero entre estas opciones solo encaja el diseño con cuenta de servicio.",
-      "src": "fbd62da5232e"
+      "es": "Una cuenta de servicio es la identidad de una aplicación. La app consulta BigQuery con ella, así los usuarios no inician sesión ni reciben acceso. En Google Cloud, prefiere una cuenta adjunta a la app, o la suplantación (usarla temporalmente), a una clave descargada.",
+      "src": "7e2d65fc19fd"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Dar a grupos de usuarios acceso al conjunto de datos les da acceso directo a las personas, lo que el requisito descarta.",
-      "src": "4df75c6c4b58"
+      "es": "Incorrecta. Los grupos siguen dando a las personas acceso directo al conjunto de datos. La pregunta dice que no quieres darles ese acceso.",
+      "src": "461b5afe4374"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Pasar las credenciales de cada usuario a BigQuery obliga a cada usuario a autenticarse y a tener acceso al conjunto de datos, justo lo que se debe evitar.",
-      "src": "2b1b9afa40ea"
+      "es": "Incorrecta. El inicio de sesión único permite entrar una vez a muchas apps. Enviar las credenciales de cada usuario a BigQuery hace que cada uno se autentique y necesite acceso.",
+      "src": "2095f1b5ab89"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una cuenta de servicio con acceso al conjunto de datos permite que la aplicación consulte BigQuery en nombre de los usuarios, así que ellos no necesitan acceso propio.",
-      "src": "8e1f1d530aaf"
+      "es": "Correcta. Solo la cuenta de servicio tiene acceso al conjunto de datos, y la aplicación usa su clave privada (un archivo secreto) para entrar. Los usuarios consultan mediante la app sin acceso propio.",
+      "src": "2d7ba4c9d83d"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un usuario ficticio con una contraseña guardada en un archivo es una credencial compartida insegura y no es un patrón recomendado por Google.",
-      "src": "a10088bce928"
+      "es": "Incorrecta. Un usuario falso con la contraseña en un archivo es un secreto compartido fácil de robar. Los programas deben usar cuentas de servicio, no usuarios inventados.",
+      "src": "92a2938a69ba"
     }
   },
   "imp-66": {
     "studySummary": {
-      "es": "Para crear, rotar y destruir tus propias claves de cifrado, créalas en Cloud KMS y úsalas para los discos de las instancias de Compute Engine que guardan datos de Redis y Kafka. Una cuenta de servicio o una referencia por API por sí solas no dan control de las claves.",
-      "src": "47d290e42ec8"
+      "es": "Cloud KMS (Key Management Service) es donde creas, rotas (cambias por una versión nueva) y destruyes claves de cifrado. Usa esas claves para cifrar los discos de los servidores que guardan los datos. Una identidad o una mención por API no cifra nada con tu clave.",
+      "src": "0d1d8aebbf26"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una cuenta de servicio es una identidad y no proporciona claves, así que no te da claves que crees, rotes y destruyas.",
-      "src": "c1b97e34b125"
+      "es": "Incorrecta. Una cuenta de servicio es la identidad de un programa, no una clave de cifrado. No te da nada que crear, rotar o destruir.",
+      "src": "29b10244c966"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Las claves creadas en Cloud KMS y usadas para cifrar los datos de las instancias de Compute Engine te dan control total para crear, rotar y destruir.",
-      "src": "b51f636c102b"
+      "es": "Correcta. Creas las claves en Cloud KMS y las usas para cifrar los datos guardados en los servidores del clúster. Puedes rotarlas o destruirlas cuando lo necesites.",
+      "src": "9a95d595b5f5"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las claves creadas localmente y subidas no se crean en Cloud KMS, lo que añade riesgo en el manejo de claves y no cumple el requisito.",
-      "src": "e7d0677ddb10"
+      "es": "Incorrecta. Crear claves en tus propias máquinas y subirlas añade manejo manual y riesgo. La pregunta solo pide claves que controles, y Cloud KMS las crea directamente.",
+      "src": "46255635416b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Referenciar claves en llamadas de servicio por API no cifra los datos en reposo en los discos de las instancias en este escenario.",
-      "src": "f763a78a1434"
+      "es": "Incorrecta. Mencionar una clave en llamadas de API (peticiones entre programas) no cifra lo que ya está en los discos. La pregunta pide cifrar datos en reposo.",
+      "src": "7ea75e7b37df"
     }
   },
   "imp-101": {
     "studySummary": {
-      "es": "Para unos 10 TB, exportar a Avro, subir a Cloud Storage con gcloud storage (antes gsutil) y cargar en BigQuery es seguro y rápido. Transfer Appliance sirve para datos mucho más grandes y las URL públicas no son seguras.",
-      "src": "916ccb8a9541"
+      "es": "Avro es un formato de archivo que incluye el esquema, la lista de columnas y tipos. Para unos 10 TB, exporta a Avro, sube a Cloud Storage con gcloud storage (antes gsutil) y carga en BigQuery. Enviar hardware sirve para transferencias más lentas o grandes, y los enlaces públicos no son seguros.",
+      "src": "707e367e3f2d"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Avro conserva el esquema y carga rápido, y gcloud storage (antes gsutil) sube por una conexión cifrada, lo que es seguro y eficiente en tiempo para 10 TB.",
-      "src": "dff183bb51eb"
+      "es": "Correcta. Avro conserva los tipos de columna y carga rápido. La herramienta gsutil, hoy gcloud storage, sube por una conexión cifrada, lo que cumple seguridad y rapidez para 10 TB.",
+      "src": "932746671a59"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Transfer Appliance implica enviar hardware, lo que toma semanas. Conviene cuando subir 10 TB por la red tardaría más de una semana.",
-      "src": "064eb610e744"
+      "es": "Incorrecta. Transfer Appliance es un equipo físico que envías a Google, lo que toma semanas. Conviene cuando subir por la red tardaría más de una semana.",
+      "src": "8552d7328f2e"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una URL pública expone registros sensibles de pacientes a internet, y CSV pierde detalles de esquema que Avro conserva.",
-      "src": "1b01acdb3ab1"
+      "es": "Incorrecta. Una URL pública permite a cualquiera en internet con el enlace descargar registros de pacientes. CSV además pierde los tipos de columna que Avro conserva.",
+      "src": "46afadd5a368"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una URL pública expone registros sensibles de pacientes a internet, aunque Avro en sí sea un buen formato.",
-      "src": "4acb0b50e753"
+      "es": "Incorrecta. Avro es un buen formato, pero una URL pública expone registros sensibles de pacientes en internet. La pregunta exige una solución segura.",
+      "src": "d3a0de7fe05e"
     }
   },
   "imp-107": {
     "studySummary": {
-      "es": "Una función de Cloud Run (antes Cloud Function) puede leer los temas y llamar a la API de Sensitive Data Protection (antes Cloud DLP) para inspeccionar cada mensaje y poner en cuarentena los que contienen PII antes de que los sistemas de análisis los vean. Es administrada y escala sin servidores.",
-      "src": "e716c69fe1b6"
+      "es": "PII son datos personales que identifican a alguien. Sensitive Data Protection (antes Cloud DLP) los encuentra dentro de la información. Una función de Cloud Run (antes Cloud Function) es código sin servidores que administrar. Puede revisar cada mensaje y apartar los riesgosos antes del análisis.",
+      "src": "168424258f09"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una vista autorizada restringe el acceso a tablas de BigQuery, pero no inspecciona ni detiene la PII que circula por los temas de Kafka.",
-      "src": "fc7d83e6da45"
+      "es": "Incorrecta. Una vista autorizada es una consulta guardada que limita lo que se puede leer en BigQuery. No revisa ni detiene datos personales que viajan por los temas (canales de mensajes) de Kafka.",
+      "src": "baeb214834ab"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una herramienta de terceros en máquinas virtuales de Compute Engine es algo que debes construir, parchear y escalar, no un servicio administrado nativo de la nube.",
-      "src": "096414a69997"
+      "es": "Incorrecta. Una herramienta externa en máquinas virtuales es algo que debes instalar, actualizar y escalar tú. La pregunta pide servicios administrados, que Google opera por ti.",
+      "src": "19684d8e0ba0"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. El análisis con Cloud Logging ocurre después de que los datos pasaron, así que identifica la exposición y no la previene.",
-      "src": "ab510a5f72ff"
+      "es": "Incorrecta. Cloud Logging registra lo que pasó. Para entonces los datos ya pasaron, así que detecta la fuga pero no la evita.",
+      "src": "1bc719bfafb3"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Una función que llama a la API de Sensitive Data Protection (antes Cloud DLP) clasifica cada evento y pone en cuarentena los datos sospechosos, con servicios administrados y escalables.",
-      "src": "560c07f47e10"
+      "es": "Correcta. La función envía cada evento al servicio DLP, que indica qué tan probable es que tenga datos personales. Los sospechosos quedan en un bucket para revisión, y los servicios administrados escalan solos.",
+      "src": "bfacff6bd961"
     }
   },
   "imp-121": {
     "studySummary": {
-      "es": "Pub/Sub absorbe los picos de los dispositivos de todo el mundo y Dataflow lee y procesa los mensajes con autoescalado. Cloud IoT Core se retiró en 2023, así que los dispositivos o una pasarela ahora publican directamente en Pub/Sub.",
-      "src": "62b37eb51118"
+      "es": "Pub/Sub es un servicio de mensajería administrado que retiene los mensajes hasta que se leen, así absorbe picos repentinos. Dataflow, un servicio de procesamiento administrado, los lee y agrega workers según haga falta. Cloud IoT Core se retiró en 2023, así que los dispositivos o una pasarela publican directo en Pub/Sub.",
+      "src": "70c86e02b54a"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Las Edge TPU son aceleradores para inferencia de aprendizaje automático, y no almacenan ni transmiten mensajes para la ingesta.",
-      "src": "a704b40346e7"
+      "es": "Incorrecta. Las Edge TPU son chips pequeños que ejecutan modelos de aprendizaje automático en dispositivos. No resuelven recibir y retener mensajes de todo el mundo.",
+      "src": "649657591cdc"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Dataflow escala el procesamiento, pero sigue leyendo del único clúster Kafka sobrecargado, así que el pico de ingesta permanece.",
-      "src": "ade678cdc725"
+      "es": "Incorrecta. Dataflow acelera el procesamiento, pero los mensajes siguen llegando al mismo único clúster de Kafka. El pico que lo sobrecarga permanece.",
+      "src": "5566581a9d40"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una pasarela que publica en Pub/Sub con Dataflow leyendo de él escala la ingesta globalmente sin administrar un clúster.",
-      "src": "e04484c7003c"
+      "es": "Correcta. Una pasarela, un equipo intermedio que conecta sensores con la nube, publica en Pub/Sub. Pub/Sub recibe los picos y Dataflow los procesa, sin clúster que administrar.",
+      "src": "72bab5b0a400"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Virtualizar Kafka en Compute Engine en una sola región mantiene el mismo clúster que administrar y los mismos problemas de costo y picos.",
-      "src": "afdfabec9bbe"
+      "es": "Incorrecta. Pasar Kafka a máquinas virtuales en una región mantiene un clúster que debes dimensionar y administrar. Siguen los problemas de costo y de picos.",
+      "src": "46d04aac601a"
     }
   },
   "imp-133": {
     "studySummary": {
-      "es": "BigQuery no puede responder una consulta de un solo usuario en menos de 100 milisegundos. Precalcular las predicciones con Dataflow y escribirlas en Bigtable da búsquedas por clave de baja latencia para la API REST.",
-      "src": "2948f4700f2e"
+      "es": "La latencia es cuánto tarda una respuesta. BigQuery está hecho para analizar muchos datos, no para responder una búsqueda en menos de 100 milisegundos. Calcula antes todas las predicciones y guárdalas en Bigtable, una base de datos para lecturas muy rápidas por clave (identificador).",
+      "src": "1b5025b2b255"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una cláusula WHERE sigue ejecutando una consulta de BigQuery por solicitud, lo que no cumple de forma fiable una latencia de 100 milisegundos.",
-      "src": "cc62384cc4c4"
+      "es": "Incorrecta. Una cláusula WHERE filtra un usuario, pero cada solicitud sigue ejecutando una consulta en BigQuery. Eso no responde de forma fiable en menos de 100 milisegundos.",
+      "src": "0e864a309702"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una vista autorizada sigue siendo una consulta de BigQuery al momento de la solicitud, así que no alcanza 100 milisegundos de forma constante.",
-      "src": "50cb33551cbd"
+      "es": "Incorrecta. Una vista autorizada es una consulta guardada que comparte resultados de forma segura. Igual se ejecuta al llegar la solicitud, así que tiene el mismo problema de velocidad.",
+      "src": "92a6a2062a5d"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Leer resultados con BigQueryIO sin un almacén de baja latencia deja a la aplicación sin una ruta rápida de consulta.",
-      "src": "89e4e8c2f5aa"
+      "es": "Incorrecta. Lee los resultados con Dataflow pero nunca los guarda en una base de datos rápida. La aplicación no tiene dónde buscar rápido a un usuario.",
+      "src": "fb347c32168d"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Escribir las predicciones de todos los usuarios en Bigtable da a la aplicación lecturas por clave en milisegundos, con el rol Bigtable Reader para el acceso.",
-      "src": "11d1b4bb79c0"
+      "es": "Correcta. Las predicciones de todos los usuarios se escriben antes en Bigtable. La aplicación lee un usuario por clave en milisegundos, con el rol Bigtable Reader (acceso de solo lectura).",
+      "src": "142f4f91cca0"
     }
   },
   "imp-141": {
     "studySummary": {
-      "es": "Un sink agregado exporta los registros de acceso a datos de BigQuery de todos los proyectos a un bucket de Cloud Storage en un proyecto de auditoría separado que solo los auditores pueden abrir. Los analistas con rol Owner en sus propios proyectos no pueden llegar a él. Stackdriver Logging ahora es Cloud Logging.",
-      "src": "d85881d82a07"
+      "es": "Un sink es una regla que copia registros a otro lugar. Un sink agregado cubre muchos proyectos a la vez. Envía los registros a un bucket en un proyecto de auditoría que solo abran los auditores. Los Owners controlan todo en sus proyectos. Stackdriver Logging ahora es Cloud Logging.",
+      "src": "b7fcb552d41c"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Los analistas tienen el rol Owner en sus proyectos, así que los registros dejados en esos proyectos no están ocultos para ellos.",
-      "src": "0ce95e19579a"
+      "es": "Incorrecta. Los analistas son Owners de sus proyectos. Pueden llegar a cualquier registro que quede ahí e incluso cambiar quién tiene acceso.",
+      "src": "0ccd5d9bb97f"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un bucket dentro de los proyectos de los analistas puede ser abierto por esos Owners, así que no protege los registros.",
-      "src": "a59263f33fe5"
+      "es": "Incorrecta. Un bucket dentro del proyecto de un analista está bajo el control de ese Owner. Solo los auditores deben leer los registros.",
+      "src": "1f4233247d81"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un sink a nivel de proyecto necesita un sink por proyecto y es fácil de omitir, aunque el proyecto de auditoría sea separado.",
-      "src": "653bf83410dc"
+      "es": "Incorrecta. El proyecto de auditoría aparte está bien, pero un sink de proyecto cubre un solo proyecto. Necesitarías uno por proyecto y podrías olvidar alguno.",
+      "src": "0b29a0ae7e0a"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un sink agregado reúne los registros de todos los proyectos en un bucket de un proyecto de auditoría separado al que solo accede el personal de auditoría, con 6 meses de retención en el bucket.",
-      "src": "ba9eb32dad52"
+      "es": "Correcta. Un solo sink agregado reúne los registros de todos los proyectos en un bucket de un proyecto de auditoría nuevo. Solo entran los auditores, y configuras el bucket para guardarlos 6 meses.",
+      "src": "5478e02b9ede"
     }
   },
   "imp-149": {
     "studySummary": {
-      "es": "Cuando cada equipo debe ver solo ciertas tablas, conceder el rol BigQuery Data Viewer a nivel de tabla es el control más directo. Las vistas y las vistas autorizadas suman objetos que mantener para una necesidad simple.",
-      "src": "c9c2388e9888"
+      "es": "BigQuery permite dar acceso a una sola tabla. Cuando cada equipo debe ver solo ciertas tablas, concede el rol BigQuery Data Viewer (lectura) en esas tablas. Las vistas suman objetos que mantener para una necesidad simple.",
+      "src": "112f394083eb"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Las concesiones de Data Viewer a nivel de tabla permiten que cada usuario o grupo lea solo las tablas de su equipo sin objetos adicionales.",
-      "src": "3b02f1ab899f"
+      "es": "Correcta. Cada usuario o grupo puede leer solo las tablas de su equipo. No necesita objetos adicionales.",
+      "src": "f73a0a31f5b2"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una vista SQL simple solo funciona si los usuarios pueden leer las tablas subyacentes, así que no oculta los datos base.",
-      "src": "4ab850f438e1"
+      "es": "Incorrecta. Una vista es una consulta guardada. Una vista simple exige que el usuario también pueda leer las tablas originales, así que no limita lo que ve.",
+      "src": "fc401a490dba"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las vistas autorizadas normalmente se guardan en un conjunto de datos distinto al de los datos de origen. Aquí además suman vistas que mantener cuando basta el acceso por tabla.",
-      "src": "85384bae3f34"
+      "es": "Incorrecta. Una vista autorizada puede leer tablas que el usuario no puede, y normalmente vive en otro conjunto de datos. Aquí suma vistas que mantener cuando basta el acceso por tabla.",
+      "src": "c82ad2a2c6d9"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Las vistas autorizadas en conjuntos de datos separados pueden funcionar pero requieren muchos conjuntos de datos y concesiones que mantener, lo que es más complejo que el acceso por tabla.",
-      "src": "48f3cfd908e2"
+      "es": "Incorrecta. Puede funcionar, pero requiere muchos conjuntos de datos, vistas y permisos que mantener. Dar acceso por tabla logra lo mismo de forma más simple.",
+      "src": "329793931529"
     }
   },
   "imp-162": {
     "studySummary": {
-      "es": "Trust No One significa que Google nunca guarda la clave. Las claves de cifrado suministradas por el cliente (CSEK) se entregan con cada solicitud y las guardas tú, idealmente en un proyecto separado y bloqueado. Las claves en Cloud KMS se administran en infraestructura de Google, y la herramienta gsutil ahora es gcloud storage.",
-      "src": "8859aa625589"
+      "es": "Trust No One significa que el proveedor de nube nunca guarda tu clave. Una clave suministrada por el cliente (CSEK) es tu propia clave, enviada en cada solicitud. La guardas tú, idealmente en un proyecto aparte y bloqueado. Las claves de Cloud KMS viven en sistemas de Google. La herramienta gsutil ahora es gcloud storage.",
+      "src": "2e3ec8b34e14"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una clave creada y guardada en Cloud KMS vive en infraestructura de Google, así que el proveedor podría usarla, lo que no es Trust No One.",
-      "src": "3fe1ec4ada2f"
+      "es": "Incorrecta. La clave se crea y guarda en Cloud KMS, el servicio de claves de Google. La tienen sistemas de Google, así que no es Trust No One. El dato extra (AAD) solo verifica contexto y no reemplaza la clave.",
+      "src": "27e178b2bb3e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una clave en Cloud KMS sigue bajo administración de Google, y destruirla a mano arriesga perder los datos para siempre.",
-      "src": "02a40d8a0f92"
+      "es": "Incorrecta. La clave sigue en Cloud KMS, bajo administración de Google. Además, destruirla significa que nunca podrás descifrar de nuevo el archivo.",
+      "src": "16a9384af92f"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Cloud Memorystore es una caché en memoria y no un almacén permanente de secretos, así que la clave podría perderse.",
-      "src": "787a8e3248bf"
+      "es": "Incorrecta. Usar tu propia clave está bien, pero Cloud Memorystore es un almacenamiento temporal en memoria. Podrías perder la clave y con ella los datos.",
+      "src": "e2dc0a6030e3"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Una clave suministrada por el cliente guardada en un proyecto separado al que solo accede el equipo de seguridad significa que Google nunca almacena la clave, lo que cumple Trust No One.",
-      "src": "ff9742f359ac"
+      "es": "Correcta. Tú suministras la clave, así que Google no la almacena. La guardas en un proyecto aparte que solo puede abrir el equipo de seguridad.",
+      "src": "0bb0992144c8"
     }
   },
   "imp-168": {
     "studySummary": {
-      "es": "El cifrado que preserva el formato con Sensitive Data Protection (antes Cloud DLP) reemplaza el identificador por un token reversible antes de cargar, de modo que atención al cliente puede recuperar el original cuando lo necesite. Un hash es de una sola vía y no se puede revertir.",
-      "src": "4aa679e5ff96"
+      "es": "Un token es un valor sustituto que ocupa el lugar del real. El cifrado que preserva el formato de Sensitive Data Protection (antes Cloud DLP) crea un token con la misma forma. Personas autorizadas pueden revertirlo. Un hash, una huella de una sola vía, no se revierte.",
+      "src": "33305f5915b0"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Esta opción guarda las claves en una tabla de BigQuery, lo que es una gestión de claves débil si no se protegen con Cloud KMS. Además no oculta el identificador antes de que llegue a BigQuery.",
-      "src": "f24f8b8cb2eb"
+      "es": "Incorrecta. AEAD se refiere a funciones de BigQuery que cifran valores cuando los datos ya llegaron. Guardar claves en una tabla sin protección de Cloud KMS es débil. Además, el identificador no se oculta antes de cargar.",
+      "src": "9f5cb574ddb0"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. La seguridad a nivel de columna oculta la columna a algunos usuarios pero el valor real sigue almacenado en BigQuery, así que no se redacta en la ingesta.",
-      "src": "724033dcc921"
+      "es": "Incorrecta. La seguridad por columna limita quién puede leer una columna. El número real sigue guardado en BigQuery, así que no se redacta (oculta o reemplaza) al ingresar.",
+      "src": "6b26db85a759"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un hash criptográfico es de una sola vía, así que atención al cliente nunca puede recuperar el valor original del identificador.",
-      "src": "5b03d4d8328e"
+      "es": "Incorrecta. Un hash oculta el número pero no se puede deshacer. Atención al cliente nunca podría ver el valor original, y la pregunta lo exige.",
+      "src": "c0fa498be9ce"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un token de cifrado que preserva el formato de Sensitive Data Protection (antes Cloud DLP) redacta el identificador en la ingesta y puede ser revertido por usuarios autorizados.",
-      "src": "44d65e865fc3"
+      "es": "Correcta. El número se reemplaza por un token cifrado antes de llegar a BigQuery. Los usuarios autorizados pueden revertirlo para ver el original cuando sea necesario.",
+      "src": "a1a8ecff4375"
     }
   },
   "imp-179": {
     "studySummary": {
-      "es": "Un token determinista que preserva el formato de Sensitive Data Protection (antes Cloud DLP) reemplaza nombres y correos por seudónimos consistentes, de modo que las uniones siguen funcionando. Redactar los valores rompe las claves de unión.",
-      "src": "3c45967d131b"
+      "es": "La integridad referencial significa que los registros que deben coincidir siguen coincidiendo, por ejemplo al unir tablas por correo. Un token determinista da el mismo sustituto para el mismo valor. Sensitive Data Protection (antes Cloud DLP) puede crearlo. Borrar valores rompe la coincidencia.",
+      "src": "7c0fbbb5aaa2"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Mantener una segunda copia de los datos originales suma exposición, incluso en un lugar bloqueado, y la opción no usa un formato apto para uniones.",
-      "src": "ee9650bb748d"
+      "es": "Incorrecta. Guarda una segunda copia de los datos originales, lo que suma exposición aunque esté protegida. Tampoco asegura tokens que conserven el formato para las uniones.",
+      "src": "10e84f199b26"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Redactar la PII elimina los valores que sirven como claves de unión, así que se pierde la integridad referencial.",
-      "src": "fb9f39032afc"
+      "es": "Incorrecta. Redactar elimina o deja en blanco los valores. Los nombres y correos ya no servirían para unir registros.",
+      "src": "f5275903074d"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Escanear y enmascarar tablas en BigQuery después de cargar deja los datos sensibles almacenados sin protección hasta que corre el escaneo.",
-      "src": "ad79674dc033"
+      "es": "Incorrecta. Los datos quedarían sin protección en BigQuery hasta que corra el escaneo. Además, los archivos pasan antes por Cloud Storage, donde esto no hace nada.",
+      "src": "d5cc8df2605e"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un token criptográfico que preserva el formato da la misma salida para la misma entrada, así que los nombres y correos enmascarados siguen uniéndose correctamente.",
-      "src": "979aabb02619"
+      "es": "Correcta. El token reemplaza el valor real y conserva su forma. La misma entrada siempre da el mismo token, así que las uniones por nombre y correo siguen funcionando.",
+      "src": "9130f4979be6"
     }
   },
   "imp-180": {
     "studySummary": {
-      "es": "BigQuery rinde mejor con datos desnormalizados. Anidar los campos del autor dentro de la fila del libro, con campos anidados y repetidos, elimina la unión y mantiene juntos los datos relacionados.",
-      "src": "5cd9897170c6"
+      "es": "BigQuery suele ser más rápido con datos desnormalizados, es decir, información relacionada junta y no repartida en muchas tablas. Los campos anidados son campos agrupados dentro de una columna de una fila. Evitan la unión (join), el paso que empareja filas de dos tablas.",
+      "src": "438454c9a79f"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Mantener tablas separadas y unirlas repite la unión costosa que BigQuery recomienda evitar por rendimiento.",
-      "src": "b3318f6d83ee"
+      "es": "Incorrecta. Mantiene tablas separadas, así que cada consulta sobre autores necesita una unión. La pregunta pide las consultas más rápidas.",
+      "src": "5b93901b5b92"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una tabla ancha y plana repite los valores del autor en cada fila y pierde la estructura, por eso los campos anidados son el enfoque recomendado.",
-      "src": "e14d9fc40a69"
+      "es": "Incorrecta. Una tabla ancha y plana evita uniones, pero tiene una columna suelta por atributo y pierde la agrupación. Google recomienda anidar los campos relacionados del autor.",
+      "src": "31fb86f4fdad"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una tabla con los campos del autor anidados dentro de la fila del libro da consultas rápidas sin unión, que es el diseño de esquema recomendado por Google.",
-      "src": "4cbac9b836c2"
+      "es": "Correcta. Cada fila de libro lleva los datos de su autor dentro de una columna de autor. Las consultas los leen juntos sin unión, como recomienda Google para el diseño del esquema.",
+      "src": "2fafd805c205"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una vista que une las tablas sigue ejecutando la unión en cada consulta, así que no hace las consultas más rápidas.",
-      "src": "b0a2a3e9f18f"
+      "es": "Incorrecta. Una vista es una consulta guardada. Sigue haciendo la unión cada vez, así que nada se vuelve más rápido.",
+      "src": "6df79b828f97"
     }
   },
   "imp-182": {
     "studySummary": {
-      "es": "Para una carga masiva de archivos muy grandes con ancho de banda disponible, gcloud storage (antes gsutil) los copia a Cloud Storage. Pub/Sub y Dataflow llevan después las actualizaciones continuas en tiempo real al almacén.",
-      "src": "4fbb095e3e18"
+      "es": "Aquí la migración tiene dos partes: copiar una vez los archivos y luego enviar los cambios nuevos. Para archivos grandes con buen ancho de banda, gcloud storage (antes gsutil) los copia a Cloud Storage. Pub/Sub recibe los cambios como mensajes, y Dataflow los procesa y escribe continuamente.",
+      "src": "fd48f177e345"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Storage Transfer Service puede mover archivos locales, pero necesita agentes de transferencia. Data Fusion además añade una herramienta más pesada de lo necesario para el streaming.",
-      "src": "8680fff61329"
+      "es": "Incorrecta. Storage Transfer Service puede mover archivos locales, pero necesita agentes (programas que instalas). Cloud Data Fusion, una herramienta visual de integración, es más pesada de lo necesario para el tiempo real.",
+      "src": "b6cf2d88929a"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BigQuery Data Transfer Service carga desde fuentes SaaS y de nube compatibles, no archivos locales, y Dataproc no hace falta para las actualizaciones en streaming.",
-      "src": "40581367cbce"
+      "es": "Incorrecta. BigQuery Data Transfer Service carga desde aplicaciones y nubes compatibles, no desde archivos como estos. Dataproc, clústeres administrados de Spark, es trabajo extra para este streaming.",
+      "src": "ebb79c904125"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Gcloud storage (antes gsutil) maneja los archivos grandes de 90 GB para la carga inicial, mientras Pub/Sub y Dataflow transmiten los cambios continuos en tiempo real.",
-      "src": "6b7aa3c98f15"
+      "es": "Correcta. La herramienta gsutil, hoy gcloud storage, maneja los archivos de 90 GB en la primera carga. Luego Pub/Sub y Dataflow llevan los cambios en tiempo real.",
+      "src": "854d5fd00ce3"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Gsutil copia archivos y no puede transmitir actualizaciones transaccionales continuas, así que no cubre el requisito de tiempo real.",
-      "src": "6a03cbc32995"
+      "es": "Incorrecta. Copia bien archivos, pero no puede enviar un flujo continuo de transacciones. No cubre el requisito de tiempo real.",
+      "src": "2fd747bdad28"
     }
   },
   "imp-187": {
     "studySummary": {
-      "es": "Un perímetro de VPC Service Controls con Cloud Storage como API restringida bloquea a todos los de fuera de los datos del bucket, y solo los usuarios del equipo Development se agregan mediante un nivel de acceso. Los permisos Viewer a nivel de carpeta se heredan, así que quitarlos a nivel de proyecto no basta.",
-      "src": "f9f4566cacb9"
+      "es": "VPC Service Controls dibuja un perímetro, un límite alrededor de servicios de Google, para frenar el acceso desde fuera. Un nivel de acceso define quién puede cruzar. Restringe Cloud Storage y admite solo al equipo Development. Los roles dados en una carpeta los heredan sus proyectos.",
+      "src": "69fd4a3d6205"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El rol Viewer se hereda de la carpeta, y un cambio a nivel de proyecto no puede quitar una concesión heredada.",
-      "src": "cc8677922384"
+      "es": "Incorrecta. El equipo External recibe Viewer desde la carpeta, y el proyecto lo hereda. Quitar permisos en el proyecto no elimina una concesión heredada.",
+      "src": "20139b632f7d"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las reglas de firewall de la VPC controlan el tráfico de red hacia instancias, y no gobiernan las llamadas a la API de Cloud Storage.",
-      "src": "4cbe01228d74"
+      "es": "Incorrecta. Un firewall controla el tráfico de red hacia máquinas virtuales. No controla quién llama al servicio Cloud Storage para leer archivos.",
+      "src": "8baf9b792a95"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Restringir BigQuery y agregar al equipo External al nivel de acceso les daría acceso solo a BigQuery y dejaría Cloud Storage sin protección.",
-      "src": "bd67d094af40"
+      "es": "Incorrecta. Protege BigQuery y deja entrar al equipo External, mientras Cloud Storage queda sin protección. Es lo contrario de lo que pide la pregunta.",
+      "src": "aee2da87d969"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un perímetro que restringe Cloud Storage con un nivel de acceso para desarrolladores deja que solo ellos lean los datos del bucket, mientras el equipo External conserva el acceso a BigQuery.",
-      "src": "1f092453b9cf"
+      "es": "Correcta. Cloud Storage queda restringido y solo el equipo Development cruza el perímetro, así que solo ellos leen archivos. BigQuery no se restringe, así que el equipo External lo sigue leyendo.",
+      "src": "f3a1746ac8ee"
     }
   },
   "imp-200": {
     "studySummary": {
-      "es": "Google recomienda cuentas de servicio para cargas de trabajo y grupos para personas, y que cada identidad reciba solo los roles que necesita. Varias cuentas de servicio vinculadas a grupos de IAM encajan con esa separación, con Sensitive Data Protection (antes Cloud DLP) cubriendo la PII.",
-      "src": "7ab6b0be6f90"
+      "es": "Una cuenta de servicio es una identidad para programas, y los grupos reúnen personas que necesitan el mismo acceso. Google recomienda dar a cada identidad solo los roles necesarios. Sensitive Data Protection (antes Cloud DLP) ayuda a encontrar y proteger PII (datos personales).",
+      "src": "126dd98de0a9"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Conceder roles a cada empleado y usar una sola cuenta de servicio es demasiado amplio y concentra todo el acceso en una sola identidad.",
-      "src": "53db51706d75"
+      "es": "Incorrecta. Da roles a cada empleado uno por uno y usa una sola cuenta de servicio. Esa cuenta juntaría todo el acceso, así que la PII queda mal controlada.",
+      "src": "7c5a028d78da"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las cuentas de servicio son para programas, no para personas, así que una por usuario humano es un uso incorrecto.",
-      "src": "f6afb70fe6f1"
+      "es": "Incorrecta. Las cuentas de servicio son para programas, no para personas. Crear una por cada usuario humano es un uso incorrecto.",
+      "src": "78c53d2baf28"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una cuenta de servicio compartida por todos los usuarios rompe la trazabilidad y el mínimo privilegio.",
-      "src": "b65539710da1"
+      "es": "Incorrecta. Una cuenta compartida por todos los usuarios tiene demasiado acceso. Además, no puedes saber quién hizo qué.",
+      "src": "52cd7b4ce39e"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Varias cuentas de servicio asociadas a grupos de IAM dan a cada grupo solo el acceso que necesita, con Cloud Storage cumpliendo el requisito de cumplimiento normativo.",
-      "src": "17f9809b7846"
+      "es": "Correcta. Varias cuentas de servicio vinculadas a grupos de IAM dan a cada grupo solo el acceso que necesita. Cloud Storage cubre los estándares de protección de datos.",
+      "src": "275bde48b08a"
     }
   },
   "imp-215": {
     "studySummary": {
-      "es": "Quien lee una tabla con CMEK no necesita la clave, porque la cuenta de servicio de BigQuery del proyecto de la tabla la descifra. Aun así, de estas opciones solo una copia sin CMEK más un listado en BigQuery sharing (antes Analytics Hub) comparte los datos de forma segura.",
-      "src": "f38c6b74300e"
+      "es": "CMEK es una clave de cifrado que administras tú. Quien lee una tabla con CMEK no necesita la clave, porque la cuenta de servicio de BigQuery del proyecto de la tabla la descifra. Aun así, de estas opciones, solo una copia sin CMEK con un listado en BigQuery sharing (antes Analytics Hub) comparte con seguridad.",
+      "src": "0bf15ab6f6a0"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Entregar tus CMEK expone el material de tus claves y anula el control que ofrece CMEK.",
-      "src": "7654a3108f68"
+      "es": "Incorrecta. Entregar tu clave a otra organización la expone. Perderías el control que debe darte una clave administrada por ti.",
+      "src": "08a5b58689ee"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. El rol storageinsights.viewer es para informes de Storage Insights y no concede acceso de lectura a los archivos exportados.",
-      "src": "6f862a82e6c6"
+      "es": "Incorrecta. Parquet es un formato de archivo por columnas. El rol storageinsights.viewer es para informes de Storage Insights y no permite al socio leer los archivos.",
+      "src": "8549c2bb597b"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Copiar a un conjunto de datos sin CMEK y publicarlo en BigQuery sharing (antes Analytics Hub) comparte los datos sin compartir la clave.",
-      "src": "c5fc8f98f911"
+      "es": "Correcta. La copia no usa CMEK, así que no hay clave que compartir. Un listado, una oferta a la que otros se suscriben, da acceso al socio.",
+      "src": "978c3636cdcd"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una vista no puede contener una clave, y quien lee no la necesita porque BigQuery descifra los datos. La idea no resuelve nada.",
-      "src": "4607c5246bc5"
+      "es": "Incorrecta. Una vista es una consulta guardada y no puede contener una clave. Además, quien lee no la necesita, porque BigQuery descifra los datos.",
+      "src": "0b94870d22e2"
     }
   },
   "imp-216": {
     "studySummary": {
-      "es": "Cloud SQL con IP privada vive en una red administrada por Google emparejada con el Proyecto B, y el emparejamiento de VPC no es transitivo. Una VM proxy sin IP externa en el Proyecto B, en la subred emparejada, permite que Dataflow en el Proyecto A llegue a la base de datos de forma privada.",
-      "src": "a280912e61ea"
+      "es": "Una IP privada es una dirección que internet no alcanza. La de Cloud SQL vive en una red de Google unida al Proyecto B por emparejamiento de VPC (enlace privado). El emparejamiento no es transitivo, es decir, no se extiende a una tercera red. Por eso el Proyecto A necesita un proxy (servidor intermediario) en el Proyecto B.",
+      "src": "0fbb8ae47d2d"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El emparejamiento por sí solo no llega a la red privada de Cloud SQL porque el emparejamiento no es transitivo, y abrir el firewall a todas las instancias es demasiado amplio.",
-      "src": "d898c1d862e0"
+      "es": "Incorrecta. El emparejamiento llega al Proyecto B pero no sigue hasta la red de Cloud SQL, porque no es transitivo. Además, abrir todas las instancias a ese rango es demasiado amplio.",
+      "src": "342e3ee29b96"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Cloud NAT da salida a internet, y la instancia no tiene IP pública, así que no resuelve la conexión privada.",
-      "src": "7f01f02680bd"
+      "es": "Incorrecta. Cloud NAT permite que máquinas sin dirección pública salgan a internet. La base de datos no tiene IP pública, y los datos no deben viajar por internet.",
+      "src": "4410405335e3"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. La instancia de Cloud SQL no tiene IP pública, así que una entrada de red autorizada con las IP externas de los workers no puede funcionar y usaría internet público.",
-      "src": "eedbf640452b"
+      "es": "Incorrecta. Las redes autorizadas permiten que direcciones públicas lleguen a una IP pública. Esta instancia no tiene, y esa ruta usaría internet público.",
+      "src": "e5216c3d8be5"
     },
     "choiceWhy.D": {
-      "es": "Correcta. El emparejamiento más una VM proxy sin IP externa en el Proyecto B salva la limitación del emparejamiento no transitivo y mantiene el tráfico privado.",
-      "src": "adf71bde7858"
+      "es": "Correcta. Dataflow llega al proxy por el emparejamiento, y el proxy llega a Cloud SQL desde el Proyecto B. Ninguna máquina necesita dirección pública, así que el tráfico queda privado.",
+      "src": "b05fa90b9627"
     }
   },
   "imp-217": {
     "studySummary": {
-      "es": "Los analistas aún pueden ver datos sensibles porque el acceso a las etiquetas de política no está restringido para ellos. Asegúrate de que el equipo de analítica no tenga el rol Fine-Grained Reader sobre las etiquetas de política y aplica el control de acceso en la taxonomía de etiquetas de política. La clave importada lista solo uno de los dos pasos requeridos. Data Catalog ahora forma parte de Knowledge Catalog (antes Dataplex Universal Catalog).",
-      "src": "77f4a50213f4"
+      "es": "Una etiqueta de política es una marca en una columna sensible. Bloquea la lectura solo si se aplica el control de acceso en su taxonomía (conjunto de etiquetas), y solo pasan los Fine-Grained Reader. La clave importada lista solo uno de los dos pasos requeridos. Data Catalog ahora forma parte de Knowledge Catalog (antes Dataplex Universal Catalog).",
+      "src": "998d24ef7c3f"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Dos conjuntos de datos autorizados separados no ocultan columnas y no aplican la restricción a nivel de columna.",
-      "src": "14f525b5394e"
+      "es": "Incorrecta. Un conjunto de datos autorizado permite que sus vistas lean otros datos. Crear dos no oculta ninguna columna a los analistas.",
+      "src": "44dd9c9d01a5"
     },
     "choiceWhy.B": {
-      "es": "Correcta. El rol Fine-Grained Reader sobre una etiqueta de política permite leer la columna etiquetada, así que el equipo de analítica no debe tenerlo.",
-      "src": "d849024d2746"
+      "es": "Correcta. El rol Fine-Grained Reader sobre una etiqueta de política permite leer la columna etiquetada. El equipo de analítica no debe tenerlo.",
+      "src": "11159940f258"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Reemplazar el conjunto de datos autorizado por una vista y seguridad a nivel de fila no resuelve el problema de la columna sensible.",
-      "src": "41fd028b42f7"
+      "es": "Incorrecta. La seguridad por fila filtra qué filas ve cada quien. Aquí el problema son las columnas sensibles, que eso no oculta.",
+      "src": "4ff1480535b2"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Quitar el rol Data Viewer al equipo de analítica bloquearía su acceso a todos los datos de clientes, que sí necesitan.",
-      "src": "c8ad42788e76"
+      "es": "Incorrecta. Sin el rol Data Viewer (lectura) los analistas no podrían leer nada. Todavía necesitan los datos de todos los clientes.",
+      "src": "0631384ff87e"
     },
     "choiceWhy.E": {
-      "es": "Correcta. Aplicar el control de acceso en la taxonomía de etiquetas de política hace que las etiquetas realmente restrinjan quién puede leer las columnas sensibles.",
-      "src": "f1413eda23ea"
+      "es": "Correcta. Mientras no se aplique el control de acceso, las etiquetas solo marcan las columnas. Aplicarlo hace que de verdad restrinjan quién lee los datos sensibles.",
+      "src": "e136127c6ad2"
     }
   },
   "imp-220": {
     "studySummary": {
-      "es": "Datastream con conectividad privada sobre Cloud Interconnect mantiene la replicación desde el MySQL local fuera de internet público. Los túneles y las listas de IP públicas aún dependen de rutas de internet.",
-      "src": "0c052f0d44fd"
+      "es": "Datastream copia continuamente los cambios de una base de datos a BigQuery. Para evitar internet público, conecta tu centro de datos con Cloud Interconnect, un enlace físico privado con Google, y elige conectividad privada. Los túneles y las listas de IP públicas viajan por internet.",
+      "src": "2c1e0bf65435"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El controlador ODBC con un proxy a través de una pasarela NAT envía el tráfico al endpoint público de BigQuery por internet.",
-      "src": "96a6d66e77c9"
+      "es": "Incorrecta. ODBC es un conector estándar de bases de datos. Enviarlo por una pasarela NAT, que comparte una dirección pública, lleva los datos a BigQuery por internet.",
+      "src": "baa4a91f8fad"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Datastream sobre Cloud Interconnect con conectividad privada y un rango de IP asignado mantiene todo el tráfico en una ruta privada.",
-      "src": "3eda2412cb3e"
+      "es": "Correcta. Interconnect lleva el tráfico por un enlace privado, y Datastream usa el rango reservado dentro de tu VPC (red privada). La base de datos no necesita IP pública.",
+      "src": "e25889a975e2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un túnel Forward-SSH está cifrado pero su ruta aún cruza internet público para llegar al servidor del túnel.",
-      "src": "9a6fc7287748"
+      "es": "Incorrecta. Un túnel SSH cifra el tráfico, pero igual cruza internet público para llegar al servidor del túnel. La pregunta descarta esa ruta.",
+      "src": "f3e67abbf8c9"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Permitir las direcciones IP públicas de Datastream en el firewall significa que el tráfico viaja por internet público.",
-      "src": "8b78824846da"
+      "es": "Incorrecta. Una lista de permitidos deja pasar direcciones públicas elegidas por tu firewall. Los datos seguirían viajando por internet público.",
+      "src": "bae30393318d"
     }
   },
   "imp-226": {
     "studySummary": {
-      "es": "Un perímetro de VPC Service Controls alrededor del proyecto A bloquea el acceso a su tema de Pub/Sub desde cualquier proyecto fuera del perímetro, incluidos los futuros. Los firewalls y las condiciones de IAM no controlan el acceso a APIs de Google de esta forma.",
-      "src": "bd1bc888647f"
+      "es": "VPC Service Controls dibuja un perímetro, un límite alrededor de proyectos, para bloquear el acceso a datos desde fuera. Mete el proyecto A en uno para proteger su tema de Pub/Sub, incluso de proyectos futuros. Los firewalls filtran tráfico de red y no logran esto.",
+      "src": "1c20282993db"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Las reglas de firewall de la VPC controlan el tráfico de red hacia instancias, y no controlan las llamadas a la API de Pub/Sub.",
-      "src": "2616462748ad"
+      "es": "Incorrecta. Un firewall controla el tráfico de red hacia máquinas virtuales. No controla quién llama al servicio Pub/Sub para leer un tema.",
+      "src": "b6bee0790a70"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Un perímetro alrededor del proyecto A protege sus APIs de Google, así que ningún proyecto fuera de él, actual o futuro, puede leer los datos del tema.",
-      "src": "5972e892b714"
+      "es": "Correcta. El perímetro protege los servicios de Google del proyecto A, incluido su tema. Todo proyecto fuera, actual o futuro, queda bloqueado por defecto.",
+      "src": "47028252aa27"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las condiciones de IAM limitan identidades una por una y no detienen el acceso desde otros proyectos como una frontera.",
-      "src": "d660756e6514"
+      "es": "Incorrecta. Las condiciones de IAM son reglas extra sobre permisos. Tendrías que administrarlas identidad por identidad, y no crean un límite alrededor del proyecto.",
+      "src": "5161aa11240a"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un perímetro puede incluir una red de VPC, pero eso solo pone dentro las solicitudes que salen de esa red. El tema pertenece al proyecto A, así que el perímetro debe incluir el proyecto A para protegerlo.",
-      "src": "4266f4f121c2"
+      "es": "Incorrecta. Un perímetro alrededor de una VPC (red privada) solo considera internas las solicitudes de esa red. El tema pertenece al proyecto A, así que ese proyecto debe estar dentro.",
+      "src": "51d972b073b0"
     }
   },
   "imp-237": {
     "studySummary": {
-      "es": "Una canalización de Dataflow escrita con el SDK de Apache Beam admite lotes y streaming y puede llamar a Sensitive Data Protection (antes Cloud DLP) para enmascarar datos antes de escribirlos en BigQuery. Lo hace en código y a bajo costo.",
-      "src": "a224185bfb27"
+      "es": "Enmascarar es ocultar partes de valores sensibles. Una canalización de Dataflow escrita con el SDK (biblioteca de código) de Apache Beam procesa lotes y streaming. Puede llamar a Sensitive Data Protection (antes Cloud DLP) para enmascarar antes de escribir en BigQuery, a bajo costo.",
+      "src": "bfb877b9ad2e"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Cloud Data Fusion con el plug-in de DLP funciona, pero añade el costo de una instancia, lo que lo hace menos eficiente en costo que el código en Dataflow.",
-      "src": "a19a4b6898cb"
+      "es": "Incorrecta. Cloud Data Fusion, una herramienta visual de canalizaciones, puede hacerlo con su plug-in de DLP. Pero pagas su instancia, y la pregunta pide costos mínimos.",
+      "src": "74f8a342b7fd"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. BigQuery Data Transfer Service carga primero los datos, así que los datos sensibles se almacenan antes de enmascararse.",
-      "src": "f98fa27e6489"
+      "es": "Incorrecta. Los datos sensibles se cargan primero en BigQuery y se enmascaran después. La pregunta exige enmascarar antes de cargar.",
+      "src": "5b7fea4d9c6e"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una canalización de Beam en Dataflow maneja lotes y streaming, enmascara con Sensitive Data Protection (antes Cloud DLP) en código y escribe en BigQuery a costo mínimo.",
-      "src": "d858288fba35"
+      "es": "Correcta. Tu código cubre streaming y lotes y enmascara los valores con el servicio DLP. Luego escribe en BigQuery, el sink (destino final), a bajo costo.",
+      "src": "4d0c00eb01b2"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Datastream replica datos y no los enmascara, así que los valores sensibles llegarían a BigQuery sin protección.",
-      "src": "f9ca3d6f8f1b"
+      "es": "Incorrecta. Datastream copia los cambios de una base de datos a medida que ocurren. No los enmascara, así que los valores sensibles llegarían sin protección a BigQuery.",
+      "src": "a9a86c79e1bd"
     }
   },
   "imp-238": {
     "studySummary": {
-      "es": "La eliminación criptográfica por usuario necesita una clave distinta para cada usuario. Las funciones AEAD de BigQuery permiten cifrar los valores de cada usuario con su propia clave y borrar esa clave después. CMEK funciona a nivel de tabla o de conjunto de datos y no puede borrar a un solo usuario.",
-      "src": "e16a0b448531"
+      "es": "La eliminación criptográfica es destruir una clave para que los datos cifrados con ella no se puedan leer jamás. Para hacerlo por usuario, cada uno necesita su clave. Las funciones AEAD de BigQuery cifran valores con las claves que elijas. CMEK, una clave que administras, protege tablas o conjuntos enteros.",
+      "src": "ecb5dbbff98d"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Las funciones AEAD cifran los valores con una clave por usuario, así que borrar la clave de ese usuario deja sus datos ilegibles, usando funciones nativas de BigQuery.",
-      "src": "719da0916eae"
+      "es": "Correcta. Las funciones AEAD vienen integradas en BigQuery y pueden usar una clave distinta por usuario. Al borrar la clave de un usuario, solo sus datos quedan ilegibles.",
+      "src": "3eb8bb6cdf96"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una CMEK se asocia a toda una tabla, así que borrarla destruiría los datos de cada usuario de esa tabla.",
-      "src": "4dd241426ec7"
+      "es": "Incorrecta. Esta clave protege la tabla completa. Destruirla perdería los datos de todos los usuarios, no solo de uno.",
+      "src": "150f1dcbbf2b"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Cifrar datos con una CMEK antes de almacenarlos es trabajo personalizado y no da una clave nativa por usuario.",
-      "src": "0f0a741cae10"
+      "es": "Incorrecta. Cifrar los datos por tu cuenta antes de guardarlos es una solución personalizada. Además, una sola CMEK no da una clave distinta a cada usuario.",
+      "src": "d30861c6f2a1"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una biblioteca criptográfica en tu canalización ETL es una solución personalizada, que el requisito pide evitar.",
-      "src": "a908f6a4ad44"
+      "es": "Incorrecta. Usar una biblioteca de código dentro de tu canalización ETL (extraer, transformar, cargar) es trabajo propio. La pregunta pide funciones nativas.",
+      "src": "cbb4747cb987"
     }
   },
   "imp-239": {
     "studySummary": {
-      "es": "Las consultas por lotes esperan en cola a que haya slots libres y no compiten con las consultas interactivas, así que ejecutar las canalizaciones no sensibles al tiempo como trabajos por lotes alivia la presión de concurrencia. Comprar más slots cuesta más y no cambia cómo se encolan los trabajos.",
-      "src": "f5e034487442"
+      "es": "Un slot es una unidad de cómputo de BigQuery. Una consulta por lotes espera en fila a que haya slots libres, y una interactiva arranca enseguida. Ejecuta por lotes lo que no es urgente para evitar errores de concurrencia. Comprar más slots cuesta más y quizá no los resuelva.",
+      "src": "d1b1bcf6a219"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Subir el tamaño máximo de la reserva con una base de cero gasta más en slots y no corrige la ráfaga de consultas concurrentes.",
-      "src": "7ba1a37c60d6"
+      "es": "Incorrecta. La base es la capacidad siempre reservada, y el máximo limita el autoescalado. Más slots cuestan más, y las 1500 consultas siguen arrancando a la vez.",
+      "src": "fa35e2d7b3a2"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Las canalizaciones como consultas por lotes se encolan y corren cuando hay slots libres, mientras las consultas ad hoc siguen siendo interactivas, lo que resuelve los errores de concurrencia.",
-      "src": "3ccfbb531025"
+      "es": "Correcta. Las canalizaciones no son urgentes, así que pueden esperar en la cola de lotes. Las consultas ad hoc (puntuales) de los analistas siguen interactivas y rápidas.",
+      "src": "775efd5213c1"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una base y un máximo más altos cuestan más por capacidad y aún dejan a todas las consultas compitiendo como trabajos interactivos.",
-      "src": "1ae36180d5f7"
+      "es": "Incorrecta. Paga más capacidad, pero cada consulta sigue compitiendo como trabajo interactivo. El problema de concurrencia no se resuelve.",
+      "src": "24b0ceac5e40"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Ejecutar todo como interactivo añade aún más carga interactiva concurrente y mantiene los errores de cuota.",
-      "src": "127803466061"
+      "es": "Incorrecta. Ejecutar todo como interactivo suma aún más consultas al mismo tiempo. Los errores de cuota seguirían.",
+      "src": "2a9b0dbfc998"
     }
   },
   "imp-240": {
     "studySummary": {
-      "es": "En Dataplex, asigna el rol dataplex.dataOwner a los ingenieros sobre todo el lago y el rol dataplex.dataReader a los usuarios analíticos sobre la zona curada. Esto simplifica los permisos porque Dataplex propaga el acceso a los activos subyacentes de BigQuery y Cloud Storage.",
-      "src": "92ca34522ce7"
+      "es": "Dataplex agrupa datos en lagos y zonas, como una zona curada con datos limpios. Das roles en el lago o la zona y Dataplex aplica el acceso a los datos de BigQuery y Cloud Storage. Los ingenieros necesitan dataplex.dataOwner en el lago, los analistas dataplex.dataReader en la zona curada.",
+      "src": "a082917fcf52"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Owner en el lago para los ingenieros y Reader en la zona curada para los analistas da a cada grupo el alcance correcto en un solo lugar.",
-      "src": "62c9cfb7b8d9"
+      "es": "Correcta. Los ingenieros tienen acceso completo a todo el lago, y los analistas solo leen los datos curados. Dos concesiones en Dataplex cubren todo.",
+      "src": "66d7a182191b"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Esto invierte los roles, dando propiedad a los analistas y solo lectura a los ingenieros, lo opuesto a lo que necesitan.",
-      "src": "68869da30f44"
+      "es": "Incorrecta. Los roles están invertidos. Los ingenieros solo podrían leer, y los analistas serían dueños de los datos curados.",
+      "src": "dbebd4661c53"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Conceder roles separados de BigQuery y Cloud Storage sobre cada activo omite Dataplex y no simplifica los permisos.",
-      "src": "f25a5944528c"
+      "es": "Incorrecta. Da roles de BigQuery y Cloud Storage uno por uno en cada recurso. Eso ignora Dataplex, así que los permisos no se simplifican.",
+      "src": "59226fcc421c"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Esto da solo lectura a los ingenieros y propiedad a los analistas con roles separados por servicio, lo que invierte la necesidad y añade complejidad.",
-      "src": "eb4e447b1035"
+      "es": "Incorrecta. Los ingenieros solo leerían y los analistas serían dueños, al revés de lo que se necesita. Además administra cada servicio por separado.",
+      "src": "d91573fd94a2"
     }
   },
   "imp-250": {
     "studySummary": {
-      "es": "El cifrado que preserva el formato con FFX en Sensitive Data Protection (antes Cloud DLP) convierte cada correo en un token consistente antes de cargar, así que las dos tablas aún se unen por el correo. El enmascaramiento rompe la unión y el enmascaramiento dinámico deja la PII almacenada en BigQuery.",
-      "src": "4772471b741a"
+      "es": "Desidentificar es reemplazar datos personales para no reconocer a nadie. El cifrado que preserva el formato (FFX) en Sensitive Data Protection (antes Cloud DLP) convierte cada correo siempre en el mismo token. Así las tablas aún se unen. Enmascarar rompe la unión, y el enmascaramiento dinámico deja guardado el dato real.",
+      "src": "1e18bd2272d5"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El enmascaramiento reemplaza caracteres con un símbolo fijo, así que correos distintos pueden verse iguales y la unión entre los conjuntos de datos se rompe.",
-      "src": "90e80f9a3a30"
+      "es": "Incorrecta. El enmascaramiento reemplaza caracteres con un símbolo. Correos distintos pueden quedar iguales, así que la unión por correo deja de funcionar bien.",
+      "src": "1089da69f5ba"
     },
     "choiceWhy.B": {
-      "es": "Correcta. El cifrado FFX que preserva el formato es determinista, así que el mismo correo da el mismo token en ambos conjuntos y la unión funciona sin exponer PII.",
-      "src": "a925c4e2785d"
+      "es": "Correcta. El mismo correo se vuelve siempre el mismo token en ambos archivos. Los analistas unen las tablas sin ver nunca la dirección real.",
+      "src": "56d3399dcdd7"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. El enmascaramiento dinámico se aplica al consultar, así que la PII sigue almacenada en BigQuery y la máscara de correo no conserva un valor apto para uniones.",
-      "src": "99b048a73968"
+      "es": "Incorrecta. El enmascaramiento dinámico oculta valores solo al consultar, así que los correos reales siguen guardados en BigQuery. La máscara de correo además oculta lo que distingue a cada usuario.",
+      "src": "03ffb55fb9b9"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. El enmascaramiento dinámico con el valor de enmascaramiento por defecto devuelve un valor constante, así que una unión por el campo de correo deja de funcionar.",
-      "src": "1c32b8f5d370"
+      "es": "Incorrecta. El valor de enmascaramiento por defecto muestra el mismo contenido fijo para todos los correos. Una unión por ese campo deja de funcionar.",
+      "src": "6f9f4733749a"
     }
   },
   "imp-258": {
     "studySummary": {
-      "es": "Cloud Data Fusion es un constructor gráfico de canalizaciones que puede escribir distintos formatos de archivo en un sink de Cloud Storage protegido con tu propia CMEK. Storage Transfer Service solo copia objetos, y Dataflow necesita código.",
-      "src": "29d118768cbb"
+      "es": "Cloud Data Fusion es una herramienta visual para armar canalizaciones arrastrando bloques. Lee varios formatos de archivo y los escribe en un sink (destino) de Cloud Storage protegido con tu propia clave (CMEK). Storage Transfer Service solo copia archivos, y Dataflow necesita código.",
+      "src": "806ab0ed35e5"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Storage Transfer Service copia objetos entre ubicaciones de almacenamiento y no es la herramienta gráfica de canalizaciones esperada para tipos de archivo variados.",
-      "src": "63907feadc5a"
+      "es": "Incorrecta. Storage Transfer Service copia archivos entre lugares de almacenamiento. No es la herramienta visual de canalizaciones que sugiere la pregunta para tipos variados.",
+      "src": "cf4a30fbc87b"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Cloud Data Fusion ofrece un diseñador visual y un sink de Cloud Storage que puede usar tus propias claves de cifrado.",
-      "src": "3ef94c345481"
+      "es": "Correcta. Diseñas la canalización en una pantalla gráfica. Su sink de Cloud Storage puede cifrar con tus propias claves.",
+      "src": "6ea6588a77c2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Dataflow requiere escribir código de canalización, así que no cumple la petición de una solución con interfaz gráfica.",
-      "src": "8161024332a1"
+      "es": "Incorrecta. Dataflow ejecuta canalizaciones que escribes como código. La pregunta pide una solución con GUI (interfaz gráfica).",
+      "src": "a0505de1e53b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. BigQuery Data Transfer Service carga datos en BigQuery, y el requisito es un sink de Cloud Storage.",
-      "src": "93ea9152404b"
+      "es": "Incorrecta. Este servicio carga datos en BigQuery. La pregunta necesita guardar los archivos en Cloud Storage.",
+      "src": "5a6892a0c8c4"
     }
   },
   "imp-262": {
     "studySummary": {
-      "es": "Cloud External Key Manager mantiene el material de la clave en tu HSM local, y Cloud KMS solo la referencia mediante una clave externa. Importar o generar la clave dentro de Google significa que el material ya no está solo en tu hardware.",
-      "src": "37bf8f8270ef"
+      "es": "Un HSM es un equipo físico que crea y protege claves. Cloud External Key Manager (Cloud EKM) permite que servicios de Google usen una clave que sigue en tu HSM. Cloud KMS guarda solo una referencia. Importar una clave a Google la copia fuera de tu hardware.",
+      "src": "4b6cfb23a231"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Importar la clave a Cloud KMS copia el material de la clave a la infraestructura de Google, así que ya no vive solo en tu HSM.",
-      "src": "ee01be730a1e"
+      "es": "Incorrecta. Importar copia el material de la clave, el secreto mismo, a sistemas de Google. La pregunta dice que debe existir solo en tu HSM.",
+      "src": "445528b04295"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una clave de Cloud EKM se vincula con la clave guardada en tu propio HSM, así que el material permanece local mientras BigQuery la usa.",
-      "src": "e7619c5cc15d"
+      "es": "Correcta. La clave nunca sale de tu HSM. Una clave de Cloud EKM apunta a ella, y BigQuery la usa mediante ese enlace.",
+      "src": "4a0d56823677"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Importar a Cloud HSM coloca el material de la clave en hardware administrado por Google, no solo en tu HSM.",
-      "src": "80563e9f0b7e"
+      "es": "Incorrecta. Cloud HSM es hardware que administra Google. Importar ahí la clave significa que ya no está solo en tu equipo.",
+      "src": "2512188fb923"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cifrar durante la ingesta no usa un mecanismo de claves administrado y añade trabajo personalizado en lugar de apoyarse en soluciones administradas por Google.",
-      "src": "16245d2c4e6f"
+      "es": "Incorrecta. Cifrar tú los datos mientras los cargas es trabajo propio. La pregunta pide apoyarse en soluciones administradas por Google.",
+      "src": "cb714a9d5919"
     }
   },
   "imp-272": {
     "studySummary": {
-      "es": "Una plantilla de etiquetas con visibilidad pública permite que todos los empleados encuentren tablas por el campo has_sensitive_data en la búsqueda, mientras el rol BigQuery Data Viewer para RR. HH. protege el contenido de las tablas. Data Catalog ahora forma parte de Knowledge Catalog (antes Dataplex Universal Catalog).",
-      "src": "636146168bc6"
+      "es": "Una plantilla de etiquetas define marcas que pones a las tablas. Con visibilidad pública, quien puede ver los metadatos (la descripción) de una tabla busca sus etiquetas. El rol BigQuery Data Viewer controla quién lee las filas. Data Catalog ahora forma parte de Knowledge Catalog (antes Dataplex Universal Catalog).",
+      "src": "70efde7e7d9e"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. La visibilidad privada oculta las etiquetas a empleados sin acceso, así que una búsqueda simple no mostrará los valores de has_sensitive_data.",
-      "src": "adc0089e584d"
+      "es": "Incorrecta. Las etiquetas privadas solo las ve quien tiene permiso adicional. Los empleados no podrían hallar tablas por el campo has_sensitive_data.",
+      "src": "8886b9f1ca2d"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. La visibilidad privada más una concesión de tag template viewer a todos funciona pero toma un paso extra que la visibilidad pública evita.",
-      "src": "11c9090824f4"
+      "es": "Incorrecta. Puede funcionar, pero la visibilidad privada obliga a dar un permiso extra a todos. La pregunta pide la menor configuración.",
+      "src": "016e70e2414a"
     },
     "choiceWhy.C": {
-      "es": "Correcta. La visibilidad pública deja que todos busquen los valores de las etiquetas, y solo el rol Data Viewer para RR. HH. controla quién lee los datos.",
-      "src": "59040f4fbe5c"
+      "es": "Correcta. Las etiquetas públicas permiten a todos buscar por el campo sin permisos extra. Solo RR. HH. recibe el rol Data Viewer para ver los datos sensibles.",
+      "src": "135c62b57ef0"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. La visibilidad pública ya muestra las etiquetas, así que la concesión adicional de tag template viewer es redundante.",
-      "src": "1702f5e71629"
+      "es": "Incorrecta. Las etiquetas públicas ya son visibles para los empleados. Agregar el rol tag template viewer es configuración innecesaria.",
+      "src": "71123dc3b10c"
     }
   },
   "imp-274": {
     "studySummary": {
-      "es": "Para poner los datos existentes bajo claves de un proyecto central de Cloud KMS, crea una tabla nueva de BigQuery protegida con CMEK y migra los datos. Ingerir por otra ruta no cambia cómo se cifra la tabla en reposo.",
-      "src": "c59df117feff"
+      "es": "CMEK es una clave que administras en Cloud KMS, en lugar de una que administra Google. Para poner bajo ella datos existentes, crea una tabla con CMEK y pásalos ahí. Enviar datos por otra ruta no cambia cómo está cifrada en reposo la tabla vieja.",
+      "src": "e5e39f978be6"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Usar una clave de Cloud KMS en Dataflow no cambia el cifrado administrado por Google de la tabla existente de BigQuery.",
-      "src": "db99b3275874"
+      "es": "Incorrecta. Una clave usada por Dataflow no cambia el cifrado de la tabla existente. Esa tabla sigue bajo la clave administrada por Google.",
+      "src": "711f8795a1a0"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una tabla nueva creada con una CMEK del proyecto central de Cloud KMS almacena los datos migrados bajo tu clave.",
-      "src": "cc1a107cac9e"
+      "es": "Correcta. La tabla nueva usa tu clave del proyecto central de Cloud KMS. Al migrar, los datos viejos también quedan bajo esa clave.",
+      "src": "53269e08feb2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una CMEK en el tema de Pub/Sub no cambia el cifrado de la tabla de BigQuery, que sigue administrado por Google.",
-      "src": "3af81733fc3b"
+      "es": "Incorrecta. Una clave en el tema de Pub/Sub protege los mensajes retenidos ahí. La tabla de BigQuery sigue bajo la clave de Google.",
+      "src": "c5d68add2d78"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un tema nuevo de Pub/Sub con CMEK es un cambio extra que la política sobre los datos de la tabla almacenada no exige.",
-      "src": "ac481e82a06d"
+      "es": "Incorrecta. La clave importada entiende que la política trata de los datos de la tabla, así que un tema nuevo es un cambio extra. Una lectura más estricta podría incluir los mensajes de Pub/Sub.",
+      "src": "6040c1e35c40"
     }
   },
   "imp-295": {
     "studySummary": {
-      "es": "En una VPC compartida, concede el rol Compute Network User sobre la subred del proyecto anfitrión al agente de servicio de Dataflow y a la cuenta de servicio de los workers. El rol dataflow.admin no concede el uso de la subred.",
-      "src": "6c673a78fa18"
+      "es": "Una VPC compartida es una red de un proyecto anfitrión que usan otros proyectos. Para Dataflow, da el rol Compute Network User en la subred a dos identidades. Son la cuenta de los workers y el agente de servicio de Dataflow (cuenta de Google). El rol dataflow.admin no sirve.",
+      "src": "d978ff4b475e"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. No es la clave del examen, pero la documentación de Google indica que el agente de servicio de Dataflow, que crea los workers, también necesita este rol. La respuesta marcada elige la cuenta que ejecuta el pipeline.",
-      "src": "5fd8a80fc525"
+      "es": "Incorrecta. No es la clave importada, pero según la documentación de Google, el agente de servicio de Dataflow también necesita este rol. Ese agente crea los workers. La clave importada elige la cuenta que ejecuta la canalización.",
+      "src": "139838a0fdf5"
     },
     "choiceWhy.B": {
-      "es": "Correcta. La cuenta de servicio de los workers necesita el rol compute.networkUser para que Dataflow pueda colocar workers en la subred de la VPC compartida.",
-      "src": "918e253851ad"
+      "es": "Correcta. Los workers corren con esta cuenta de servicio. Con el rol compute.networkUser, pueden colocarse en la subred compartida.",
+      "src": "0401ef8fe0a1"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. El rol dataflow.admin administra trabajos y no da al agente de servicio permiso para usar la subred compartida.",
-      "src": "573346b7d3e4"
+      "es": "Incorrecta. El rol dataflow.admin administra trabajos de Dataflow. No da permiso para usar la subred compartida.",
+      "src": "8257c19bb713"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. El rol dataflow.admin permite a una cuenta administrar trabajos de Dataflow, y no concede permiso para usar la subred de la VPC compartida.",
-      "src": "cf7ce39a8de8"
+      "es": "Incorrecta. El rol dataflow.admin permite administrar trabajos, no usar la red. El despliegue en la VPC compartida seguiría fallando.",
+      "src": "485c560500c4"
     }
   },
   "imp-296": {
     "studySummary": {
-      "es": "Dataflow puede leer directamente de Apache Kafka con KafkaIO sobre la interconexión y escribir en BigQuery. Evitar Pub/Sub y los saltos por proxy da la menor latencia.",
-      "src": "a408bdf6d7d6"
+      "es": "La latencia es la demora hasta que los datos están disponibles. Dataflow puede leer directo de Apache Kafka con su conector KafkaIO y escribir en BigQuery. Cada parada extra, como Pub/Sub o un proxy (servidor intermediario), suma demora.",
+      "src": "d1be120069ec"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un puente de Kafka Connect hacia Pub/Sub añade un salto extra y componentes extra, lo que aumenta la latencia.",
-      "src": "4dd92cd73539"
+      "es": "Incorrecta. Kafka Connect, una herramienta que mueve datos desde y hacia Kafka, los copiaría primero a Pub/Sub. Ese paso extra suma demora.",
+      "src": "c68ea3c798a1"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un host proxy añade un salto y una máquina que operar, así que suma latencia y trabajo operativo.",
-      "src": "d34ecd3e5af0"
+      "es": "Incorrecta. Un host proxy es una máquina más entre Kafka y Dataflow. Añade demora y algo que operar.",
+      "src": "5b3e4dfbfe85"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Una canalización de Dataflow que lee de Kafka con KafkaIO y escribe en BigQuery es la ruta más corta, lo que da la latencia mínima.",
-      "src": "ccc2bf3912ce"
+      "es": "Correcta. Dataflow lee de Kafka por la interconexión (enlace privado) y escribe en BigQuery. Es la ruta más corta, así que la latencia es mínima.",
+      "src": "ea95387c7e51"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un puente de Kafka Connect hacia Pub/Sub más una canalización propia añade el salto extra y más código que mantener.",
-      "src": "04dc98f9d94c"
+      "es": "Incorrecta. Los datos pasarían por Pub/Sub antes de que Dataflow los lea. Eso suma un salto y más piezas que mantener.",
+      "src": "8b6bc878983f"
     }
   },
   "imp-298": {
     "studySummary": {
-      "es": "Una clave nueva, un bucket nuevo con esa clave como CMEK predeterminada y una copia de los objetos sin indicar una clave vuelve a cifrar todo con la clave nueva. La predeterminada del bucket también protege las escrituras futuras. Rotar o cambiar la predeterminada no vuelve a cifrar los objetos antiguos.",
-      "src": "8b121d5934ec"
+      "es": "CMEK es una clave que administras en Cloud KMS. Los objetos guardados conservan su clave anterior hasta que se vuelven a escribir. Por eso crea una clave y un bucket que la use como CMEK predeterminada, y copia los objetos sin indicar clave. La predeterminada protege también lo futuro.",
+      "src": "e678162a7c9a"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Rotar la versión de la clave no vuelve a cifrar los objetos existentes, y la clave comprometida sigue en uso para ellos.",
-      "src": "24aa3612f5ee"
+      "es": "Incorrecta. Rotar agrega una versión de clave solo para datos nuevos. Los objetos existentes no se cifran de nuevo, así que la versión expuesta sigue en uso.",
+      "src": "7c7c39b26ba1"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Cambiar la clave predeterminada del bucket existente solo afecta a los objetos nuevos, así que los objetos antiguos siguen protegidos por la clave expuesta.",
-      "src": "b7fb4a058c36"
+      "es": "Incorrecta. Una nueva clave predeterminada afecta solo a lo que se escriba desde ahora. Los objetos antiguos siguen protegidos por la clave expuesta.",
+      "src": "956fd6ea6df4"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Indicar la clave en cada comando de copia vuelve a cifrar esos objetos, pero no establece una predeterminada del bucket para escrituras futuras.",
-      "src": "24d2fc3720c1"
+      "es": "Incorrecta. Los objetos copiados sí usan la clave nueva. Pero el bucket no tiene clave predeterminada, así que cargas posteriores podrían llegar sin CMEK.",
+      "src": "620e2815c411"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Copiar a un bucket nuevo cuya predeterminada es la CMEK nueva vuelve a cifrar cada objeto y protege las escrituras futuras.",
-      "src": "10065d1fbd97"
+      "es": "Correcta. Cada objeto copiado se cifra con la nueva clave predeterminada del bucket. Las cargas futuras la reciben solas, y luego se puede borrar la clave vieja.",
+      "src": "b33e3451b603"
     }
   },
   "imp-306": {
     "studySummary": {
-      "es": "Enmascarar valores sensibles con Sensitive Data Protection (antes Cloud DLP) dentro de una canalización de Dataflow conserva la estructura de los registros mientras protege los valores, y el resultado va a BigQuery para el análisis. El cifrado por sí solo no hace que los datos sean seguros para el análisis en toda la organización.",
-      "src": "d5baa2203591"
+      "es": "Enmascarar oculta valores sensibles pero mantiene útiles los registros. Sensitive Data Protection (antes Cloud DLP) puede hacerlo dentro de una canalización de Dataflow, que escribe el resultado en BigQuery para analizarlo. Solo cifrar no prepara los datos para que toda la organización los analice.",
+      "src": "790f3cb1c211"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Dataflow con la API de DLP enmascara los elementos sensibles y escribe los datos procesados en BigQuery, lo que cumple la necesidad de privacidad y mantiene el conjunto de datos utilizable.",
-      "src": "cf8605f6218e"
+      "es": "Correcta. Los valores sensibles se enmascaran antes de que los datos lleguen a BigQuery. Todos pueden analizar el conjunto sin ver detalles privados.",
+      "src": "5e16fc65fbe9"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. CMEK protege los datos en reposo, pero las consultas federadas siguen devolviendo los valores legibles a quien pueda consultarlos.",
-      "src": "eccd285bb7d6"
+      "es": "Incorrecta. CMEK cifra los archivos guardados con tu clave. Las consultas federadas, que los leen desde BigQuery, igual devuelven valores privados legibles.",
+      "src": "a7abe0befa8d"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Eliminar los campos sensibles borra datos que pueden ser útiles después, algo que el enmascaramiento evita.",
-      "src": "ea8971f7b2dc"
+      "es": "Incorrecta. Eliminar campos enteros protege la privacidad pero descarta datos que el análisis puede necesitar. Enmascarar conserva la estructura.",
+      "src": "d9aad472a1a8"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cifrar campos con Cloud KMS añade trabajo de gestión de claves, y los usuarios que comparten la clave aún pueden leer los valores.",
-      "src": "b0c31fcfa16f"
+      "es": "Incorrecta. Tendrías que administrar claves, y quien reciba la clave puede leer los valores reales. No conviene para compartir en toda la organización.",
+      "src": "fd3ea1e82f06"
     }
   },
   "imp-317": {
     "studySummary": {
-      "es": "Cloud Data Fusion ofrece una interfaz gráfica para construir canalizaciones desde fuentes locales y en la nube hacia un sink de Cloud Storage que usa tus propias claves de cifrado. Dataflow necesita código y los servicios de transferencia no son diseñadores de canalizaciones.",
-      "src": "5a786683f964"
+      "es": "Cloud Data Fusion es una herramienta gráfica para armar canalizaciones desde fuentes locales y de nube. Puede escribir en un sink (destino) de Cloud Storage que usa tus propias claves de cifrado. Dataflow necesita código, y los servicios de transferencia no son diseñadores visuales.",
+      "src": "6551ccc7dcdb"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. BigQuery Data Transfer Service apunta a BigQuery y no a un sink de objetos de Cloud Storage.",
-      "src": "afc9adb2b431"
+      "es": "Incorrecta. Este servicio carga datos en BigQuery. La pregunta quiere un destino de objetos en Cloud Storage.",
+      "src": "6309147c16db"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Storage Transfer Service copia objetos pero no es el diseñador gráfico de canalizaciones al que apunta la pregunta.",
-      "src": "cd7edac155c5"
+      "es": "Incorrecta. Copia archivos a Cloud Storage, pero no es el diseñador visual de canalizaciones que sugiere la pregunta.",
+      "src": "9df286587748"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Dataflow necesita código de canalización, así que no es una solución con interfaz gráfica.",
-      "src": "c8820bdf927d"
+      "es": "Incorrecta. Dataflow necesita que escribas código. La pregunta pide una solución con GUI (interfaz gráfica).",
+      "src": "0abf8dff0134"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Cloud Data Fusion ofrece una interfaz visual con conectores para muchas fuentes y un sink de Cloud Storage con compatibilidad con CMEK.",
-      "src": "6137d60561a1"
+      "es": "Correcta. Tiene interfaz visual y conectores para muchas fuentes. Su sink de Cloud Storage admite CMEK, que es tu propia clave.",
+      "src": "0347cdd488e2"
     }
   },
   "imp-319": {
     "studySummary": {
-      "es": "Enmascarar con Sensitive Data Protection (antes Cloud DLP) en Dataflow protege los elementos sensibles mientras cada registro y campo permanece en el conjunto de datos para uso futuro. Eliminar campos pierde datos que quizá necesites después.",
-      "src": "bc34fe376bb2"
+      "es": "Enmascarar con Sensitive Data Protection (antes Cloud DLP) oculta los valores sensibles. Dentro de Dataflow, conserva cada registro y campo para uso futuro. Eliminar campos pierde datos que quizá necesites después.",
+      "src": "3b650f03c5ef"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Eliminar los campos sensibles borra datos, lo que rompe el requisito de conservar todos los datos para casos de uso futuros.",
-      "src": "26aa19a88f6a"
+      "es": "Incorrecta. Borra los campos sensibles. La pregunta exige conservar todos los datos para posibles usos futuros.",
+      "src": "985b786827f1"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una CMEK en el bucket no impide que los valores legibles lleguen a los analistas mediante consultas federadas.",
-      "src": "6f1e0a2f2a4b"
+      "es": "Incorrecta. CMEK cifra los archivos guardados, pero las consultas federadas los leen desde BigQuery y muestran los valores reales a los analistas.",
+      "src": "845c1a3ebc69"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Enmascarar los elementos sensibles con la API de DLP en Dataflow los protege y conserva todos los registros, con el resultado escrito en BigQuery.",
-      "src": "f73a9b18be77"
+      "es": "Correcta. Los elementos sensibles quedan enmascarados y protegidos. Todos los registros y campos permanecen en BigQuery. Los valores originales siguen en el bucket restringido de Cloud Storage.",
+      "src": "d9b479f41f79"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cifrar campos con Cloud KMS comparte la clave para leer los valores, lo que no da a los analistas un conjunto de datos seguro y que preserve la privacidad.",
-      "src": "02f817cbf2b0"
+      "es": "Incorrecta. Leer los valores exige compartir la clave, y quien la tenga ve los datos reales. Además asumes la gestión de claves.",
+      "src": "5936cba69771"
     }
   },
   "imp-322": {
     "studySummary": {
-      "es": "BigQuery Data Transfer Service, junto con las herramientas de BigQuery Migration Service, admite la migración por lotes de almacenes de datos de otros proveedores y se encarga del formato de origen. Un bq load directo no puede leer un almacén propietario.",
-      "src": "6c9f0e4f9ad5"
+      "es": "Una migración por lotes mueve datos en cargas grandes, no de forma continua. BigQuery Data Transfer Service, con las herramientas de BigQuery Migration Service, migra almacenes de datos compatibles de otros proveedores. La herramienta bq no lee directamente el formato privado de un almacén.",
+      "src": "c5084b9c6a98"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. La herramienta bq carga archivos y no lee directamente de un almacén propietario local.",
-      "src": "0e5f47a77ab8"
+      "es": "Incorrecta. La herramienta bq carga archivos. No puede conectarse a un almacén propietario (exclusivo del proveedor) y leer su formato.",
+      "src": "d249be983a9e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Exportar a CSV y subir a mano funciona pero pierde detalles de esquema y añade pasos manuales en lugar de una migración administrada.",
-      "src": "624ba0736227"
+      "es": "Incorrecta. Puede funcionar, pero CSV pierde detalles de tipos y todo es manual. Existe un servicio de migración administrado para esto.",
+      "src": "07c73f7eff63"
     },
     "choiceWhy.C": {
-      "es": "Correcta. BigQuery Data Transfer Service es el servicio administrado para migración por lotes de almacenes de datos a BigQuery.",
-      "src": "c68e5d823bf0"
+      "es": "Correcta. Es la clave importada. El servicio administrado pasa datos por lotes, pero solo desde orígenes compatibles. La pregunta no dice cuál es el tuyo.",
+      "src": "ebcdf2948c1f"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Datastream es un servicio de captura de cambios para bases de datos, no una herramienta de migración por lotes de almacenes de datos.",
-      "src": "090b0586c204"
+      "es": "Incorrecta. Datastream captura cambios continuos de bases de datos. La pregunta pide migrar un almacén por lotes.",
+      "src": "e28d227c3ba8"
     }
   },
   "imp-323": {
     "studySummary": {
-      "es": "Google recomienda conceder roles de IAM a grupos en lugar de a individuos. Pon a los desarrolladores en Google Groups y concede a cada grupo acceso de edición, solo lectura o ningún acceso en cada proyecto. Es fácil de administrar cuando las personas cambian de equipo.",
-      "src": "016745489b51"
+      "es": "Los roles de IAM son grupos de permisos. Google recomienda darlos a grupos, no a individuos. Pon a los desarrolladores en Google Groups y da a cada grupo el rol adecuado por proyecto: edición, lectura o ninguno. Sigue siendo fácil cuando cambian de equipo.",
+      "src": "d7287b8932fb"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. VPC Service Controls limita el acceso a APIs por perímetro y no asigna roles por persona en cada proyecto.",
-      "src": "04d95a9915e0"
+      "es": "Incorrecta. VPC Service Controls pone límites alrededor de servicios para frenar la salida de datos. No da a las personas roles de edición o lectura.",
+      "src": "64c76a93fe37"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Conceder roles a individuos en cada proyecto es difícil de mantener cuando los desarrolladores entran y salen.",
-      "src": "1f99cc2afc02"
+      "es": "Incorrecta. Funciona, pero debes cambiar muchas concesiones cuando alguien entra o sale. Es difícil de administrar.",
+      "src": "d1d3f09b7246"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las reglas de firewall controlan el tráfico de red y no controlan quién puede usar las APIs de Google Cloud.",
-      "src": "3724941c4d64"
+      "es": "Incorrecta. Los firewalls filtran tráfico de red por máquina o dirección. No controlan qué puede hacer una persona con los recursos de Google Cloud.",
+      "src": "efe58a174ba6"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Grupos asociados a roles de IAM por proyecto dan edición, lectura y ningún acceso de forma manejable, conforme a la práctica recomendada por Google.",
-      "src": "db8be8a3a4fb"
+      "es": "Correcta. Defines el rol de cada grupo una vez por proyecto. Para cambiar el acceso de alguien, solo cambias su grupo.",
+      "src": "b7a7aaeb26ad"
     }
   },
   "imp-325": {
     "studySummary": {
-      "es": "Las reservas de las ediciones de BigQuery aíslan las cargas de trabajo. Una reserva dedicada con autoescalado para los paneles les da capacidad estable, y los trabajos ETL corren en otra reserva o bajo demanda. La prioridad del trabajo por sí sola no reserva capacidad.",
-      "src": "0fc060b1d74e"
+      "es": "Una reserva es un bloque de slots (cómputo) de BigQuery apartado para cierto trabajo. Dar a los paneles su propia reserva con autoescalado evita que otros trabajos les quiten capacidad. ETL puede usar otra reserva o pago bajo demanda. La prioridad de la consulta no reserva nada.",
+      "src": "b09dcc5bf91f"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Una reserva de ediciones con slots de autoescalado dedicados para los paneles les da un rendimiento consistente, mientras ETL usa otra reserva o precios bajo demanda.",
-      "src": "913eaa04a87d"
+      "es": "Correcta. Los paneles tienen slots propios que crecen cuando sube la demanda. ETL corre aparte, así que el costo se controla y ninguno frena al otro.",
+      "src": "88ae2242d16b"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un autoescalador propio con funciones de Cloud Run es código extra que construir y mantener, cuando las reservas ya ofrecen esto de forma nativa.",
-      "src": "af7ba518c26f"
+      "es": "Incorrecta. Tendrías que escribir y mantener tu propio código de escalado con funciones de Cloud Run. Las reservas ya autoescalan de forma nativa.",
+      "src": "9e4ad55e25f2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Mover ETL a Cloud SQL cambia un almacén de datos por una base de datos transaccional que no está hecha para análisis por lotes grandes.",
-      "src": "6041bc460745"
+      "es": "Incorrecta. Cloud SQL es una base de datos para transacciones de aplicaciones. No está hecha para grandes transformaciones por lotes.",
+      "src": "f1b692435795"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Las prioridades interactiva y por lotes comparten los mismos slots, así que en horas pico los paneles aún pueden quedarse sin recursos sin capacidad reservada.",
-      "src": "dc8fa90734ca"
+      "es": "Incorrecta. Los trabajos interactivos y por lotes siguen compartiendo los mismos slots. Sin capacidad reservada, los paneles pueden seguir lentos en horas pico.",
+      "src": "5e2007bcaec7"
     }
   },
   "imp-338": {
     "studySummary": {
-      "es": "Las funciones AEAD cifran los valores de cada persona con una clave, y borrar esa clave deja los valores ilegibles. Revocar un permiso solo bloquea el acceso, y los datos siguen legibles para quien recupere el acceso. Borrar una CMEK afectaría a toda la tabla.",
-      "src": "1a16c989f2b7"
+      "es": "Las funciones AEAD de BigQuery cifran valores con las claves que elijas. Destruir una clave deja sus valores ilegibles. Quitar un permiso solo bloquea el acceso, y otros siguen pudiendo leer los datos. Borrar una CMEK afectaría a toda la tabla.",
+      "src": "2ab3cb72176c"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Las etiquetas de política con permisos revocados bloquean el acceso, pero los valores almacenados siguen legibles para quien tenga el permiso.",
-      "src": "29cf1f48a5a9"
+      "es": "Incorrecta. Las etiquetas de política limitan quién lee una columna. Revocar el acceso no cambia los valores guardados, que otros siguen leyendo.",
+      "src": "ac018910a109"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. El enmascaramiento dinámico cambia lo que ven los usuarios, y revocar permisos de lectura no vuelve ilegibles los valores almacenados.",
-      "src": "ec15372b4dae"
+      "es": "Incorrecta. El enmascaramiento dinámico cambia solo lo que un usuario ve en los resultados. Los valores guardados siguen legibles.",
+      "src": "020a20f2c734"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Borrar una CMEK deja ilegible toda la tabla o conjunto de datos cifrado, lo que es mucho más amplio que los datos de un empleado.",
-      "src": "751d2eafc0c4"
+      "es": "Incorrecta. Una CMEK protege una tabla o conjunto completo. Borrarla volvería ilegible mucho más que los valores buscados.",
+      "src": "1c7a56a3b20a"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Las funciones AEAD con claves por valor permiten borrar una clave para dejar valores sensibles específicos permanentemente ilegibles.",
-      "src": "49e044c09c7f"
+      "es": "Correcta. Cifras los valores sensibles con claves específicas. Borrar una clave deja ilegibles para siempre solo esos valores.",
+      "src": "4d7e16cfc6a8"
     }
   },
   "imp-341": {
     "studySummary": {
-      "es": "BigQuery Data Transfer Service ofrece un conector de MySQL administrado con transferencias programadas e incrementales hacia BigQuery. Pub/Sub, Database Migration Service y las consultas federadas resuelven otros problemas.",
-      "src": "316ad141e222"
+      "es": "Una carga incremental trae solo filas nuevas o cambiadas. BigQuery Data Transfer Service es administrado y tiene un conector MySQL con transferencias programadas a BigQuery, con modo incremental en Preview. Pub/Sub, Database Migration Service y las consultas federadas resuelven otros problemas.",
+      "src": "55c52b698cd7"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Transmitir cambios por Pub/Sub necesita una fuente de captura de cambios y código propio, y el requisito es una transferencia diaria administrada.",
-      "src": "0b5d780cb30b"
+      "es": "Incorrecta. Pub/Sub solo transporta mensajes. Necesitarías algo que capture los cambios de MySQL y código para cargarlos, no una transferencia diaria administrada.",
+      "src": "1d4d029b9685"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una transferencia programada en BigQuery Data Transfer Service es administrada y segura, y puede cargar datos de MySQL a BigQuery de forma incremental (en Preview).",
-      "src": "811cc5edb351"
+      "es": "Correcta. La programas a diario y Google la administra de forma segura. Puede cargar solo los datos nuevos o cambiados de MySQL a BigQuery (modo incremental, en Preview).",
+      "src": "06734c951345"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Database Migration Service replica una base de datos a Cloud SQL, no a BigQuery.",
-      "src": "a16bffe3f185"
+      "es": "Incorrecta. Database Migration Service copia una base de datos a otra, como Cloud SQL. No carga BigQuery.",
+      "src": "70bcba69cc09"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Las consultas federadas desde BigQuery llegan a Cloud SQL y no a una base MySQL local, y no cargarían datos.",
-      "src": "cf8eb676ba1e"
+      "es": "Incorrecta. Las consultas federadas leen en vivo una base externa como Cloud SQL, no este servidor local. Tampoco cargan datos.",
+      "src": "6bfda702fb74"
     }
   },
   "imp-347": {
     "studySummary": {
-      "es": "La seguridad a nivel de columna con etiquetas de política e IAM controla qué grupos pueden leer qué columnas de una tabla, así los investigadores ven las columnas médicas y los contadores las financieras. Escala sin copiar datos.",
-      "src": "3bdc64287b84"
+      "es": "La seguridad por columna usa etiquetas de política (marcas en columnas) y permisos de IAM para decidir quién lee cada columna. Los investigadores ven las médicas y los contadores las financieras, en la misma tabla. Crece sin copiar datos.",
+      "src": "f77a9976c18d"
     },
     "choiceWhy.A": {
-      "es": "Correcta. La seguridad a nivel de columna con etiquetas de política permite que distintos equipos lean columnas distintas de la misma tabla, lo que escala sin duplicación.",
-      "src": "fa9e530ea793"
+      "es": "Correcta. Cada equipo ve solo sus columnas permitidas de una misma tabla. No hay copias que mantener, así que escala bien.",
+      "src": "95321d60bdf6"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las tablas separadas duplican los datos y multiplican los objetos que mantener sincronizados, lo que no escala bien.",
-      "src": "2bf0c615745e"
+      "es": "Incorrecta. Separa el acceso, pero copia y reparte datos en más tablas. Debes mantenerlas sincronizadas, lo que escala mal.",
+      "src": "fb23a3d7515f"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. La seguridad a nivel de fila filtra filas y no puede ocultar columnas específicas a un equipo.",
-      "src": "1f67be24839e"
+      "es": "Incorrecta. La seguridad por fila decide qué filas ve una persona. No puede ocultar las columnas financieras a los investigadores.",
+      "src": "a000a445d34f"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Los conjuntos de datos separados con vistas autorizadas funcionan pero requieren muchas vistas que mantener, lo que es menos escalable que las etiquetas de política.",
-      "src": "cddf347d1feb"
+      "es": "Incorrecta. Las vistas autorizadas, consultas guardadas con acceso propio, pueden servir. Pero mantienes muchas vistas y conjuntos, lo que escala peor que las etiquetas.",
+      "src": "61ad05a831ee"
     }
   }
 }

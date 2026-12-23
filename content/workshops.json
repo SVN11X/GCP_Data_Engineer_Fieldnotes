@@ -8,7 +8,7 @@
       "write-contracts",
       "fidelity"
     ],
-    "goal": "Keep one latest observation per stable business key, chosen the same way every time.",
+    "goal": "Keep one row per ID, the newest one. The choice must be the same every time you run it.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -43,11 +43,11 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "State that the target grain is one row per ID."
+        "text": "Say what one row of the result means: one row per ID."
       },
       {
         "id": "step-2",
-        "text": "Order by event time, then sequence for a deterministic tie."
+        "text": "Order by the time of the event. If two times are equal, order by sequence, so the winner is always the same."
       },
       {
         "id": "step-3",
@@ -55,7 +55,7 @@
       },
       {
         "id": "step-4",
-        "text": "Check the retained versions and explain why the repeated key is not a new entity."
+        "text": "Look at the rows that stay. Explain why a repeated ID is a newer version and not another thing."
       }
     ],
     "prediction": {
@@ -74,13 +74,13 @@
   },
   {
     "id": "join-grain",
-    "title": "Find the revenue multiplication",
+    "title": "Find why the revenue is too high",
     "domain": 3,
     "lessons": [
       "sql-grain",
       "warehouse-model"
     ],
-    "goal": "Explain exactly how a one-to-many join changes an order-level sum.",
+    "goal": "See how joining one order with its many items repeats the order total.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -117,11 +117,11 @@
       },
       {
         "id": "step-2",
-        "text": "Enumerate the joined rows before calculating revenue."
+        "text": "Write the joined rows one by one before you add anything."
       },
       {
         "id": "step-3",
-        "text": "Compare the joined sum with the true order-grain sum."
+        "text": "Compare that sum with the true sum, counting each order once."
       },
       {
         "id": "step-4",
@@ -129,11 +129,11 @@
       }
     ],
     "prediction": {
-      "prompt": "What does the naive sum of order totals after this join return?",
+      "prompt": "After this join, what do you get if you simply add the order totals?",
       "unit": "amount units",
       "answer": "280"
     },
-    "explanation": "The joined amounts are 100, 100 and 80, giving 280. The source orders total 180. Fix the model or pre-aggregate to the intended grain; DISTINCT on a measure can incorrectly merge equal amounts from different orders.",
+    "explanation": "The joined amounts are 100, 100 and 80, giving 280. The real orders add up to 180. The first order has two items, so its total appears twice. Add up the orders before joining. DISTINCT is not a fix, because two different orders can have the same amount.",
     "references": [
       "bqsql",
       "bqnested"
@@ -144,13 +144,13 @@
   },
   {
     "id": "quality-contract",
-    "title": "Reject invalid rows with an explicit contract",
+    "title": "Find the rows that break the rules",
     "domain": 2,
     "lessons": [
       "dataform-quality",
       "bad-records"
     ],
-    "goal": "Test completeness, uniqueness and values as different quality properties.",
+    "goal": "Check three different things: that no value is missing, that no ID is repeated and that values make sense.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -191,27 +191,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Require a non-null unique ID, a non-negative non-null amount and an email containing @."
+        "text": "The rules are: the ID is present and not repeated, the amount is present and not negative, and the email contains @."
       },
       {
         "id": "step-2",
-        "text": "Mark every row violating uniqueness, including both copies of a duplicate ID."
+        "text": "Mark every row with a repeated ID, including both copies."
       },
       {
         "id": "step-3",
-        "text": "Keep the rule and original row reference with each error."
+        "text": "For each error, write the rule that failed and the number of the row."
       },
       {
         "id": "step-4",
-        "text": "Check the good and invalid outputs before describing a replay path."
+        "text": "Look at the good rows and the bad ones. Then explain how you would fix the bad ones and load them again."
       }
     ],
     "prediction": {
-      "prompt": "How many rows violate at least one stated rule?",
+      "prompt": "How many rows break at least one rule?",
       "unit": "rows",
       "answer": "4"
     },
-    "explanation": "Rows 1 and 2 violate unique ID; row 2 also violates the deliberately simple email check. Row 3 lacks an ID and has a negative amount; row 4 lacks an amount. Only row 5 satisfies this toy contract. The @ check is intentionally not a full real-world email validator.",
+    "explanation": "Rows 1 and 2 have the same ID. Row 2 also has an email without @. Row 3 has no ID and a negative amount. Row 4 has no amount. Only row 5 follows all the rules. Looking for @ is a simple check, and a real system needs a better one.",
     "references": [
       "dataform",
       "dependencies"
@@ -222,13 +222,13 @@
   },
   {
     "id": "merge-replay",
-    "title": "Replay a versioned batch twice",
+    "title": "Load the same batch twice",
     "domain": 2,
     "lessons": [
       "write-contracts",
       "cdc-cutover"
     ],
-    "goal": "Show why a version-aware current-state operation is repeatable.",
+    "goal": "See that loading the same changes again does no harm when each row has a version number.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -266,11 +266,11 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Define the latest accepted version per entity as the current state."
+        "text": "The table must hold only the newest version of each ID."
       },
       {
         "id": "step-2",
-        "text": "Apply only changes with a strictly newer version, or insert a new entity."
+        "text": "Update a row only if the new version is higher. If the ID does not exist, insert it."
       },
       {
         "id": "step-3",
@@ -278,15 +278,15 @@
       },
       {
         "id": "step-4",
-        "text": "Explain how deletes would require an additional explicit rule."
+        "text": "Explain why deleting rows would need one more rule."
       }
     ],
     "prediction": {
-      "prompt": "What is the total amount after one run and after the identical replay? Enter the common total.",
+      "prompt": "What is the total amount after the first load and after the second? It is the same number.",
       "unit": "amount units",
       "answer": "42"
     },
-    "explanation": "The target holds a/version 3/amount 30, b/version 1/amount 5 and c/version 1/amount 7: three rows totaling 42. Replaying the same changes does not increase the total. This example assumes comparable source versions and does not implement deletes.",
+    "explanation": "The table ends with a/version 3/amount 30, b/version 1/amount 5 and c/version 1/amount 7. These three rows add up to 42. The second load brings no higher version, so nothing changes. This example does not delete rows.",
     "references": [
       "bqmerge",
       "stream"
@@ -297,13 +297,13 @@
   },
   {
     "id": "late-corrections",
-    "title": "Recover an event-time total",
+    "title": "Count the events that arrive late",
     "domain": 2,
     "lessons": [
       "event-time",
       "beam-triggers"
     ],
-    "goal": "Compare the same delayed events under two explicit lateness policies.",
+    "goal": "Process the same events twice: once without waiting for late ones, and once waiting 3 minutes.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -312,27 +312,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Open Interactive labs and process all six events with 0 minutes allowed lateness."
+        "text": "Open Interactive labs and process all six events with 0 minutes of waiting (allowed lateness)."
       },
       {
         "id": "step-2",
-        "text": "Repeat with 3 minutes allowed lateness, keeping the event sequence fixed."
+        "text": "Repeat with 3 minutes of waiting. Keep the events in the same order."
       },
       {
         "id": "step-3",
-        "text": "Identify event D and the watermark before it arrives."
+        "text": "Find event D. Look at the watermark, which is the time the system believes it has reached, just before D arrives."
       },
       {
         "id": "step-4",
-        "text": "Explain why the watermark rule in this example is an illustrative model and not how Dataflow works."
+        "text": "Remember that this example is simple. The real Dataflow estimates the watermark in another way."
       }
     ],
     "prediction": {
-      "prompt": "What is the accepted total after all events with 3 minutes allowed lateness?",
+      "prompt": "What is the total after all the events, waiting 3 minutes?",
       "unit": "value units",
       "answer": "140"
     },
-    "explanation": "Under the documented local model, event D is accepted with the three-minute policy. All six values total 140; with zero minutes the expired early window drops D and the total is 100. The original event time, not arrival time, selects its window.",
+    "explanation": "Waiting three minutes, event D still counts, and the six values add up to 140. Waiting zero minutes, the period of D is already closed. D is dropped and the total is 100. D belongs to the period when it happened, not when it arrived.",
     "references": [
       "windowapi",
       "beammodel"
@@ -343,13 +343,13 @@
   },
   {
     "id": "scan-comparison",
-    "title": "Compare logical reads under a fixed workload",
+    "title": "Read less data with a better table",
     "domain": 3,
     "lessons": [
       "warehouse-model",
       "resource-cost"
     ],
-    "goal": "Keep the data and the selected columns the same, and change only how the table is organized to match the query.",
+    "goal": "Use the same data and the same query. Change only how the table is organized.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -360,7 +360,7 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Use the toy dataset of 30 days × 10 GB/day and ten equal-volume countries."
+        "text": "The example has 30 days × 10 GB/day, and ten countries with the same amount of data."
       },
       {
         "id": "step-2",
@@ -368,19 +368,19 @@
       },
       {
         "id": "step-3",
-        "text": "Compare three layouts: unorganized, partitioned by date, and one that also skips other countries in the ideal case (pruning)."
+        "text": "Compare three tables: one without order, one split by date, and one that also skips the other countries."
       },
       {
         "id": "step-4",
-        "text": "State why these logical bytes are not a real BigQuery billing quote."
+        "text": "Explain why these numbers are not the real price of a query in BigQuery."
       }
     ],
     "prediction": {
-      "prompt": "With ideal skipping of data, how many GB does the query read when the table is split by date and also skips the other countries?",
+      "prompt": "How many GB does the query read if the table is split by date and also skips the other countries?",
       "unit": "GB",
       "answer": "7"
     },
-    "explanation": "The full logical read is 300 GB. Seven selected dates require 70 GB, and ideal pruning to one of ten equal countries gives 7 GB. Real storage blocks, plans, clustering effectiveness and the billing model can differ.",
+    "explanation": "Reading everything is 300 GB. Seven days are 70 GB. One of ten equal countries is a tenth of that, so 7 GB. In real life BigQuery skips whole blocks of data, so it can read somewhat more.",
     "references": [
       "partition",
       "cluster",
@@ -392,13 +392,13 @@
   },
   {
     "id": "identity-map",
-    "title": "Map the failing permission boundary",
+    "title": "Find who needs the permission",
     "domain": 1,
     "lessons": [
       "identity-boundaries",
       "least-privilege"
     ],
-    "goal": "Identify the actor that actually needs each operation.",
+    "goal": "A job cannot read its data. Find which account needs the permission.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -432,27 +432,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "List the submitter (who sends the job), the worker and the analyst as distinct principals."
+        "text": "Write three accounts apart: the submitter (who sends the job), the worker (the machine that does it) and the analyst."
       },
       {
         "id": "step-2",
-        "text": "Assign capabilities only on their required resources."
+        "text": "Give each one only the permission it uses, on the exact resource."
       },
       {
         "id": "step-3",
-        "text": "Check inherited grants before claiming production is isolated."
+        "text": "Look for permissions that come from a folder or the organization, because they also count."
       },
       {
         "id": "step-4",
-        "text": "State why granting Owner to the human is not the first repair for a worker read error."
+        "text": "Explain why making a person Owner does not solve a reading error of the worker."
       }
     ],
     "prediction": {
-      "prompt": "Which actor directly needs source-read permission in this example?",
+      "prompt": "Which account needs permission to read the source data?",
       "unit": "actor name",
       "answer": "worker"
     },
-    "explanation": "The worker reads the source. The ability of the submitter to launch the job is a separate boundary, and the analyst consumes only the approved output. Real roles and network configuration must be checked for the exact services and resources.",
+    "explanation": "The worker opens the source data, so its account needs the permission. The person who sends the job only needs to start it. The analyst only reads the final table.",
     "references": [
       "iam",
       "dfiam",
@@ -464,13 +464,13 @@
   },
   {
     "id": "quality-gate",
-    "title": "Make a failing assertion block publication",
+    "title": "Stop publishing when a check fails",
     "domain": 5,
     "lessons": [
       "repeatability",
       "dataform-quality"
     ],
-    "goal": "Trace task dependency effects without calling a cloud service.",
+    "goal": "Follow which task waits for which, and see what stops when a check fails.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -504,27 +504,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Read the explicit dependency edges."
+        "text": "Read the list that says which task depends on which."
       },
       {
         "id": "step-2",
-        "text": "Assume load and transform succeed but assert fails."
+        "text": "Imagine that load and transform work, but assert, the quality check, fails."
       },
       {
         "id": "step-3",
-        "text": "Identify which consumer must not run."
+        "text": "Find the task that must not run."
       },
       {
         "id": "step-4",
-        "text": "Describe how you would test this failure path in the real workflow configuration."
+        "text": "Say how you would make a check fail on purpose, to test this in a real system."
       }
     ],
     "prediction": {
-      "prompt": "Which task must be blocked after the assertion failure?",
+      "prompt": "Which task must stop after the check fails?",
       "unit": "task ID",
       "answer": "publish"
     },
-    "explanation": "Because publish depends on assert, it must remain blocked after the failed quality gate. If publish depended only on transform, the quality check would not establish that gate. This is a local dependency model, not a live Airflow or Dataform run.",
+    "explanation": "publish depends on assert, so it does not run when assert fails. If publish depended only on transform, bad data would be published. This example runs in your browser and does not use Airflow or Dataform.",
     "references": [
       "dependencies",
       "composer",
@@ -536,13 +536,13 @@
   },
   {
     "id": "rpo-ledger",
-    "title": "Calculate the recoverable-state age",
+    "title": "How much data would you lose?",
     "domain": 5,
     "lessons": [
       "recovery",
       "recovery-runbook"
     ],
-    "goal": "Use completed recovery evidence rather than a scheduled backup label.",
+    "goal": "After a failure, find the newest copy that is complete. Its age tells you how much data you lose.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -567,27 +567,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Interpret minute 0 as 09:00 and minute 63 as 10:03."
+        "text": "Minute 0 is 09:00, and minute 63 is 10:03, when the failure happens."
       },
       {
         "id": "step-2",
-        "text": "Exclude snapshots not complete at the failure time."
+        "text": "Remove the copies that had not finished at the time of the failure."
       },
       {
         "id": "step-3",
-        "text": "Find the newest known recoverable capture time."
+        "text": "From the rest, take the newest one."
       },
       {
         "id": "step-4",
-        "text": "Compare data-loss age with the separate time needed to resume the application."
+        "text": "Separate two questions: how much data you lose, and how long it takes to work again."
       }
     ],
     "prediction": {
-      "prompt": "How old is the latest known recoverable state at failure?",
+      "prompt": "How old is the newest complete copy when the failure happens?",
       "unit": "minutes",
       "answer": "33"
     },
-    "explanation": "The 10:00 capture is not complete by 10:03 under the assumptions of this example. The latest completed capture represents 09:30. Its age is 33 minutes. RTO is a different measurement covering the restoration of the actual business service.",
+    "explanation": "The copy of 10:00 has not finished at 10:03, so you cannot use it. The newest complete copy is from 09:30, which is 33 minutes earlier. You lose those minutes of data. RTO is another measure: the time until the service works again.",
     "references": [
       "snapshot",
       "replication",
@@ -599,13 +599,13 @@
   },
   {
     "id": "model-metrics",
-    "title": "Read a classifier’s business errors",
+    "title": "Measure the mistakes of a model",
     "domain": 4,
     "lessons": [
       "ml-evaluation",
       "features"
     ],
-    "goal": "Calculate precision and recall from interpretable counts.",
+    "goal": "Calculate precision and recall by counting right and wrong alerts.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -617,19 +617,19 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Count positive alerts: true positives plus false positives."
+        "text": "Count all the alerts of the model: the right ones (true positives) plus the wrong ones (false positives)."
       },
       {
         "id": "step-2",
-        "text": "Count actual positives: true positives plus false negatives."
+        "text": "Count all the real cases: the ones found (true positives) plus the ones missed (false negatives)."
       },
       {
         "id": "step-3",
-        "text": "Calculate precision and recall with different denominators."
+        "text": "Divide the right alerts by each of these two totals. The first gives precision and the second gives recall."
       },
       {
         "id": "step-4",
-        "text": "Explain which operational cost would influence a threshold change."
+        "text": "Say which mistake costs more in your business: a wrong alert or a missed case."
       }
     ],
     "prediction": {
@@ -637,7 +637,7 @@
       "unit": "percent",
       "answer": "66.7"
     },
-    "explanation": "Precision is 8/(8+4) = 66.7%; recall is 8/(8+2) = 80%. Overall accuracy cannot be obtained without the negative population information. A threshold decision should consider missed-positive cost and unnecessary review work.",
+    "explanation": "Precision is 8/(8+4) = 66.7%: of all the alerts, that part was right. Recall is 8/(8+2) = 80%: of all the real cases, that part was found. If missing a case is worse, accept more wrong alerts.",
     "references": [
       "evaluation"
     ],
@@ -647,13 +647,13 @@
   },
   {
     "id": "authorized-retrieval",
-    "title": "Filter evidence before generation",
+    "title": "Check the permission before the model answers",
     "domain": 4,
     "lessons": [
       "rag-evaluation",
       "embeddings"
     ],
-    "goal": "Keep a relevant but forbidden passage out of model context.",
+    "goal": "Do not give the model a text that the user is not allowed to read, even if it is useful.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -682,27 +682,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Treat the supplied scores as illustrative relevance values."
+        "text": "The scores are invented. A higher score means a text closer to the question."
       },
       {
         "id": "step-2",
-        "text": "Filter to the user’s allowed audience before selecting context."
+        "text": "First remove the texts that this user may not read."
       },
       {
         "id": "step-3",
-        "text": "Find the highest-ranked permitted passage."
+        "text": "From the rest, take the one with the highest score."
       },
       {
         "id": "step-4",
-        "text": "Keep the source ID and version of each passage. Do not rely on hiding text in the final answer."
+        "text": "Keep the ID and version of each text. Hiding words in the final answer is not enough, because the model already read them."
       }
     ],
     "prediction": {
-      "prompt": "Which chunk ID is the highest-ranked authorized result?",
+      "prompt": "Which text ID has the highest score among the allowed ones?",
       "unit": "chunk ID",
       "answer": "policy-public"
     },
-    "explanation": "finance-private has the highest toy relevance score but is not authorized for this user. policy-public is the highest permitted result. Similarity is not a permission decision, and final-answer redaction does not replace authorized retrieval.",
+    "explanation": "finance-private has the highest score, but this user may not read it. The best allowed text is policy-public. A text that looks like the question does not give permission to read it.",
     "references": [
       "vectors",
       "ai"
@@ -713,13 +713,13 @@
   },
   {
     "id": "read-constraints",
-    "title": "Translate the decision, not just the vocabulary",
+    "title": "Find everything the question asks for",
     "domain": 1,
     "lessons": [
       "pipeline-contract",
       "processing-engine"
     ],
-    "goal": "Extract simultaneous constraints from an English scenario.",
+    "goal": "Exam questions often ask for several things at once. Find them all in one English sentence.",
     "minutes": 20,
     "mode": "Local synthetic exercise",
     "fixture": {
@@ -734,27 +734,27 @@
     "steps": [
       {
         "id": "step-1",
-        "text": "Find what must be preserved and what must be reduced."
+        "text": "Find what must stay the same and what must be lower."
       },
       {
         "id": "step-2",
-        "text": "Translate the words \"while minimizing\" as a requirement that applies at the same time."
+        "text": "The words \"while minimizing\" add another condition. You must meet it at the same time as the first one."
       },
       {
         "id": "step-3",
-        "text": "Separate the durable data decision from the compute lifecycle."
+        "text": "Separate two decisions: where the data stays, and when the machines are on."
       },
       {
         "id": "step-4",
-        "text": "Name the evidence you would check before choosing a migration pattern."
+        "text": "Say what you would check before choosing how to move the jobs."
       }
     ],
     "prediction": {
-      "prompt": "How many simultaneous constraints are explicitly listed in the example data?",
+      "prompt": "How many conditions does the example list?",
       "unit": "constraints",
       "answer": "3"
     },
-    "explanation": "The sentence asks for compatibility, less operating work and durable data at the same time. Following only the most familiar product clue does not fully answer it. In short: keep the Spark jobs, reduce operating work and keep the data outside the cluster lifecycle.",
+    "explanation": "The sentence asks for three things at once. Keep the Spark jobs, reduce the maintenance work and keep the data when the cluster is deleted. An answer that meets only one of them is wrong.",
     "references": [
       "spark",
       "framework"

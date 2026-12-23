@@ -14,5 +14,5 @@ Data Engineer Fieldnotes is a static bilingual study site built from JSON knowle
 - **Question and image preservation:** `scripts/validate.mjs` checks all 349 records in `content/imported.json` and all 25 image SHA-256 hashes in `assets/images/` against `content/imported-preservation.json`.
 - **Payload and link budgets:** `scripts/validate.mjs` enforces the gzipped initial critical-path budget (under 170 KB compressed) and checks that every Spanish overlay hash matches current English text (`scripts/lesson-es.mjs`, `scripts/question-es.mjs`, `scripts/imported-es.mjs`, `scripts/content-es.mjs`).
 - **Automated tests (`tests/`):** `npm test` builds `dist/` and runs the Node test suite covering scoring, focus mode, entry paths, verification logs, rewards, lesson blocks and Spanish overlays.
-- **No unexplained words:** `tests/terms.test.mjs` fails when a lesson uses a technical word that `content/glossary.json` does not explain.
+- **No unexplained words:** `tests/terms.test.mjs` fails when a lesson or an original question uses a technical word that `content/glossary.json` does not explain.
 - **Research boundary:** Private Path 16 study material informs original explanations conceptually (see `docs/knowledge-review.md`). Verbatim course text, complete transcripts and provider quizzes are never published.

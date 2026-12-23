@@ -92,7 +92,7 @@ test('a stale English text fails the check and merge stamps fresh hashes',()=>{
  assert.throws(()=>merge(null,{nope:{text:'x'}},[q]),/Unknown question id/);
 });
 test('applying the overlay changes only strings and English is restored exactly',async()=>{
- const o=overlays();let sameAsReason=0;
+ const o=overlays(),repeats=q=>q.explanation===q.choices.find(c=>q.answer.includes(c.letter)).why;
  for(const d of [1,2,3,4,5]){
   const english=englishQuestions(d),qs=structuredClone(english);
   const stale=await QE.apply(qs,o[d],true);
@@ -101,12 +101,11 @@ test('applying the overlay changes only strings and English is restored exactly'
    assert.deepEqual(skeleton(q),skeleton(english[i]),q.id+' answer data is untouched');
    assert.notEqual(q.text,english[i].text);assert.equal(q.html,q.text,'html follows text');
    q.choices.forEach((c,j)=>{if(c.text===english[i].choices[j].text)assert.ok(c.text.length<=40,q.id+' only a short name may stay the same');assert.equal(c.html,c.text);assert.ok(c.why);});
-   if(q.explanation===q.choices.find(c=>q.answer.includes(c.letter)).why)sameAsReason++;
+   assert.equal(repeats(q),repeats(english[i]),q.id+' the explanation repeats the reason in both languages or in none');
   });
   await QE.apply(qs,o[d],false);
   assert.deepEqual(qs,english,'English is restored for domain '+d);
  }
- assert.ok(sameAsReason>=70,'explanations that repeat a reason stay in step');
 });
 test('a stale or missing entry shows English and is listed as a gap',async()=>{
  const q=demo(),o=demoOverlay(q);o.demo.text.src='000000000000';delete o.demo['choices.1.text'];

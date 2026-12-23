@@ -117,7 +117,7 @@ test('service cards keep fit and strength together and caution with the first li
   assert.equal(o[s.id].fit.es,o[s.id].strength.es,s.id);
   assert.equal(o[s.id].caution.es,o[s.id]['limitations.0'].es,s.id);
  }
- assert.ok(/Managed Kafka/.test(o['service-23'].fit.es)&&/Cloud Storage/.test(o['service-25'].fit.es));
+ assert.ok(/Apache Kafka/.test(o['service-23'].fit.es)&&/equipo físico/.test(o['service-25'].fit.es));
 });
 test('workshops keep literal data, steps and numbers and architectures keep nodes and edges',()=>{
  const w=readOverlay('workshops'),a=readOverlay('architectures');

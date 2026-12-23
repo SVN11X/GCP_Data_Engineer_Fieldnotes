@@ -2,7 +2,7 @@
   {
     "id": "streaming",
     "title": "Validate an event stream",
-    "goal": "Device events become a queryable analytical dataset. Switch the validation outcome to follow the rejected path.",
+    "goal": "Devices send events, and they become a table you can query. Change the result of the check to see where a bad record goes.",
     "domain": 2,
     "lessons": [
       "pubsub-contracts",
@@ -20,48 +20,48 @@
       {
         "id": "source",
         "label": "Event producers",
-        "caption": "Business event ID + event timestamp",
-        "detail": "The producer preserves a stable business identifier and the event timestamp. A retried publish may still need business-level deduplication.",
+        "caption": "Event ID and time",
+        "detail": "Each device sends an ID that never changes and the time of the event. If the network fails, it may send the same event again. The ID lets you remove the copy.",
         "x": 30,
         "y": 20
       },
       {
         "id": "transport",
         "label": "Pub/Sub",
-        "caption": "Decoupled event delivery",
-        "detail": "Topics and subscriptions separate producer availability from consumer work. Decide retention and replay deliberately.",
+        "caption": "Holds and delivers messages",
+        "detail": "Pub/Sub keeps the messages until someone reads them. If the next step stops, the devices can keep sending. Decide how many days to keep messages, in case you must read them again.",
         "x": 30,
         "y": 128
       },
       {
         "id": "process",
         "label": "Dataflow / Beam",
-        "caption": "Parse, window and transform",
-        "detail": "Define event-time windows and lateness. Inspect processing mode, connector behavior and the sink contract separately.",
+        "caption": "Reads, groups and changes",
+        "detail": "Dataflow reads each message and groups the events by time, for example every 5 minutes. Decide how long to wait for events that arrive late.",
         "x": 30,
         "y": 236
       },
       {
         "id": "gate",
-        "label": "Validation boundary",
-        "caption": "Accepted record or explicit reject",
-        "detail": "The illustrative record is checked against a schema and business rule. Invalid records retain an identifier and a reason in a restricted quarantine.",
+        "label": "Quality check",
+        "caption": "Is the record good?",
+        "detail": "The record must have the expected columns and values that make sense. A bad record keeps its ID and the reason it failed.",
         "x": 30,
         "y": 344
       },
       {
         "id": "sink",
-        "label": "BigQuery curated table",
-        "caption": "Accepted analytical output",
-        "detail": "Only accepted records follow this path. The production write method and replay strategy must be chosen and tested.",
+        "label": "Final BigQuery table",
+        "caption": "Good records only",
+        "detail": "Only good records arrive here, and analysts query this table. Test what happens when the same record is written twice.",
         "x": 30,
         "y": 452
       },
       {
         "id": "reject",
-        "label": "Restricted quarantine",
-        "caption": "Controlled exception path",
-        "detail": "Retain a minimal record identifier and rejection reason for controlled diagnosis and replay.",
+        "label": "Bad records table",
+        "caption": "Kept apart to fix",
+        "detail": "Save the ID and the reason of the failure, with access for few people. After fixing the cause, send the records through the check again.",
         "x": 390,
         "y": 344
       }
@@ -98,14 +98,14 @@
         "when": "failure"
       }
     ],
-    "success": "The sample record passes validation and reaches the curated table. This illustrates a design, not a live Cloud deployment.",
-    "failure": "The sample record fails validation. It is routed to restricted quarantine; it does not appear in the curated output. A rejected record needs an owner and a repair policy.",
-    "scope": "Original illustrative architecture. No Cloud services are executed and no latency, price or availability is simulated."
+    "success": "The sample record passes the check and reaches the final table.",
+    "failure": "The sample record fails the check. It goes to a separate table that few people can read, and not to the final table. Someone must own these records and fix them.",
+    "scope": "This is a drawing to learn from. No Google Cloud service runs here, and no price or speed is measured."
   },
   {
     "id": "batch",
-    "title": "Publish a validated batch",
-    "goal": "A file batch becomes a curated warehouse partition with an explicit quality boundary.",
+    "title": "Publish a checked batch",
+    "goal": "A group of files becomes one day of a table in BigQuery. The day is published only if it passes the quality check.",
     "domain": 3,
     "lessons": [
       "spark-execution",
@@ -124,48 +124,48 @@
       {
         "id": "source",
         "label": "Cloud Storage files",
-        "caption": "Immutable input batch ID",
-        "detail": "A durable batch reference pins the logical input. Keep a manifest and the agreed replay window.",
+        "caption": "Files that do not change",
+        "detail": "Give each batch an ID and keep a list of its files. If you must repeat the work, you read exactly the same files.",
         "x": 30,
         "y": 20
       },
       {
         "id": "transport",
         "label": "Serverless Spark",
-        "caption": "Transform a pinned batch",
-        "detail": "This candidate fits an intermittent Spark workload. Test dependencies and preserve durable outputs outside temporary compute.",
+        "caption": "Transforms the batch",
+        "detail": "Spark runs only while there is work, so it suits a job that runs once a day. Save the results outside, because its machines disappear at the end.",
         "x": 30,
         "y": 128
       },
       {
         "id": "process",
-        "label": "BigQuery staging",
-        "caption": "Typed intermediate records",
-        "detail": "Staging isolates the unvalidated result from downstream publication and supports reconciliation.",
+        "label": "Temporary table",
+        "caption": "Data not checked yet",
+        "detail": "The result waits in a temporary table, called staging. Nobody uses it for reports yet. Here you can compare it with the source.",
         "x": 30,
         "y": 236
       },
       {
         "id": "gate",
-        "label": "Dataform quality gate",
-        "caption": "Assertion is a publish dependency",
-        "detail": "Check uniqueness, required fields and the business reconciliation rule. The dependency must block publication on failure.",
+        "label": "Dataform check",
+        "caption": "Publishing depends on it",
+        "detail": "Dataform checks that IDs are not repeated, that no required value is empty and that the totals match. If one check fails, publishing must stop.",
         "x": 30,
         "y": 344
       },
       {
         "id": "sink",
-        "label": "Curated partition",
-        "caption": "Publish the agreed data interval",
-        "detail": "Publish the validated interval using a safe write contract. Retrying the orchestration must not blindly append duplicate business rows.",
+        "label": "Final table",
+        "caption": "One day is published",
+        "detail": "Replace the whole day instead of adding rows. So if the task runs twice, no row is repeated.",
         "x": 30,
         "y": 452
       },
       {
         "id": "reject",
-        "label": "Hold publication",
-        "caption": "Controlled exception path",
-        "detail": "Retain staging and validation evidence. Alert the owner; repair and rerun the intended interval.",
+        "label": "Publishing stops",
+        "caption": "Fix it and run it again",
+        "detail": "Keep the temporary table and warn the person in charge. After the fix, run the same day again.",
         "x": 390,
         "y": 344
       }
@@ -202,14 +202,14 @@
         "when": "failure"
       }
     ],
-    "success": "The batch meets the illustrative quality contract and the curated partition can be published.",
-    "failure": "The quality check fails. Publication is held while staging and the validation result remain available for diagnosis.",
-    "scope": "Original illustrative architecture. No Cloud services are executed and no latency, price or availability is simulated."
+    "success": "The batch passes the check, so this day of the table can be published.",
+    "failure": "The check fails and nothing is published. The temporary table and the result of the check are kept, so you can find the cause.",
+    "scope": "This is a drawing to learn from. No Google Cloud service runs here, and no price or speed is measured."
   },
   {
     "id": "cdc",
-    "title": "Reconcile a database migration",
-    "goal": "A snapshot and subsequent changes are validated before an analytical consumer switches.",
+    "title": "Check a database move",
+    "goal": "You copy a database and then each new change. You compare both sides before the reports use the new copy.",
     "domain": 1,
     "lessons": [
       "migration",
@@ -226,48 +226,48 @@
       {
         "id": "source",
         "label": "Source database",
-        "caption": "Snapshot + changes",
-        "detail": "Inventory the source engine, log access and the agreed consistency boundary.",
+        "caption": "First copy and changes",
+        "detail": "Write down the type and version of the database. Check that you can read its log of changes. Note the exact point where the first copy starts.",
         "x": 30,
         "y": 20
       },
       {
         "id": "transport",
         "label": "Datastream",
-        "caption": "Supported change capture",
-        "detail": "Verify the exact supported source, destination and connectivity. Do not assume all operational migration paths are interchangeable.",
+        "caption": "Reads each change",
+        "detail": "Datastream reads the changes and sends them to BigQuery. Check that it supports your database and that the network lets it connect.",
         "x": 30,
         "y": 128
       },
       {
         "id": "process",
-        "label": "Analytical staging",
-        "caption": "Versioned change records",
-        "detail": "Preserve keys and ordering evidence appropriate to the source. Deletes and repeated updates need an explicit target-state contract.",
+        "label": "Table of changes",
+        "caption": "Changes with their order",
+        "detail": "Save the key and the order of each change. Decide what to do when a row is deleted in the source or changed twice.",
         "x": 30,
         "y": 236
       },
       {
         "id": "gate",
-        "label": "Reconciliation gate",
-        "caption": "Compare an agreed source state",
-        "detail": "Counts alone are insufficient. Check keys, deleted records, relevant totals and a consistent cutover boundary.",
+        "label": "Compare both sides",
+        "caption": "Same data at the same time",
+        "detail": "Counting rows is not enough. Also compare the keys, the deleted rows and the important totals, all at the same moment.",
         "x": 30,
         "y": 344
       },
       {
         "id": "sink",
-        "label": "Consumer cutover",
-        "caption": "Switch only after validation",
-        "detail": "Record the decision, acceptable lag and rollback. Distinguish analytical replication from an operational database migration.",
+        "label": "Move the reports",
+        "caption": "Only after the check",
+        "detail": "Write down who decided, how much delay is acceptable and how to go back. Here only the reports move. The app keeps its database.",
         "x": 30,
         "y": 452
       },
       {
         "id": "reject",
-        "label": "Hold cutover",
-        "caption": "Controlled exception path",
-        "detail": "Keep existing readers on their current system while the discrepancy is investigated.",
+        "label": "The change waits",
+        "caption": "Find the difference",
+        "detail": "The reports keep using the old system while you look for the difference.",
         "x": 390,
         "y": 344
       }
@@ -304,14 +304,14 @@
         "when": "failure"
       }
     ],
-    "success": "The illustrative reconciliation passes; a controlled consumer cutover can proceed under the migration plan.",
-    "failure": "A reconciliation discrepancy prevents cutover. Investigate the missing or changed records before switching readers.",
-    "scope": "Original illustrative architecture. No Cloud services are executed and no latency, price or availability is simulated."
+    "success": "Both sides match. The reports can move to the new copy, following the plan.",
+    "failure": "The two sides do not match, so the change waits. Find the missing or different records before moving the reports.",
+    "scope": "This is a drawing to learn from. No Google Cloud service runs here, and no price or speed is measured."
   },
   {
     "id": "lakehouse",
-    "title": "Trace delegated lake access",
-    "goal": "A table reader receives authorized results without a direct object-store grant.",
+    "title": "Read a table without opening its files",
+    "goal": "A person reads a table whose data is in files. They get the allowed rows but have no permission on the files.",
     "domain": 3,
     "lessons": [
       "iceberg-contracts",
@@ -328,49 +328,49 @@
     "nodes": [
       {
         "id": "source",
-        "label": "Analyst identity",
-        "caption": "Query request",
-        "detail": "The analyst requests a table query. Discovery in a catalog does not itself authorize this request.",
+        "label": "Analyst",
+        "caption": "Sends a query",
+        "detail": "The analyst asks for data from a table. Seeing the table in a catalog does not give permission to read it.",
         "x": 30,
         "y": 20
       },
       {
         "id": "transport",
-        "label": "BigLake external table",
-        "caption": "Table-level access boundary",
-        "detail": "This pattern uses an external BigLake table, not a managed Iceberg write path. Check the exact policy support.",
+        "label": "BigLake table",
+        "caption": "Permissions are set here",
+        "detail": "A BigLake table points to files in Cloud Storage. You give permission on the table, and you can hide rows or columns. This kind of table is only for reading.",
         "x": 30,
         "y": 128
       },
       {
         "id": "process",
-        "label": "Connection identity",
-        "caption": "Retrieve underlying objects",
-        "detail": "The connection service account accesses the supported objects. Protect its permissions and keep them scoped.",
+        "label": "Connection account",
+        "caption": "Opens the files",
+        "detail": "A service account, which is an account for programs, reads the files for the table. Give it only that permission.",
         "x": 30,
         "y": 236
       },
       {
         "id": "gate",
-        "label": "Access decision",
-        "caption": "Authorized data or denied request",
-        "detail": "BigQuery checks the permissions of the analyst on the table before it returns any data. This step is shown here to teach the two outcomes and is not an IAM simulator.",
+        "label": "Permission check",
+        "caption": "Can this person read it?",
+        "detail": "BigQuery checks the permission of the analyst on the table before it returns data. This step appears apart only to show both results.",
         "x": 30,
         "y": 344
       },
       {
         "id": "sink",
-        "label": "Authorized result",
-        "caption": "Read-only external-table query",
-        "detail": "Return only the data authorized through this access path. Do not grant direct bucket access just to bypass a denied query.",
+        "label": "Allowed result",
+        "caption": "Only the allowed rows",
+        "detail": "The person sees only the data they may see. If a query is denied, do not solve it by giving access to the bucket.",
         "x": 30,
         "y": 452
       },
       {
         "id": "reject",
         "label": "Access denied",
-        "caption": "Controlled exception path",
-        "detail": "Retain appropriate audit evidence without exposing the protected record.",
+        "caption": "No data is returned",
+        "detail": "Keep a record of the attempt, without copying the protected data in it.",
         "x": 390,
         "y": 344
       }
@@ -407,8 +407,8 @@
         "when": "failure"
       }
     ],
-    "success": "The sample request is authorized and returns a permitted analytical result.",
-    "failure": "The sample request is denied. No protected record is returned; investigate the effective identity and policy path.",
-    "scope": "Original illustrative architecture. No Cloud services are executed and no latency, price or availability is simulated."
+    "success": "The person has permission on the table and receives the allowed data.",
+    "failure": "The person has no permission, so no data is returned. Check which account made the query and which rule stopped it.",
+    "scope": "This is a drawing to learn from. No Google Cloud service runs here, and no price or speed is measured."
   }
 ]

@@ -5,92 +5,92 @@
    "src": "0bf185dd64fd"
   },
   "goal": {
-   "es": "Los eventos de dispositivos se convierten en un conjunto de datos analítico que se puede consultar. Cambia el resultado de la validación para seguir la vía rechazada.",
-   "src": "0374f5d3ee27"
+   "es": "Los dispositivos envían eventos que se convierten en una tabla que puedes consultar. Cambia el resultado de la revisión para ver adónde va un registro malo.",
+   "src": "2f3c2fcaf8e0"
   },
   "success": {
-   "es": "El registro de ejemplo pasa la validación y llega a la tabla curada. Esto ilustra un diseño, no un despliegue real en la nube.",
-   "src": "b75f169fc095"
+   "es": "El registro de ejemplo pasa la revisión y llega a la tabla final.",
+   "src": "88929fe64234"
   },
   "failure": {
-   "es": "El registro de ejemplo falla la validación. Se envía a una cuarentena restringida y no aparece en la salida curada. Un registro rechazado necesita un responsable y una política de reparación.",
-   "src": "52dad485a3ac"
+   "es": "El registro de ejemplo no pasa la revisión. Va a una tabla aparte que pocas personas pueden leer, y no a la tabla final. Alguien debe hacerse cargo de estos registros y corregirlos.",
+   "src": "69edb6995f42"
   },
   "scope": {
-   "es": "Arquitectura ilustrativa original. No se ejecuta ningún servicio de la nube y no se simula ninguna latencia, precio ni disponibilidad.",
-   "src": "623e81e45b9c"
+   "es": "Es un dibujo para aprender. Aquí no se ejecuta ningún servicio de Google Cloud ni se mide ningún precio o velocidad.",
+   "src": "8d7115add0a9"
   },
   "nodes.0.label": {
    "es": "Productores de eventos",
    "src": "b12d2b2f9f6a"
   },
   "nodes.0.caption": {
-   "es": "ID del evento de negocio + marca de tiempo del evento",
-   "src": "ac77d7a236e8"
+   "es": "ID y hora del evento",
+   "src": "a3b0b8542299"
   },
   "nodes.0.detail": {
-   "es": "El productor conserva un identificador de negocio estable y la marca de tiempo del evento. Una publicación repetida (retry) todavía puede necesitar deduplicación a nivel de negocio.",
-   "src": "4fb8c53f2d70"
+   "es": "Cada dispositivo envía un ID que nunca cambia y la hora del evento. Si falla la red, puede enviar el mismo evento otra vez. El ID permite quitar la copia.",
+   "src": "88221080728c"
   },
   "nodes.1.label": {
    "es": "Pub/Sub",
    "src": "6859e7b3318a"
   },
   "nodes.1.caption": {
-   "es": "Entrega de eventos desacoplada",
-   "src": "e36965248c3b"
+   "es": "Guarda y entrega mensajes",
+   "src": "2da408e228af"
   },
   "nodes.1.detail": {
-   "es": "Los temas y las suscripciones separan la disponibilidad del productor del trabajo del consumidor. Decide con cuidado la retención y la repetición (replay).",
-   "src": "a0146b71552f"
+   "es": "Pub/Sub guarda los mensajes hasta que alguien los lee. Si el paso siguiente se detiene, los dispositivos pueden seguir enviando. Decide cuántos días guardar los mensajes, por si debes leerlos otra vez.",
+   "src": "61c04487712a"
   },
   "nodes.2.label": {
    "es": "Dataflow / Beam",
    "src": "0dbce233ce17"
   },
   "nodes.2.caption": {
-   "es": "Analizar, crear ventanas y transformar",
-   "src": "9c8070cf35fe"
+   "es": "Lee, agrupa y transforma",
+   "src": "b1247bd574d7"
   },
   "nodes.2.detail": {
-   "es": "Define ventanas por tiempo del evento (event-time) y la tardanza (lateness). Revisa por separado el modo de procesamiento, el comportamiento del conector y el contrato del destino (sink).",
-   "src": "059af103979e"
+   "es": "Dataflow lee cada mensaje y agrupa los eventos por tiempo, por ejemplo cada 5 minutos. Decide cuánto esperar a los eventos que llegan tarde.",
+   "src": "e8c704acac28"
   },
   "nodes.3.label": {
-   "es": "Límite de validación",
-   "src": "6879e0ffe771"
+   "es": "Revisión de calidad",
+   "src": "afea616794c5"
   },
   "nodes.3.caption": {
-   "es": "Registro aceptado o rechazo explícito",
-   "src": "ed5b4df64e17"
+   "es": "¿El registro es bueno?",
+   "src": "f1f2611bb26f"
   },
   "nodes.3.detail": {
-   "es": "El registro ilustrativo se revisa con un esquema y una regla de negocio. Los registros no válidos conservan un identificador y un motivo en una cuarentena restringida.",
-   "src": "b878f1f052c0"
+   "es": "El registro debe tener las columnas esperadas y valores con sentido. Un registro malo conserva su ID y el motivo del fallo.",
+   "src": "23b127ebec20"
   },
   "nodes.4.label": {
-   "es": "Tabla curada de BigQuery",
-   "src": "d78eff11aeec"
+   "es": "Tabla final de BigQuery",
+   "src": "499b861775f2"
   },
   "nodes.4.caption": {
-   "es": "Salida analítica aceptada",
-   "src": "7bf62ce91cd5"
+   "es": "Solo registros buenos",
+   "src": "2513b98bffc0"
   },
   "nodes.4.detail": {
-   "es": "Solo los registros aceptados siguen esta vía. El método de escritura de producción y la estrategia de repetición (replay) deben elegirse y probarse.",
-   "src": "118aa789145c"
+   "es": "Aquí solo llegan registros buenos, y esta tabla es la que se consulta. Prueba qué pasa cuando el mismo registro se escribe dos veces.",
+   "src": "92a653bb04bf"
   },
   "nodes.5.label": {
-   "es": "Cuarentena restringida",
-   "src": "7c8044b32949"
+   "es": "Tabla de registros malos",
+   "src": "86da778b91ea"
   },
   "nodes.5.caption": {
-   "es": "Vía de excepción controlada",
-   "src": "31d3f468ed24"
+   "es": "Apartados para corregir",
+   "src": "cc5de7c80c42"
   },
   "nodes.5.detail": {
-   "es": "Conserva un identificador mínimo del registro y el motivo del rechazo para un diagnóstico y una repetición (replay) controlados.",
-   "src": "6ba182da18ff"
+   "es": "Guarda el ID y el motivo del fallo, con acceso para pocas personas. Tras corregir la causa, pasa los registros otra vez por la revisión.",
+   "src": "c3fb2d31ae64"
   },
   "edges.0.label": {
    "es": "publicar",
@@ -115,96 +115,96 @@
  },
  "batch": {
   "title": {
-   "es": "Publica un lote validado",
-   "src": "6a40e23d9d8e"
+   "es": "Publica un lote revisado",
+   "src": "64ee1db74a4c"
   },
   "goal": {
-   "es": "Un lote de archivos se convierte en una partición curada del almacén de datos, con un límite de calidad explícito.",
-   "src": "583fd62b4116"
+   "es": "Un grupo de archivos se convierte en un día de una tabla de BigQuery. El día se publica solo si pasa la revisión de calidad.",
+   "src": "abb92274ee45"
   },
   "success": {
-   "es": "El lote cumple el contrato de calidad ilustrativo y la partición curada se puede publicar.",
-   "src": "e5c5931dce6d"
+   "es": "El lote pasa la revisión, así que este día de la tabla se puede publicar.",
+   "src": "ea969cf39339"
   },
   "failure": {
-   "es": "La revisión de calidad falla. La publicación se detiene, y el área de preparación (staging) y el resultado de la validación siguen disponibles para el diagnóstico.",
-   "src": "be497bf6fe9b"
+   "es": "La revisión falla y no se publica nada. La tabla temporal y el resultado de la revisión se conservan para buscar la causa.",
+   "src": "2921c3b4ca27"
   },
   "scope": {
-   "es": "Arquitectura ilustrativa original. No se ejecuta ningún servicio de la nube y no se simula ninguna latencia, precio ni disponibilidad.",
-   "src": "623e81e45b9c"
+   "es": "Es un dibujo para aprender. Aquí no se ejecuta ningún servicio de Google Cloud ni se mide ningún precio o velocidad.",
+   "src": "8d7115add0a9"
   },
   "nodes.0.label": {
    "es": "Archivos de Cloud Storage",
    "src": "d150a6ebee82"
   },
   "nodes.0.caption": {
-   "es": "ID de lote de entrada inmutable",
-   "src": "988f931c4ce5"
+   "es": "Archivos que no cambian",
+   "src": "e851964322e0"
   },
   "nodes.0.detail": {
-   "es": "Una referencia de lote duradera fija la entrada lógica. Guarda un manifiesto y la ventana de repetición (replay) acordada.",
-   "src": "dd8ba972cf9c"
+   "es": "Da un ID a cada lote y guarda la lista de sus archivos. Si debes repetir el trabajo, lees exactamente los mismos archivos.",
+   "src": "07c31be2e8cb"
   },
   "nodes.1.label": {
    "es": "Serverless Spark",
    "src": "9c39b79e5d2e"
   },
   "nodes.1.caption": {
-   "es": "Transformar un lote fijo",
-   "src": "0e7f012d8a9d"
+   "es": "Transforma el lote",
+   "src": "beafd364abec"
   },
   "nodes.1.detail": {
-   "es": "Este candidato sirve para una carga de trabajo de Spark intermitente. Prueba las dependencias y conserva las salidas duraderas fuera del cómputo temporal.",
-   "src": "bf9912b22b7f"
+   "es": "Spark funciona solo mientras hay trabajo, así que sirve para una tarea diaria. Guarda los resultados fuera, porque sus máquinas desaparecen al final.",
+   "src": "dd6fb03dd510"
   },
   "nodes.2.label": {
-   "es": "Staging de BigQuery",
-   "src": "6f811296c492"
+   "es": "Tabla temporal",
+   "src": "26d70b551662"
   },
   "nodes.2.caption": {
-   "es": "Registros intermedios con tipos",
-   "src": "eb00396f5cb2"
+   "es": "Datos aún sin revisar",
+   "src": "7b47632fe8da"
   },
   "nodes.2.detail": {
-   "es": "El staging aísla el resultado sin validar de la publicación posterior y permite conciliar los datos.",
-   "src": "0d91f3d43292"
+   "es": "El resultado espera en una tabla temporal, llamada staging. Nadie la usa todavía para informes. Aquí puedes compararla con el origen.",
+   "src": "c28c8e93a10d"
   },
   "nodes.3.label": {
-   "es": "Control de calidad de Dataform",
-   "src": "2da1d5acbac2"
+   "es": "Revisión con Dataform",
+   "src": "2420b11ac5ce"
   },
   "nodes.3.caption": {
-   "es": "La aserción es una dependencia de la publicación",
-   "src": "3d72bbf1bc0d"
+   "es": "La publicación depende de ella",
+   "src": "bc7e6f8d60c5"
   },
   "nodes.3.detail": {
-   "es": "Revisa la unicidad, los campos obligatorios y la regla de conciliación del negocio. La dependencia debe bloquear la publicación si hay un fallo.",
-   "src": "af10790104c8"
+   "es": "Dataform revisa que los ID no se repitan, que no falte ningún valor obligatorio y que los totales coincidan. Si una revisión falla, la publicación debe detenerse.",
+   "src": "0b7872177e9b"
   },
   "nodes.4.label": {
-   "es": "Partición curada",
-   "src": "9f8979906b44"
+   "es": "Tabla final",
+   "src": "9bb0c23390ed"
   },
   "nodes.4.caption": {
-   "es": "Publicar el intervalo de datos acordado",
-   "src": "ca9cb7a8b9c1"
+   "es": "Se publica un día",
+   "src": "252077865c13"
   },
   "nodes.4.detail": {
-   "es": "Publica el intervalo validado con un contrato de escritura seguro. Repetir la orquestación no debe agregar a ciegas filas de negocio duplicadas.",
-   "src": "fccf4d02435e"
+   "es": "Reemplaza el día completo en lugar de agregar filas. Así, si la tarea corre dos veces, ninguna fila se repite.",
+   "src": "aabb1df72023"
   },
   "nodes.5.label": {
    "es": "Publicación detenida",
-   "src": "7d5c2b82c5ce"
+   "src": "8c5445a510a1"
   },
   "nodes.5.caption": {
-   "es": "Vía de excepción controlada",
-   "src": "31d3f468ed24"
+   "es": "Corregir y repetir",
+   "src": "f5925408e43f"
   },
   "nodes.5.detail": {
-   "es": "Conserva la evidencia del staging y de la validación. Avisa al responsable, repara y vuelve a ejecutar el intervalo previsto.",
-   "src": "8c29575d2472"
+   "es": "Conserva la tabla temporal y avisa a la persona responsable. Tras la corrección, ejecuta otra vez el mismo día.",
+   "src": "64a4b95c2a88"
   },
   "edges.0.label": {
    "es": "leer archivos",
@@ -229,96 +229,96 @@
  },
  "cdc": {
   "title": {
-   "es": "Concilia una migración de base de datos",
-   "src": "744bdbfea8bf"
+   "es": "Revisa una mudanza de base de datos",
+   "src": "5b5380b669c5"
   },
   "goal": {
-   "es": "Una instantánea y los cambios posteriores se validan antes de que un consumidor analítico cambie de sistema.",
-   "src": "8f84c126a2ab"
+   "es": "Copias una base de datos y luego cada cambio nuevo. Comparas ambos lados antes de que los informes usen la copia nueva.",
+   "src": "b642f2c10ed5"
   },
   "success": {
-   "es": "La conciliación ilustrativa pasa y el cambio controlado del consumidor (cutover) puede seguir según el plan de migración.",
-   "src": "b43424cba2de"
+   "es": "Ambos lados coinciden. Los informes pueden pasar a la copia nueva, según el plan.",
+   "src": "acd4593e0b02"
   },
   "failure": {
-   "es": "Una discrepancia en la conciliación impide el cambio (cutover). Investiga los registros que faltan o que cambiaron antes de cambiar a los lectores.",
-   "src": "60f469ec069a"
+   "es": "Los dos lados no coinciden, así que el cambio espera. Busca los registros que faltan o son distintos antes de mover los informes.",
+   "src": "a386d533e453"
   },
   "scope": {
-   "es": "Arquitectura ilustrativa original. No se ejecuta ningún servicio de la nube y no se simula ninguna latencia, precio ni disponibilidad.",
-   "src": "623e81e45b9c"
+   "es": "Es un dibujo para aprender. Aquí no se ejecuta ningún servicio de Google Cloud ni se mide ningún precio o velocidad.",
+   "src": "8d7115add0a9"
   },
   "nodes.0.label": {
    "es": "Base de datos de origen",
    "src": "f757ef1e62a5"
   },
   "nodes.0.caption": {
-   "es": "Instantánea + cambios",
-   "src": "524e9ca0046f"
+   "es": "Primera copia y cambios",
+   "src": "f82cc03b7c42"
   },
   "nodes.0.detail": {
-   "es": "Haz un inventario del motor de origen, del acceso a los registros (logs) y del límite de consistencia acordado.",
-   "src": "6c1b18bd2ddf"
+   "es": "Anota el tipo y la versión de la base de datos. Comprueba que puedes leer su registro de cambios. Anota el punto exacto donde empieza la primera copia.",
+   "src": "6ea6af53a36d"
   },
   "nodes.1.label": {
    "es": "Datastream",
    "src": "4000942f3fbf"
   },
   "nodes.1.caption": {
-   "es": "Captura de cambios compatible",
-   "src": "f83c19edc4f9"
+   "es": "Lee cada cambio",
+   "src": "d7ba6d86df0e"
   },
   "nodes.1.detail": {
-   "es": "Verifica el origen, el destino y la conectividad exactos que son compatibles. No supongas que todas las vías de migración operativa son intercambiables.",
-   "src": "138f73df07b0"
+   "es": "Datastream lee los cambios y los envía a BigQuery. Comprueba que admite tu base de datos y que la red le permite conectarse.",
+   "src": "5ebda79ac85b"
   },
   "nodes.2.label": {
-   "es": "Staging analítico",
-   "src": "06fd2ab27aca"
+   "es": "Tabla de cambios",
+   "src": "a9a4f45d8779"
   },
   "nodes.2.caption": {
-   "es": "Registros de cambio con versiones",
-   "src": "1a09bb47fb34"
+   "es": "Cambios con su orden",
+   "src": "6e11c3edef58"
   },
   "nodes.2.detail": {
-   "es": "Conserva las claves y la evidencia del orden que sean adecuadas para el origen. Las eliminaciones y las actualizaciones repetidas necesitan un contrato explícito del estado del destino.",
-   "src": "5fbdbfad794b"
+   "es": "Guarda la clave y el orden de cada cambio. Decide qué hacer cuando una fila se borra en el origen o cambia dos veces.",
+   "src": "b706aa485c3f"
   },
   "nodes.3.label": {
-   "es": "Control de conciliación",
-   "src": "8fa7ca9b34b7"
+   "es": "Comparar ambos lados",
+   "src": "b3c996d48c5c"
   },
   "nodes.3.caption": {
-   "es": "Comparar con un estado de origen acordado",
-   "src": "44be8eeb894c"
+   "es": "Mismos datos, misma hora",
+   "src": "3cbb740cac60"
   },
   "nodes.3.detail": {
-   "es": "Los conteos por sí solos no bastan. Revisa las claves, los registros eliminados, los totales relevantes y un límite de cambio (cutover) consistente.",
-   "src": "5b4ffb4576d9"
+   "es": "Contar filas no basta. Compara también las claves, las filas borradas y los totales importantes, todo en el mismo momento.",
+   "src": "22b3541d8048"
   },
   "nodes.4.label": {
-   "es": "Cambio del consumidor",
-   "src": "19c2434b7df1"
+   "es": "Mover los informes",
+   "src": "9dbcf2626a34"
   },
   "nodes.4.caption": {
-   "es": "Cambiar solo después de validar",
-   "src": "7b7bf485a1f8"
+   "es": "Solo tras la revisión",
+   "src": "c960895244b9"
   },
   "nodes.4.detail": {
-   "es": "Anota la decisión, el retraso aceptable y la reversión (rollback). Distingue la replicación analítica de una migración de base de datos operativa.",
-   "src": "72c7e0a872f6"
+   "es": "Anota quién decidió, cuánto retraso se acepta y cómo volver atrás. Aquí solo se mueven los informes. La app conserva su base de datos.",
+   "src": "7501d0995450"
   },
   "nodes.5.label": {
-   "es": "Cambio detenido",
-   "src": "12c773a01274"
+   "es": "El cambio espera",
+   "src": "230549288ad4"
   },
   "nodes.5.caption": {
-   "es": "Vía de excepción controlada",
-   "src": "31d3f468ed24"
+   "es": "Buscar la diferencia",
+   "src": "e7031d38aea6"
   },
   "nodes.5.detail": {
-   "es": "Mantén a los lectores actuales en su sistema actual mientras se investiga la discrepancia.",
-   "src": "1c4545a5067d"
+   "es": "Los informes siguen usando el sistema antiguo mientras buscas la diferencia.",
+   "src": "701c8a4611ec"
   },
   "edges.0.label": {
    "es": "capturar cambios",
@@ -343,96 +343,96 @@
  },
  "lakehouse": {
   "title": {
-   "es": "Sigue el acceso delegado al lago de datos",
-   "src": "cebb32b15f57"
+   "es": "Lee una tabla sin abrir sus archivos",
+   "src": "21d7ed544832"
   },
   "goal": {
-   "es": "Quien lee una tabla recibe resultados autorizados sin un permiso directo sobre el almacén de objetos.",
-   "src": "c8ea6dea098f"
+   "es": "Una persona lee una tabla cuyos datos están en archivos. Recibe las filas permitidas, pero no tiene permiso sobre los archivos.",
+   "src": "fa3f8a918700"
   },
   "success": {
-   "es": "La solicitud de ejemplo está autorizada y devuelve un resultado analítico permitido.",
-   "src": "c4856d56a477"
+   "es": "La persona tiene permiso sobre la tabla y recibe los datos permitidos.",
+   "src": "961d607cf53a"
   },
   "failure": {
-   "es": "La solicitud de ejemplo se deniega. No se devuelve ningún registro protegido. Investiga la identidad efectiva y la vía de la política.",
-   "src": "a7b23b81004a"
+   "es": "La persona no tiene permiso, así que no recibe datos. Revisa qué cuenta hizo la consulta y qué regla la detuvo.",
+   "src": "00f9cefd66a4"
   },
   "scope": {
-   "es": "Arquitectura ilustrativa original. No se ejecuta ningún servicio de la nube y no se simula ninguna latencia, precio ni disponibilidad.",
-   "src": "623e81e45b9c"
+   "es": "Es un dibujo para aprender. Aquí no se ejecuta ningún servicio de Google Cloud ni se mide ningún precio o velocidad.",
+   "src": "8d7115add0a9"
   },
   "nodes.0.label": {
-   "es": "Identidad del analista",
-   "src": "d70e8b1edc05"
+   "es": "Analista",
+   "src": "80b1357de3f6"
   },
   "nodes.0.caption": {
-   "es": "Solicitud de consulta",
-   "src": "8ff500fff64a"
+   "es": "Envía una consulta",
+   "src": "7c7b204648b9"
   },
   "nodes.0.detail": {
-   "es": "El analista solicita una consulta de tabla. Descubrir la tabla en un catálogo no autoriza por sí solo esta solicitud.",
-   "src": "8923333aaf0c"
+   "es": "Pide datos de una tabla. Ver la tabla en un catálogo no da permiso para leerla.",
+   "src": "136fc3716012"
   },
   "nodes.1.label": {
-   "es": "Tabla externa de BigLake",
-   "src": "dfd7f43c9141"
+   "es": "Tabla BigLake",
+   "src": "a21312fa94fb"
   },
   "nodes.1.caption": {
-   "es": "Límite de acceso a nivel de tabla",
-   "src": "0e9d1fd07fb3"
+   "es": "Aquí se dan los permisos",
+   "src": "596876d866e3"
   },
   "nodes.1.detail": {
-   "es": "Este patrón usa una tabla externa de BigLake, no una vía de escritura de Iceberg administrada. Revisa qué políticas se admiten exactamente.",
-   "src": "7eed60a9b550"
+   "es": "Una tabla BigLake apunta a archivos en Cloud Storage. Das permiso sobre la tabla y puedes ocultar filas o columnas. Este tipo de tabla es solo para leer.",
+   "src": "b6356924f28f"
   },
   "nodes.2.label": {
-   "es": "Identidad de la conexión",
-   "src": "527d26a3eee1"
+   "es": "Cuenta de la conexión",
+   "src": "1e26ed1ca2bb"
   },
   "nodes.2.caption": {
-   "es": "Obtener los objetos de fondo",
-   "src": "916230392add"
+   "es": "Abre los archivos",
+   "src": "e0ad0a18780a"
   },
   "nodes.2.detail": {
-   "es": "La cuenta de servicio de la conexión accede a los objetos compatibles. Protege sus permisos y mantenlos acotados.",
-   "src": "ea67fe245dd4"
+   "es": "Una cuenta de servicio, que es una cuenta para programas, lee los archivos para la tabla. Dale solo ese permiso.",
+   "src": "7b35f2e0e714"
   },
   "nodes.3.label": {
-   "es": "Decisión de acceso",
-   "src": "42c907142b4f"
+   "es": "Revisión de permisos",
+   "src": "cbab512722d3"
   },
   "nodes.3.caption": {
-   "es": "Datos autorizados o solicitud denegada",
-   "src": "22d9cbc0ee5e"
+   "es": "¿Puede leer la tabla?",
+   "src": "591d48959403"
   },
   "nodes.3.detail": {
-   "es": "BigQuery revisa los permisos del analista sobre la tabla antes de devolver datos. Este paso se muestra aquí para enseñar los dos resultados y no es un simulador de IAM.",
-   "src": "2ed1636c240a"
+   "es": "BigQuery revisa el permiso de quien consulta la tabla antes de devolver datos. Este paso aparece separado solo para mostrar los dos resultados.",
+   "src": "f45f311f6653"
   },
   "nodes.4.label": {
-   "es": "Resultado autorizado",
-   "src": "eef01fac4f41"
+   "es": "Resultado permitido",
+   "src": "d470388c973c"
   },
   "nodes.4.caption": {
-   "es": "Consulta de tabla externa de solo lectura",
-   "src": "4cfdfa6c046a"
+   "es": "Solo las filas permitidas",
+   "src": "9d8064bbc0e9"
   },
   "nodes.4.detail": {
-   "es": "Devuelve solo los datos autorizados por esta vía de acceso. No des acceso directo al bucket solo para evitar una consulta denegada.",
-   "src": "c820cc07c14a"
+   "es": "La persona ve solo los datos que puede ver. Si una consulta se deniega, no lo resuelvas dando acceso al bucket.",
+   "src": "5ea1c9372739"
   },
   "nodes.5.label": {
    "es": "Acceso denegado",
    "src": "cc11d415d932"
   },
   "nodes.5.caption": {
-   "es": "Vía de excepción controlada",
-   "src": "31d3f468ed24"
+   "es": "No se devuelven datos",
+   "src": "cafbcb82f890"
   },
   "nodes.5.detail": {
-   "es": "Conserva la evidencia de auditoría adecuada sin exponer el registro protegido.",
-   "src": "44ac5290170d"
+   "es": "Guarda un registro del intento, sin copiar en él los datos protegidos.",
+   "src": "fcb852ce67d3"
   },
   "edges.0.label": {
    "es": "consultar",

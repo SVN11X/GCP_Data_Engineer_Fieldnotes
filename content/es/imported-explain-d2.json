@@ -1,920 +1,920 @@
 {
   "imp-3": {
     "studySummary": {
-      "es": "Una sola tabla que mezcla pacientes y visitas obliga a hacer autouniones costosas que no escalan cuando los datos crecen 100 veces. Normalizar en una tabla de pacientes y otra de visitas elimina la autounión y permite unir por claves en BigQuery o en cualquier motor SQL.",
-      "src": "df2b391c7b3f"
+      "es": "Una autounión (self-join) es cuando una consulta cruza una tabla consigo misma, y se encarece mucho al crecer los datos. Normalizar es dividir los datos en tablas relacionadas para guardar cada hecho una sola vez. Separa pacientes y visitas, y luego únelos con un ID compartido.",
+      "src": "debc3b4a6d6a"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Subir memoria y disco por un factor de 200 es fuerza bruta, aumenta el costo y deja intacto el diseño con autouniones que causó los informes lentos.",
-      "src": "2803220fa572"
+      "es": "Incorrecta. Tener 200 veces más memoria y disco cuesta mucho. El diseño sigue necesitando las autouniones que hacen lentos o fallidos los informes.",
+      "src": "4eea24cf8dfc"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Fragmentar por rangos de fechas limita los informes a rangos prefijados y mantiene la autounión, así que oculta el problema de diseño en lugar de resolverlo.",
-      "src": "76c6031931fa"
+      "es": "Incorrecta. Fragmentar (sharding) es partir una tabla en varias más pequeñas, aquí por fecha. Los informes solo cubrirían rangos fijados de antemano, y la autounión seguiría.",
+      "src": "c92ee59ad5f3"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Separar el registro maestro en una tabla de pacientes y otra de visitas elimina la autounión, que es la causa raíz de los informes lentos y con errores.",
-      "src": "40f9ed3fa70b"
+      "es": "Correcta. Una tabla guarda cada paciente y otra guarda las visitas. Los informes unen ambas por un ID, así desaparece la costosa autounión que causaba los fallos.",
+      "src": "f0a8fa0570ad"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una tabla por clínica multiplica las tablas y obliga a usar UNION en los informes consolidados, lo que suma mantenimiento y no elimina la autounión.",
-      "src": "2e6cf1f25aeb"
+      "es": "Incorrecta. La tabla de cada clínica sigue mezclando pacientes y visitas, así que el problema continúa. Además, los informes conjuntos necesitarían UNION, que apila los resultados de varias consultas.",
+      "src": "f17c145f5c3a"
     }
   },
   "imp-9": {
     "studySummary": {
-      "es": "En GoogleSQL, el nombre de una tabla con comodín debe escribirse como un solo identificador entre comillas, con el asterisco dentro de los acentos graves, para que todo el nombre se lea como una única ruta de tabla.",
-      "src": "4384395e68ca"
+      "es": "Una tabla comodín permite que una consulta lea muchas tablas cuyos nombres empiezan igual. El asterisco representa la parte que cambia. En GoogleSQL, pon el nombre completo, con el asterisco, entre acentos graves (`).",
+      "src": "bd63dd098118"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un nombre sin comodín apunta a una sola tabla, así que no consulta las tablas con nombres parecidos.",
-      "src": "d0871276f3cd"
+      "es": "Incorrecta. Este nombre no tiene asterisco, así que apunta a una sola tabla. No lee el grupo de tablas con nombres parecidos.",
+      "src": "557ea91925f0"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un nombre de tabla con comodín debe ir entre acentos graves (`). Este no los tiene, así que la consulta falla.",
-      "src": "d2f9e128fb4c"
+      "es": "Incorrecta. El asterisco está, pero al nombre le faltan los acentos graves (`). BigQuery los exige en un nombre de tabla comodín, así que la consulta falla.",
+      "src": "a0942220bd2f"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las comillas simples crean un texto, no un nombre de tabla, y el asterisco queda fuera de ellas. BigQuery necesita todo el nombre con comodín entre acentos graves.",
-      "src": "8589e7781e58"
+      "es": "Incorrecta. El asterisco queda fuera de las comillas, así que no forma parte del nombre. Además, las comillas simples marcan un texto, no una tabla.",
+      "src": "22e8b9f9ff12"
     },
     "choiceWhy.D": {
-      "es": "Correcta. El comodín está dentro del nombre de tabla entrecomillado. BigQuery exige acentos graves (`), así que lee la comilla simple inicial como una errata de la fuente.",
-      "src": "f1de16811196"
+      "es": "Correcta. El asterisco está dentro del nombre entrecomillado, como se exige. Las comillas deben ser acentos graves (`), así que lee la comilla simple inicial como una errata de la fuente.",
+      "src": "83c77e590f03"
     }
   },
   "imp-10": {
     "studySummary": {
-      "es": "El mínimo privilegio en BigQuery se aplica con roles de IAM, acceso restringido a la API y separando los datos en distintas tablas o conjuntos de datos. Cloud Audit Logs (antes Stackdriver Audit Logging) solo detecta infracciones, y ni el cifrado ni bloquear escrituras limitan quién puede leer.",
-      "src": "d1cce54c8fb7"
+      "es": "El mínimo privilegio significa que cada persona accede solo a lo que su trabajo necesita. En BigQuery se aplica con roles de IAM, que son conjuntos de permisos. También limitas quién usa la API y separas los datos en tablas o conjuntos de datos distintos. Los logs solo detectan, y el cifrado no elige lectores.",
+      "src": "95a6831af73a"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Deshabilitar escrituras en algunas tablas protege la integridad pero no limita lo que cada usuario puede leer, así que no aplica el acceso mínimo necesario.",
-      "src": "f83eb34de4e5"
+      "es": "Incorrecta. Bloquear escrituras impide cambiar los datos. Aun así se pueden leer todos, y la pregunta pide limitar la información que ve cada persona.",
+      "src": "0a6430016fc1"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Restringir el acceso a las tablas por rol usa IAM para que cada persona reciba solo los permisos que necesita para su trabajo.",
-      "src": "188737269317"
+      "es": "Correcta. Das a cada rol acceso solo a las tablas que su trabajo necesita. Así cada persona recibe únicamente la información mínima.",
+      "src": "b71ec3956a79"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. BigQuery ya cifra los datos en reposo, y el cifrado no decide qué usuarios pueden ver los datos.",
-      "src": "4c92314172a7"
+      "es": "Incorrecta. BigQuery ya cifra por defecto los datos guardados. El cifrado protege los archivos almacenados, pero no decide qué usuarios pueden ver cada dato.",
+      "src": "66ae4fa8b93d"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Limitar el acceso a la API de BigQuery a usuarios aprobados quita el acceso a quien no lo necesita, lo que es un control directo de mínimo privilegio.",
-      "src": "2e84592fbc56"
+      "es": "Correcta. La API es la interfaz que usan los programas y herramientas para llegar a BigQuery. Solo entran usuarios aprobados, así quien no necesita los datos queda fuera.",
+      "src": "db87157871b0"
     },
     "choiceWhy.E": {
-      "es": "Correcta. Separar los datos en varias tablas o conjuntos de datos permite conceder acceso con más detalle, así los usuarios solo llegan a los datos que necesitan.",
-      "src": "a1a4fb5e70a2"
+      "es": "Correcta. Con los datos separados en varias tablas o conjuntos de datos, puedes dar acceso a cada parte por separado. Así cada quien llega solo a lo que necesita.",
+      "src": "02a4fc3fedd8"
     },
     "choiceWhy.F": {
-      "es": "Incorrecta. Cloud Audit Logs, antes Stackdriver Audit Logging, detecta infracciones de política cuando ya ocurrieron y no las previene.",
-      "src": "805e996e0e8e"
+      "es": "Incorrecta. Cloud Audit Logs, antes Stackdriver Audit Logging, registra quién hizo qué. Muestra las infracciones cuando ya ocurrieron, pero no las impide.",
+      "src": "928bc98ad1bb"
     }
   },
   "imp-20": {
     "studySummary": {
-      "es": "Una suscripción push de Pub/Sub vuelve a entregar un mensaje cuando el endpoint no devuelve una respuesta de éxito antes de que venza el plazo de confirmación. Los duplicados en un endpoint push apuntan entonces a confirmaciones lentas o fallidas.",
-      "src": "28f3a6531cc8"
+      "es": "En una suscripción push, Pub/Sub envía cada mensaje a tu dirección web. Tu código debe confirmarlo, es decir, responder que lo recibió, antes de un plazo. Si no, Pub/Sub lo envía otra vez. Muchos duplicados suelen indicar confirmaciones lentas o fallidas.",
+      "src": "58a272ed5444"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un cuerpo de mensaje grande no causa por sí solo una reentrega, y Pub/Sub solo limita el tamaño del mensaje y no lo reenvía por eso.",
-      "src": "e89e1f248e40"
+      "es": "Incorrecta. Un mensaje grande no se reenvía por su tamaño. Pub/Sub tiene un límite de tamaño, que se comprueba al publicar el mensaje.",
+      "src": "8067d824cada"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un certificado SSL vencido haría fallar las entregas por completo, no produciría duplicados de mensajes que sí se procesaron.",
-      "src": "2fde5005fddf"
+      "es": "Incorrecta. Un certificado SSL acredita la identidad de tu dirección web. Si venciera, las entregas fallarían, y el endpoint no estaría procesando mensajes ni viendo repeticiones.",
+      "src": "fa8d4c65ba50"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. La cantidad de mensajes publicados en un tema afecta el rendimiento, no si un mensaje ya entregado se envía otra vez.",
-      "src": "7aa0c30ab652"
+      "es": "Incorrecta. Un tema (topic) es el canal donde se publican los mensajes. Un volumen alto implica más mensajes por entregar, pero por sí solo no los repite.",
+      "src": "159ddae7fa75"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Si el endpoint no confirma dentro del plazo, Pub/Sub supone un fallo y entrega el mismo mensaje de nuevo, lo que crea duplicados.",
-      "src": "7bcf23f14180"
+      "es": "Correcta. Cuando la respuesta no llega antes del plazo, Pub/Sub supone que la entrega falló. Envía el mismo mensaje otra vez, y ves duplicados.",
+      "src": "a11db389f598"
     }
   },
   "imp-21": {
     "studySummary": {
-      "es": "Un identificador único adjunto a cada entrada permite eliminar las copias retransmitidas por clave, sin recorrer todo el historial. Comparar hashes contra datos almacenados es más lento y requiere almacenamiento adicional.",
-      "src": "817f42875284"
+      "es": "Deduplicar es eliminar las copias repetidas de un mismo dato. La forma más barata es dar a cada entrada un identificador único al crearla. Una copia retransmitida trae el mismo identificador, así la detectas sin comparar todo el contenido.",
+      "src": "890a724f15fd"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Un identificador único global por entrada permite que el servicio de ingesta descarte una entrada repetida por su clave, que es la deduplicación más barata.",
-      "src": "4dfb227f4517"
+      "es": "Correcta. Un GUID es un ID que prácticamente nunca se repite. Una entrada reenviada conserva su ID, así que revisar ese solo valor encuentra la copia con eficiencia.",
+      "src": "7793aced4887"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Comparar cada hash con todo el historial implica una búsqueda creciente sobre todo lo recibido, lo que es lento y costoso.",
-      "src": "bf6829b8dc07"
+      "es": "Incorrecta. Un hash es una huella corta calculada a partir de los datos. Compararlo con todo el historial se vuelve más lento y caro al acumularse datos.",
+      "src": "23898a5c3faa"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Usar la entrada completa como clave primaria guarda claves grandes en otra base de datos y las indexa, lo que desperdicia almacenamiento y tiempo.",
-      "src": "35e038fbaee9"
+      "es": "Incorrecta. Una clave primaria es el valor que identifica cada fila. Usar la entrada entera como clave vuelve a guardar valores grandes en otra base, gastando espacio y tiempo.",
+      "src": "6506419b4274"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Mantener una tabla aparte de hashes suma una base de datos que operar y aún requiere una búsqueda por cada entrada, así que es menos eficiente.",
-      "src": "ff2b5469d74a"
+      "es": "Incorrecta. Esto añade otra tabla de base de datos que debes mantener. Aún exige calcular y buscar un hash por cada entrada, lo que es más trabajo.",
+      "src": "78a8b83c1815"
     }
   },
   "imp-23": {
     "studySummary": {
-      "es": "Para telemetría IoT continua que debe procesarse, almacenarse y analizarse en tiempo real, el patrón estándar de Google Cloud es Pub/Sub para la ingesta, Dataflow para el procesamiento en streaming y BigQuery para el análisis. Cloud Datastore ahora es Firestore en modo Datastore y no es un motor de análisis.",
-      "src": "da065f488aa7"
+      "es": "Procesar en tiempo real es tratar los datos a medida que llegan, no después en grupos. Para datos de dispositivos en Google Cloud, Pub/Sub recibe los mensajes, Dataflow los procesa de forma continua y BigQuery los guarda y analiza.",
+      "src": "ef1a499cb710"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Firestore en modo Datastore (antes Cloud Datastore) es un almacén NoSQL operativo, y exportar a BigQuery es un paso por lotes, no análisis en tiempo real.",
-      "src": "519d64e67c05"
+      "es": "Incorrecta. Cloud Datastore, hoy Firestore en modo Datastore, es una base de datos para registros de aplicaciones. Exportar a BigQuery ocurre por lotes, en grupos y más tarde, no en tiempo real.",
+      "src": "3368bf55b3c8"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Pub/Sub absorbe los mensajes de los dispositivos, Dataflow los procesa en streaming y BigQuery los guarda para análisis, lo que cumple la necesidad de tiempo real a escala global.",
-      "src": "62bf38bd483e"
+      "es": "Correcta. Pub/Sub absorbe los mensajes de dispositivos de todo el mundo. Dataflow procesa el flujo y BigQuery guarda enormes volúmenes para analizarlos, cubriendo las tres necesidades en tiempo real.",
+      "src": "c5242c9ad703"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Escribir en Cloud Storage y levantar un clúster Hadoop de Dataproc solo cuando hace falta es procesamiento por lotes, así que los resultados no son en tiempo real.",
-      "src": "bb370a76736f"
+      "es": "Incorrecta. Dataproc es el servicio administrado para clústeres Hadoop, que son grupos de servidores. Levantar uno solo cuando se necesita análisis significa trabajar después sobre datos ya guardados.",
+      "src": "93d5b54d942c"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Exportar registros por lotes a Cloud SQL para analizarlos después no es tiempo real, y Cloud SQL no está pensado para conjuntos de datos analíticos muy grandes.",
-      "src": "ba5092b25509"
+      "es": "Incorrecta. Las exportaciones por lotes llegan tarde, así que no hay tiempo real. Cloud SQL es una base relacional que no está pensada para análisis muy grandes.",
+      "src": "8b3063cea0d7"
     }
   },
   "imp-31": {
     "studySummary": {
-      "es": "Hacer drain a un trabajo de streaming de Dataflow detiene la lectura de datos nuevos y termina los elementos que ya están en proceso, así que no se pierden datos al reemplazarlo con una versión incompatible. El trabajo nuevo continúa luego desde la misma suscripción de Pub/Sub.",
-      "src": "894636cd5c1b"
+      "es": "Hacer drain (vaciado) a un trabajo de streaming de Dataflow significa que deja de leer datos nuevos y termina lo que ya tomó. Úsalo cuando el código nuevo es incompatible y no se puede actualizar en el lugar. Luego inicia el trabajo nuevo con la misma suscripción de Pub/Sub para no perder datos.",
+      "src": "6fe7d4a40b6b"
     },
     "choiceWhy.A": {
-      "es": "Correcta. El drain deja terminar los elementos en proceso y cerrar las ventanas antes de detener el trabajo, así que reemplazar la canalización no pierde datos.",
-      "src": "198f14160a1f"
+      "es": "Correcta. El drain termina los datos en proceso antes de detener el trabajo antiguo. La versión nueva continúa luego desde la suscripción, así que nada se pierde.",
+      "src": "aedcf9182e56"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un mapeo de transformaciones solo indica a una actualización en el lugar cómo se corresponden las transformaciones renombradas, y no puede hacer compatible un cambio incompatible.",
-      "src": "0ed986884f34"
+      "es": "Incorrecta. Un mapeo de transformaciones indica a una actualización en el lugar qué pasos renombrados corresponden a los anteriores. No puede hacer que funcione un cambio incompatible.",
+      "src": "7baa255bd923"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Cancelar la canalización antigua la detiene de inmediato y descarta los datos en proceso, aunque la nueva reutilice la misma suscripción.",
-      "src": "75e426478ada"
+      "es": "Incorrecta. Cancelar detiene el trabajo antiguo de inmediato y descarta lo que aún procesaba. Reutilizar la suscripción no recupera los mensajes ya confirmados.",
+      "src": "339ae06733a2"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una suscripción nueva empieza vacía e ignora la acumulación de la suscripción anterior, así que los mensajes que esperaban ahí se omitirían.",
-      "src": "ac382cd36db6"
+      "es": "Incorrecta. Una suscripción nueva solo recibe mensajes publicados después de crearla. Los que esperan en la anterior se omiten, y cancelar además descarta datos en proceso.",
+      "src": "ec3697e12c47"
     }
   },
   "imp-43": {
     "studySummary": {
-      "es": "Una vista de BigQuery calcula FullName cuando se consulta a partir de las columnas existentes, así que no necesita almacenamiento extra ni reescribir datos. Copiar los datos en una columna o tabla nueva suma costo de almacenamiento y de procesamiento.",
-      "src": "809ccd052dbb"
+      "es": "Una vista (view) es una consulta guardada que se ve como una tabla. Calcula el resultado cada vez que la consultas y no guarda datos extra. Para mostrar un valor armado con columnas existentes al menor costo, usa una vista en vez de copiar datos.",
+      "src": "5d4593850956"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Una vista concatena FirstName y LastName al momento de la consulta y no almacena nada, que es la forma más barata de exponer FullName.",
-      "src": "63f075907dc3"
+      "es": "Correcta. La vista une el nombre, un espacio y el apellido al consultarla. No guarda nada nuevo, así que evita almacenamiento extra y reescribir datos.",
+      "src": "a686325653c4"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Agregar una columna y ejecutar UPDATE reescribe todas las filas, lo que cuesta procesamiento DML y almacenamiento extra por datos redundantes.",
-      "src": "1d84b97871cf"
+      "es": "Incorrecta. UPDATE es DML, un comando que modifica filas. Procesaría toda la tabla de empleados y guardaría los mismos nombres por segunda vez.",
+      "src": "f874bbd2a09f"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un trabajo de Dataflow que lee toda la tabla y escribe otra paga tiempo de workers y duplica los datos almacenados.",
-      "src": "fdac9da5fd7e"
+      "es": "Incorrecta. Un trabajo de Dataflow cobra por los workers, las máquinas que lo ejecutan. Además crea una segunda copia de la tabla, que suma costo de almacenamiento.",
+      "src": "46168c190685"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Exportar a CSV, procesar en Dataproc y volver a cargar suma pasos de exportación, clúster y carga y duplica los datos, así que es lo más caro.",
-      "src": "63f2a9d1592f"
+      "es": "Incorrecta. Esto exporta los datos, los procesa en un clúster de Dataproc y los vuelve a cargar. Es lo que más trabajo da, con cómputo extra y datos duplicados.",
+      "src": "c7c640da7bd3"
     }
   },
   "imp-48": {
     "studySummary": {
-      "es": "BigQuery espera archivos CSV en UTF-8 por defecto. Si el origen usa otra codificación y el trabajo de carga no la indica, los bytes almacenados pueden diferir del archivo de origen aunque la carga termine bien.",
-      "src": "34a7b6fe09f5"
+      "es": "Una codificación (encoding) es la regla que convierte caracteres en bytes. BigQuery supone que los CSV usan UTF-8, salvo que el trabajo de carga indique otra cosa. Con otra codificación, la carga puede terminar bien pero los bytes guardados difieren del archivo.",
+      "src": "9cf942d5a058"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El trabajo de carga define el formato de origen, y un formato mal indicado fallaría o se interpretaría mal en vez de cargar con bytes distintos.",
-      "src": "5d94bd89adf4"
+      "es": "Incorrecta. El trabajo de carga indica que el origen es CSV. Un formato equivocado causaría errores o valores mal separados, no una carga exitosa con bytes algo distintos.",
+      "src": "2a2463435be0"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las filas inválidas omitidas reducirían el recuento de filas, y la pregunta dice que los datos se importaron por completo.",
-      "src": "2bcbfbbcebae"
+      "es": "Incorrecta. Las filas omitidas implicarían que faltan datos. La pregunta dice que los datos se importaron por completo, así que no quedó ninguna fuera.",
+      "src": "8b78213f053e"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Un archivo con una codificación distinta de UTF-8 se convierte al cargarse, así que los bytes almacenados difieren del origen, lo que explica la diferencia.",
-      "src": "c0c79e518b3c"
+      "es": "Correcta. Si el archivo no está en UTF-8, BigQuery convierte sus bytes a UTF-8 al cargarlo. El texto llega, pero ya no coincide byte por byte.",
+      "src": "de596cdf02fb"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. No hace falta una fase ETL para cargar archivos CSV en BigQuery, así que omitirla no cambia los bytes.",
-      "src": "98724604d81f"
+      "es": "Incorrecta. ETL significa extraer, transformar y cargar datos. Los CSV se pueden cargar directamente sin eso, así que omitir ese paso no cambia bytes.",
+      "src": "03b75e8bb7bc"
     }
   },
   "imp-53": {
     "studySummary": {
-      "es": "Un GROUP BY sobre una columna donde la mayoría de las filas comparten el mismo valor envía casi todas las filas a un solo worker, lo que se llama sesgo de datos. La etapa lenta es constante sin importar cuándo se ejecute la consulta.",
-      "src": "7649497ee564"
+      "es": "BigQuery reparte una consulta entre muchos workers, que son unidades que procesan datos en paralelo. En un GROUP BY, las filas con el mismo valor van al mismo worker. Si un valor domina, ese worker hace casi todo el trabajo. Esto se llama sesgo de datos (data skew).",
+      "src": "ad06f11763c1"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. La concurrencia haría lenta la consulta solo en horas de mucha carga, pero los usuarios la ven lenta todo el tiempo.",
-      "src": "ea64ea47cb41"
+      "es": "Incorrecta. Demasiadas consultas simultáneas solo harían lento el sistema en horas de mucha carga. La pregunta dice que la consulta es lenta sin importar cuándo se ejecute.",
+      "src": "d0c042bd65ed"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Demasiadas particiones sumarían sobrecarga de metadatos y no explican una etapa de agregación lenta con lectura sesgada.",
-      "src": "c7d7c00c9af7"
+      "es": "Incorrecta. Las particiones son porciones de una tabla, a menudo por fecha. Tener demasiadas añade sobrecarga, pero no explica una etapa de agrupación con trabajo desigual.",
+      "src": "e62938b11ad2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Los valores NULL en state o city no afectan una agrupación por country, y agrupar NULL es barato.",
-      "src": "52190dee5e1b"
+      "es": "Incorrecta. NULL significa un valor ausente. La consulta agrupa por country, así que los valores ausentes en state o city no sobrecargan a un worker.",
+      "src": "aba335ea5db3"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Cuando la mayoría de las filas comparten un valor de country, un solo worker agrega casi todo, así que esa etapa se vuelve el cuello de botella.",
-      "src": "9619f3c58955"
+      "es": "Correcta. Todas las filas de ese país van al mismo worker. Se vuelve el cuello de botella, el paso lento que todo lo demás espera, a cualquier hora.",
+      "src": "64da4337e315"
     }
   },
   "imp-54": {
     "studySummary": {
-      "es": "Pub/Sub reúne los eventos de oferta de servidores de todo el mundo en un solo flujo, y una canalización de Dataflow que lee una suscripción pull los procesa en tiempo real para elegir la primera oferta. Es la forma administrada más simple de reunir eventos en un solo lugar.",
-      "src": "cd80d76c4509"
+      "es": "Pub/Sub es un servicio de mensajería que reúne en un solo flujo eventos de servidores de cualquier lugar. Dataflow puede leerlo con una suscripción pull, en la que pide los mensajes, y procesarlos en tiempo real. Juntos reúnen los eventos en un solo lugar.",
+      "src": "66389a506387"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un archivo compartido con procesamiento Hadoop es por lotes, difícil de compartir entre servidores globales y no puede decidir la primera oferta en tiempo real.",
-      "src": "8c44f2944e06"
+      "es": "Incorrecta. Servidores de todo el mundo no pueden compartir fácilmente un archivo. Hadoop procesa datos guardados por lotes, así que no diría en tiempo real quién ofertó primero.",
+      "src": "9989c8689b16"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Enviar eventos a un endpoint propio que escribe en Cloud SQL suma código que operar, y Cloud SQL se vuelve un cuello de botella regional para tráfico global.",
-      "src": "5464195df798"
+      "es": "Incorrecta. Tendrías que crear y operar tu propio endpoint, una dirección web que recibe los mensajes. Además, Cloud SQL vive en una región y puede sufrir con el tráfico global.",
+      "src": "ba5cfdf4e54d"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una base MySQL por servidor consultada periódicamente solo concilia después, así que no puede responder en tiempo real.",
-      "src": "467e0732269b"
+      "es": "Incorrecta. Cada servidor guarda su propia base, y una copia maestra se actualiza solo de vez en cuando. La respuesta llega tarde, no en tiempo real.",
+      "src": "a504c03b0c56"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Pub/Sub lleva cada oferta a un solo flujo y Dataflow la procesa al llegar, así que la primera oferta se encuentra en tiempo real.",
-      "src": "8877df0501a1"
+      "es": "Correcta. Cada oferta va a un flujo de Pub/Sub que Dataflow procesa continuamente. En un sistema real, compara las marcas de tiempo, porque el orden de proceso puede diferir.",
+      "src": "b4a282cc7dfc"
     }
   },
   "imp-88": {
     "studySummary": {
-      "es": "El patrón de dead-letter de Beam captura la excepción en el DoFn y emite los registros malos por una salida lateral etiquetada, que se convierte en una PCollection separada que puedes guardar y reprocesar. Los registros de log por sí solos no son un almacén confiable para volver a procesar datos.",
-      "src": "a7426fa0e81e"
+      "es": "En Apache Beam, un DoFn es el código que procesa cada registro. El patrón dead-letter (registros rechazados) atrapa el error de un registro malo y lo envía a una salida aparte. Esa salida es una PCollection, un conjunto de datos, que puedes guardar y reprocesar.",
+      "src": "e766a7ce587c"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un filtro que omite filas malas deja esas filas solo en logs, que no son una fuente confiable para reprocesar.",
-      "src": "d7af832e798b"
+      "es": "Incorrecta. Omitir los registros malos los deja solo en los logs, las anotaciones de texto del programa. Los logs no son fiables para recuperar todos los datos fallidos.",
+      "src": "702b0de30da7"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un try catch que solo registra el error deja los registros malos en logs, así que no se pueden reprocesar de forma confiable.",
-      "src": "e48f0279ae4b"
+      "es": "Incorrecta. Un bloque try catch atrapa el error para que el trabajo siga. Pero las filas malas quedan solo en logs, así que reprocesarlas todas no es confiable.",
+      "src": "9eddaae4666a"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Escribir en Pub/Sub desde dentro del DoFn es un efecto secundario que puede repetirse cuando Dataflow reintenta un paquete, y acopla la transformación a un sistema externo.",
-      "src": "46c8bdd79434"
+      "es": "Incorrecta. Publicar desde dentro del DoFn puede repetirse, porque Dataflow reintenta grupos de registros tras un fallo. Además ata el código de procesamiento a un sistema externo.",
+      "src": "63f3d9080fe8"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un try catch con una salida lateral etiquetada produce una PCollection de registros fallidos que guardas, por ejemplo en Pub/Sub, y reprocesas después.",
-      "src": "0b44b15403ef"
+      "es": "Correcta. La salida lateral (side output), una salida extra además de la principal, reúne los registros fallidos. Puedes guardarlos en Pub/Sub y reprocesarlos todos después.",
+      "src": "341cdbd70345"
     }
   },
   "imp-94": {
     "studySummary": {
-      "es": "Enriquecer un flujo de Pub/Sub exige un trabajo de streaming. Los datos de referencia estáticos y pequeños que caben en memoria se pasan mejor como entrada lateral, y BigQueryIO escribe los resultados enriquecidos en BigQuery.",
-      "src": "bf080036f553"
+      "es": "Un trabajo de streaming procesa datos que no dejan de llegar, como mensajes de Pub/Sub. Para enriquecerlos, es decir, añadirles datos de referencia, lo pequeño y estático puede ser una entrada lateral (side input). Es una copia en la memoria de cada worker. BigQueryIO lee y escribe en BigQuery.",
+      "src": "0564f23b2c64"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un trabajo por lotes no puede leer una fuente de Pub/Sub sin límite, así que no puede enriquecer un flujo en vivo.",
-      "src": "0fda17ee9843"
+      "es": "Incorrecta. Un trabajo por lotes procesa una cantidad fija de datos y termina. Pub/Sub no termina, así que esta canalización necesita un trabajo de streaming.",
+      "src": "de89a23fa33e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. JdbcIO lee bases de datos relacionales, lo que es innecesario cuando los datos de referencia están en BigQuery, y las salidas laterales dividen resultados en vez de enriquecer.",
-      "src": "f387546631e4"
+      "es": "Incorrecta. JdbcIO se conecta a bases relacionales, pero los datos de referencia están en BigQuery. Las salidas laterales reparten registros en salidas extra y no les añaden información.",
+      "src": "772f6df40e6f"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Un trabajo de streaming lee Pub/Sub, una entrada lateral reparte la tabla de referencia pequeña a cada worker y BigQueryIO escribe los resultados.",
-      "src": "c2dcabeaab29"
+      "es": "Correcta. PubSubIO lee los mensajes en vivo y BigQueryIO lee la referencia y escribe los resultados. La entrada lateral da a cada worker la tabla pequeña para enriquecer cada mensaje.",
+      "src": "75fa08b48936"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Las salidas laterales crean colecciones de salida adicionales, no traen datos de consulta estáticos al flujo, así que el enriquecimiento no ocurre.",
-      "src": "7b00e4e24c9e"
+      "es": "Incorrecta. Una salida lateral es una salida adicional, no una forma de traer datos. La referencia nunca se uniría con los mensajes.",
+      "src": "2d874a209cde"
     }
   },
   "imp-100": {
     "studySummary": {
-      "es": "Una canalización de streaming de Dataflow escribe filas en BigQuery de forma continua y escala con el crecimiento, así que los datos se consultan en segundos. Las cargas o el DML cada 60 segundos añaden retraso y escalan mal. La API BigQuery Storage Write es el camino moderno de streaming.",
-      "src": "9625f8b20479"
+      "es": "La ingesta en streaming es escribir filas continuamente a medida que llegan. Una canalización de streaming de Dataflow lo hace en BigQuery, crece con la carga y deja consultar los datos en segundos. La API BigQuery Storage Write es la forma actual. Las cargas o el DML repetidos agregan retraso y escalan mal.",
+      "src": "f2ae7755c62c"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Cargar cada 60 segundos crea 1,440 trabajos al día, cerca del límite de 1,500 por tabla. Esperar cada lote además añade retraso y no deja margen para crecer.",
-      "src": "3c6fe1eaea54"
+      "es": "Incorrecta. Cargar cada 60 segundos implica 1,440 trabajos al día, cerca del límite de 1,500 por tabla. Cada lote además añade retraso y deja poco margen para crecer.",
+      "src": "cc8400f855ed"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una canalización de streaming de Dataflow escribe de forma continua en BigQuery, soporta el crecimiento y mantiene los datos frescos dentro de 1 minuto.",
-      "src": "9242c0daac47"
+      "es": "Correcta. Dataflow escribe las lecturas en BigQuery de forma continua y suma workers al crecer el volumen. Los datos quedan disponibles muy dentro de 1 minuto.",
+      "src": "18d1de8ebcd2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las sentencias INSERT por lotes cuentan contra los límites de DML y cuestan más que la ingesta por streaming, así que no escalan a este volumen.",
-      "src": "24f20fed1154"
+      "es": "Incorrecta. INSERT es un comando DML, que modifica filas. Usarlo para lotes grandes repetidos cuesta más que el streaming y no escala bien a este volumen.",
+      "src": "1cc2e724a663"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. MERGE sirve para aplicar actualizaciones y borrados sobre filas existentes, no para ingerir un flujo de sensores de solo agregado cada 60 segundos.",
-      "src": "b29dced6f11e"
+      "es": "Incorrecta. MERGE actualiza o borra filas existentes según una coincidencia. Las lecturas de sensores son solo filas nuevas, así que añade trabajo inútil cada 60 segundos.",
+      "src": "67940958282a"
     }
   },
   "imp-106": {
     "studySummary": {
-      "es": "Los workers preemptibles añaden capacidad barata, y el desmantelamiento gradual permite que YARN termine el trabajo en curso cuando reduces el clúster. No protege contra la interrupción. Las alertas de Cloud Monitoring (antes Stackdriver) tampoco preservan el trabajo.",
-      "src": "1157665bef28"
+      "es": "Los workers preemptibles son máquinas baratas que Google puede recuperar en cualquier momento. El retiro gradual (graceful decommissioning) deja terminar las tareas antes de que tú quites un worker. No impide que Google recupere uno. Las alertas de Cloud Monitoring, antes Stackdriver, tampoco salvan el trabajo.",
+      "src": "4685a5e4596b"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Los workers no preemptibles aceleran el trabajo pero cuestan mucho más que los preemptibles, lo que rompe el objetivo de bajo costo.",
-      "src": "cf125fc35cd3"
+      "es": "Incorrecta. Los workers normales aceleran el trabajo, pero cuestan mucho más que los preemptibles. La pregunta pide minimizar el costo.",
+      "src": "593a6a2d88a2"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. El desmantelamiento forzado retira los nodos de inmediato, así que las tareas que corrían ahí se pierden y deben reiniciar.",
-      "src": "5fc3a77e9df6"
+      "es": "Incorrecta. El retiro forzado quita un worker de inmediato. Sus tareas se cortan y deben empezar de nuevo, así que se pierde trabajo en curso.",
+      "src": "62d472121f4b"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un script activado por Cloud Monitoring (antes Stackdriver) es frágil y reacciona cuando el nodo ya se está yendo.",
-      "src": "d3b2c6a16042"
+      "es": "Incorrecta. Un script lanzado por una alerta de Cloud Monitoring es propio y frágil. Puede reaccionar cuando el worker ya se está retirando.",
+      "src": "0a33c145f03c"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Los workers preemptibles son baratos, y el desmantelamiento gradual deja terminar las tareas en curso cuando tú retiras nodos. No puede impedir que Google interrumpa un worker.",
-      "src": "0824ee0906f2"
+      "es": "Correcta. Los workers preemptibles añaden velocidad barata. El retiro gradual deja terminar las tareas cuando quitas workers, aunque no impide que Google los interrumpa.",
+      "src": "6205801aa6eb"
     }
   },
   "imp-110": {
     "studySummary": {
-      "es": "En Dataflow, un ParDo con un DoFn es la transformación elemento por elemento que sirve para validar cada registro y simplemente no emitir los corruptos. Filtra datos malos sin cambiar el resto de la canalización.",
-      "src": "77f26cce5053"
+      "es": "En Dataflow, un ParDo es un paso que procesa los elementos uno por uno con un código llamado DoFn. El código puede revisar cada registro y entregar solo los buenos. Es la forma habitual de filtrar datos malos.",
+      "src": "9e6dc64cd28c"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una entrada lateral aporta datos de consulta a una transformación, no elimina elementos del flujo principal.",
-      "src": "8a9df69a7406"
+      "es": "Incorrecta. Una entrada lateral (side input) trae datos de referencia a un paso. Por sí sola no quita ningún elemento del flujo principal.",
+      "src": "631b92119379"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Un ParDo que revisa cada elemento y emite solo los válidos descarta el 2% aproximado de registros corruptos a bajo costo.",
-      "src": "3d8ddb149387"
+      "es": "Correcta. El ParDo revisa cada elemento y deja pasar solo los válidos. El 2% corrupto nunca llega a BigQuery.",
+      "src": "5fc9b1f2143c"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Partition divide una colección en un número fijo de salidas, así que conserva los datos corruptos en lugar de filtrarlos.",
-      "src": "2564743ddcf9"
+      "es": "Incorrecta. Partition divide los datos en un número fijo de grupos. Separa los registros corruptos pero los conserva, así que aún tendrías que descartarlos.",
+      "src": "5c6acdd06e50"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. GroupByKey agrega elementos por clave, no es un filtro, y en un flujo además necesita ventanas.",
-      "src": "76bfd8297d30"
+      "es": "Incorrecta. GroupByKey junta los elementos que comparten una clave, un valor de agrupación. No filtra, y en un flujo además necesita ventanas, que son tramos de tiempo.",
+      "src": "daaab72bfbc7"
     }
   },
   "imp-117": {
     "studySummary": {
-      "es": "Pub/Sub ofrece entrega al menos una vez y Dataflow escala workers de forma automática y agrupa los datos en ventanas, donde tu código puede ordenarlos por marca de tiempo. Juntos cubren la necesidad con el menor trabajo operativo.",
-      "src": "4b9324b28335"
+      "es": "Al menos una vez significa que cada mensaje se entrega, quizá más de una vez. Pub/Sub lo garantiza. Dataflow agrega o quita workers solo y agrupa los datos en ventanas de tiempo, donde tu código puede ordenarlos por marca de tiempo. Ambos son administrados, así no operas servidores.",
+      "src": "eff0bdaa4305"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Apache Kafka autoadministrado necesita un clúster que operar, y el streaming en Dataproc necesita sus propias políticas de autoescalado, así que suma trabajo operativo.",
-      "src": "ff70d66450b2"
+      "es": "Incorrecta. Kafka es un sistema de mensajería que tendrías que operar en tus servidores. Dataproc también requiere un clúster y reglas de escalado, así que suma trabajo operativo.",
+      "src": "7fd605fb4274"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Dataflow encaja con la necesidad de procesamiento, pero Apache Kafka autoadministrado suma un clúster que ejecutar cuando Pub/Sub está disponible como servicio administrado.",
-      "src": "e4a4d71e8cde"
+      "es": "Incorrecta. Dataflow resuelve bien el procesamiento. Pero operar tu propio clúster de Kafka sobra cuando Pub/Sub hace lo mismo como servicio administrado.",
+      "src": "be0be6b39f03"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Pub/Sub encaja para la ingesta, pero Dataproc exige administrar el clúster y políticas de autoescalado, y Dataflow encaja mejor para streaming con ventanas.",
-      "src": "0b127a436226"
+      "es": "Incorrecta. Pub/Sub es buena opción para recibir mensajes. Dataproc exige administrar un clúster y sus reglas de escalado, y Dataflow hace streaming con ventanas de forma más simple.",
+      "src": "0f14c3ca2d8a"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Pub/Sub ofrece entrega al menos una vez y escala bajo demanda, y Dataflow escala de forma automática y agrupa los datos en ventanas de 1 hora.",
-      "src": "ed3b65cc6664"
+      "es": "Correcta. Pub/Sub entrega al menos una vez y escala con la carga. Dataflow escala solo y agrupa los mensajes en ventanas de 1 hora donde se pueden ordenar.",
+      "src": "ac9585a34a8a"
     }
   },
   "imp-118": {
     "studySummary": {
-      "es": "Concede acceso a nivel de conjunto de datos: los líderes reciben el rol de escritor para crear y actualizar tablas, y los analistas el rol de lector para consultar sin modificar. Los roles a nivel de proyecto expondrían los datos de otros departamentos.",
-      "src": "93d2370a11ab"
+      "es": "Un conjunto de datos (dataset) es un contenedor de tablas, y puedes dar acceso a cada uno por separado. El rol WRITER permite crear y modificar tablas. El rol READER permite solo consultar. Los roles sobre todo el proyecto expondrían datos de otros departamentos.",
+      "src": "cddc36ada506"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Dar a los analistas el rol WRITER les permite modificar datos, lo que rompe el requisito de solo consulta.",
-      "src": "9911c210334d"
+      "es": "Incorrecta. WRITER permite a los analistas modificar datos, pero la pregunta dice que solo pueden consultar.",
+      "src": "09361bb8839a"
     },
     "choiceWhy.B": {
-      "es": "Correcta. WRITER a nivel de conjunto de datos para los líderes permite crear y actualizar tablas, y READER para los analistas permite solo consultar, dentro del conjunto de datos de cada departamento.",
-      "src": "27fbd6bf7ade"
+      "es": "Correcta. Cada departamento tiene su propio conjunto de datos. Los líderes como WRITER crean y actualizan tablas, y los analistas como READER solo consultan.",
+      "src": "c11fa3277924"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Los roles Owner y Editor a nivel de proyecto son demasiado amplios y dan a los analistas escritura sobre los datos de todos los departamentos.",
-      "src": "e962fad33eb7"
+      "es": "Incorrecta. Owner y Editor sobre el proyecto abarcan demasiado. Los analistas podrían modificar datos, incluso los de otros departamentos del mismo proyecto.",
+      "src": "1d2c18ab0bad"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un rol Editor a nivel de proyecto para los líderes y Viewer para los analistas se aplica a todos los conjuntos de datos del proyecto, así que cada departamento vería los datos de los demás.",
-      "src": "fc10920023d9"
+      "es": "Incorrecta. Los roles de proyecto se aplican a todos sus conjuntos de datos. Cada departamento vería los datos de los demás, aunque los analistas solo tengan Viewer.",
+      "src": "f88f07c3d6b5"
     }
   },
   "imp-136": {
     "studySummary": {
-      "es": "Cuando todos los workers están al máximo de CPU, sube el tope de workers o usa un tipo de máquina más grande para que Dataflow tenga más cómputo. Cambiar de región o agregar bases de datos de buffer suma latencia y complejidad.",
-      "src": "a5718aca419c"
+      "es": "Un worker es una máquina que ejecuta parte de tu canalización de Dataflow. Si todos están con la CPU al máximo, dale más cómputo al trabajo. Permite más workers o usa máquinas más grandes. Bases de datos intermedias o una región lejana no agregan capacidad de proceso.",
+      "src": "a5a17e0f0e81"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Subir el máximo de workers permite que el autoescalado agregue capacidad en los picos, lo que alivia el límite de CPU.",
-      "src": "b70bc258dfc8"
+      "es": "Correcta. Con un tope mayor, Dataflow puede sumar workers de forma automática en los picos. La carga se reparte y la CPU deja de ser el límite.",
+      "src": "e66ef2a7ba08"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Un tipo de máquina más grande, en lugar de n1-standard-1, da más CPU a cada worker para procesar registros más rápido.",
-      "src": "d24335abdb77"
+      "es": "Correcta. La máquina n1-standard-1 es muy pequeña. Una más grande da a cada worker más CPU para procesar registros más rápido.",
+      "src": "e67d20f24781"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Mover la canalización a us-central1 la separa del conjunto de datos de BigQuery en la UE, lo que suma latencia y puede romper reglas de ubicación de datos.",
-      "src": "e25780bc21e5"
+      "es": "Incorrecta. Otra ubicación no agrega CPU. Además, us-central1 aleja el procesamiento del conjunto de datos de la UE, con más retraso y posible incumplimiento de reglas de ubicación.",
+      "src": "96b0eaa9ad8b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una tabla buffer en Bigtable suma otra escritura y otra canalización, lo que aumenta la latencia y la operación sin resolver el límite de CPU.",
-      "src": "770f6ef36cac"
+      "es": "Incorrecta. Un buffer es un lugar de espera temporal. Escribir primero en Bigtable y sumar otra canalización es más trabajo y retraso, sin resolver la CPU saturada.",
+      "src": "26e0c29e75be"
     },
     "choiceWhy.E": {
-      "es": "Incorrecta. Una tabla buffer en Cloud Spanner suma costo y una segunda canalización, y no atiende los workers limitados por CPU.",
-      "src": "a3c27e599466"
+      "es": "Incorrecta. Una tabla de Cloud Spanner como buffer suma costo y otra canalización. A los workers actuales les seguiría faltando CPU.",
+      "src": "81a58ad99508"
     }
   },
   "imp-143": {
     "studySummary": {
-      "es": "Un algoritmo de ventanas y un trigger distintos hacen que el trabajo nuevo sea incompatible con una actualización en el lugar. Hacer drain al trabajo antiguo termina los datos en proceso, y luego inicias un trabajo nuevo con el código actualizado, así que no se pierden datos.",
-      "src": "70389f853996"
+      "es": "Las ventanas agrupan datos en streaming por tiempo, y los triggers (disparadores) deciden cuándo entregar resultados. Cambiarlos puede impedir actualizar el trabajo en ejecución. Entonces haz drain al trabajo antiguo, que termina lo que ya tomó, e inicia uno nuevo.",
+      "src": "da57ecf171a5"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una actualización en el lugar con el mismo nombre de trabajo falla cuando el cambio de ventanas es incompatible con el trabajo en ejecución.",
-      "src": "0d1f321ba4a5"
+      "es": "Incorrecta. Actualizar en el lugar pasa los datos retenidos al código nuevo. Con otro algoritmo de ventanas, los resultados pueden ser impredecibles.",
+      "src": "555d87de5978"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un nombre de trabajo nuevo con la opción de actualización no aplica, porque update reemplaza un trabajo en ejecución por uno compatible con el mismo nombre.",
-      "src": "eacd439b105d"
+      "es": "Incorrecta. La opción update busca el trabajo en ejecución por su nombre. Con un nombre nuevo no hay ningún trabajo que reemplazar.",
+      "src": "3b8f42b80ccf"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Cancel detiene el trabajo de inmediato y descarta los datos en proceso, así que se pierden datos.",
-      "src": "5fc788d0ba5d"
+      "es": "Incorrecta. Cancel detiene el trabajo de inmediato y descarta los datos aún en proceso. La pregunta exige no perder nada.",
+      "src": "ebd0b18d4e8c"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Drain deja de leer entrada nueva y vacía los datos en proceso, y luego un trabajo nuevo con las ventanas nuevas arranca sin pérdida.",
-      "src": "f887e2730ca5"
+      "es": "Correcta. Drain deja de leer datos nuevos y termina los que están en proceso. El trabajo nuevo arranca con las ventanas nuevas sin perder datos.",
+      "src": "e49ecc66576e"
     }
   },
   "imp-170": {
     "studySummary": {
-      "es": "Una instantánea de Pub/Sub captura el estado de confirmaciones de la suscripción en ese momento, y Seek puede reproducir mensajes desde ella. Tomar una instantánea antes de desplegar da un punto de recuperación aunque los mensajes confirmados no se retengan.",
-      "src": "a99812b08538"
+      "es": "Confirmar un mensaje le dice a Pub/Sub que ya se procesó, para no reenviarlo. Una instantánea (snapshot) guarda qué mensajes tiene pendientes una suscripción en ese momento. Seek retrocede hasta ella. Toma una antes de un despliegue riesgoso para recuperar mensajes confirmados por error.",
+      "src": "0acb6620ac1f"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El emulador valida la lógica en una máquina local, pero no puede recuperar mensajes perdidos en producción tras un mal despliegue.",
-      "src": "fcf786fdcb7c"
+      "es": "Incorrecta. El emulador es una imitación local de Pub/Sub para pruebas. Puede detectar errores antes, pero no recupera mensajes perdidos en producción.",
+      "src": "f147aeee3be8"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Una instantánea tomada antes del despliegue más Seek vuelve a entregar cada mensaje que quedó disponible después, así que se pueden recuperar los mensajes confirmados por error.",
-      "src": "d968fbcce20e"
+      "es": "Correcta. Tras un mal despliegue, haces seek a la instantánea. Los mensajes disponibles desde entonces se entregan otra vez, aunque el código nuevo los haya confirmado.",
+      "src": "ec5a2b74a58c"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Hacer seek a una marca de tiempo solo vuelve a entregar mensajes confirmados si la suscripción los retiene, y este suscriptor no los retiene.",
-      "src": "26c62ee4072c"
+      "es": "Incorrecta. Hacer seek a una hora solo recupera mensajes confirmados si se retuvieron, es decir, si se guardaron. Este suscriptor no los retiene.",
+      "src": "60b0a1573650"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. El dead-letter captura mensajes que fallan en los intentos de entrega, no mensajes que el suscriptor confirmó por error.",
-      "src": "09faa59e05ef"
+      "es": "Incorrecta. Un tema dead-letter reúne mensajes que fallan una y otra vez al entregarse. Los confirmados por error cuentan como exitosos, así que nunca llegan ahí.",
+      "src": "a096755d03c2"
     }
   },
   "imp-173": {
     "studySummary": {
-      "es": "Un trabajo de streaming de Dataflow lee Pub/Sub de forma continua y agrega con ventanas fijas (tumbling), y escala automáticamente con el volumen de eventos. Las funciones y los trabajos por lotes cada hora no pueden agregar entre mensajes o no encajan con una fuente de Pub/Sub.",
-      "src": "e9594ecfb830"
+      "es": "Una ventana fija (tumbling window) es un bloque de tiempo que no se solapa con el siguiente, como cada hora. Un trabajo de streaming de Dataflow lee Pub/Sub sin parar, agrega eventos por ventana y suma workers cuando crece el volumen.",
+      "src": "00d1e2aa1d04"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una función por mensaje no puede agregar entre mensajes ni por ventanas de una hora, y escribiría en BigQuery un evento a la vez.",
-      "src": "5094ebc670b3"
+      "es": "Incorrecta. Una Cloud Function, un pequeño código que corre por evento, aquí atiende un mensaje a la vez. No puede totalizar eventos de una hora.",
+      "src": "103de83ef0fd"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una función programada que extrae mensajes está limitada por memoria y tiempo, así que no escala a grandes volúmenes de eventos.",
-      "src": "1b05c91a7e35"
+      "es": "Incorrecta. Cada ejecución de una función tiene memoria y tiempo limitados. No puede extraer y procesar con fiabilidad una hora muy grande de eventos.",
+      "src": "26878b4fa80f"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un trabajo por lotes de Dataflow no lee la fuente de Pub/Sub sin límite, y ejecutarlo cada hora añade retraso.",
-      "src": "ab04ef7aa065"
+      "es": "Incorrecta. Un trabajo por lotes procesa un conjunto fijo de datos y termina. Leer Pub/Sub, que no termina nunca, pide streaming, y ejecutar cada hora añade retraso.",
+      "src": "a91f7d0ac5d5"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Un trabajo de streaming de Dataflow agrega con ventanas tumbling sobre intervalos separados y escala automáticamente con grandes volúmenes de eventos.",
-      "src": "d69380cbbf59"
+      "es": "Correcta. El trabajo lee eventos de forma continua y totaliza cada hora por separado con ventanas fijas. Dataflow lo escala para grandes volúmenes antes de cargar BigQuery.",
+      "src": "c8d7607220d3"
     }
   },
   "imp-178": {
     "studySummary": {
-      "es": "Las entradas laterales se materializan y se envían a cada worker, lo que se vuelve lento con datos grandes. CoGroupByKey une por clave con un shuffle distribuido, así que la unión escala mejor.",
-      "src": "39520a59141a"
+      "es": "Una entrada lateral (side input) es un conjunto de datos que cada worker carga para usarlo al procesar. Con datos grandes esto se vuelve lento. CoGroupByKey une dos conjuntos por una clave común y reparte el trabajo entre workers.",
+      "src": "386ff852daba"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Avro comprimido puede leerse más rápido que texto gzip, pero la lentitud descrita viene del patrón de unión, así que no es la primera corrección.",
-      "src": "eb049058ff16"
+      "es": "Incorrecta. Avro es un formato de archivo binario que puede leerse más rápido que texto gzip. Pero no cambia la unión, la causa probable entre estas opciones.",
+      "src": "c6a800eda45e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Reducir el tamaño del lote crea más unidades de trabajo y más pequeñas, y no elimina el costo de la unión con entrada lateral.",
-      "src": "f44e120cb6a2"
+      "es": "Incorrecta. Lotes más pequeños, es decir grupos de registros, significan más grupos que manejar. La costosa unión con entrada lateral sigue igual.",
+      "src": "b4d4542786d6"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Reintentar los registros que lanzan error añade más trabajo sobre registros fallidos y no acelera el trabajo.",
-      "src": "aaf5ed3bc820"
+      "es": "Incorrecta. Reintentar registros fallidos añade trabajo, así que no acelera nada. Esos errores ya van a una cola dead-letter, un lugar para registros rechazados.",
+      "src": "2a13edb30e88"
     },
     "choiceWhy.D": {
-      "es": "Correcta. CoGroupByKey realiza la unión por clave como una operación distribuida, en lugar de cargar la entrada lateral completa en cada worker.",
-      "src": "97df590586aa"
+      "es": "Correcta. CoGroupByKey envía los registros con la misma clave al mismo lugar y allí los une. Los workers ya no cargan el segundo conjunto completo.",
+      "src": "b9a75cb14065"
     }
   },
   "imp-181": {
     "studySummary": {
-      "es": "Hacer una llamada HTTP por elemento con decenas de miles de mensajes por segundo genera contrapresión sobre el servicio. Agrupar los elementos en incrementos de tiempo cortos reduce el número de llamadas y suaviza la carga.",
-      "src": "474135110ba3"
+      "es": "La contrapresión (backpressure) ocurre cuando los datos llegan más rápido de lo que un paso posterior los acepta, y el trabajo se acumula. Llamar a un servicio una vez por elemento la provoca con mucho volumen. Agrupar en lotes de poco tiempo reduce las llamadas.",
+      "src": "b20a8c72caff"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Llamar al servicio una vez por elemento a este ritmo lo inunda de solicitudes, que es la causa de la contrapresión.",
-      "src": "9fe7e37e9b89"
+      "es": "Incorrecta. Una llamada HTTP, una solicitud web, por cada mensaje implica decenas de miles de solicitudes por segundo. Eso satura el servicio y genera contrapresión.",
+      "src": "0f3974425fe7"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Construir la canalización de forma estática en la definición de la clase no reduce el número de llamadas al servicio.",
-      "src": "b3778d77086b"
+      "es": "Incorrecta. La forma de declarar la canalización en el código no cambia cuántas solicitudes llegan al servicio. La presión sigue igual.",
+      "src": "2d0a608e7ada"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Crear un objeto nuevo en startBundle prepara recursos por paquete, pero no limita cuántas llamadas llegan al servicio.",
-      "src": "1c18e12dfabc"
+      "es": "Incorrecta. startBundle se ejecuta una vez antes de cada grupo de elementos y puede preparar un objeto reutilizable. Eso por sí solo no reduce las llamadas.",
+      "src": "4bae9b9d41a1"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Agrupar el trabajo en incrementos de diez segundos envía menos solicitudes y más grandes, lo que reduce la contrapresión sobre el servicio.",
-      "src": "b0904e849faa"
+      "es": "Correcta. Juntar los mensajes durante diez segundos permite enviarlos en grupos. El servicio recibe muchas menos solicitudes y puede seguir el ritmo.",
+      "src": "66e83a5c5aaf"
     }
   },
   "imp-184": {
     "studySummary": {
-      "es": "Las filas en streaming quedan en un búfer de streaming y el DML no puede modificarlas durante hasta 90 minutos. Mover los datos de staging a producción y vaciar staging cada tres horas mantiene un único conjunto maestro de datos sin carga extra en la ingesta ni en los informes.",
-      "src": "4ee02a85891d"
+      "es": "Las filas en streaming esperan un tiempo en un búfer de streaming, una zona temporal, antes de asentarse en la tabla. Con la API de streaming antigua, el DML no modifica filas de los últimos 30 minutos. Mueve los datos de staging a producción cada pocas horas y vacía staging.",
+      "src": "0c063964c595"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una tabla de staging de solo agregado que actualiza producción deja ambas tablas con los mismos datos, así que no hay un único conjunto maestro.",
-      "src": "c4cf14465f22"
+      "es": "Incorrecta. Staging sigue creciendo y sus cambios solo se copian a producción. Los mismos datos quedan en dos lugares, no en un único conjunto maestro.",
+      "src": "d7474d3270fc"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Agregar a staging y actualizar producción cada noventa minutos sigue manteniendo datos duplicados y ejecuta DML con frecuencia.",
-      "src": "a25e19eed746"
+      "es": "Incorrecta. Actualizar cada noventa minutos también deja las filas en staging. La duplicación continúa.",
+      "src": "3c29e54db46f"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Mover los datos de staging a producción y vaciar staging cada tres horas deja un único conjunto maestro y espacia el trabajo de DML.",
-      "src": "a8f94db684e1"
+      "es": "Correcta. Los datos pasan a producción y se borran de staging, la tabla de espera, así queda una sola copia maestra. Tres horas dan tiempo a que las filas salgan del búfer.",
+      "src": "f968df47218b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un ciclo de treinta minutos ejecuta DML muy a menudo y puede tocar filas que aún están en el búfer de streaming, lo que daña el rendimiento.",
-      "src": "d01430c15492"
+      "es": "Incorrecta. Cada treinta minutos ejecuta DML a menudo y podría tocar filas aún en el búfer. Eso puede causar errores y carga extra.",
+      "src": "a25c2773a07b"
     }
   },
   "imp-195": {
     "studySummary": {
-      "es": "BigQuery es un almacén de datos sin servidor con SQL, pensado para análisis sobre resultados grandes, y puede escribir resultados en tablas de destino. Requiere poco mantenimiento y cobra por almacenamiento y consultas en vez de servidores inactivos.",
-      "src": "86cc08a518e3"
+      "es": "Un almacén de datos (data warehouse) es una base hecha para analizar grandes cantidades de datos. BigQuery es uno sin servidor, es decir, no administras máquinas. Usa SQL, guarda resultados en tablas nuevas y cobra por almacenamiento y consultas.",
+      "src": "e62a3d8e25c8"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Cloud SQL es una base de datos transaccional que no escala bien para análisis sobre 10 TB de datos y requiere más ajustes.",
-      "src": "c003e09829c3"
+      "es": "Incorrecta. Cloud SQL es una base relacional para las transacciones diarias de aplicaciones. No conviene para análisis grandes sobre más de 10 TB.",
+      "src": "558ac995d544"
     },
     "choiceWhy.B": {
-      "es": "Correcta. BigQuery ejecuta análisis SQL a este tamaño sin servidores que administrar, y las tablas de destino guardan resultados grandes para consultas posteriores.",
-      "src": "1a3f4da50b4c"
+      "es": "Correcta. BigQuery analiza este volumen con SQL y sin servidores que mantener. Una tabla de destino, elegida para la salida de la consulta, guarda resultados grandes para después.",
+      "src": "180c8f9cbdd2"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un clúster MySQL autoadministrado en Compute Engine implica mantener nodos, aplicar parches y escalar, lo que no es bajo mantenimiento.",
-      "src": "f2d3e6801fa6"
+      "es": "Incorrecta. Instalarías MySQL en máquinas virtuales y lo mantendrías tú. Eso implica parches y escalado, así que no es de bajo mantenimiento.",
+      "src": "584c62390ee0"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cloud Spanner está pensado para cargas transaccionales globales, lo que lo hace costoso para análisis sobre estos datos.",
-      "src": "ce5cc453004c"
+      "es": "Incorrecta. Cloud Spanner es una base relacional para transacciones a escala mundial. Es cara y no está diseñada para este tipo de análisis.",
+      "src": "3cdde7903bd0"
     }
   },
   "imp-221": {
     "studySummary": {
-      "es": "BigQuery Omni con tablas BigLake consulta los datos en su lugar en almacenes de objetos de AWS y Azure desde BigQuery, así que no se mueven datos. La herramienta gsutil fue reemplazada por gcloud storage, y copiar archivos es justo lo que la pregunta quiere evitar.",
-      "src": "637969a167ad"
+      "es": "Un almacén de objetos guarda archivos, como los de AWS o Azure. BigQuery Omni con tablas BigLake permite consultar esos archivos donde están, sin copiarlos. Úsalo cuando los datos deban moverse lo menos posible.",
+      "src": "72314c34989e"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. BigQuery Data Transfer Service copia archivos a BigQuery, lo que implica mover datos.",
-      "src": "67ae1586e1bc"
+      "es": "Incorrecta. Este servicio copia datos a BigQuery según un horario. La pregunta pide mover la menor cantidad posible de datos.",
+      "src": "ae3490d6fd77"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una canalización de Dataflow que ingiere archivos de Azure y AWS también copia los datos y suma una canalización que ejecutar.",
-      "src": "4ee1a70f08df"
+      "es": "Incorrecta. La canalización también copiaría cada archivo a BigQuery. Mueve los datos y añade algo más que operar.",
+      "src": "402fe06ad9eb"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Copiar con gsutil rsync (ahora gcloud storage rsync) mueve los archivos a Cloud Storage y duplica datos.",
-      "src": "f9e9cdc096b5"
+      "es": "Incorrecta. El comando rsync copia archivos a Cloud Storage, hoy con gcloud storage, que reemplaza a gsutil. Eso mueve y duplica los datos.",
+      "src": "7b867c9e507e"
     },
     "choiceWhy.D": {
-      "es": "Correcta. BigQuery Omni y las tablas BigLake consultan los archivos donde están guardados en AWS y Azure, lo que mueve la menor cantidad posible de datos.",
-      "src": "86f3c7de9aa8"
+      "es": "Correcta. BigQuery Omni ejecuta la consulta en la región de AWS o Azure, junto a los archivos. Las tablas BigLake describen esos archivos, que se quedan donde están.",
+      "src": "c6af2824b9ee"
     }
   },
   "imp-223": {
     "studySummary": {
-      "es": "Las aserciones de Dataform ejecutan comprobaciones de unicidad y de valores nulos como parte de la propia canalización SQL, así que la calidad de los datos se prueba justo después de construir cada tabla. Son la forma más directa de añadir estas comprobaciones en un flujo ELT.",
-      "src": "547e48c412ee"
+      "es": "Dataform administra las transformaciones SQL dentro de BigQuery. Una aserción (assertion) es una comprobación de datos escrita en ese código, como sin duplicados o sin vacíos. Se ejecuta con la canalización, donde se construyen las tablas.",
+      "src": "09111c701725"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una UDF es una función reutilizable y no ejecuta comprobaciones sobre tus tablas finales como un paso de la canalización.",
-      "src": "ffd1dc3eb2fd"
+      "es": "Incorrecta. Una UDF es una función propia que llamas dentro de consultas. Por sí sola no revisa tus tablas finales como paso de la canalización.",
+      "src": "b928b344bda5"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las tareas de calidad de datos de Dataplex pueden ejecutar comprobaciones, pero son un servicio aparte que configurar y están menos integradas que las aserciones en el código de Dataform.",
-      "src": "8898aff6e543"
+      "es": "Incorrecta. Dataplex puede revisar la calidad de datos, pero es un servicio aparte que configurar. Es menos directo que las comprobaciones dentro del código de Dataform.",
+      "src": "8f2d72e9e687"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Las aserciones de Dataform como uniqueKey y nonNull se definen en el código del proyecto y se ejecutan con la canalización, lo que integra las comprobaciones de forma eficiente.",
-      "src": "25a7f18138a5"
+      "es": "Correcta. Declaras comprobaciones como uniqueKey y nonNull en el código de Dataform. Se ejecutan como parte de la misma canalización con poco esfuerzo.",
+      "src": "37012ff32725"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un procedimiento almacenado basado en Spark añade otro motor para una comprobación simple, lo que es más trabajo que una aserción integrada.",
-      "src": "254e7ce54a34"
+      "es": "Incorrecta. Un procedimiento almacenado es código guardado, y Spark es otro motor de procesamiento. Es mucho más trabajo para dos comprobaciones simples.",
+      "src": "71b88f3af645"
     }
   },
   "imp-224": {
     "studySummary": {
-      "es": "Un system lag bajo significa que cada mensaje se procesa rápido, pero una frescura de datos de unos 40 segundos muestra que los mensajes esperan en la acumulación de la suscripción. El trabajo no sigue el ritmo de llegada, así que hay que optimizarlo o agregar workers.",
-      "src": "5d5c14c6fcc8"
+      "es": "El system lag (retraso del sistema) es cuánto esperan los datos dentro del trabajo al procesarse. La frescura (data freshness) muestra qué tan antiguos son los datos aún pendientes. Lag bajo con frescura alta significa mensajes en cola en la suscripción. Entonces acelera el trabajo o agrega workers.",
+      "src": "3a16b17d6cea"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. El consumo del departamento de publicidad no cambia la frescura medida dentro del trabajo de Dataflow.",
-      "src": "714d31c94fe2"
+      "es": "Incorrecta. El equipo de publicidad lee del tema de salida. Eso no afecta cuánto tarda el trabajo en tomar los mensajes que entran.",
+      "src": "16ec059573a3"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un system lag de unos 5 segundos muestra que cada mensaje se procesa rápido, no que tarde más de 30 segundos.",
-      "src": "102dd2c0c1c3"
+      "es": "Incorrecta. Un system lag de unos 5 segundos indica que el proceso es rápido. Los mensajes no pasan más de 30 segundos procesándose.",
+      "src": "9b26e9d7d084"
     },
     "choiceWhy.G": {
-      "es": "Correcta. El system lag es bajo pero la frescura es alta, lo que significa que se acumula un backlog en la suscripción, así que optimizar el trabajo o agregar workers lo soluciona.",
-      "src": "64257a2b4aa8"
+      "es": "Correcta. El proceso es rápido, pero una frescura de unos 40 segundos revela un backlog, una cola de mensajes pendientes. Optimizar o agregar workers la vacía.",
+      "src": "2392e2acb50b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. La diferencia entre eventTimestamp y publishTime es de no más de 1 segundo, así que el servidor web publica a tiempo.",
-      "src": "87134ee598b3"
+      "es": "Incorrecta. Los clics llegan a Pub/Sub a lo sumo 1 segundo después de ocurrir. El servidor web publica a tiempo.",
+      "src": "baaf1f9f72a2"
     }
   },
   "imp-228": {
     "studySummary": {
-      "es": "Para reprocesar los dos días anteriores de mensajes entregados, la suscripción debe retener los mensajes confirmados y luego hacer seek hacia atrás por marca de tiempo. La clave importada lista solo la opción de retención, pero la pregunta pide dos acciones y la respuesta revisada combina la retención con Seek.",
-      "src": "fd9f7710d161"
+      "es": "Pub/Sub normalmente descarta un mensaje cuando se confirma. Para reprocesar los últimos dos días, la suscripción debe conservar los confirmados, y luego usas Seek para volver a ese momento. La clave importada solo indica la retención, pero la pregunta pide dos acciones, así que la respuesta revisada añade Seek.",
+      "src": "16933ebe3822"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. La opción para borrar la política de reintento cambia cómo se reintentan las entregas fallidas y no recupera mensajes que ya se entregaron.",
-      "src": "b22e635be061"
+      "es": "Incorrecta. Esta opción quita las reglas para reintentar entregas fallidas. No recupera mensajes ya entregados y confirmados.",
+      "src": "9d7320ef4023"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una instantánea captura el estado de la suscripción en el momento en que se toma, así que no puedes tomar una de hace dos días.",
-      "src": "af17afa46c7e"
+      "es": "Incorrecta. Una instantánea guarda el estado de la suscripción en el momento en que la creas. No puedes crear una con fecha de hace dos días.",
+      "src": "dbea6c50b524"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una suscripción nueva solo recibe mensajes publicados después de crearse, así que no puede reproducir los dos días anteriores.",
-      "src": "4d8e2d95270d"
+      "es": "Incorrecta. Una suscripción nueva recibe solo mensajes publicados después de existir. No incluiría lo que la actual ya entregó.",
+      "src": "24af144b7d48"
     },
     "choiceWhy.D": {
-      "es": "Correcta. La opción de retener mensajes confirmados mantiene disponibles los mensajes entregados para reproducirlos, que es lo que necesita el reprocesamiento de dos días.",
-      "src": "5719c6d13811"
+      "es": "Correcta. Esto conserva los mensajes aun después de confirmados, así que hay algo que reproducir. Debe estar activado ya durante esos dos días.",
+      "src": "c95a7e17c065"
     },
     "choiceWhy.E": {
-      "es": "Correcta. Seek con una marca de tiempo mueve la suscripción a un momento pasado para que los mensajes se entreguen de nuevo, y funciona porque los mensajes confirmados se retienen.",
-      "src": "5056fe6a9cb0"
+      "es": "Correcta. Seek mueve la suscripción a la hora que indiques. Pub/Sub entrega otra vez los mensajes retenidos, y la lógica nueva los procesa.",
+      "src": "06559f5d38f8"
     }
   },
   "imp-246": {
     "studySummary": {
-      "es": "Para encontrar todas las ocurrencias de direcciones postales, ejecuta un trabajo de inspección de Sensitive Data Protection (antes Cloud DLP) con el infoType STREET_ADDRESS en cada tabla. Una expresión regular o un trabajo de desidentificación no buscan el infoType de forma fiable.",
-      "src": "6c2d7202d369"
+      "es": "Sensitive Data Protection, antes Cloud DLP, encuentra información sensible por tipo, llamado infoType. Para localizar todas las direcciones, ejecuta un trabajo de inspección con STREET_ADDRESS en cada tabla. Las búsquedas de palabras omiten muchas direcciones.",
+      "src": "06ff34076353"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un REGEXP_CONTAINS en SQL sobre la palabra street omite la mayoría de las direcciones reales y marca texto no relacionado, así que no es fiable.",
-      "src": "c82dc8107f44"
+      "es": "Incorrecta. REGEXP_CONTAINS busca un patrón de texto. La mayoría de las direcciones no contienen la palabra street, y otros textos sí pueden tenerla.",
+      "src": "3c6a00fac204"
     },
     "choiceWhy.B": {
-      "es": "Correcta. Un trabajo de inspección profunda con Sensitive Data Protection (antes Cloud DLP) y el infoType STREET_ADDRESS encuentra las direcciones en cada tabla.",
-      "src": "ef670e7e5f2f"
+      "es": "Correcta. Un trabajo de inspección profunda lee el contenido de las tablas e informa cada coincidencia. El infoType STREET_ADDRESS reconoce direcciones de muchas formas.",
+      "src": "923c6b03ab4a"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un análisis de descubrimiento perfila los datos para informar dónde hay datos sensibles, y no lista cada ocurrencia de direcciones postales.",
-      "src": "3343801bc8d1"
+      "es": "Incorrecta. El descubrimiento crea un perfil resumido de dónde hay datos sensibles. No lista cada ocurrencia.",
+      "src": "c8f89145dd7a"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un trabajo de desidentificación con enmascaramiento transforma valores, y no busca ni informa ocurrencias.",
-      "src": "398e4c485fd6"
+      "es": "Incorrecta. La desidentificación oculta o reemplaza valores, aquí enmascarándolos con símbolos. La tarea es recuperar las direcciones, no ocultarlas.",
+      "src": "aa01182ef260"
     }
   },
   "imp-248": {
     "studySummary": {
-      "es": "Una vista estándar no añade costo de almacenamiento ni de actualización, aunque cada informe sigue pagando su consulta. UNNEST aplana la columna anidada components para que se pueda aplicar el filtro de vCPU. Una vista materializada suma costos de almacenamiento y actualización que estos informes no justifican.",
-      "src": "8c2df1ff5c2f"
+      "es": "Una vista es una consulta guardada que no almacena resultados, así que no suma costo de almacenamiento ni de actualización. Cada informe sigue pagando su ejecución. UNNEST convierte una lista anidada en filas para filtrar valores como vCPU.",
+      "src": "43b010c10338"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Una vista estándar con filtro más UNNEST lee los valores anidados de vCPU bajo demanda y mantiene el costo más bajo porque no almacena resultados.",
-      "src": "5f332a581d9a"
+      "es": "Correcta. UNNEST abre los components anidados para que el filtro quite las máquinas con menos de 8 vCPU. La vista no guarda nada y el costo se mantiene bajo.",
+      "src": "299a62ba07a9"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una vista materializada almacena resultados precalculados, lo que suma costo de almacenamiento y de actualización, y una CTE no desanida la columna anidada.",
-      "src": "9ea54bae2835"
+      "es": "Incorrecta. Una vista materializada guarda resultados precalculados, con costo de almacenamiento y actualización. WITH solo da nombre a una consulta temporal y no aplana listas anidadas.",
+      "src": "15bfe8585881"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Una vista es el objeto correcto de bajo costo, pero una expresión WITH no aplana los components anidados, así que el filtro de vCPU no funcionaría.",
-      "src": "dbaa43575e95"
+      "es": "Incorrecta. La vista en sí es barata. Pero WITH solo da nombre a una consulta temporal, así que por sí solo no permite filtrar los vCPU anidados.",
+      "src": "714d8d456215"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un trabajo por lotes de Dataflow más una tabla nueva suma una canalización que ejecutar y almacenamiento duplicado para un filtro simple.",
-      "src": "7f7cb4f6a362"
+      "es": "Incorrecta. Un trabajo de Dataflow y una tabla nueva añaden algo que operar y una copia de los datos. Un filtro simple no lo necesita.",
+      "src": "67859710cc59"
     }
   },
   "imp-268": {
     "studySummary": {
-      "es": "Hacer drain al trabajo antiguo de Dataflow termina las ventanas de 5 minutos que ya están en proceso, así que no se pierden datos, y arrancar el nuevo después añade poco retraso. Eso mantiene los resultados consistentes y se queda muy por debajo del límite de latencia de 10 minutos.",
-      "src": "af84d8339b0e"
+      "es": "El drain (vaciado) hace que un trabajo de streaming deje de leer datos nuevos y procese lo que ya tiene. Las ventanas abiertas se cierran antes, así que sus resultados pueden ser parciales. Luego inicia la versión nueva. Los mensajes sin leer esperan en Pub/Sub, así que no se pierden datos.",
+      "src": "de748113e415"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Actualizar en el lugar puede fallar o dejar el estado inconsistente cuando el código nuevo cambia la estructura de la canalización.",
-      "src": "007cec73add1"
+      "es": "Incorrecta. Una actualización cambia el código conservando el estado guardado. Si el código nuevo no es compatible, falla o los resultados pueden no ser consistentes.",
+      "src": "6e80abeb9760"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las instantáneas de Dataflow guardan el estado del streaming, pero restaurar un trabajo nuevo desde una es más complejo de lo necesario aquí y no vacía las ventanas abiertas.",
-      "src": "08d591c572d5"
+      "es": "Incorrecta. Una instantánea guarda el estado del streaming para arrancar otro trabajo desde ella. Es más complejo de lo necesario y no termina las ventanas abiertas.",
+      "src": "353a271d4d32"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Drain vacía las ventanas abiertas de 5 minutos, así que no se pierden datos, y la canalización nueva arranca enseguida, lo que mantiene la latencia dentro de 10 minutos.",
-      "src": "28a08c6fa0bf"
+      "es": "Correcta. Drain procesa los datos ya leídos antes de detenerse, aunque las ventanas abiertas pueden dar resultados parciales. El trabajo nuevo lee luego lo que esperó en Pub/Sub.",
+      "src": "0da983647855"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cancel detiene el trabajo de inmediato y descarta los datos en proceso, así que se perderían datos.",
-      "src": "826485481df1"
+      "es": "Incorrecta. Cancel detiene de inmediato y desecha los datos aún en proceso. La pregunta prohíbe perder datos.",
+      "src": "04002a828d74"
     }
   },
   "imp-276": {
     "studySummary": {
-      "es": "Definir una región de workers con la opción --region deja que el servicio de Dataflow elija una zona sana dentro de esa región cuando se envía el trabajo, lo que protege a un trabajo por lotes de fallos zonales al momento del envío.",
-      "src": "cb83437bbcbb"
+      "es": "Una región es un área geográfica con varias zonas, que son ubicaciones separadas dentro de ella. Si das a Dataflow solo la región, elige una zona sana al enviar el trabajo. Así el arranque queda protegido de fallas de zona.",
+      "src": "a0d0bb0c8c6d"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Enviar canalizaciones duplicadas en zonas distintas duplica el costo y produce salida duplicada sin gestionar los fallos.",
-      "src": "0369cc9c7b31"
+      "es": "Incorrecta. Dos canalizaciones idénticas cuestan el doble y escriben los resultados dos veces. Además, una zona fija igual puede fallar.",
+      "src": "5afa59bf7537"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un bucket de staging regional protege los archivos preparados, y no controla dónde se crean los workers.",
-      "src": "390f5cdc3c2b"
+      "es": "Incorrecta. La ubicación de staging guarda los archivos para lanzar el trabajo. No decide en qué zona corren los workers.",
+      "src": "ae53e87c78b2"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Especificar una región de workers deja que Dataflow coloque workers en cualquier zona disponible de esa región, así que un fallo zonal no bloquea el trabajo.",
-      "src": "463a620b1733"
+      "es": "Correcta. Con --region y sin zona fija, Dataflow elige una zona disponible de esa región. Una o más zonas caídas no bloquean el trabajo.",
+      "src": "0595f0776c0b"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un trigger de Eventarc reacciona a eventos después de ocurrir y no puede reenviar un trabajo de Dataflow que falló al enviarse.",
-      "src": "f8ddfd4c510c"
+      "es": "Incorrecta. Eventarc ejecuta acciones después de un evento. Añadiría lógica propia de reenvío en vez de evitar la falla al arrancar.",
+      "src": "e6bcb930ca22"
     }
   },
   "imp-279": {
     "studySummary": {
-      "es": "Concede solo lectura sobre el conjunto de datos compartido y da a cada analista un conjunto de datos separado con permisos de edición únicamente sobre ese conjunto. Las concesiones a nivel de conjunto de datos mantienen privado el espacio de cada analista frente a los demás.",
-      "src": "dd44c25e0f36"
+      "es": "Un conjunto de datos (dataset) contiene tablas y puede tener sus propios permisos. Da a los analistas solo lectura en el compartido. Luego da a cada quien uno personal que solo esa persona pueda editar. Los roles sobre todo el proyecto alcanzan todos los conjuntos.",
+      "src": "4a6e6dcbd9d6"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un rol Data Viewer a nivel de proyecto expone todos los conjuntos de datos, y un único espacio compartido deja que los analistas vean las tablas de los demás.",
-      "src": "830050720c5f"
+      "es": "Incorrecta. Data Viewer sobre el proyecto deja a los analistas leer todos los conjuntos. Con un solo espacio compartido, además ven las tablas de los demás.",
+      "src": "a8358bcf1ef2"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Un rol Data Editor a nivel de proyecto deja que cada analista edite todos los conjuntos de datos, incluido el compartido y los espacios de los demás.",
-      "src": "178f95a35432"
+      "es": "Incorrecta. Data Editor sobre todo el proyecto deja que cada analista modifique todos los conjuntos, incluidos el compartido y los ajenos.",
+      "src": "979fe325b50c"
     },
     "choiceWhy.C": {
-      "es": "Correcta. Data Viewer sobre el conjunto compartido lo mantiene de solo lectura, y Data Editor sobre el conjunto propio de cada analista da un espacio privado.",
-      "src": "64c3de4a5f99"
+      "es": "Correcta. Data Viewer en el conjunto compartido permite solo leer. Data Editor en cada conjunto personal da un lugar privado para crear tablas.",
+      "src": "4aabc1f8dc93"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Un único conjunto de datos de trabajo compartido significa que cada analista puede ver y cambiar las tablas de los demás, así que no es privado.",
-      "src": "dbb1a6d6673c"
+      "es": "Incorrecta. Un único conjunto de trabajo es compartido por todos. Los analistas podrían ver y cambiar las tablas ajenas, y eso no debe pasar.",
+      "src": "0fca74339e92"
     }
   },
   "imp-280": {
     "studySummary": {
-      "es": "Dataflow decide qué es tardío comparando el tiempo del evento con la marca de agua. Definir la ventana de llegada esperada y permitir datos tardíos hace que los elementos tardíos caigan en la ventana correcta en lugar de descartarse.",
-      "src": "aecb902d8d88"
+      "es": "El tiempo del evento es cuándo ocurrió algo, y el dato puede llegar después. La marca de agua (watermark) es la estimación de Dataflow sobre hasta qué momento los datos están completos. Ajústala a la llegada esperada y permite datos tardíos para que actualicen su ventana.",
+      "src": "7492ba6fa98f"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Las marcas de agua definen cuándo una ventana se considera completa, y el retraso permitido deja que los elementos tardíos aún actualicen la ventana correcta.",
-      "src": "ebe0db17dbbc"
+      "es": "Correcta. La marca de agua fija cuándo se espera que una ventana esté completa. Permitir datos tardíos hace que los registros posteriores aún cuenten en su ventana.",
+      "src": "2b8659e9de56"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las ventanas tumbling solo cambian la forma de la ventana y no cambian cómo se manejan los datos tardíos.",
-      "src": "0a283785dcf9"
+      "es": "Incorrecta. Las ventanas tumbling son bloques fijos que no se solapan. Cambiar la forma de la ventana no cambia el trato de los datos tardíos.",
+      "src": "fa7c6d23c295"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las ventanas de sesión agrupan por huecos de actividad y no resuelven los datos tardíos de un diseño con ventanas hopping.",
-      "src": "70c4567c2552"
+      "es": "Incorrecta. Las ventanas de sesión agrupan eventos separados por pausas de actividad. Cambian la agrupación y no resuelven las llegadas tardías.",
+      "src": "4d3f20559671"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Alargar la ventana hopping retrasa los resultados y aun así marca los datos como tardíos cuando la marca de agua pasa la ventana.",
-      "src": "41e926db6df1"
+      "es": "Incorrecta. Una ventana hopping (deslizante) más ancha cambia los resultados y los retrasa. No indica a Dataflow cómo tratar los datos tardíos.",
+      "src": "11072225a879"
     }
   },
   "imp-289": {
     "studySummary": {
-      "es": "Cloud Data Fusion con Wrangler es una forma visual y sin código de limpiar y estandarizar campos, y puede ejecutarse con una programación. Dataproc Serverless ahora es Managed Service for Apache Spark, y un trabajo de Spark requiere código.",
-      "src": "7dfa7cf4194b"
+      "es": "Normalizar datos es llevar los valores a un formato estándar. Cloud Data Fusion con Wrangler lo hace de forma visual, sin escribir código, y puede ejecutarse según un horario. Las opciones con Spark, SQL o Dataflow requieren código.",
+      "src": "8d546dc0ee00"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Wrangler en Cloud Data Fusion normaliza valores de teléfono y de país de forma visual sin código y puede programarse como un trabajo recurrente.",
-      "src": "03f3ac7a7b43"
+      "es": "Correcta. Wrangler es una pantalla para limpiar formatos de teléfono y país a base de clics. Data Fusion puede repetir esa limpieza según un horario, sin código.",
+      "src": "aae5004986f3"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Dataflow SQL ya se retiró, y además exigía escribir SQL, así que no es una opción sin código.",
-      "src": "2d2fcbb5c5e5"
+      "es": "Incorrecta. Dataflow SQL ya se retiró. Además exigía escribir SQL, que es código.",
+      "src": "933385d1665a"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un trabajo de Spark en Managed Service for Apache Spark (antes Dataproc Serverless) exige escribir código Spark, así que no es rápido ni sin código.",
-      "src": "f845c630a423"
+      "es": "Incorrecta. Dataproc Serverless, hoy Managed Service for Apache Spark, ejecuta trabajos de Spark. Hay que escribir su código, así que no es rápido ni sin código.",
+      "src": "dd164eef4397"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Las consultas programadas de GoogleSQL en BigQuery exigen escribir SQL, así que no son un enfoque sin código.",
-      "src": "00ef9f3755d2"
+      "es": "Incorrecta. Las consultas programadas pueden repetir la limpieza. Pero alguien debe escribir el GoogleSQL, así que no cumple el requisito de no programar.",
+      "src": "b5c8e80b44b0"
     }
   },
   "imp-290": {
     "studySummary": {
-      "es": "El retroceso exponencial espacia los reintentos para no sobrecargar la aplicación consumidora, y un tema dead-letter distinto del origen guarda los mensajes tras el máximo de 10 intentos de entrega. Usar el mismo tema devolvería los mensajes fallidos al flujo.",
-      "src": "3bd076748a0c"
+      "es": "El retroceso exponencial (exponential backoff) es esperar cada vez más antes de reintentar, lo que protege a una aplicación en apuros. Un tema dead-letter es un lugar aparte para mensajes que siguen fallando. Pub/Sub los manda ahí tras cierto número de intentos, aquí 10.",
+      "src": "1e8aa2ed1d95"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Un plazo de confirmación más largo da más tiempo pero no añade reintentos graduales ni un lugar donde guardar los mensajes fallidos.",
-      "src": "464714b4490e"
+      "es": "Incorrecta. Un plazo de confirmación más largo solo da más tiempo para responder. No reintenta gradualmente ni guarda los mensajes fallidos en un tema.",
+      "src": "8f13fe23c17c"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. La reentrega inmediata reintenta los mensajes fallidos al instante, lo que puede sobrecargar una aplicación consumidora caída.",
-      "src": "9e25bffdb04f"
+      "es": "Incorrecta. La reentrega inmediata reenvía al instante un mensaje fallido. Eso puede sobrecargar la aplicación justo cuando tiene problemas.",
+      "src": "ce07365fdbbd"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Un tema dead-letter igual al tema de origen devuelve los mensajes fallidos al mismo flujo, lo que crea un bucle.",
-      "src": "05b6a4f4c8ea"
+      "es": "Incorrecta. El retroceso es correcto, pero el tema dead-letter es el de origen. Los mensajes fallidos volverían al mismo flujo en un bucle.",
+      "src": "6bcd59d47281"
     },
     "choiceWhy.D": {
-      "es": "Correcta. El retroceso exponencial reintenta de forma gradual, y un tema dead-letter distinto con 10 intentos máximos de entrega guarda los mensajes que siguen fallando.",
-      "src": "299f224c8ec3"
+      "es": "Correcta. El retroceso espacia los reintentos. Tras 10 intentos, el mensaje pasa a un tema distinto donde se conserva para revisarlo.",
+      "src": "5f78a332ffe8"
     }
   },
   "imp-301": {
     "studySummary": {
-      "es": "Dataform está hecho para ELT basado en SQL en BigQuery. Da a los desarrolladores un entorno en el navegador, guarda el SQL en Git como código y programa las canalizaciones.",
-      "src": "f8424a45b4d5"
+      "es": "ELT significa cargar los datos primero y transformarlos dentro del almacén. Dataform está hecho para eso en BigQuery. Se escribe SQL en un editor web, se guarda en Git, una herramienta de historial de versiones, y se programa.",
+      "src": "8d66957f27f6"
     },
     "choiceWhy.A": {
-      "es": "Correcta. Dataform permite a los desarrolladores SQL construir, versionar y programar canalizaciones ELT en BigQuery en un espacio de trabajo intuitivo.",
-      "src": "b122f256bcb8"
+      "es": "Correcta. Dataform da a quienes programan en SQL un espacio web fácil. Maneja el SQL como código con versiones y ejecuta las canalizaciones según un horario.",
+      "src": "314cf4f01598"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Los trabajos de Dataflow leen de Pub/Sub y necesitan código de canalización, lo que no encaja con un equipo ELT centrado en SQL.",
-      "src": "f734352d9a78"
+      "es": "Incorrecta. Dataflow requiere código de canalización en un lenguaje de programación. No aprovecha el SQL del equipo ni sigue ELT.",
+      "src": "dc7511bb6926"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Data Fusion construye canalizaciones ETL de forma visual, lo que no es el enfoque ELT con SQL como código que busca el equipo.",
-      "src": "5bef115b0456"
+      "es": "Incorrecta. Data Fusion arma canalizaciones arrastrando cajas, sobre todo ETL, que transforma antes de cargar. No ofrece el trabajo con SQL como código.",
+      "src": "328bd9c64fcc"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Cloud Composer orquesta tareas, pero no ofrece un entorno de edición SQL y exige escribir código DAG.",
-      "src": "1b1c80783dac"
+      "es": "Incorrecta. Cloud Composer programa y ordena tareas con código Python. No es un editor para desarrollar transformaciones SQL.",
+      "src": "923183df3c90"
     }
   },
   "imp-311": {
     "studySummary": {
-      "es": "La entrega exactly-once de Pub/Sub en una suscripción pull garantiza que un mensaje confirmado con éxito no se vuelva a entregar, así que dos agentes de ventas no procesan el mismo pedido. No añade ningún componente extra al flujo de trabajo.",
-      "src": "4aa4c347a77b"
+      "es": "Con la entrega exactly-once (exactamente una vez), una suscripción pull no reenvía un mensaje confirmado con éxito, es decir, marcado como atendido. Es una opción de Pub/Sub, así que no añades componentes.",
+      "src": "2e1ca55289d6"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una transformación Deduplicate necesita una canalización de Dataflow delante de los agentes, lo que suma la complejidad que se quiere evitar.",
-      "src": "6b054f8d66d2"
+      "es": "Incorrecta. Esto exige una canalización de Dataflow entre Pub/Sub y los agentes. Añade la complejidad que la pregunta quiere evitar.",
+      "src": "6f21f84b483e"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Una base de datos transaccional que rastrea los mensajes pendientes es otro sistema que construir y operar.",
-      "src": "9a2d1a7367fa"
+      "es": "Incorrecta. Tendrías que crear una base de datos y lógica para seguir cada pedido pendiente. Es mucho más que operar.",
+      "src": "fc0bee495973"
     },
     "choiceWhy.C": {
-      "es": "Correcta. La entrega exactly-once en la suscripción pull evita que un mensaje confirmado con éxito se entregue otra vez, sin componentes extra.",
-      "src": "7735c35355aa"
+      "es": "Correcta. Lo activas en la suscripción que ya existe. Un pedido confirmado por un agente no se entrega a otro.",
+      "src": "fdd2f8b9aa04"
     },
     "choiceWhy.D": {
-      "es": "Incorrecta. Una segunda suscripción push solo observa los pedidos y no impide que dos agentes reciban el mismo mensaje.",
-      "src": "a93fe65879be"
+      "es": "Incorrecta. Otra suscripción recibe su propia copia de cada mensaje. Vigilar así los pedidos no impide que dos agentes tomen el mismo.",
+      "src": "da8c9af67cc4"
     }
   },
   "imp-349": {
     "studySummary": {
-      "es": "Las ventanas de sesión agrupan los eventos de un usuario por ráfagas de actividad y se cierran tras un intervalo de inactividad. Una duración de intervalo de 30 minutos coincide exactamente con la definición de una visita al sitio.",
-      "src": "36b20bd69c4a"
+      "es": "Una ventana de sesión agrupa los eventos de un usuario mientras sigue la actividad y se cierra tras una pausa. Si una visita termina tras 30 minutos sin actividad, usa una ventana de sesión con un intervalo (gap) de 30 minutos.",
+      "src": "efd75e6c14b6"
     },
     "choiceWhy.A": {
-      "es": "Incorrecta. Una ventana tumbling de 30 minutos corta el tiempo en bloques fijos, así que una visita puede quedar dividida en dos ventanas.",
-      "src": "cf3e4957ac4c"
+      "es": "Incorrecta. Las ventanas tumbling cortan el tiempo en bloques fijos de 30 minutos. Una visita podría partirse en dos, o dos visitas juntarse.",
+      "src": "e85523eb0a0f"
     },
     "choiceWhy.B": {
-      "es": "Incorrecta. Las ventanas hopping con un período de 1 minuto se superponen mucho y cuentan los mismos clics muchas veces.",
-      "src": "2fe0f0a73234"
+      "es": "Incorrecta. Una ventana hopping que empieza cada 1 minuto se solapa con muchas otras. El mismo clic se cuenta repetidas veces y las pausas se ignoran.",
+      "src": "c498295554cb"
     },
     "choiceWhy.C": {
-      "es": "Incorrecta. Las ventanas hopping de 30 minutos con un período de 30 minutos equivalen a ventanas fijas y no siguen la actividad del usuario.",
-      "src": "7a58e68425b2"
+      "es": "Incorrecta. Una ventana de 30 minutos cada 30 minutos son simples bloques fijos. No espera a que el usuario deje de estar activo.",
+      "src": "173b80e2500a"
     },
     "choiceWhy.D": {
-      "es": "Correcta. Las ventanas de sesión con un intervalo de 30 minutos empiezan con la actividad y terminan tras 30 minutos de inactividad, que es la definición de una visita.",
-      "src": "ca446eb40270"
+      "es": "Correcta. La ventana de cada usuario crece mientras llegan clics. Se cierra tras 30 minutos sin actividad, justo la definición de visita.",
+      "src": "cf1785fb81c6"
     }
   }
 }

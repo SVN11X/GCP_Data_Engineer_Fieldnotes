@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {compileTerms,splitByTerms,lessonTexts,newTermsByLesson} from '../src/app/terms.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'),basics=read('content/basics.json');
+const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'),basics=read('content/basics.json'),authored=read('content/curated.json');
 const idOf=new Map(glossary.map(g=>[g.term,g.id])),basicsIds=basics.cards.flatMap(c=>c.terms).map(t=>idOf.get(t));
 
 /* Units, literal values, code names and words from outside the course. They need no definition. */
-const PLAIN=new Set(['GB','TB','KB','CPU','ID','IDs','URL','PM','GitHub','PDE','KafkaIO','GENERATE_EMBEDDING','ML.GENERATE_EMBEDDING','FORMAT_DATE','CURRENT_DATE','LEFT','INNER','RENAME','STRING','INT64','maximum_bytes_billed','order_id','order_date','item_type','event_time','order_total','parent_id']);
+const PLAIN=new Set(['GB','TB','KB','CPU','ID','IDs','URL','PM','GitHub','PDE','KafkaIO','GENERATE_EMBEDDING','ML.GENERATE_EMBEDDING','FORMAT_DATE','CURRENT_DATE','LEFT','INNER','RENAME','STRING','INT64','maximum_bytes_billed','order_id','order_date','item_type','event_time','order_total','parent_id','event_date','customer_id','ingestion_sequence','AfterWatermark','SQLX','ALREADY_EXISTS','YYYYMMDD','PDF']);
 /* Acronyms, mixed case names and identifiers are the words a newcomer cannot guess. */
 const TECHNICAL=/(?<![\p{L}\p{N}_`])(?:[A-Z][A-Za-z]*[A-Z][A-Za-z0-9]*|[A-Z]{2,}[A-Z0-9_]*|[a-z]+(?:_[a-z]+)+)(?![\p{L}\p{N}_])/gu;
 const unexplained=(texts,entries)=>{
@@ -18,6 +18,10 @@ const unexplained=(texts,entries)=>{
 test('every technical word in a lesson is explained in the glossary',()=>{
  const missing=lessons.flatMap(l=>unexplained(lessonTexts(l),glossary).map(w=>w+' in '+l.id));
  assert.deepEqual(missing,[],'Add the word to content/glossary.json, with a match list, or explain why it is plain in this test');
+});
+test('every technical word in an original question is explained in the glossary',()=>{
+ const missing=authored.flatMap(q=>unexplained([q.text,q.explanation,...q.choices.flatMap(c=>[c.text,c.why])].filter(Boolean),glossary).map(w=>w+' in '+q.id));
+ assert.deepEqual(missing,[]);
 });
 test('the check above catches a word nobody explained',()=>{
  assert.deepEqual(unexplained(['Send it through XQZ and BigQuery.'],glossary),['XQZ']);

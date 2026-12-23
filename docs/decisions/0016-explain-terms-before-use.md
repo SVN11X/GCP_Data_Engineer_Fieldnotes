@@ -15,7 +15,8 @@ Lessons used words such as BigQuery, slot, shuffle and Spark before explaining t
 2. **A basics page (`#basics`).** `content/basics.json` explains 12 building blocks and one end to end example. It is not a lesson, so the 52 lessons and their objectives stay as they are.
 3. **New words per lesson.** The build writes `dist/data/lesson-terms.json`, which lists for each lesson the terms that appear there for the first time in reading order. The lesson shows them before its content.
 4. **Tappable terms.** The first mention of a term in each text opens one shared definition card. It uses the native `popover` attribute, so Escape, outside click and focus return need no library.
-5. **A guard.** `tests/terms.test.mjs` fails when a lesson uses an acronym, a mixed case name or an identifier that the glossary does not explain.
+5. **A guard.** `tests/terms.test.mjs` fails when a lesson or an original question uses an acronym, a mixed case name or an identifier that the glossary does not explain.
+6. **Terms outside lessons.** Practice questions, exam results, the case lab and the service comparison link terms the same way. A running exam does not, because a definition could give the answer away.
 
 ## Alternatives considered
 

@@ -73,37 +73,37 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#lab',
       Icon: FlaskConical,
       tone: 'text-violet-700 dark:text-violet-400 bg-violet-500/12',
-      title: isEs ? 'Laboratorio de simuladores' : 'Interactive Engineering Lab',
+      title: isEs ? 'Laboratorio' : 'Lab',
       desc: isEs
-        ? '4 arquitecturas React Flow con inyección de fallos, matriz de bloques BigQuery y watermarks.'
-        : '4 failure-injectable React Flow blueprints, BigQuery 300-block grid & streaming watermarks.',
+        ? 'Mueve y rompe sistemas pequeños para ver cómo funcionan.'
+        : 'Move and break small systems to see how they work.',
     },
     {
       href: '#practice',
       Icon: HelpCircle,
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
-      title: isEs ? `Banco examen 2026 (${activeQuestions.length} vigentes)` : `2026 Question Bank (${activeQuestions.length} active)`,
+      title: isEs ? `Preguntas de práctica (${activeQuestions.length})` : `Practice questions (${activeQuestions.length})`,
       desc: isEs
-        ? '148 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 109 archivadas.'
-        : '148 original scenarios + current bank with 2026 name bridges, spaced review, and 109 archived.',
+        ? '148 escritas para este sitio y 252 importadas, con la razón de cada opción. Hay 109 archivadas más.'
+        : '148 written for this site and 252 imported, with the reason for each option. Plus 109 archived ones.',
     },
     {
       href: '#exam',
       Icon: Timer,
       tone: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/12',
-      title: isEs ? 'Simulacro cronometrado' : 'Timed Mock Exam',
+      title: isEs ? 'Examen de práctica' : 'Practice exam',
       desc: isEs
-        ? 'Grupo de 113 preguntas ponderadas por dominio (50 preguntas · 120 min o sprint de 15).'
-        : 'Weighted 113-question pool (50-question 120-min full mock or 15-question sprint).',
+        ? 'Con tiempo: 50 preguntas en 120 minutos, o 15 preguntas en 30.'
+        : 'With a timer: 50 questions in 120 minutes, or 15 questions in 30.',
     },
     {
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Estudio de inglés técnico (328)' : 'Technical English Studio (328)',
+      title: isEs ? 'Palabras técnicas (449)' : 'Technical words (449)',
       desc: isEs
-        ? 'Tarjetas interactivas con pronunciación y contexto real del examen en inglés.'
-        : 'Interactive flashcards with pronunciation and real exam phrasing.',
+        ? 'Tarjetas con el significado, un ejemplo y la pronunciación en inglés.'
+        : 'Cards with the meaning, an example and the pronunciation.',
     },
   ];
 

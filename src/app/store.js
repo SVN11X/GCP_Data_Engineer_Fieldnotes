@@ -536,7 +536,7 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     modernEquivalent: reviewItem.modernEquivalent ?? q.modernEquivalent,
     retiredReason: (useEs && reviewItem.retiredReasonEs) || (reviewItem.retiredReason ?? q.retiredReason),
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
-    displayChoices: reviewItem.displayChoices ?? q.displayChoices,
+    displayChoices: useEs ? undefined : (reviewItem.displayChoices ?? q.displayChoices),
     ...(studySummary ? { studySummary } : {}),
     ...(reviewItem.reviewedAnswer ? { answer: reviewItem.reviewedAnswer, reviewNote: '' } : {}),
     choices: (q.choices || []).map(c => {

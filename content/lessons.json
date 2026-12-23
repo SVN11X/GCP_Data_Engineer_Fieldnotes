@@ -934,7 +934,7 @@
       },
       {
         "title": "4. Check that the tool supports your database",
-        "body": "Before you choose, write down the exact version of your database, which column identifies each row, how rows are updated or deleted, and when you may stop the system. Not every old format is supported. Also separate two tools. Database Migration Service moves a working application database (OLTP, Online Transaction Processing) to Cloud SQL or AlloyDB, so the application keeps using it. Datastream copies the changes to BigQuery for analysis.",
+        "body": "Before you choose, write down the exact version of your database and which column identifies each row. Note also how rows are updated or deleted, and when you may stop the system. Not every old format is supported. Also separate two tools. Database Migration Service moves a working application database (OLTP, Online Transaction Processing) to Cloud SQL or AlloyDB, so the application keeps using it. Datastream copies the changes to BigQuery for analysis.",
         "references": [
           "stream",
           "mysql",
@@ -1219,7 +1219,7 @@
     "sections": [
       {
         "title": "1. Separate files from live databases",
-        "body": "For files there are three choices. Use the command gcloud storage cp for a small copy that you do once. Use Storage Transfer Service for copies that repeat, such as every night. Use Transfer Appliance, a device you ship, when the network is too slow. None of them follows a live database. For that, Datastream sends the changes to BigQuery for analysis (this is CDC, Change Data Capture), and Database Migration Service moves the application database itself (OLTP, Online Transaction Processing).",
+        "body": "For files there are three choices. Use the command gcloud storage cp for a small copy that you do once. Use Storage Transfer Service for copies that repeat, such as every night. Use Transfer Appliance, a device you ship, when the network is too slow. None of them follows a live database. For that, Datastream sends the changes to BigQuery for analysis. This is CDC, Change Data Capture. Database Migration Service moves the application database itself. This is OLTP, Online Transaction Processing.",
         "references": [
           "transfer",
           "appliance",
@@ -1404,7 +1404,7 @@
       },
       {
         "title": "6. Starting a job is not the same as reading the data",
-        "body": "Google Cloud separates two kinds of action. The control plane is for managing things, such as starting a Dataflow job. The data plane is for touching the data, such as a worker reading a record. Permission for one does not give the other. In a Shared VPC, the network belongs to a host project, so you may start a job in your service project and still not be allowed to use the subnet. Use separate identities for the person who starts the job, the workers and Google's service agent.",
+        "body": "Google Cloud separates two kinds of action. The control plane is for managing things, such as starting a Dataflow job. The data plane is for touching the data, such as a worker reading a record. Permission for one does not give the other. In a Shared VPC, the network belongs to another project, called the host project. So you may start a job in your own project and still not be allowed to use the subnet. Use separate identities for the person who starts the job, the workers and Google's service agent.",
         "references": [
           "dfiam",
           "network"
@@ -3541,7 +3541,7 @@
       },
       {
         "title": "3. Walk through a change that is not compatible",
-        "body": "Today a job adds events in blocks of 5 minutes. The new version groups them by user session, which ends after 15 minutes without activity. The old totals do not fit in the new groups, so an update is not possible. The steps are: check that Pub/Sub keeps messages long enough, drain the old job and wait until it ends, start the new one on the same subscription, and compare the totals of that period with the source."
+        "body": "Today a job adds events in blocks of 5 minutes. The new version groups them by user session, which ends after 15 minutes without activity. The old totals do not fit in the new groups, so an update is not possible. The steps are: first check that Pub/Sub keeps messages long enough. Then drain the old job and wait until it ends. Start the new one on the same subscription. Last, compare the totals of that period with the source."
       },
       {
         "title": "4. Keep the settings next to the code",
@@ -5264,7 +5264,7 @@
       },
       {
         "title": "2. Put the information next to the table",
-        "body": "Many teams describe their tables in a spreadsheet. Soon nobody updates it. Knowledge Catalog (formerly Dataplex Universal Catalog) keeps that information connected to the real table. For each table, publish four things: the name of the owner, the official place to query it with SQL, the quality checks and an SLA, which is a promise about when it is updated, for example before 8 each morning."
+        "body": "Many teams describe their tables in a spreadsheet. Soon nobody updates it. Knowledge Catalog (formerly Dataplex Universal Catalog) keeps that information connected to the real table. For each table, publish four things: the name of the owner, the official place to query it with SQL, the quality checks and an SLA. An SLA is a promise about when it is updated, for example before 8 each morning."
       },
       {
         "title": "3. Walk through marketing and finance",
@@ -5272,7 +5272,7 @@
       },
       {
         "title": "4. What a good data product includes",
-        "body": "A data product is a table prepared so that others can use it without asking. Compare it with food in a shop: it has a label. The label says who made it (the team), what it contains (each column, and whether revenue is before or after discounts), when it is updated, where to get it (a BigQuery table or BigQuery sharing) and whether it passed its quality checks. Without the label, finding the table does not help much.",
+        "body": "A data product is a table prepared so that others can use it without asking. Compare it with food in a shop: it has a label. The label says which team made it and what each column contains, for example whether revenue is before or after discounts. It says when the data is updated and where to get it, in a BigQuery table or in BigQuery sharing. It also says whether the data passed its quality checks. Without the label, finding the table does not help much.",
         "references": [
           "catalog",
           "sharing"

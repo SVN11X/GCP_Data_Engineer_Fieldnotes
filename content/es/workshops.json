@@ -5,24 +5,24 @@
    "src": "2b17d3485f5a"
   },
   "goal": {
-   "es": "Conserva una sola observación, la más reciente, por cada clave de negocio estable y elígela siempre igual.",
-   "src": "407e12063393"
+   "es": "Conserva una fila por ID, la más nueva. La elección debe ser la misma cada vez que lo ejecutas.",
+   "src": "bbd1ee7ffbac"
   },
   "steps.0.text": {
-   "es": "Indica que la granularidad (grain) del destino es una fila por ID.",
-   "src": "c1953c96c145"
+   "es": "Di qué significa una fila del resultado: una fila por ID.",
+   "src": "743a7652a896"
   },
   "steps.1.text": {
-   "es": "Ordena por la hora del evento y después por la secuencia, para que un empate se resuelva de forma determinista.",
-   "src": "2e84520f6387"
+   "es": "Ordena por la hora del evento. Si dos horas son iguales, ordena por secuencia, así siempre gana la misma fila.",
+   "src": "55b9690ee2d8"
   },
   "steps.2.text": {
    "es": "Predice la suma final antes de ejecutar el ejemplo local.",
    "src": "e64e51bda44f"
   },
   "steps.3.text": {
-   "es": "Revisa las versiones conservadas y explica por qué la clave repetida no es una entidad nueva.",
-   "src": "e9a348f552e5"
+   "es": "Mira las filas que quedan. Explica por qué un ID repetido es una versión más nueva y no otra cosa.",
+   "src": "fe391ad1b881"
   },
   "prediction.prompt": {
    "es": "¿Cuál es la suma después de elegir la última observación por ID?",
@@ -39,332 +39,332 @@
  },
  "join-grain": {
   "title": {
-   "es": "Encuentra la multiplicación de ingresos",
-   "src": "45c2ab26e03d"
+   "es": "Encuentra por qué los ingresos salen de más",
+   "src": "ccb74523fca4"
   },
   "goal": {
-   "es": "Explica con exactitud cómo una unión (join) de uno a muchos cambia una suma a nivel de pedido.",
-   "src": "972903bb04bc"
+   "es": "Mira cómo unir un pedido con sus muchos artículos repite el total del pedido.",
+   "src": "057c9d6895c9"
   },
   "steps.0.text": {
    "es": "Escribe qué significa una fila de pedido y una fila de artículo.",
    "src": "275cc0e2bca4"
   },
   "steps.1.text": {
-   "es": "Enumera las filas unidas antes de calcular los ingresos.",
-   "src": "d89d38179a16"
+   "es": "Escribe las filas unidas una por una antes de sumar.",
+   "src": "cb1c63c25053"
   },
   "steps.2.text": {
-   "es": "Compara la suma unida con la suma verdadera a la granularidad del pedido.",
-   "src": "a13bfe8c340a"
+   "es": "Compara esa suma con la verdadera, que cuenta cada pedido una vez.",
+   "src": "9ec0a26fea19"
   },
   "steps.3.text": {
    "es": "Explica por qué SUM(DISTINCT amount) no es una solución general si dos pedidos tienen el mismo monto.",
    "src": "ff885a67f04c"
   },
   "prediction.prompt": {
-   "es": "¿Qué devuelve la suma simple de los totales de pedido después de esta unión?",
-   "src": "13fcddebbf4d"
+   "es": "Después de esta unión, ¿cuánto da sumar sin más los totales de los pedidos?",
+   "src": "a9a7a3608a3d"
   },
   "prediction.unit": {
    "es": "unidades de monto",
    "src": "eb11f851b881"
   },
   "explanation": {
-   "es": "Los montos unidos son 100, 100 y 80, y dan 280. Los pedidos de origen suman 180. Corrige el modelo o preagrega a la granularidad prevista. DISTINCT sobre una medida puede unir por error montos iguales de pedidos distintos.",
-   "src": "c4bce3cce76e"
+   "es": "Los montos unidos son 100, 100 y 80, y dan 280. Los pedidos reales suman 180. El primer pedido tiene dos artículos, así que su total aparece dos veces. Suma los pedidos antes de unir. DISTINCT no lo arregla, porque dos pedidos distintos pueden tener el mismo monto.",
+   "src": "fa2c090ff95f"
   }
  },
  "quality-contract": {
   "title": {
-   "es": "Rechaza las filas no válidas con un contrato explícito",
-   "src": "75688e5fa118"
+   "es": "Encuentra las filas que rompen las reglas",
+   "src": "9fbd46f11c4d"
   },
   "goal": {
-   "es": "Prueba la completitud, la unicidad y los valores como propiedades de calidad distintas.",
-   "src": "cb08518ea86d"
+   "es": "Revisa tres cosas distintas: que no falte ningún valor, que no se repita ningún ID y que los valores tengan sentido.",
+   "src": "5e4b19399774"
   },
   "steps.0.text": {
-   "es": "Exige un ID único que no sea nulo, un monto que no sea nulo ni negativo y un correo que contenga @.",
-   "src": "70d572ea980f"
+   "es": "Las reglas son: el ID existe y no se repite, el monto existe y no es negativo, y el correo contiene @.",
+   "src": "80cfafcc81ab"
   },
   "steps.1.text": {
-   "es": "Marca cada fila que viole la unicidad, incluidas las dos copias de un ID duplicado.",
-   "src": "79b3869f1a5f"
+   "es": "Marca cada fila con un ID repetido, incluidas las dos copias.",
+   "src": "3762bcaac8a2"
   },
   "steps.2.text": {
-   "es": "Guarda la regla y la referencia a la fila original junto con cada error.",
-   "src": "405331d124b9"
+   "es": "Para cada error, anota la regla que falló y el número de la fila.",
+   "src": "481dccd0b57b"
   },
   "steps.3.text": {
-   "es": "Revisa las salidas buenas y las no válidas antes de describir una vía de reproceso (replay).",
-   "src": "8a8d67cba2da"
+   "es": "Mira las filas buenas y las malas. Luego explica cómo corregirías las malas y las cargarías otra vez.",
+   "src": "b774b145f11c"
   },
   "prediction.prompt": {
-   "es": "¿Cuántas filas violan al menos una de las reglas indicadas?",
-   "src": "097ca41f8b76"
+   "es": "¿Cuántas filas rompen al menos una regla?",
+   "src": "7ffffabafc89"
   },
   "prediction.unit": {
    "es": "filas",
    "src": "bc51e9e65d79"
   },
   "explanation": {
-   "es": "Las filas 1 y 2 violan la regla de ID único. La fila 2 también viola la comprobación de correo, que es simple a propósito. La fila 3 no tiene ID y tiene un monto negativo. La fila 4 no tiene monto. Solo la fila 5 cumple este contrato de juguete. La comprobación de @ no es, a propósito, un validador completo de correos del mundo real.",
-   "src": "38cc090e3ded"
+   "es": "Las filas 1 y 2 tienen el mismo ID. La fila 2 además tiene un correo sin @. La fila 3 no tiene ID y su monto es negativo. La fila 4 no tiene monto. Solo la fila 5 cumple todas las reglas. Buscar @ es una revisión simple, y un sistema real necesita una mejor.",
+   "src": "27b5784cfcb7"
   }
  },
  "merge-replay": {
   "title": {
-   "es": "Repite dos veces un lote con versiones",
-   "src": "79c26a9ed652"
+   "es": "Carga dos veces el mismo lote",
+   "src": "4b34a0ddf2b9"
   },
   "goal": {
-   "es": "Muestra por qué una operación de estado actual que usa versiones se puede repetir sin problema.",
-   "src": "20e8b4d59451"
+   "es": "Mira que cargar otra vez los mismos cambios no hace daño si cada fila tiene un número de versión.",
+   "src": "fcf94027c089"
   },
   "steps.0.text": {
-   "es": "Define como estado actual la última versión aceptada de cada entidad.",
-   "src": "a777db665925"
+   "es": "La tabla debe tener solo la versión más nueva de cada ID.",
+   "src": "6728ccd0da58"
   },
   "steps.1.text": {
-   "es": "Aplica solo los cambios con una versión estrictamente más nueva, o inserta una entidad nueva.",
-   "src": "a3c1e469f012"
+   "es": "Actualiza una fila solo si la versión nueva es mayor. Si el ID no existe, insértalo.",
+   "src": "160d172b41e6"
   },
   "steps.2.text": {
    "es": "Ejecuta el mismo lote otra vez y compara el número de filas y la suma.",
    "src": "50f935be24b5"
   },
   "steps.3.text": {
-   "es": "Explica por qué las eliminaciones necesitarían una regla explícita adicional.",
-   "src": "6a741c33bc46"
+   "es": "Explica por qué borrar filas necesitaría una regla más.",
+   "src": "43c5d658d6dc"
   },
   "prediction.prompt": {
-   "es": "¿Cuál es el monto total después de una ejecución y después de la repetición idéntica? Escribe el total común.",
-   "src": "1d1292c49799"
+   "es": "¿Cuál es el monto total después de la primera carga y de la segunda? Es el mismo número.",
+   "src": "3c7c9163a9ca"
   },
   "prediction.unit": {
    "es": "unidades de monto",
    "src": "eb11f851b881"
   },
   "explanation": {
-   "es": "El destino contiene a/version 3/amount 30, b/version 1/amount 5 y c/version 1/amount 7. Son tres filas que suman 42. Repetir los mismos cambios no aumenta el total. Este ejemplo supone que las versiones del origen se pueden comparar y no implementa eliminaciones.",
-   "src": "1e99eaa4f4e1"
+   "es": "La tabla termina con a/version 3/amount 30, b/version 1/amount 5 y c/version 1/amount 7. Estas tres filas suman 42. La segunda carga no trae ninguna versión mayor, así que nada cambia. Este ejemplo no borra filas.",
+   "src": "88e41f61f97e"
   }
  },
  "late-corrections": {
   "title": {
-   "es": "Recupera un total por tiempo del evento",
-   "src": "8ac18ce4e7c0"
+   "es": "Cuenta los eventos que llegan tarde",
+   "src": "646253b1de2a"
   },
   "goal": {
-   "es": "Compara los mismos eventos retrasados con dos políticas de tardanza explícitas.",
-   "src": "b58e9e0769be"
+   "es": "Procesa los mismos eventos dos veces: una sin esperar a los que llegan tarde y otra esperando 3 minutos.",
+   "src": "6b5a560d519d"
   },
   "steps.0.text": {
-   "es": "Abre los laboratorios interactivos y procesa los seis eventos con 0 minutos de tardanza permitida (allowed lateness).",
-   "src": "d9820607189d"
+   "es": "Abre los laboratorios interactivos y procesa los seis eventos con 0 minutos de espera (allowed lateness).",
+   "src": "548d9f48e748"
   },
   "steps.1.text": {
-   "es": "Repite con 3 minutos de tardanza permitida y mantén fija la secuencia de eventos.",
-   "src": "3c3eac6a49d9"
+   "es": "Repite con 3 minutos de espera. Deja los eventos en el mismo orden.",
+   "src": "7f3a2be7343b"
   },
   "steps.2.text": {
-   "es": "Identifica el evento D y la marca de agua (watermark) antes de que llegue.",
-   "src": "ae707222f8f3"
+   "es": "Encuentra el evento D. Mira la marca de agua (watermark), que es la hora a la que el sistema cree haber llegado, justo antes de D.",
+   "src": "2358442d8500"
   },
   "steps.3.text": {
-   "es": "Explica por qué la regla de watermark de este ejemplo es un modelo ilustrativo y no la implementación de Dataflow.",
-   "src": "0da4392ab73b"
+   "es": "Recuerda que este ejemplo es simple. Dataflow estima la marca de agua (watermark) de otra forma.",
+   "src": "2c2009bf071b"
   },
   "prediction.prompt": {
-   "es": "¿Cuál es el total aceptado después de todos los eventos con 3 minutos de tardanza permitida?",
-   "src": "16ce18995b8e"
+   "es": "¿Cuál es el total después de todos los eventos, esperando 3 minutos?",
+   "src": "d6d1d04b1bd7"
   },
   "prediction.unit": {
    "es": "unidades de valor",
    "src": "550e0977fdf0"
   },
   "explanation": {
-   "es": "Con el modelo local documentado, el evento D se acepta con la política de tres minutos. Los seis valores suman 140. Con cero minutos, la ventana temprana ya vencida descarta D y el total es 100. La hora original del evento, y no la hora de llegada, elige su ventana.",
-   "src": "858e1874a193"
+   "es": "Con tres minutos de espera, el evento D todavía cuenta y los seis valores suman 140. Con cero minutos, el periodo de D ya está cerrado. D se descarta y el total es 100. D pertenece al periodo en que ocurrió, no al periodo en que llegó.",
+   "src": "29ed88a3dd87"
   }
  },
  "scan-comparison": {
   "title": {
-   "es": "Compara las lecturas lógicas con una carga de trabajo fija",
-   "src": "746e45f2a681"
+   "es": "Lee menos datos con una tabla mejor",
+   "src": "209459b28699"
   },
   "goal": {
-   "es": "Mantén iguales los datos y las columnas elegidas, y cambia solo cómo se organiza la tabla para ajustarse a la consulta.",
-   "src": "db8d54a3f0a5"
+   "es": "Usa los mismos datos y la misma consulta. Cambia solo cómo se organiza la tabla.",
+   "src": "5220c148a086"
   },
   "steps.0.text": {
-   "es": "Usa el conjunto de datos de juguete de 30 días × 10 GB por día y diez países con el mismo volumen.",
-   "src": "f7724fc6ae63"
+   "es": "El ejemplo tiene 30 días × 10 GB por día, y diez países con la misma cantidad de datos.",
+   "src": "6f25403f2e48"
   },
   "steps.1.text": {
    "es": "Consulta siete días y un país.",
    "src": "500a2e5a972d"
   },
   "steps.2.text": {
-   "es": "Compara tres organizaciones: sin orden, particionada por fecha y una que además omite los otros países en el caso ideal (pruning).",
-   "src": "31f1d5907d5a"
+   "es": "Compara tres tablas: una sin orden, una dividida por fecha y una que además omite los otros países.",
+   "src": "c2f2563fb35a"
   },
   "steps.3.text": {
-   "es": "Explica por qué estos bytes lógicos no son una cotización real de facturación de BigQuery.",
-   "src": "0a3499384b6c"
+   "es": "Explica por qué estos números no son el precio real de una consulta en BigQuery.",
+   "src": "e8ae2334411d"
   },
   "prediction.prompt": {
-   "es": "Con un descarte de datos ideal, ¿cuántos GB lee la consulta si la tabla está dividida por fecha y además omite los demás países?",
-   "src": "422485fee754"
+   "es": "¿Cuántos GB lee la consulta si la tabla está dividida por fecha y además omite los otros países?",
+   "src": "bad0a61a145e"
   },
   "prediction.unit": {
    "es": "GB",
    "src": "b4043b0b8297"
   },
   "explanation": {
-   "es": "La lectura lógica completa es de 300 GB. Siete fechas elegidas requieren 70 GB, y una poda ideal a uno de diez países con el mismo volumen da 7 GB. Los bloques de almacenamiento reales, los planes, la eficacia del clustering y el modelo de facturación pueden ser distintos.",
-   "src": "168267906abb"
+   "es": "Leer todo son 300 GB. Siete días son 70 GB. Uno de diez países iguales es la décima parte, o sea 7 GB. En la vida real, BigQuery omite bloques completos de datos, así que puede leer algo más.",
+   "src": "252d31ac0266"
   }
  },
  "identity-map": {
   "title": {
-   "es": "Dibuja el límite de permisos que falla",
-   "src": "2e28bbfab890"
+   "es": "Encuentra quién necesita el permiso",
+   "src": "a5dea5966994"
   },
   "goal": {
-   "es": "Identifica qué actor necesita de verdad cada operación.",
-   "src": "443a9a5fa697"
+   "es": "Un trabajo no puede leer sus datos. Encuentra qué cuenta necesita el permiso.",
+   "src": "23f7f62d10be"
   },
   "steps.0.text": {
-   "es": "Enumera quien envía el trabajo (submitter), el worker y el analista como principales (principals) distintos.",
-   "src": "dd97d8f7f6d4"
+   "es": "Escribe tres cuentas por separado: el submitter (quien envía el trabajo), el worker (la máquina que lo hace) y el analista.",
+   "src": "aec146ec4e95"
   },
   "steps.1.text": {
-   "es": "Asigna capacidades solo sobre los recursos que las necesitan.",
-   "src": "4242e20c60a6"
+   "es": "Da a cada una solo el permiso que usa, sobre el recurso exacto.",
+   "src": "3474a0b47155"
   },
   "steps.2.text": {
-   "es": "Revisa los permisos heredados antes de afirmar que producción está aislada.",
-   "src": "59abe45a996f"
+   "es": "Busca permisos que vienen de una carpeta o de la organización, porque también cuentan.",
+   "src": "09ebdc3ca6af"
   },
   "steps.3.text": {
-   "es": "Explica por qué dar Owner a la persona no es la primera solución para un error de lectura del worker.",
-   "src": "99ea81e1e5c8"
+   "es": "Explica por qué hacer Owner a una persona no resuelve un error de lectura del worker.",
+   "src": "eb3aedac5db9"
   },
   "prediction.prompt": {
-   "es": "¿Qué actor necesita directamente el permiso de lectura de la fuente en este ejemplo?",
-   "src": "42449ccc800e"
+   "es": "¿Qué cuenta necesita permiso para leer los datos de origen?",
+   "src": "54be66031413"
   },
   "prediction.unit": {
    "es": "nombre del actor",
    "src": "5e56e87f72e6"
   },
   "explanation": {
-   "es": "El worker lee la fuente. La capacidad de lanzar el trabajo, que es de quien lo envía, es un límite distinto, y el analista consume solo la salida aprobada. Los roles y la configuración de red reales deben revisarse para los servicios y los recursos exactos.",
-   "src": "a3d596244279"
+   "es": "El worker abre los datos de origen, así que su cuenta necesita el permiso. Quien envía el trabajo solo necesita poder iniciarlo. El analista solo lee la tabla final.",
+   "src": "3fbde23f2cd0"
   }
  },
  "quality-gate": {
   "title": {
-   "es": "Haz que una aserción fallida bloquee la publicación",
-   "src": "f1668d50ddde"
+   "es": "Detén la publicación cuando falla una revisión",
+   "src": "064c1645f841"
   },
   "goal": {
-   "es": "Sigue los efectos de las dependencias entre tareas sin llamar a un servicio de nube.",
-   "src": "f9399e6be663"
+   "es": "Sigue qué tarea espera a cuál y mira qué se detiene cuando falla una revisión.",
+   "src": "88b0d3342746"
   },
   "steps.0.text": {
-   "es": "Lee las aristas de dependencia explícitas.",
-   "src": "199e025bc8c3"
+   "es": "Lee la lista que dice qué tarea depende de cuál.",
+   "src": "316cd736b74c"
   },
   "steps.1.text": {
-   "es": "Supón que load y transform tienen éxito pero assert falla.",
-   "src": "ddd531e71853"
+   "es": "Imagina que load y transform funcionan, pero assert, la revisión de calidad, falla.",
+   "src": "7f072891ed08"
   },
   "steps.2.text": {
-   "es": "Identifica qué consumidor no debe ejecutarse.",
-   "src": "f15677d60d3a"
+   "es": "Encuentra la tarea que no debe ejecutarse.",
+   "src": "07297a743e7d"
   },
   "steps.3.text": {
-   "es": "Describe cómo probarías esta vía de fallo en la configuración real del flujo de trabajo.",
-   "src": "a4efd02b65b3"
+   "es": "Di cómo harías fallar una revisión a propósito, para probar esto en un sistema real.",
+   "src": "81777a89f2ff"
   },
   "prediction.prompt": {
-   "es": "¿Qué tarea debe quedar bloqueada después de que falle la aserción?",
-   "src": "7994eb03e795"
+   "es": "¿Qué tarea debe detenerse después de que falle la revisión?",
+   "src": "67bd9d2c6920"
   },
   "prediction.unit": {
    "es": "ID de tarea",
    "src": "ce9878b2f97c"
   },
   "explanation": {
-   "es": "Como publish depende de assert, debe seguir bloqueada después de que falle el control de calidad. Si publish dependiera solo de transform, la comprobación de calidad no establecería ese control. Este es un modelo local de dependencias, no una ejecución real de Airflow o de Dataform.",
-   "src": "020963088123"
+   "es": "publish depende de assert, así que no se ejecuta cuando assert falla. Si publish dependiera solo de transform, se publicarían datos malos. Este ejemplo corre en tu navegador y no usa Airflow ni Dataform.",
+   "src": "5744a8398703"
   }
  },
  "rpo-ledger": {
   "title": {
-   "es": "Calcula la antigüedad del estado recuperable",
-   "src": "b84313fe9f3c"
+   "es": "¿Cuántos datos perderías?",
+   "src": "5edc564224a2"
   },
   "goal": {
-   "es": "Usa evidencia de recuperación completada y no la etiqueta de una copia programada.",
-   "src": "382aa9314a75"
+   "es": "Después de un fallo, encuentra la copia más nueva que esté completa. Su edad te dice cuántos datos pierdes.",
+   "src": "411116e47adb"
   },
   "steps.0.text": {
-   "es": "Interpreta el minuto 0 como las 09:00 y el minuto 63 como las 10:03.",
-   "src": "581133b47cab"
+   "es": "El minuto 0 son las 09:00, y el minuto 63 son las 10:03, cuando ocurre el fallo.",
+   "src": "8507880612cf"
   },
   "steps.1.text": {
-   "es": "Excluye las instantáneas (snapshots) que no estaban completas en el momento del fallo.",
-   "src": "a9e9a367f6ee"
+   "es": "Quita las copias que no habían terminado en el momento del fallo.",
+   "src": "587dea8bd31c"
   },
   "steps.2.text": {
-   "es": "Encuentra la hora de captura recuperable conocida más reciente.",
-   "src": "98b02fcde1ab"
+   "es": "De las que quedan, toma la más nueva.",
+   "src": "361f3623d41f"
   },
   "steps.3.text": {
-   "es": "Compara la antigüedad de la pérdida de datos con el tiempo aparte que se necesita para reanudar la aplicación.",
-   "src": "f9a2ad13fbb8"
+   "es": "Separa dos preguntas: cuántos datos pierdes y cuánto tardas en volver a funcionar.",
+   "src": "c2f7e4265ea4"
   },
   "prediction.prompt": {
-   "es": "¿Qué antigüedad tiene el último estado recuperable conocido en el momento del fallo?",
-   "src": "2130fa19292a"
+   "es": "¿Qué edad tiene la copia completa más nueva cuando ocurre el fallo?",
+   "src": "600a09df60fd"
   },
   "prediction.unit": {
    "es": "minutos",
    "src": "90e63d85fa1a"
   },
   "explanation": {
-   "es": "La captura de las 10:00 no está completa a las 10:03 con los supuestos de este ejemplo. La última captura completada representa las 09:30. Su antigüedad es de 33 minutos. El RTO (tiempo objetivo de recuperación) es otra medida: cubre la restauración del servicio de negocio real.",
-   "src": "585cd2b1e8f4"
+   "es": "La copia de las 10:00 no ha terminado a las 10:03, así que no puedes usarla. La copia completa más nueva es de las 09:30, que son 33 minutos antes. Pierdes esos minutos de datos. El RTO es otra medida: el tiempo hasta que el servicio vuelve a funcionar.",
+   "src": "f0ec450d6bab"
   }
  },
  "model-metrics": {
   "title": {
-   "es": "Lee los errores de negocio de un clasificador",
-   "src": "92cb79a8e434"
+   "es": "Mide los errores de un modelo",
+   "src": "cfec9e893bb4"
   },
   "goal": {
-   "es": "Calcula la precisión (precision) y el recall (sensibilidad) a partir de conteos que se pueden interpretar.",
-   "src": "93a53d3092cf"
+   "es": "Calcula la precisión (precision) y el recall contando alertas correctas e incorrectas.",
+   "src": "f477f4589184"
   },
   "steps.0.text": {
-   "es": "Cuenta las alertas positivas: verdaderos positivos más falsos positivos.",
-   "src": "679071119234"
+   "es": "Cuenta todas las alertas del modelo: las correctas (verdaderos positivos) más las equivocadas (falsos positivos).",
+   "src": "ca4753d51aba"
   },
   "steps.1.text": {
-   "es": "Cuenta los positivos reales: verdaderos positivos más falsos negativos.",
-   "src": "841469c91b4d"
+   "es": "Cuenta todos los casos reales: los encontrados (verdaderos positivos) más los que se escaparon (falsos negativos).",
+   "src": "6a9bbdc31505"
   },
   "steps.2.text": {
-   "es": "Calcula la precisión y el recall con denominadores distintos.",
-   "src": "518c20d97b78"
+   "es": "Divide las alertas correctas por cada uno de esos dos totales. El primero da la precisión y el segundo da el recall.",
+   "src": "169c41877ed3"
   },
   "steps.3.text": {
-   "es": "Explica qué costo operativo influiría en un cambio de umbral.",
-   "src": "24ec52084fd3"
+   "es": "Di qué error cuesta más en tu negocio: una alerta equivocada o un caso que se escapa.",
+   "src": "c36da9123760"
   },
   "prediction.prompt": {
    "es": "¿Cuál es la precisión como porcentaje, redondeada a un decimal?",
@@ -375,84 +375,84 @@
    "src": "fd86717aca41"
   },
   "explanation": {
-   "es": "La precisión es 8/(8+4) = 66.7 % y el recall es 8/(8+2) = 80 %. La exactitud global (accuracy) no se puede obtener sin la información de la población negativa. Una decisión sobre el umbral debe considerar el costo de los positivos que no se detectan y el trabajo de revisión innecesario.",
-   "src": "e09fd8b85f4c"
+   "es": "La precisión es 8/(8+4) = 66.7 %: de todas las alertas, esa parte era correcta. El recall es 8/(8+2) = 80 %: de todos los casos reales, esa parte se encontró. Si es peor que se escape un caso, acepta más alertas equivocadas.",
+   "src": "6a5bd54859d7"
   }
  },
  "authorized-retrieval": {
   "title": {
-   "es": "Filtra la evidencia antes de generar",
-   "src": "4bdb4c27f457"
+   "es": "Revisa el permiso antes de que el modelo responda",
+   "src": "308b4652d0a0"
   },
   "goal": {
-   "es": "Mantén fuera del contexto del modelo un pasaje relevante pero prohibido.",
-   "src": "4b63f1df3923"
+   "es": "No entregues al modelo un texto que la persona no puede leer, aunque sea útil.",
+   "src": "325779f69f62"
   },
   "steps.0.text": {
-   "es": "Trata los puntajes que se dan como valores de relevancia ilustrativos.",
-   "src": "ebdf3ecf3d09"
+   "es": "Los puntajes son inventados. Un puntaje más alto significa un texto más cercano a la pregunta.",
+   "src": "f479fb2ab9c7"
   },
   "steps.1.text": {
-   "es": "Filtra por la audiencia permitida del usuario antes de elegir el contexto.",
-   "src": "91550ea49431"
+   "es": "Primero quita los textos que esta persona no puede leer.",
+   "src": "def34d9b3e72"
   },
   "steps.2.text": {
-   "es": "Encuentra el pasaje permitido con la posición más alta.",
-   "src": "265b90cb929e"
+   "es": "De los que quedan, toma el del puntaje más alto.",
+   "src": "a9ec9ac068fb"
   },
   "steps.3.text": {
-   "es": "Conserva el ID y la versión de la fuente de cada pasaje. No confíes en ocultar texto en la respuesta final.",
-   "src": "1962b484e24f"
+   "es": "Guarda el ID y la versión de cada texto. Ocultar palabras en la respuesta final no basta, porque el modelo ya las leyó.",
+   "src": "149ac6cf8268"
   },
   "prediction.prompt": {
-   "es": "¿Qué ID de fragmento (chunk) es el resultado autorizado con la posición más alta?",
-   "src": "caa21c7c5c1e"
+   "es": "¿Qué ID de texto tiene el puntaje más alto entre los permitidos?",
+   "src": "086b2603828d"
   },
   "prediction.unit": {
    "es": "ID de fragmento",
    "src": "75d63b924e67"
   },
   "explanation": {
-   "es": "finance-private tiene el puntaje de relevancia más alto del ejemplo, pero no está autorizado para este usuario. policy-public es el resultado permitido con la posición más alta. La similitud no es una decisión de permisos, y ocultar datos en la respuesta final no reemplaza una recuperación autorizada.",
-   "src": "5a9897abb14b"
+   "es": "finance-private tiene el puntaje más alto, pero esta persona no puede leerlo. El mejor texto permitido es policy-public. Que un texto se parezca a la pregunta no da permiso para leerlo.",
+   "src": "fe0564abbb29"
   }
  },
  "read-constraints": {
   "title": {
-   "es": "Traduce la decisión, no solo el vocabulario",
-   "src": "cb122a4c8a21"
+   "es": "Encuentra todo lo que pide la pregunta",
+   "src": "ac776f752387"
   },
   "goal": {
-   "es": "Extrae las restricciones simultáneas de un escenario en inglés.",
-   "src": "adb21c3e2f8d"
+   "es": "Las preguntas de examen suelen pedir varias cosas a la vez. Encuéntralas todas en una frase en inglés.",
+   "src": "4ae5e1e19c64"
   },
   "steps.0.text": {
-   "es": "Encuentra qué se debe conservar y qué se debe reducir.",
-   "src": "3b4b27cf1839"
+   "es": "Encuentra qué debe quedar igual y qué debe bajar.",
+   "src": "4106759bcc20"
   },
   "steps.1.text": {
-   "es": "Traduce las palabras \"while minimizing\" como un requisito que se cumple al mismo tiempo.",
-   "src": "24346371675a"
+   "es": "Las palabras \"while minimizing\" agregan otra condición. Debes cumplirla a la vez que la primera.",
+   "src": "47d847bae84e"
   },
   "steps.2.text": {
-   "es": "Separa la decisión sobre los datos duraderos del ciclo de vida del cómputo.",
-   "src": "b8fd8c4e5041"
+   "es": "Separa dos decisiones: dónde queda guardado el dato y cuándo están encendidas las máquinas.",
+   "src": "5a4b548096d8"
   },
   "steps.3.text": {
-   "es": "Nombra la evidencia que revisarías antes de elegir un patrón de migración.",
-   "src": "c11a047ad1cb"
+   "es": "Di qué revisarías antes de elegir cómo mover los trabajos.",
+   "src": "be2ea578baa5"
   },
   "prediction.prompt": {
-   "es": "¿Cuántas restricciones simultáneas se indican de forma explícita en los datos de ejemplo?",
-   "src": "2dd11d27a9e3"
+   "es": "¿Cuántas condiciones enumera el ejemplo?",
+   "src": "4fc2d9689e00"
   },
   "prediction.unit": {
    "es": "restricciones",
    "src": "e225063b944e"
   },
   "explanation": {
-   "es": "La oración pide a la vez compatibilidad, menos esfuerzo de operación y datos duraderos. Fijarse solo en la pista del producto más conocido no la responde por completo. En resumen: conservar los trabajos Spark, reducir el esfuerzo de administración y mantener los datos fuera del ciclo de vida del clúster.",
-   "src": "90d0d0c51bd5"
+   "es": "La frase pide tres cosas a la vez. Conservar los trabajos de Spark, reducir el trabajo de mantenimiento y guardar los datos cuando se borra el clúster. Una respuesta que cumple solo una de ellas es incorrecta.",
+   "src": "d2eac5beafb8"
   }
  }
 }

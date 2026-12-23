@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { gcpIconFor } from '../store.js';
+import { RichText } from './Terms.jsx';
 
 /* 1. Visual 300-block BigQuery Partition & Cluster Storage Matrix (360px safe) */
 export function BigQueryBlockPlayground({ lang }) {
@@ -46,17 +47,17 @@ GROUP BY country;`;
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-[var(--fg)]">
-                {isEs ? 'Matriz de bloques BigQuery (30 días × 10 países)' : 'BigQuery Storage Block Matrix (30 days × 10 countries)'}
+                {isEs ? 'Cuántos datos lee una consulta (30 días × 10 países)' : 'How much data a query reads (30 days × 10 countries)'}
               </h2>
               <p className="text-xs text-[var(--fg-muted)]">
                 {isEs
-                  ? 'Cada cuadro es un bloque de 4 GB. Solo los bloques iluminados se leen y cobran.'
-                  : 'Each tile is a 4 GB storage block. Only highlighted blocks are scanned and billed.'}
+                  ? 'Cada cuadro son 4 GB de datos. BigQuery solo lee y cobra los cuadros iluminados. Elige menos días o países y mira cómo baja el costo.'
+                  : 'Each square is 4 GB of data. BigQuery reads and charges only the lit ones. Choose fewer days or countries and watch the cost go down.'}
               </p>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="rounded-full bg-emerald-700/12 px-2.5 py-1 font-mono text-xs font-medium text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300">
-                {savedPct}% {isEs ? 'podado' : 'pruned'}
+                {savedPct}% {isEs ? 'menos' : 'less'}
               </span>
               <button
                 type="button"
@@ -102,15 +103,15 @@ GROUP BY country;`;
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[var(--fg-muted)] sm:gap-4">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-blue-700 dark:bg-blue-400" />
-              {isEs ? 'Escaneado (paga)' : 'Scanned (billed)'}
+              {isEs ? 'Leído (se paga)' : 'Read (you pay)'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-violet-500/35" />
-              {isEs ? 'Saltado por Clustering' : 'Skipped by Clustering'}
+              {isEs ? 'Omitido por país (clustering)' : 'Skipped by country (clustering)'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-700" />
-              {isEs ? 'Podado por Partitioning' : 'Pruned by Partitioning'}
+              {isEs ? 'Omitido por fecha (partición)' : 'Skipped by date (partition)'}
             </span>
           </div>
         </div>
@@ -121,7 +122,7 @@ GROUP BY country;`;
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
                 <label htmlFor="bq-days-range" className="text-[var(--fg)]">
-                  {isEs ? 'Filtro de partición (últimos días)' : 'Partition filter (last N days)'}
+                  {isEs ? '¿Cuántos días necesitas? (partición)' : 'How many days do you need? (partition)'}
                 </label>
                 <span className="font-mono font-medium text-blue-700 dark:text-blue-400">{days} / 30</span>
               </div>
@@ -138,7 +139,7 @@ GROUP BY country;`;
 
             <div>
               <div className="mb-1.5 text-xs font-semibold text-[var(--fg)]">
-                {isEs ? 'Filtro de clustering (country)' : 'Clustering filter (country)'}
+                {isEs ? '¿Cuántos países necesitas? (clustering)' : 'How many countries do you need? (clustering)'}
               </div>
               <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={isEs ? 'Filtro de clustering' : 'Clustering filter'}>
                 {[
@@ -166,7 +167,7 @@ GROUP BY country;`;
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
                 <div className="text-[11px] font-medium text-[var(--fg-muted)]">
-                  {isEs ? 'Datos escaneados' : 'Bytes scanned'}
+                  {isEs ? 'Datos leídos' : 'Data read'}
                 </div>
                 <div className="mt-1 font-mono text-xl font-medium text-[var(--fg)]">{scannedGb} GB</div>
                 <div className="text-[11px] text-[var(--fg-muted)]">
@@ -175,7 +176,7 @@ GROUP BY country;`;
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
                 <div className="text-[11px] font-medium text-[var(--fg-muted)]">
-                  {isEs ? 'Costo on-demand ($6.25/TiB)' : 'On-demand est. ($6.25/TiB)'}
+                  {isEs ? 'Costo por datos leídos ($6.25/TiB)' : 'Cost of the data read ($6.25/TiB)'}
                 </div>
                 <div className="mt-1 font-mono text-xl font-medium text-emerald-700 dark:text-emerald-400">
                   ${costPruned.toFixed(2)}
@@ -242,12 +243,12 @@ export function StreamingWatermarkPlayground({ lang }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-[var(--fg)]">
-            {isEs ? 'Simulador de Event-Time, Watermark y Allowed Lateness (Dataflow / Beam)' : 'Event-Time, Watermark & Allowed Lateness Simulator (Dataflow / Beam)'}
+            {isEs ? '¿Qué pasa con un evento que llega tarde? (Dataflow)' : 'What happens to an event that arrives late? (Dataflow)'}
           </h2>
           <p className="text-xs text-[var(--fg-muted)]">
             {isEs
-              ? 'Cambia la tolerancia a retraso (Allowed Lateness) y observa cómo los eventos tardíos actualizan su ventana o pasan a Side Output.'
-              : 'Adjust Allowed Lateness to watch late events either update their window or route to Side Output.'}
+              ? 'Una ventana es un tramo de tiempo, por ejemplo 5 minutos. Elige cuánto esperar a los eventos tardíos (allowed lateness). Mira si entran en su ventana o quedan aparte.'
+              : 'A window is a stretch of time, for example 5 minutes. Choose how long to wait for late events (allowed lateness). See if they enter their window or are put apart.'}
           </p>
         </div>
 
@@ -255,7 +256,7 @@ export function StreamingWatermarkPlayground({ lang }) {
           <div
             className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1"
             role="group"
-            aria-label={isEs ? 'Tolerancia a datos tardíos (Allowed Lateness)' : 'Allowed Lateness'}
+            aria-label={isEs ? 'Tiempo de espera a eventos tardíos (allowed lateness)' : 'Waiting time (allowed lateness)'}
           >
             {[0, 5, 12].map(mins => (
               <button
@@ -281,7 +282,7 @@ export function StreamingWatermarkPlayground({ lang }) {
             <Play className="h-3.5 w-3.5" />
             {step >= STREAM_BATCHES.length
               ? (isEs ? 'Reiniciar flujo' : 'Restart stream')
-              : (isEs ? `Emitir evento (${step}/${STREAM_BATCHES.length})` : `Emit next (${step}/${STREAM_BATCHES.length})`)}
+              : (isEs ? `Enviar evento (${step}/${STREAM_BATCHES.length})` : `Send event (${step}/${STREAM_BATCHES.length})`)}
           </button>
           <button
             type="button"
@@ -289,7 +290,7 @@ export function StreamingWatermarkPlayground({ lang }) {
             className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
           >
             <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-            {isEs ? 'Todos' : 'Emit all'}
+            {isEs ? 'Todos' : 'Send all'}
           </button>
           <button
             type="button"
@@ -307,10 +308,10 @@ export function StreamingWatermarkPlayground({ lang }) {
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">
             <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
-            {isEs ? 'Watermark actual' : 'Current Watermark'}: <strong className="font-mono font-medium">t = {watermark}m</strong>
+            {isEs ? 'El sistema va por el minuto (watermark)' : 'The system has reached minute (watermark)'}: <strong className="font-mono font-medium">t = {watermark}m</strong>
           </span>
           <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-            {isEs ? 'Tolerancia tardía' : 'Allowed Lateness'} = {allowedLateness}m
+            {isEs ? 'Espera (allowed lateness)' : 'Waiting time (allowed lateness)'} = {allowedLateness}m
           </span>
         </div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -360,7 +361,7 @@ export function StreamingWatermarkPlayground({ lang }) {
                       }`}
                     >
                       {ev.label}
-                      {ev.status === 'late-updated' ? (isEs ? ' · Panel tardío' : ' · Late pane') : ''}
+                      {ev.status === 'late-updated' ? (isEs ? ' · Llegó tarde' : ' · Arrived late') : ''}
                     </div>
                   ))
                 )}
@@ -372,7 +373,7 @@ export function StreamingWatermarkPlayground({ lang }) {
         <div className="rounded-xl border border-rose-600/40 bg-rose-500/[0.04] p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-rose-800 dark:text-rose-300">
-              {isEs ? 'Descartados / Side Output' : 'Dropped / Side Output'}
+              {isEs ? 'Quedaron fuera de su ventana' : 'Left out of their window'}
             </span>
             <span className="font-mono text-xs font-medium text-rose-700 dark:text-rose-300">
               {classified.dropped.length}
@@ -381,7 +382,7 @@ export function StreamingWatermarkPlayground({ lang }) {
           <div className="mt-2.5 space-y-1.5">
             {classified.dropped.length === 0 ? (
               <div className="text-[11px] text-[var(--fg-muted)]">
-                {isEs ? 'Todos los eventos tardíos entraron dentro de Allowed Lateness.' : 'All late events fell inside Allowed Lateness.'}
+                {isEs ? 'Todos los eventos tardíos llegaron dentro del tiempo de espera.' : 'All the late events arrived within the waiting time.'}
               </div>
             ) : (
               classified.dropped.map(ev => (
@@ -415,10 +416,10 @@ export function LessonMiniSimulator({ lessonId, lang }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
-              {isEs ? 'Simulador interactivo de IAM' : 'Interactive IAM Blast-Radius Simulator'}
+              {isEs ? 'Prueba los permisos (IAM)' : 'Try the permissions (IAM)'}
             </div>
             <h3 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
-              {isEs ? '¿Qué pasa si se filtra la credencial del loader nocturno?' : 'What happens if the nightly loader credential leaks?'}
+              {isEs ? '¿Qué pasa si roban la clave del programa que carga datos cada noche?' : 'What happens if someone steals the key of the program that loads data every night?'}
             </h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -432,7 +433,7 @@ export function LessonMiniSimulator({ lessonId, lang }) {
                   : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
               }`}
             >
-              {isEs ? 'Rol amplio (roles/editor)' : 'Broad role (roles/editor)'}
+              {isEs ? 'Permiso para casi todo (roles/editor)' : 'Permission for almost everything (roles/editor)'}
             </button>
             <button
               type="button"
@@ -444,7 +445,7 @@ export function LessonMiniSimulator({ lessonId, lang }) {
                   : 'border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]'
               }`}
             >
-              {isEs ? 'Privilegio mínimo (Viewer + DataEditor)' : 'Least privilege (Viewer + DataEditor)'}
+              {isEs ? 'Solo lo necesario (Viewer + DataEditor)' : 'Only what it needs (Viewer + DataEditor)'}
             </button>
           </div>
         </div>
@@ -456,7 +457,7 @@ export function LessonMiniSimulator({ lessonId, lang }) {
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
           >
             <ShieldAlert className="h-4 w-4" />
-            {isEs ? 'Simular intento de borrar tabla de nómina' : 'Simulate attack on payroll dataset'}
+            {isEs ? 'Intentar borrar la tabla de sueldos' : 'Try to delete the salary table'}
           </button>
           {ran && (
             <button
@@ -482,17 +483,17 @@ export function LessonMiniSimulator({ lessonId, lang }) {
             <div>
               <div className="font-bold">
                 {safe
-                  ? (isEs ? 'IAM 403 Permission Denied · Incidente contenido' : 'IAM 403 Permission Denied · Blast radius contained')
-                  : (isEs ? '200 OK · Nómina eliminada por permiso excesivo' : '200 OK · Payroll deleted due to project-wide Editor role')}
+                  ? (isEs ? 'Error 403, permiso denegado · La tabla está a salvo' : 'Error 403, permission denied · The table is safe')
+                  : (isEs ? '200 OK · La tabla de sueldos se borró, porque el permiso era demasiado amplio' : '200 OK · The salary table was deleted, because the permission was too broad')}
               </div>
               <p className="mt-1">
                 {safe
                   ? (isEs
-                      ? 'La cuenta de servicio solo tiene roles/storage.objectViewer en el bucket de ventas y roles/bigquery.dataEditor en el dataset de destino.'
-                      : 'The service account only holds roles/storage.objectViewer on the sales bucket and roles/bigquery.dataEditor on the target dataset.')
+                      ? 'La cuenta del programa solo puede leer los archivos de ventas y escribir en su propio dataset. No puede tocar los sueldos.'
+                      : 'The account of the program can only read the sales files and write in its own dataset. It cannot touch the salaries.')
                   : (isEs
-                      ? 'Asignar un rol básico de proyecto (Editor) permitió borrar datasets no relacionados. En el examen, elige siempre roles predefinidos acotados al recurso.'
-                      : 'Assigning a basic project-level role (Editor) allowed deleting unrelated datasets. On the exam, always bind narrow predefined roles at the resource level.')}
+                      ? 'El rol Editor vale para todo el proyecto, así que también permitió borrar datos ajenos. En el examen, prefiere un rol pequeño dado solo sobre el recurso que se usa.'
+                      : 'The Editor role works on the whole project, so it also allowed deleting other data. In the exam, prefer a small role given only on the resource in use.')}
               </p>
             </div>
           </div>
@@ -508,17 +509,17 @@ export function LessonMiniSimulator({ lessonId, lang }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold tracking-wide text-blue-700 uppercase dark:text-blue-400">
-              {isEs ? 'Simulador de contrato de pipeline' : 'Interactive Pipeline Contract Check'}
+              {isEs ? 'Prueba un pipeline' : 'Try a pipeline'}
             </div>
             <h3 className="mt-0.5 text-sm font-bold text-[var(--fg)]">
-              {isEs ? 'Prueba el impacto de quitar controles del contrato' : 'Test what breaks when you drop a pipeline guard'}
+              {isEs ? 'Quita una protección y mira qué se rompe' : 'Remove one protection and see what breaks'}
             </h3>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {[
-              { id: 'full', label: isEs ? 'Contrato completo' : 'Full contract' },
-              { id: 'no-iam', label: isEs ? 'Sin rol de escritura' : 'Missing writer IAM' },
-              { id: 'no-quarantine', label: isEs ? 'Sin cuarentena' : 'No quarantine sink' },
+              { id: 'full', label: isEs ? 'Con todas las protecciones' : 'With every protection' },
+              { id: 'no-iam', label: isEs ? 'Sin permiso para escribir' : 'Without permission to write' },
+              { id: 'no-quarantine', label: isEs ? 'Sin cuarentena' : 'Without quarantine' },
             ].map(o => (
               <button
                 key={o.id}
@@ -543,10 +544,10 @@ export function LessonMiniSimulator({ lessonId, lang }) {
             {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
             <span>
               {mode === 'full'
-                ? (isEs ? 'Válidos llegan a BigQuery; registros dañados se aíslan en Cuarentena con motivo e ID.' : 'Valid rows commit to BigQuery; malformed records land in Quarantine with ID and error reason.')
+                ? (isEs ? 'Los registros buenos llegan a BigQuery. Los malos quedan aparte, en cuarentena, con su ID y el motivo.' : 'The good records reach BigQuery. The bad ones stay apart, in quarantine, with their ID and the reason.')
                 : mode === 'no-iam'
-                  ? (isEs ? 'Fallo 403 en el destino: el worker transforma los datos pero no puede escribir en la tabla curada.' : '403 failure at sink: workers finish transforms but cannot append to the curated BigQuery table.')
-                  : (isEs ? 'Un solo evento malformado provoca reintentos infinitos o descarte silencioso sin auditoría.' : 'A single malformed record causes poison-pill retries or silent data loss with zero audit trail.')}
+                  ? (isEs ? 'Error 403 al final. El programa procesa los datos, pero no tiene permiso para escribir en la tabla.' : 'Error 403 at the end. The program processes the data but has no permission to write in the table.')
+                  : (isEs ? 'Un solo registro malo puede repetirse sin fin y frenar todo, o perderse sin que nadie lo note.' : 'One bad record can repeat forever and stop everything, or get lost without anyone noticing.')}
             </span>
           </div>
         )}
@@ -585,7 +586,7 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-[var(--fg-muted)]">
-          {isEs ? 'Comparaciones típicas del examen:' : 'High-yield exam pairings:'}
+          {isEs ? 'Comparaciones frecuentes:' : 'Common comparisons:'}
         </span>
         {SERVICE_COMPARATOR_PRESETS.map(p => (
           <button
@@ -635,21 +636,21 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
               <div className="space-y-3 text-sm">
                 <div className="rounded-xl bg-emerald-500/10 p-3">
                   <div className="text-[11px] font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
-                    {isEs ? 'Cuándo elegirlo' : 'Best fit'}
+                    {isEs ? 'Cuándo elegirlo' : 'When to choose it'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.fit}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.fit} /></p>
                 </div>
                 <div className="rounded-xl bg-blue-500/10 p-3">
                   <div className="text-[11px] font-bold tracking-wide text-blue-800 uppercase dark:text-blue-300">
-                    {isEs ? 'Señal en la pregunta' : 'Exam signal'}
+                    {isEs ? 'Pista en la pregunta' : 'Clue in the question'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.signal}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.signal} /></p>
                 </div>
                 <div className="rounded-xl bg-amber-500/10 p-3">
                   <div className="text-[11px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-300">
-                    {isEs ? 'Cuidado / trampa' : 'Watch out'}
+                    {isEs ? 'Ten cuidado' : 'Watch out'}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]">{svc.caution}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg)]"><RichText text={svc.caution} /></p>
                 </div>
               </div>
             )}
@@ -661,7 +662,7 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
         <div className="space-y-3">
           <h2 className="flex items-center gap-2 text-base font-bold text-[var(--fg)]">
             <ArrowLeftRight className="h-4 w-4 text-blue-700 dark:text-blue-400" />
-            {isEs ? 'Matrices de decisión verificadas' : 'Verified Exam Decision Matrices'}
+            {isEs ? 'Cómo decidir entre servicios' : 'How to decide between services'}
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {comparisons.map(c => (
@@ -670,7 +671,7 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">{c.question || c.summary}</p>
                 {c.quickRule && (
                   <p className="mt-2 rounded-lg bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-900 dark:text-blue-200">
-                    {c.quickRule}
+                    <RichText text={c.quickRule} />
                   </p>
                 )}
                 {Array.isArray(c.options) && (
@@ -679,11 +680,11 @@ export function ServiceComparator({ services, comparisons, lang, initialServiceI
                       <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 text-xs">
                         <div className="font-bold text-[var(--fg)]">{opt.name}</div>
                         {(opt.chooseWhen || opt.when || opt.choose) && (
-                          <div className="mt-0.5 text-[var(--fg-muted)]">{opt.chooseWhen || opt.when || opt.choose}</div>
+                          <div className="mt-0.5 text-[var(--fg-muted)]"><RichText text={opt.chooseWhen || opt.when || opt.choose} /></div>
                         )}
                         {opt.beCarefulWhen && (
                           <div className="mt-1 text-[11px] text-amber-900 dark:text-amber-300">
-                            {isEs ? 'Cuidado:' : 'Watch out:'} {opt.beCarefulWhen}
+                            {isEs ? 'Cuidado:' : 'Watch out:'} <RichText text={opt.beCarefulWhen} />
                           </div>
                         )}
                       </div>
