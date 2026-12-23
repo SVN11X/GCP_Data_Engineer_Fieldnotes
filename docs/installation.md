@@ -49,7 +49,7 @@ La carga de JSON bajo demanda requiere HTTP; abrir `index.html` con `file://` no
 
 ## Preguntas, imágenes y progreso
 
-El banco contiene 509 preguntas: las 349 importadas y 160 originales. Las imágenes de texto o código tienen texto seleccionable y un control para copiarlo; “View original image” permite consultar el archivo conservado. Los diagramas mantienen su presentación visual. Las diez imágenes diminutas de 9×6 se conservan tal como llegaron.
+El banco contiene 515 preguntas: las 349 importadas y 166 originales. Las imágenes de texto o código tienen texto seleccionable y un control para copiarlo; “View original image” permite consultar el archivo conservado. Los diagramas mantienen su presentación visual. Las diez imágenes diminutas de 9×6 se conservan tal como llegaron.
 
 La clave local de progreso se mantiene. Los favoritos e intentos importados vuelven a sus preguntas activas, incluso al restaurar una exportación de la primera entrega. Las sesiones breves y las lecciones completas se siguen registrando por separado.
 

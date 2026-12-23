@@ -862,6 +862,22 @@
    "es": "Supón que un cliente envía la mitad de todos los mensajes. Todos van al mismo worker, porque tienen la misma clave. Eso es una clave caliente (hot key). Si añades 20 workers, ese sigue lleno y los otros tienen poco que hacer. Así que escribe primero la idea: \"una clave tiene demasiados mensajes\". Compruébala en los números de cada paso. Cambia solo eso, ejecuta otra vez la misma entrada y confirma que es más rápido y que el total sigue correcto.",
    "src": "e4d8786686d1"
   },
+  "sections.6.title": {
+   "es": "7. Encuentra el mensaje en Cloud Logging",
+   "src": "276a3dff859c"
+  },
+  "sections.6.body": {
+   "es": "Cloud Monitoring guarda números. Cloud Logging guarda mensajes, como el texto del error que escribe un worker de Dataflow. Abre el Logs Explorer, su página de búsqueda. Elige el servicio y la hora, y deja solo los errores. Si un mensaje importa todos los días, crea una métrica basada en logs, que cuenta los mensajes que cumplen un filtro. Así Cloud Monitoring puede dibujar ese número y enviar una alerta cuando crece. La cuenta empieza cuando creas la métrica. No incluye mensajes anteriores.",
+   "src": "291222b3d50c"
+  },
+  "sections.7.title": {
+   "es": "8. Elige dónde se guardan los logs",
+   "src": "08b6ffed3ccf"
+  },
+  "sections.7.body": {
+   "es": "Los logs van primero a buckets de logs, que los guardan por un tiempo limitado. Un receptor de logs (log sink) es una regla que además envía a otro lugar los logs que cumplen un filtro. Elige el lugar según el uso. BigQuery permite estudiar los logs con SQL junto a tus otros datos. Cloud Storage los guarda por años. Pub/Sub los pasa a una herramienta fuera de Google Cloud. Un receptor solo trata los logs que llegan después de crearlo, así que créalo antes de que un auditor pida los del año pasado.",
+   "src": "cf84e756da4a"
+  },
   "trap": {
    "es": "Más slots no reparan un join equivocado que crea mil millones de filas. Solo procesan más rápido las filas de más.",
    "src": "ef61d86254bb"
@@ -967,8 +983,8 @@
    "src": "2aa97a0388da"
   },
   "verification.note": {
-   "es": "Se comprobaron estos puntos. Los metadatos del trabajo muestran la competencia por slots. Un error de memoria al ordenar viene de la forma de la consulta. Los registros de auditoría guardan quién envió los trabajos. No se comprobaron el consejo de Dataflow sobre claves calientes ni el diseño de alertas.",
-   "src": "989c22f646e0"
+   "es": "Se comprobaron los buckets de logs, los destinos de los receptores y que las métricas basadas en logs cuentan solo entradas nuevas y pueden activar alertas. Sigue vigente la revisión anterior sobre metadatos de trabajos, errores de memoria al ordenar y registros de auditoría.",
+   "src": "c0a836331fb6"
   }
  },
  "query-diagnosis": {

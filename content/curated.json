@@ -8825,5 +8825,334 @@
     "issues": [],
     "reviewNote": "Original current-exam scenario aligned with the 5-section Professional Data Engineer exam guide (2026-12-21).",
     "difficulty": "Applied"
+  },
+  {
+    "id": "lab-161",
+    "number": 161,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "least-privilege",
+    "text": "A company wants to stop every team from creating new datasets and buckets outside Europe. Project owners must not be able to skip the rule. What should it use?",
+    "html": "A company wants to stop every team from creating new datasets and buckets outside Europe. Project owners must not be able to skip the rule. What should it use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A custom IAM role without permission to create datasets, granted to all the teams.",
+        "html": "A custom IAM role without permission to create datasets, granted to all the teams.",
+        "why": "It takes away the right to create datasets anywhere, also in Europe. IAM decides who may act, not in which location."
+      },
+      {
+        "letter": "B",
+        "text": "An organization policy that limits resource locations, set on the organization.",
+        "html": "An organization policy that limits resource locations, set on the organization.",
+        "why": "The rule is inherited by all the projects and stops new resources in other locations."
+      },
+      {
+        "letter": "C",
+        "text": "A VPC Service Controls perimeter around all the projects that the teams use.",
+        "html": "A VPC Service Controls perimeter around all the projects that the teams use.",
+        "why": "A perimeter limits how data moves through Google APIs. It does not choose where a new dataset is created."
+      },
+      {
+        "letter": "D",
+        "text": "A Cloud Monitoring alert that warns about each dataset created in other regions.",
+        "html": "A Cloud Monitoring alert that warns about each dataset created in other regions.",
+        "why": "The alert arrives when the dataset already exists. The company wants to stop its creation."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "An organization policy limits what can be configured, whoever asks. Set it high in the hierarchy, and the projects below inherit it.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "orgpolicy",
+      "orglocations"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-162",
+    "number": 162,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "least-privilege",
+    "text": "An organization policy that blocks the creation of service account keys starts today. A team already uses a key that it created last month. What happens with that key?",
+    "html": "An organization policy that blocks the creation of service account keys starts today. A team already uses a key that it created last month. What happens with that key?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "It stops working as soon as the project inherits the new policy.",
+        "html": "It stops working as soon as the project inherits the new policy.",
+        "why": "This policy blocks new keys. It does not turn off the ones that already exist."
+      },
+      {
+        "letter": "B",
+        "text": "It is replaced by a short-lived credential the next time it is used.",
+        "html": "It is replaced by a short-lived credential the next time it is used.",
+        "why": "Nothing replaces the key by itself. The team must change how the program signs in."
+      },
+      {
+        "letter": "C",
+        "text": "It keeps working until the team disables it or deletes it.",
+        "html": "It keeps working until the team disables it or deletes it.",
+        "why": "The policy acts on new keys. The team must find the old key and remove it."
+      },
+      {
+        "letter": "D",
+        "text": "It keeps working, but it can only read data and cannot write.",
+        "html": "It keeps working, but it can only read data and cannot write.",
+        "why": "The policy does not change permissions. The roles of the service account stay the same."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A new organization policy usually looks forward, not back. List the keys that already exist and retire them one by one.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "orgpolicy",
+      "sa"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-163",
+    "number": 163,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A team copies DAG files to production by hand, and sometimes a broken file arrives there. It wants to find these errors before production. What should it set up first?",
+    "html": "A team copies DAG files to production by hand, and sometimes a broken file arrives there. It wants to find these errors before production. What should it set up first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Object Versioning on the DAG bucket, to bring back the last good file.",
+        "html": "Object Versioning on the DAG bucket, to bring back the last good file.",
+        "why": "It helps you go back after the error. The broken file still reaches production."
+      },
+      {
+        "letter": "B",
+        "text": "More retries on each task, so that a failed DAG can recover alone.",
+        "html": "More retries on each task, so that a failed DAG can recover alone.",
+        "why": "Retries help with brief failures. A file with an error fails every time."
+      },
+      {
+        "letter": "C",
+        "text": "An alert on failed DAG runs, so that the team can repair them soon.",
+        "html": "An alert on failed DAG runs, so that the team can repair them soon.",
+        "why": "The alert arrives when production has already failed. The team wants to know earlier."
+      },
+      {
+        "letter": "D",
+        "text": "A CI/CD flow that tests each change in Git before it is delivered.",
+        "html": "A CI/CD flow that tests each change in Git before it is delivered.",
+        "why": "The tests run on each change, so a broken file stops before production."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "CI/CD puts the test before the delivery. Versions, retries and alerts help after an error has already reached production.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "composercicd",
+      "dfcicd"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Foundation"
+  },
+  {
+    "id": "lab-164",
+    "number": 164,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A batch pipeline passed all its tests in the test environment. Which release practice makes production run what the team really tested?",
+    "html": "A batch pipeline passed all its tests in the test environment. Which release practice makes production run what the team really tested?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Deliver the same built version and give it the production settings.",
+        "html": "Deliver the same built version and give it the production settings.",
+        "why": "The tested code does not change. Only settings such as the project and the account are different."
+      },
+      {
+        "letter": "B",
+        "text": "Build the code again in production from the newest version in Git.",
+        "html": "Build the code again in production from the newest version in Git.",
+        "why": "A new build can include later changes or other libraries that nobody tested."
+      },
+      {
+        "letter": "C",
+        "text": "Deliver the built version together with the settings of the test environment.",
+        "html": "Deliver the built version together with the settings of the test environment.",
+        "why": "The code is right, but the test settings point to the test data and the test account."
+      },
+      {
+        "letter": "D",
+        "text": "Build the code again in production and repeat its unit tests there.",
+        "html": "Build the code again in production and repeat its unit tests there.",
+        "why": "Unit tests check small parts. They do not prove that this build equals the tested one."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Build once, test that version and deliver that same version. Keep the settings of each environment apart from the code.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfcicd"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-165",
+    "number": 165,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "A Dataflow worker writes the same parsing error many times each night. The team wants a warning when the number of these messages rises. What should it create?",
+    "html": "A Dataflow worker writes the same parsing error many times each night. The team wants a warning when the number of these messages rises. What should it create?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A log sink that sends the messages to BigQuery for a daily report.",
+        "html": "A log sink that sends the messages to BigQuery for a daily report.",
+        "why": "The report lets you study the errors later. Nobody gets a warning when they rise."
+      },
+      {
+        "letter": "B",
+        "text": "A Cloud Monitoring alert on the average CPU use of the workers.",
+        "html": "A Cloud Monitoring alert on the average CPU use of the workers.",
+        "why": "The CPU can stay normal while the messages fail. It does not count errors."
+      },
+      {
+        "letter": "C",
+        "text": "A log-based metric for the message and an alert on that metric.",
+        "html": "A log-based metric for the message and an alert on that metric.",
+        "why": "The metric counts the matching messages, and Cloud Monitoring warns when the count rises."
+      },
+      {
+        "letter": "D",
+        "text": "A saved search in the Logs Explorer that keeps only this message.",
+        "html": "A saved search in the Logs Explorer that keeps only this message.",
+        "why": "It finds the messages quickly, but someone has to open it and look."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A log-based metric turns messages into a number. Cloud Monitoring can watch that number and send the alert.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "logmetrics",
+      "logrouting"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-166",
+    "number": 166,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "A company must keep some pipeline logs for seven years at a low cost. Almost nobody will read them. Which destination fits best for a log sink?",
+    "html": "A company must keep some pipeline logs for seven years at a low cost. Almost nobody will read them. Which destination fits best for a log sink?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A Cloud Storage bucket with a cold storage class and a retention policy.",
+        "html": "A Cloud Storage bucket with a cold storage class and a retention policy.",
+        "why": "It is made for files that are kept for years and rarely read. The policy stops early deletion."
+      },
+      {
+        "letter": "B",
+        "text": "A BigQuery dataset where each log becomes a table for SQL queries.",
+        "html": "A BigQuery dataset where each log becomes a table for SQL queries.",
+        "why": "BigQuery is useful when you study the logs often with SQL. Here almost nobody reads them."
+      },
+      {
+        "letter": "C",
+        "text": "A Pub/Sub topic with a subscription that is reserved for the auditors.",
+        "html": "A Pub/Sub topic with a subscription that is reserved for the auditors.",
+        "why": "Pub/Sub passes messages to other programs. It is not a place to keep them for years."
+      },
+      {
+        "letter": "D",
+        "text": "Another Google Cloud project, where the default log bucket receives them.",
+        "html": "Another Google Cloud project, where the default log bucket receives them.",
+        "why": "A default log bucket keeps logs for a limited time. It does not cover the years by itself."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose the destination by its use: Cloud Storage to keep, BigQuery to study and Pub/Sub to pass on.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "logrouting",
+      "logmetrics"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-23).",
+    "difficulty": "Applied"
   }
 ]
