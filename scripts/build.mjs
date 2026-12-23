@@ -107,6 +107,7 @@ const glossaryIds=new Map(data.glossary.map(g=>[g.term,g.id])),basics=read('basi
 const basicsTermIds=basics.cards.flatMap(c=>c.terms).map(t=>{if(!glossaryIds.has(t))throw new Error('content/basics.json names an unknown term: '+t);return glossaryIds.get(t);});
 write('basics',basics);
 write('sql',read('sql'));
+write('cloud-labs',read('cloud-labs'));
 write('glossary',data.glossary);
 write('lesson-terms',newTermsByLesson(data.lessons,data.glossary,basicsTermIds));
 const search=[];
