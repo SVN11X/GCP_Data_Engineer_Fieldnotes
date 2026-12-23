@@ -317,7 +317,7 @@ export default function LabView({
               <div>
                 <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-muted)]">
                   <Terminal className="h-3.5 w-3.5" />
-                  {isEs ? 'Datos sintéticos locales' : 'Synthetic local fixture'}
+                  {isEs ? 'Datos de ejemplo' : 'Example data'}
                 </div>
                 <pre className="max-h-56 overflow-auto rounded-xl bg-slate-950 p-3.5 font-mono text-[11px] text-slate-100">
                   <code>{JSON.stringify(currentWorkshop.fixture, null, 2)}</code>

@@ -122,7 +122,7 @@
   "imp-168": {
     "studySummary": "A token is a substitute value that stands in for the real one. Format-preserving encryption from Sensitive Data Protection (formerly Cloud DLP) creates a token with the same shape. Authorized people can reverse it. A hash, a one way fingerprint, cannot be reversed.",
     "choiceWhy": {
-      "A": "Incorrect. AEAD is BigQuery's built in encryption, applied after the data arrives. Keeping the keys in a table without Cloud KMS protection is weak, and the ID is not hidden before loading.",
+      "A": "Incorrect. AEAD here means BigQuery functions that encrypt values after the data arrives. Keeping keys in a table without Cloud KMS protection is weak. The ID is also not hidden before loading.",
       "B": "Incorrect. Column-level security limits who can read a column. The real number is still stored in BigQuery, so it is not redacted (hidden or replaced) on the way in.",
       "C": "Incorrect. A hash hides the number but cannot be undone. Customer service could never see the original value, which the question requires.",
       "D": "Correct. The number is replaced with an encrypted token before it reaches BigQuery. Authorized users can reverse it to see the original when necessary."
@@ -183,7 +183,7 @@
     }
   },
   "imp-216": {
-    "studySummary": "A private IP is an address that the internet cannot reach. Cloud SQL's private IP lives in a Google network linked to Project B by VPC peering, a private link between networks. Peering is not transitive. So Project A needs a proxy (go-between server) inside Project B.",
+    "studySummary": "A private IP is an address that the internet cannot reach. Cloud SQL's private IP lives in a Google network linked to Project B by VPC peering, a private link between networks. Peering is not transitive, meaning it does not pass on to a third network. So Project A needs a proxy (go-between server) inside Project B.",
     "choiceWhy": {
       "A": "Incorrect. Peering reaches Project B but not onward to the Cloud SQL network, because peering is not transitive. Opening all instances to the range is also too broad.",
       "B": "Incorrect. Cloud NAT lets machines without a public address reach the internet. The database has no public IP, and the data must not travel over the internet.",
@@ -297,13 +297,13 @@
       "A": "Incorrect. A key used by Dataflow does not change the encryption of the existing table. That table stays under the Google-managed key.",
       "B": "Correct. The new table uses your key from the central Cloud KMS project. Migrating moves the old data under that key too.",
       "C": "Incorrect. A key on the Pub/Sub topic protects messages held there. The BigQuery table stays under the Google-managed key.",
-      "D": "Incorrect. The marked answer treats the policy as about the stored table data, so a new topic is extra change. A stricter reading could also cover Pub/Sub messages."
+      "D": "Incorrect. The imported key treats the policy as about the stored table data, so a new topic is extra change. A stricter reading could also cover Pub/Sub messages."
     }
   },
   "imp-295": {
     "studySummary": "A Shared VPC is a network owned by a host project and used by other projects. For Dataflow, grant the Compute Network User role on the subnet to two identities. They are the worker service account and the Dataflow service agent (Google's account). The dataflow.admin role does not help.",
     "choiceWhy": {
-      "A": "Incorrect. It is not the exam key, but Google docs say the Dataflow service agent, which creates the workers, also needs this role. The marked answer picks the account that runs the pipeline.",
+      "A": "Incorrect. It is not the imported key, but Google docs say the Dataflow service agent also needs this role. That agent creates the workers. The imported key picks the account that runs the pipeline.",
       "B": "Correct. The workers run as this service account. With the compute.networkUser role, they can be placed on the shared subnet.",
       "C": "Incorrect. The dataflow.admin role manages Dataflow jobs. It does not give permission to use the shared subnet.",
       "D": "Incorrect. The dataflow.admin role lets the account manage jobs, not use the network. The deployment on the Shared VPC would still fail."
@@ -350,7 +350,7 @@
     "choiceWhy": {
       "A": "Incorrect. It deletes the sensitive fields. The question requires retaining all the data for possible future use.",
       "B": "Incorrect. CMEK encrypts the stored files, but federated queries read them from BigQuery and show the real values to analysts.",
-      "C": "Correct. The sensitive elements are masked, so they are protected. All records and fields remain, ready for analysis in BigQuery.",
+      "C": "Correct. The sensitive elements are masked, so they are protected. All records and fields remain in BigQuery. The original values stay in the restricted Cloud Storage bucket.",
       "D": "Incorrect. Reading the values requires sharing the key, and anyone with it sees the real data. You also take on key management."
     }
   },
@@ -359,7 +359,7 @@
     "choiceWhy": {
       "A": "Incorrect. The bq tool loads files. It cannot connect to a proprietary (vendor-only) warehouse and read its format.",
       "B": "Incorrect. It can work, but CSV loses type details and every step is manual. A managed migration service exists for this.",
-      "C": "Correct. It is the managed service for moving warehouse data to BigQuery in batches.",
+      "C": "Correct. This is the imported key. The managed service moves data in batches, but only from sources it supports. The question does not name yours.",
       "D": "Incorrect. Datastream captures ongoing changes from databases. The question asks for a batch migration of a warehouse."
     }
   },

@@ -27,7 +27,7 @@ The tests also verify all 52 context / purpose briefings, stable-ID totals, publ
 
 Six image / preservation regressions check all source records and image hashes, escaped SQL placeholders, exact copy text, image-text search indexing, retained diagrams and tiny originals, three table groups with eleven component rows, catalog-after-detail hydration, and restoration of imported bookmarks and attempts from the prior delivery without duplication or false verification.
 
-The validator checks 52 lessons, 509 questions (349 supplied + 160 original), 443 terms, 28 service cards, 12 workshops, 4 architecture graphs, all 19 guide objectives, 115 source mappings and 14 checked-claim records. It rejects lost or altered supplied material, duplicate IDs, unsupported references, invalid answers, unsafe question HTML, missing images, mismatched chunks and excessive startup payloads. It does not certify the source bank's answer keys.
+The validator checks 52 lessons, 509 questions (349 supplied + 160 original), 449 terms, 28 service cards, 12 workshops, 4 architecture graphs, all 19 guide objectives, 115 source mappings and 14 checked-claim records. It rejects lost or altered supplied material, duplicate IDs, unsupported references, invalid answers, unsafe question HTML, missing images, mismatched chunks and excessive startup payloads. It does not certify the source bank's answer keys.
 
 ## Actual browser checks
 

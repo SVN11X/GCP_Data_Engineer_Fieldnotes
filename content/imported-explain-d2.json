@@ -97,7 +97,7 @@
       "A": "Incorrect. Servers around the world cannot easily share one file. Hadoop processes stored data in batches, so it would not tell who bid first in real time.",
       "B": "Incorrect. You would have to build and run your own endpoint, a web address that receives the messages. Cloud SQL also lives in one region and may struggle with global traffic.",
       "C": "Incorrect. Each server keeps its own database, and a master copy is updated only now and then. The answer arrives late, not in real time.",
-      "D": "Correct. Every bid goes to one Pub/Sub stream as it happens. Dataflow reads and processes them continuously, and gives the item to the bid it processes first."
+      "D": "Correct. Every bid goes to one Pub/Sub stream, which Dataflow processes continuously. In a real system, compare event timestamps, because processing order can differ from bidding order."
     }
   },
   "imp-88": {
@@ -176,7 +176,7 @@
   "imp-143": {
     "studySummary": "Windows group streaming data by time, and triggers decide when to output results. Changing them can make the new code incompatible with updating the running job. Then drain the old job, which finishes what it already took in, and start a new one.",
     "choiceWhy": {
-      "A": "Incorrect. Update with the same job name replaces the running job in place. It only works with compatible changes, and this new windowing is not.",
+      "A": "Incorrect. Updating in place keeps buffered data under the new code. With a different windowing algorithm, the results can be unpredictable.",
       "B": "Incorrect. The update option finds the running job by its name. With a new unique name there is no job to replace.",
       "C": "Incorrect. Cancel stops the job immediately and discards the data still being processed. The question requires losing nothing.",
       "D": "Correct. Drain stops reading new data and finishes the data in progress. The new job then starts with the new windowing without losing data."
@@ -292,11 +292,11 @@
     }
   },
   "imp-268": {
-    "studySummary": "Draining stops a streaming job from reading new data and finishes what it holds, including open windows. Then start the new version. No data is lost, and the pause stays short.",
+    "studySummary": "Draining stops a streaming job from reading new data and processes what it already holds. Open windows close early, so their results can be partial. Then start the new version. Unread messages wait in Pub/Sub, so no data is lost.",
     "choiceWhy": {
       "A": "Incorrect. An update swaps the code while keeping the job's saved state. If the new code is not compatible, the update fails or results may not be consistent.",
       "B": "Incorrect. A snapshot saves the streaming state for starting another job from it. It is more complex than needed and does not finish the open windows.",
-      "C": "Correct. Drain finishes the data in the 5-minute windows before stopping. The new job then reads what waited in Pub/Sub, within the 10 minute limit.",
+      "C": "Correct. Drain processes the data already read before stopping, although open windows may give partial results. The new job then reads what waited in Pub/Sub.",
       "D": "Incorrect. Cancel stops immediately and throws away data still being processed. The question forbids losing data."
     }
   },
