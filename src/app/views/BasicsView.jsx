@@ -8,6 +8,7 @@ const COPY = {
     lead: 'These 12 ideas are all you need before the first lesson. No experience required.',
     time: 'About 5 minutes',
     first: 'Go to the first lesson',
+    sql: 'Learn to read SQL',
     loading: 'Loading the basics...',
     error: 'The basics could not be loaded. Check your connection and try again.',
     retry: 'Try again',
@@ -17,6 +18,7 @@ const COPY = {
     lead: 'Estas 12 ideas son todo lo que necesitas antes de la primera lección. No hace falta experiencia.',
     time: 'Unos 5 minutos',
     first: 'Ir a la primera lección',
+    sql: 'Aprende a leer SQL',
     loading: 'Cargando las bases...',
     error: 'No se pudieron cargar las bases. Revisa tu conexión e inténtalo de nuevo.',
     retry: 'Reintentar',
@@ -80,6 +82,7 @@ export default function BasicsView({ catalog, lang, onNavigate }) {
         </ol>
       </section>
 
+      <div className="flex flex-wrap gap-3">
       <button
         type="button"
         onClick={() => onNavigate(`#learn/${catalog.lessons[0].id}`)}
@@ -88,6 +91,14 @@ export default function BasicsView({ catalog, lang, onNavigate }) {
         {copy.first}
         <ArrowRight className="h-4 w-4" />
       </button>
+      <button
+        type="button"
+        onClick={() => onNavigate('#sql')}
+        className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--fg)] hover:border-blue-600"
+      >
+        {copy.sql}
+      </button>
+      </div>
     </article>
   );
 }

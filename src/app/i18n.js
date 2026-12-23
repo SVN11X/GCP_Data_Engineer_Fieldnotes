@@ -19,7 +19,7 @@ export const UI = {
       sources: 'Sources & Credits',
     },
     search: 'Search',
-    searchPlaceholder: 'Search 52 lessons, 515 questions, 28 GCP services, 454 terms...',
+    searchPlaceholder: 'Search 52 lessons, 515 questions, 28 GCP services, 458 terms...',
     focusMode: 'Focus',
     themeLight: 'Light',
     themeDark: 'Dark',
@@ -56,6 +56,7 @@ export const UI = {
     learn: {
       title: 'Lessons',
       basics: 'New to Google Cloud? Read the basics first',
+      sql: 'Learn to read SQL',
       subtitle: '52 lessons that cover the 19 objectives of the official guide. Each one has a diagram, a common mistake and practice questions.',
       allDomains: 'All 5 Domains',
       completed: 'completed',
@@ -220,7 +221,7 @@ export const UI = {
       sources: 'Fuentes y Créditos',
     },
     search: 'Buscar',
-    searchPlaceholder: 'Busca 52 lecciones, 515 preguntas, 28 servicios GCP, 454 términos...',
+    searchPlaceholder: 'Busca 52 lecciones, 515 preguntas, 28 servicios GCP, 458 términos...',
     focusMode: 'Enfoque',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
@@ -257,6 +258,7 @@ export const UI = {
     learn: {
       title: 'Lecciones',
       basics: '¿Primera vez con Google Cloud? Lee antes las bases',
+      sql: 'Aprende a leer SQL',
       subtitle: '52 lecciones que cubren los 19 objetivos de la guía oficial. Cada una trae un diagrama, un error frecuente y preguntas de práctica.',
       allDomains: 'Los 5 dominios',
       completed: 'completadas',

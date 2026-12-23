@@ -11,6 +11,7 @@ const COPY = {
     newWords: 'New words in this lesson',
     hint: 'Tap a word to read what it means.',
     basics: 'New to Google Cloud? Read the basics first',
+    sql: 'New to SQL? Learn to read it first',
     close: 'Close definition',
     example: 'Example',
     glossary: 'Open in the glossary',
@@ -19,6 +20,7 @@ const COPY = {
     newWords: 'Palabras nuevas de esta lección',
     hint: 'Toca una palabra para leer qué significa.',
     basics: '¿Primera vez con Google Cloud? Lee antes las bases',
+    sql: '¿Primera vez con SQL? Aprende antes a leerlo',
     close: 'Cerrar definición',
     example: 'Ejemplo en inglés',
     glossary: 'Abrir en el glosario',
@@ -157,7 +159,7 @@ export function RichText({ text }) {
 }
 
 /* The words a reader meets for the first time in this lesson, before the lesson uses them. */
-export function NewWords({ lessonId, lang, onNavigate }) {
+export function NewWords({ lessonId, sql, lang, onNavigate }) {
   const { byId, newTerms, openTerm } = useContext(TermContext);
   const copy = COPY[lang === 'es' ? 'es' : 'en'];
   const ids = (byId && newTerms?.[lessonId]) || [];
@@ -171,6 +173,16 @@ export function NewWords({ lessonId, lang, onNavigate }) {
         <BookOpen className="h-3.5 w-3.5" />
         {copy.basics}
       </button>
+      {sql && (
+        <button
+          type="button"
+          onClick={() => onNavigate('#sql')}
+          className="ml-4 inline-flex min-h-[32px] items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-400"
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          {copy.sql}
+        </button>
+      )}
       {ids.length > 0 && (
         <section aria-labelledby="new-words-title" className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
           <h2 id="new-words-title" className="text-sm font-bold text-[var(--fg)]">

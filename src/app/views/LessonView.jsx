@@ -33,6 +33,7 @@ import {
   LessonMiniSimulator,
 } from '../components/Playgrounds.jsx';
 import { NewWords, RichText } from '../components/Terms.jsx';
+import { usesSql } from '../terms.js';
 import MentalModelStudio from '../components/MentalModelStudio.jsx';
 
 const FlowCanvas = lazy(() => import('../components/FlowCanvas.jsx'));
@@ -608,7 +609,7 @@ export default function LessonView({
           {lesson.title}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base"><RichText text={lesson.lead} /></p>
-        <NewWords lessonId={meta.id} lang={lang} onNavigate={onNavigate} />
+        <NewWords lessonId={meta.id} sql={usesSql(lesson)} lang={lang} onNavigate={onNavigate} />
 
         {/* 4-Step Studio Bar */}
         {viewMode === 'steps' && (

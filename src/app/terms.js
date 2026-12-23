@@ -64,6 +64,9 @@ export function lessonTexts(lesson) {
   ].filter(Boolean);
 }
 
+/* Lessons that show SQL commands link to the page that teaches how to read them. */
+export const usesSql = lesson => /\b(?:SELECT|JOIN|MERGE|GROUP BY|ROW_NUMBER|ORDER BY)\b/.test(lessonTexts(lesson).join(' '));
+
 /* Lesson id -> ids of the terms a reader meets for the first time there. Terms of the basics page are already known. */
 export function newTermsByLesson(lessons, glossary, basicsTermIds = []) {
   const compiled = compileTerms(glossary, 'en');
