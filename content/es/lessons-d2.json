@@ -133,32 +133,32 @@
    "src": "88840611bed4"
   },
   "block.check.question": {
-   "es": "Un trabajo de Dataflow arranca sin errores, pero los workers fallan al leer Cloud Storage y escribir en BigQuery. ¿Qué deben tener siempre los workers?",
-   "src": "faa1c771d6e3"
+   "es": "Un trabajo de Dataflow arranca, pero sus workers no pueden leer Cloud Storage ni escribir en BigQuery. ¿Qué necesitan siempre los workers?",
+   "src": "6e0316119a15"
   },
   "block.check.choices.0.text": {
-   "es": "Solo el rol Project Owner de quien envió el trabajo",
-   "src": "b2c86c9ca468"
+   "es": "Que quien inicia el trabajo sea Project Owner",
+   "src": "0d7e6d3e8abb"
   },
   "block.check.choices.0.why": {
-   "es": "Quien envía el trabajo lo inicia, mientras que la cuenta de servicio del worker necesita permisos sobre el origen y el destino.",
-   "src": "8bc439b92100"
+   "es": "Esa persona solo inicia el trabajo. Los workers usan otra cuenta.",
+   "src": "8bde4841f498"
   },
   "block.check.choices.1.text": {
-   "es": "Roles de IAM en origen y destino, más una ruta hacia las API de Google Cloud",
-   "src": "4bbbade06d4c"
+   "es": "Permiso para su cuenta y una ruta de red",
+   "src": "e7d414f2554c"
   },
   "block.check.choices.1.why": {
-   "es": "Los workers corren en una subred de la VPC y usan su cuenta de servicio, así que necesitan permisos y acceso de red.",
-   "src": "10177ed4a39a"
+   "es": "El permiso es la llave y la red es el camino. Si falta uno, el trabajo falla.",
+   "src": "c4755fdad177"
   },
   "block.check.choices.2.text": {
-   "es": "Un puente nuevo de mensajes para cada base de datos externa",
-   "src": "15c48b0c5d0c"
+   "es": "Un servicio de mensajes más en medio",
+   "src": "2861c9a7d8a5"
   },
   "block.check.choices.2.why": {
-   "es": "Agregar un puente innecesario aumenta la latencia cuando una conexión privada existente ya puede llegar directo al origen.",
-   "src": "a7d57a11cc17"
+   "es": "Si la red ya llega al origen, un servicio más solo agrega trabajo y retraso.",
+   "src": "b5cb51b854cc"
   },
   "verification.note": {
    "es": "Se comprobó que Shared VPC necesita la subred compartida con la cuenta de servicio de Dataflow más Compute Network User, que los roles del worker y de quien envía el trabajo son distintos y que los workers necesitan una ruta de red hasta Kafka. No se comprobaron el DNS privado ni las rutas.",
@@ -263,32 +263,32 @@
    "src": "0514313ed4ac"
   },
   "block.check.question": {
-   "es": "Un reintento del publicador envía dos veces el mismo pedido lógico. ¿Qué debes conservar?",
-   "src": "4defdac6654d"
+   "es": "Una tienda publica el mismo pedido dos veces en Pub/Sub. ¿Cómo puedes saber que es un solo pedido?",
+   "src": "03e416329dca"
   },
   "block.check.choices.0.text": {
-   "es": "Nada, porque exactly-once en pull junta los dos",
-   "src": "84b49d27635e"
+   "es": "La opción exactly-once une los dos mensajes",
+   "src": "422ab4041070"
   },
   "block.check.choices.0.why": {
-   "es": "Una suscripción pull con exactly-once admitida no reconoce de forma automática que dos IDs de mensaje distintos son el mismo pedido de negocio.",
-   "src": "94f8b443b74a"
+   "es": "Evita entregar otra vez el mismo ID de mensaje. Aquí hay dos ID distintos.",
+   "src": "df7430053128"
   },
   "block.check.choices.1.text": {
-   "es": "Nada, porque los IDs de mensaje ya identifican el pedido",
-   "src": "300e841a1418"
+   "es": "Los dos mensajes tienen el mismo ID de Pub/Sub",
+   "src": "651f9135716e"
   },
   "block.check.choices.1.why": {
-   "es": "Un reintento del publicador puede enviar el mismo pedido lógico como mensajes distintos.",
-   "src": "24689d4472b0"
+   "es": "Pub/Sub da un ID nuevo cada vez que se publica algo.",
+   "src": "2fda8a22d99b"
   },
   "block.check.choices.2.text": {
-   "es": "Un ID de negocio estable",
-   "src": "0283cded86ec"
+   "es": "La tienda pone su propio ID de pedido en cada mensaje",
+   "src": "63f0111df2e7"
   },
   "block.check.choices.2.why": {
-   "es": "Conserva un ID de negocio estable y protege los efectos externos.",
-   "src": "3c127184b2f9"
+   "es": "Los dos mensajes llevan el mismo ID de pedido, así que puedes quedarte con uno solo.",
+   "src": "10bd5b69a4ef"
   },
   "verification.note": {
    "es": "Se comprobó que el orden es solo por clave y por región, que hacer seek a un momento pasado necesita mensajes retenidos y que las instantáneas (snapshots) caducan con el backlog (máximo 7 días). No se comprobaron a fondo los eventos de negocio duplicados ni el alcance de exactly-once.",
@@ -417,32 +417,32 @@
    "src": "bd84775d76ef"
   },
   "block.check.question": {
-   "es": "Un equipo crea pipelines nuevos de eventos en Google Cloud sin código Kafka previo. ¿Qué servicio de mensajería encaja mejor?",
-   "src": "2ebe45d0dc93"
+   "es": "Un equipo empieza una aplicación nueva en Google Cloud. No tiene código de Kafka. ¿Qué servicio de mensajes es el inicio más simple?",
+   "src": "a2d2c03a49dd"
   },
   "block.check.choices.0.text": {
-   "es": "Managed Service for Apache Kafka con clústeres dimensionados manualmente",
-   "src": "ac5c465b83da"
+   "es": "Managed Service for Apache Kafka",
+   "src": "e0f95938757c"
   },
   "block.check.choices.0.why": {
-   "es": "Gestionar clústeres y particiones de Kafka añade carga operativa innecesaria si no hay dependencia del protocolo.",
-   "src": "41219045ee30"
+   "es": "Tiene sentido cuando tus programas ya usan Kafka. Aquí elegirías el tamaño de un clúster sin necesidad.",
+   "src": "6c496b7810d1"
   },
   "block.check.choices.1.text": {
-   "es": "Buckets de Cloud Storage consultados cada minuto por Dataflow",
-   "src": "83457def1830"
+   "es": "Un bucket que Dataflow revisa cada minuto",
+   "src": "e77a22fe17cd"
   },
   "block.check.choices.1.why": {
-   "es": "Consultar archivos cada minuto introduce latencia en lugar de entregar eventos en tiempo real.",
-   "src": "8a45edc40de2"
+   "es": "Un bucket guarda archivos. Cada mensaje esperaría hasta la próxima revisión.",
+   "src": "513312eec2d1"
   },
   "block.check.choices.2.text": {
-   "es": "Pub/Sub con temas y suscripciones serverless",
-   "src": "e7a8e5463ddb"
+   "es": "Pub/Sub",
+   "src": "6859e7b3318a"
   },
   "block.check.choices.2.why": {
-   "es": "Pub/Sub escala automáticamente sin administrar brokers y se integra directo con Dataflow y BigQuery.",
-   "src": "709e7d2e7579"
+   "es": "No hay servidores que dimensionar y se conecta directamente con Dataflow y BigQuery.",
+   "src": "80f62cf49e61"
   },
   "verification.note": {
    "es": "Se comprobó que los brokers se aprovisionan a partir de las vCPU y la memoria que configuras, que la retención de los topics la elige el usuario y que los clientes de Kafka funcionan sin cambios. No se comprobaron las diferencias entre Pub/Sub y los grupos de consumidores de Kafka.",
@@ -583,32 +583,32 @@
    "src": "c77dc86c4d9e"
   },
   "block.check.question": {
-   "es": "Un equipo tiene cientos de trabajos de Spark y una fecha límite corta para migrar. ¿Cuál es el enfoque de la lección?",
-   "src": "83a4a346eda9"
+   "es": "Un equipo tiene cientos de trabajos de Spark y solo unas semanas para migrarlos. ¿Qué hace?",
+   "src": "77516cb041bf"
   },
   "block.check.choices.0.text": {
-   "es": "Mover las entradas duraderas a Cloud Storage y conservar el modelo de ejecución de Spark",
-   "src": "007553c229c7"
+   "es": "Mover los archivos y ejecutar el mismo código de Spark",
+   "src": "dd611da1bb45"
   },
   "block.check.choices.0.why": {
-   "es": "Así se conserva el modelo que ya existe y la reescritura posterior a SQL queda para después de la fecha límite.",
-   "src": "a21420415ab5"
+   "es": "Reutiliza código que ya funciona. Lo que valga la pena reescribir puede esperar hasta después del plazo.",
+   "src": "afef402b5a3b"
   },
   "block.check.choices.1.text": {
-   "es": "Reescribir primero cada trabajo como SQL",
-   "src": "4ef1bec24820"
+   "es": "Reescribir cada trabajo en SQL antes de mover algo",
+   "src": "26897a421300"
   },
   "block.check.choices.1.why": {
-   "es": "La lección planea la reescritura a SQL para más tarde, no antes de la fecha límite.",
-   "src": "d6a754592986"
+   "es": "No hay tiempo para reescribir y probar cientos de trabajos antes del plazo.",
+   "src": "021510b39c55"
   },
   "block.check.choices.2.text": {
-   "es": "Elegir el motor que se describe como serverless",
-   "src": "55c07dc918e8"
+   "es": "Elegir cualquier herramienta que diga \"serverless\"",
+   "src": "937137e8b1e1"
   },
   "block.check.choices.2.why": {
-   "es": "Serverless, administrado y en tiempo real no son arquitecturas completas. Compara primero la compatibilidad.",
-   "src": "2037bc6f3d3c"
+   "es": "Esa palabra significa que no administras servidores. No dice si tu código funcionará.",
+   "src": "3c8e2d25fb11"
   },
   "verification.note": {
    "es": "Se comprobó que Dataflow ejecuta Beam por lotes y en streaming, que Dataform administra SQL en BigQuery, que Data Fusion es visual y que la página del producto se llama Managed Service for Apache Spark (antes Dataproc). No se comprobó Composer.",
@@ -725,32 +725,32 @@
    "src": "53960f67999a"
   },
   "block.check.question": {
-   "es": "Un pipeline en streaming de Dataflow se atrasa mientras la CPU sigue al 15 por ciento y un worker en GroupByKey se queda sin memoria. ¿Cuál es la mejor solución?",
-   "src": "9dfb0f43d47f"
+   "es": "Un trabajo de Dataflow se atrasa. La CPU está al 15 por ciento y un worker se queda sin memoria porque una clave tiene casi todos los registros. ¿Qué haces?",
+   "src": "72f10a1a0971"
   },
   "block.check.choices.0.text": {
-   "es": "Aplicar salting a la clave sesgada o usar combinación parcial antes de GroupByKey",
-   "src": "d251ccfa0701"
+   "es": "Repartir el trabajo de esa clave entre varios workers",
+   "src": "57dc90851ec4"
   },
   "block.check.choices.0.why": {
-   "es": "Una clave caliente concentra todo el trabajo en un solo worker, así que repartir la clave o pre-combinar elimina el cuello.",
-   "src": "8dd3f65ed6b8"
+   "es": "Puedes dividir la clave o sumar antes totales parciales. Así ningún worker tiene que hacerlo todo solo.",
+   "src": "f7757ee1615b"
   },
   "block.check.choices.1.text": {
-   "es": "Duplicar el máximo de workers sin tocar las transformaciones del pipeline",
-   "src": "e2713bf2e3aa"
+   "es": "Duplicar la cantidad de workers",
+   "src": "5c1d2145b1e6"
   },
   "block.check.choices.1.why": {
-   "es": "Más workers ociosos no pueden repartirse el trabajo atado a una única clave sin dividir.",
-   "src": "7a6d7c263375"
+   "es": "Todos los registros de la clave siguen yendo a un solo worker. Los nuevos no tendrían nada que hacer.",
+   "src": "de9fa3f42641"
   },
   "block.check.choices.2.text": {
-   "es": "Desactivar confirmaciones en Pub/Sub para que la cola parezca más pequeña",
-   "src": "171ed0a282f7"
+   "es": "Cambiar cómo confirma Pub/Sub los mensajes, para que la cola parezca más corta",
+   "src": "71d8399ad8ab"
   },
   "block.check.choices.2.why": {
-   "es": "Alterar confirmaciones pone en riesgo los datos sin resolver el sesgo de clave en el worker.",
-   "src": "ae9dc39accdc"
+   "es": "El problema sigue y podrías perder mensajes que nadie procesó.",
+   "src": "c89c78cc0241"
   },
   "verification.note": {
    "es": "Se comprobó que las claves calientes se procesan en serie por clave, que tener pocas claves limita el escalado, que subir el máximo de workers solo ayuda cuando el límite son las vCPU y que el reparto de claves (salting) necesita un paso de agregación posterior. No se comprobaron los detalles de la fusión.",
@@ -891,32 +891,32 @@
    "src": "b3eed594178e"
   },
   "block.check.question": {
-   "es": "Un clic creado en el minuto 2 llega después de uno creado en el minuto 9. ¿A dónde pertenece?",
-   "src": "d6bb1378eb2f"
+   "es": "Un clic ocurrió en el minuto 2. Llega después de un clic del minuto 9. ¿En qué ventana lo cuentas?",
+   "src": "6331f51cb731"
   },
   "block.check.choices.0.text": {
-   "es": "A la ventana de su hora de llegada",
-   "src": "04044952bd1f"
+   "es": "En la ventana del momento en que llegó",
+   "src": "82198a44ce9e"
   },
   "block.check.choices.0.why": {
-   "es": "Conserva las marcas de tiempo del origen en lugar de reemplazarlas por el tiempo de procesamiento.",
-   "src": "3573bff24940"
+   "es": "Eso contaría el clic en un momento en que no ocurrió.",
+   "src": "629f54103014"
   },
   "block.check.choices.1.text": {
-   "es": "A la ventana más temprana del tiempo del evento, si todavía acepta datos",
-   "src": "ae12e6da387c"
+   "es": "En la ventana del minuto 2, si todavía acepta eventos tardíos",
+   "src": "4ac0e6c0e6df"
   },
   "block.check.choices.1.why": {
-   "es": "Pertenece a la ventana más temprana del tiempo del evento, si esa ventana todavía puede aceptar datos.",
-   "src": "08b147abe23c"
+   "es": "El evento pertenece al momento en que ocurrió. La tardanza permitida decide hasta cuándo se acepta.",
+   "src": "21a25f8a3aa0"
   },
   "block.check.choices.2.text": {
-   "es": "A ninguna, porque la marca de agua garantiza que todo llegó",
-   "src": "1bb3bc21c1a3"
+   "es": "En ninguna, porque todo lo del minuto 2 ya llegó",
+   "src": "ab3dd5bfde9a"
   },
   "block.check.choices.2.why": {
-   "es": "Una marca de agua no garantiza que hayan llegado todos los eventos anteriores.",
-   "src": "12e90f1e43ce"
+   "es": "Nadie puede estar seguro de eso. La marca de agua es solo una estimación.",
+   "src": "3f4211e1b468"
   },
   "verification.note": {
    "es": "Se comprobaron las ventanas fijas, deslizantes y de sesión, que la marca de agua es una estimación, que los datos tardíos son los que quedan por detrás de ella y que los disparadores deciden cuándo se emiten los resultados. No se comprobaron la tardanza permitida ni las funciones de ventana de SQL.",
@@ -1033,32 +1033,32 @@
    "src": "4222a2bc18b6"
   },
   "block.check.question": {
-   "es": "Una ventana de Dataflow emite un conteo temprano de 3 y luego un conteo acumulado revisado de 5 al llegar datos tardíos. ¿Cómo debe guardarlo BigQuery?",
-   "src": "5aa10f1352fd"
+   "es": "Una ventana muestra 3 pedidos. Llegan pedidos tardíos y ahora muestra el total completo, 5. ¿Cómo lo guardas en BigQuery?",
+   "src": "4379a89b8382"
   },
   "block.check.choices.0.text": {
-   "es": "Insertar ambos paneles y hacer SUM sobre todas las filas de esa ventana",
-   "src": "667d0a19c958"
+   "es": "Guardar los dos resultados y sumarlos",
+   "src": "1024a601762c"
   },
   "block.check.choices.0.why": {
-   "es": "Sumar 3 y 5 da 8 en lugar del total corregido real de 5.",
-   "src": "e86c0026c084"
+   "es": "3 más 5 da 8, y solo hubo 5 pedidos.",
+   "src": "12466fbca6ab"
   },
   "block.check.choices.1.text": {
-   "es": "Actualizar la fila por clave de ventana o cambiar el pipeline a paneles delta que descartan",
-   "src": "417ae2fbb85d"
+   "es": "Reemplazar el 3 por el 5",
+   "src": "e83fc268db4d"
   },
   "block.check.choices.1.why": {
-   "es": "Reemplazar la fila de la ventana o sumar incrementos mantiene el total exacto en BigQuery en 5.",
-   "src": "011701b3f667"
+   "es": "El 5 ya incluye los 3 primeros. La tabla debe tener una fila por ventana.",
+   "src": "3bea345b3211"
   },
   "block.check.choices.2.text": {
-   "es": "Quitar el atraso permitido para descartar en silencio los eventos tardíos",
-   "src": "4e2244e88660"
+   "es": "Dejar de aceptar pedidos tardíos",
+   "src": "5fec7f00065c"
   },
   "block.check.choices.2.why": {
-   "es": "Descartar registros tardíos distorsiona los totales de negocio en lugar de corregirlos bien.",
-   "src": "353d304c0683"
+   "es": "La tabla diría 3 y faltarían dos pedidos reales.",
+   "src": "8bdf74080657"
   },
   "verification.note": {
    "es": "Se comprobó que el disparador predeterminado se activa en la marca de agua, que no se puede garantizar la completitud y que los registros tardíos pueden descartarse. No se comprobaron los paneles tempranos, los modos de acumulación ni cómo maneja el destino los paneles acumulativos.",
@@ -1199,32 +1199,32 @@
    "src": "b6895460338b"
   },
   "block.check.question": {
-   "es": "Una caída temporal de una API hace que fallen algunos registros. ¿Qué encaja?",
-   "src": "f0e8c57cab1f"
+   "es": "Un servicio externo no responde durante unos segundos y algunos registros fallan. ¿Qué haces con ellos?",
+   "src": "ff1860af4fd3"
   },
   "block.check.choices.0.text": {
-   "es": "Tratarlo como datos inválidos permanentes",
-   "src": "7995d39cc778"
+   "es": "Marcarlos como dañados y apartarlos",
+   "src": "78b6d45e8752"
   },
   "block.check.choices.0.why": {
-   "es": "Distingue los datos inválidos permanentes de los errores temporales del servicio.",
-   "src": "fcf7440cd376"
+   "es": "Los registros están bien. El que falló fue el servicio.",
+   "src": "88aac20eec3e"
   },
   "block.check.choices.1.text": {
-   "es": "Repetir el registro sin fin",
-   "src": "864022ea8dfa"
+   "es": "Intentarlo sin fin",
+   "src": "2302d0ce05be"
   },
   "block.check.choices.1.why": {
-   "es": "Repetir sin fin una entrada mala permanente consume capacidad y bloquea trabajo útil.",
-   "src": "982850cd3edb"
+   "es": "Si el servicio sigue caído, esos registros bloquean a los demás.",
+   "src": "78bb12cbdd48"
   },
   "block.check.choices.2.text": {
-   "es": "Reintento acotado con backoff",
-   "src": "30ca57fab3de"
+   "es": "Intentarlo unas veces más, esperando más cada vez",
+   "src": "6a619b396b2a"
   },
   "block.check.choices.2.why": {
-   "es": "Usa reintentos acotados con backoff para los fallos transitorios.",
-   "src": "0801ffef628e"
+   "es": "El problema es temporal, así que un intento posterior puede funcionar. El límite evita que lo intentes para siempre.",
+   "src": "4f015b818f30"
   },
   "verification.note": {
    "es": "Se comprobó que el límite de intentos de dead-letter es aproximado y de mejor esfuerzo, y que las llamadas remotas necesitan backoff y una salida de dead-letter. No se comprobaron la estandarización con Data Fusion ni el diseño de la cuarentena.",
@@ -1341,32 +1341,32 @@
    "src": "0beea8a4457f"
   },
   "block.check.question": {
-   "es": "Un trabajo MERGE de BigQuery falla porque dos filas en staging comparten la misma clave primaria. ¿Qué corrige el contrato?",
-   "src": "af0c77669095"
+   "es": "Un MERGE en BigQuery falla porque dos filas nuevas tienen la misma clave. ¿Qué haces?",
+   "src": "7a8c8449640d"
   },
   "block.check.choices.0.text": {
-   "es": "Cambiar la carga desde Cloud Storage al stream por defecto de Write API",
-   "src": "efca7993c33c"
+   "es": "Cargar las filas nuevas por el stream por defecto",
+   "src": "fccb10f21f2d"
   },
   "block.check.choices.0.why": {
-   "es": "El stream por defecto entrega al menos una vez y sigue dejando claves repetidas en staging.",
-   "src": "3a8ea1def61a"
+   "es": "Cambia cómo llegan las filas. Las dos filas con la misma clave siguen ahí.",
+   "src": "ecb61476df18"
   },
   "block.check.choices.1.text": {
-   "es": "Dejar los duplicados y esperar que la clave primaria del destino rechace las filas de más",
-   "src": "5d9ba263f7c0"
+   "es": "Dejar las dos filas y que BigQuery elija",
+   "src": "94865d2dc3aa"
   },
   "block.check.choices.1.why": {
-   "es": "Ignorar claves repetidas en MERGE daña el estado final en vez de elegir la versión más reciente.",
-   "src": "dcb1934d4918"
+   "es": "BigQuery no elige. Cuando dos filas nuevas coinciden con una fila de la tabla, el MERGE se detiene con un error.",
+   "src": "b158909af105"
   },
   "block.check.choices.2.text": {
-   "es": "Deduplicar staging con ROW_NUMBER ordenado por secuencia fuente antes del MERGE",
-   "src": "15372e8562d1"
+   "es": "Dejar solo la fila más nueva de cada clave antes del MERGE",
+   "src": "d9b8b91b1608"
   },
   "block.check.choices.2.why": {
-   "es": "Un orden determinista garantiza que como máximo una fila ganadora coincida con cada clave en MERGE.",
-   "src": "85374008cc40"
+   "es": "ROW_NUMBER ordena las versiones con el número de secuencia del origen y te quedas con la primera.",
+   "src": "85cc6fa27f7c"
   },
   "verification.note": {
    "es": "Se comprobó que las cargas de JSON deben estar delimitadas por saltos de línea, que los offsets dan exactly-once solo dentro de un stream creado por la aplicación y que MERGE da error cuando varias filas de origen coinciden con una fila de destino. No se comprobó el servicio de transferencia.",
@@ -1507,32 +1507,32 @@
    "src": "61e104dc8552"
   },
   "block.check.question": {
-   "es": "Un pipeline de Dataflow llama a un modelo de Vertex AI y solo valida HTTP 200 antes de escribir en BigQuery. ¿Qué riesgo persiste?",
-   "src": "a65891884371"
+   "es": "Un flujo pide a un modelo de Vertex AI que etiquete reseñas. Solo revisa que la respuesta sea HTTP 200. ¿Qué puede salir mal?",
+   "src": "9fb5ad79ae90"
   },
   "block.check.choices.0.text": {
-   "es": "El modelo puede devolver HTTP 200 con JSON válido pero categorías inventadas o errores de esquema",
-   "src": "145534471ba7"
+   "es": "El modelo puede devolver una etiqueta que no está en tu lista",
+   "src": "5f3dbd4fccf5"
   },
   "block.check.choices.0.why": {
-   "es": "Un JSON con sintaxis válida no garantiza que la etiqueta exista en tu lista permitida.",
-   "src": "ce4dd2ea997e"
+   "es": "HTTP 200 solo significa que la solicitud funcionó. Todavía debes revisar el contenido.",
+   "src": "57d4a9e5bc95"
   },
   "block.check.choices.1.text": {
-   "es": "Agrupar peticiones hace que BigQuery descarte filas válidas automáticamente",
-   "src": "2c7e4bd164f4"
+   "es": "BigQuery borra filas cuando envías reseñas en grupos",
+   "src": "fa9c127de297"
   },
   "block.check.choices.1.why": {
-   "es": "Agrupar mejora el rendimiento de inferencia y no descarta filas en BigQuery por sí solo.",
-   "src": "570504bdd03e"
+   "es": "Enviar registros en grupos solo ahorra solicitudes. No borra nada.",
+   "src": "b8331a9ab651"
   },
   "block.check.choices.2.text": {
-   "es": "Sensitive Data Protection bloquea todos los números en respuestas JSON",
-   "src": "b1f92162093a"
+   "es": "Sensitive Data Protection borra las etiquetas",
+   "src": "348665bda143"
   },
   "block.check.choices.2.why": {
-   "es": "El enmascarado protege datos personales como correos antes de llamar al modelo, no categorías válidas.",
-   "src": "01bbfa18c754"
+   "es": "Aquí oculta los datos personales de la reseña antes de que el modelo la vea. No toca las etiquetas.",
+   "src": "bf44e4f483c7"
   },
   "verification.note": {
    "es": "Se comprobó que RunInference agrupa las entradas, que las llamadas remotas necesitan backoff y una salida de dead-letter y que los manejadores de Vertex AI necesitan entrada en JSON. No se comprobaron los límites del adaptador de generación de texto ni los consejos de privacidad.",
@@ -1661,32 +1661,32 @@
    "src": "99786a117fbf"
   },
   "block.check.question": {
-   "es": "Una canalización llama a un endpoint de pagos externo y después escribe un registro analítico. ¿Qué diseñas?",
-   "src": "11b475f8d604"
+   "es": "Un flujo cobra una tarjeta con un servicio externo y después guarda una fila. ¿Cómo evitas cobrar dos veces?",
+   "src": "e2c911bc4c9c"
   },
   "block.check.choices.0.text": {
-   "es": "Un contrato de idempotencia en ese endpoint",
-   "src": "fdb270c0a27f"
+   "es": "Enviar un ID fijo con cada cobro",
+   "src": "96e4d0f515b3"
   },
   "block.check.choices.0.why": {
-   "es": "Una garantía de procesamiento no demuestra que el endpoint no pueda recibir una solicitud repetida.",
-   "src": "f9d204e26667"
+   "es": "Si el flujo repite la llamada, el servicio reconoce el ID y no cobra otra vez. El servicio debe permitir esto.",
+   "src": "2bab0ef98dec"
   },
   "block.check.choices.1.text": {
-   "es": "Nada, porque el modo exactly-once cubre el endpoint",
-   "src": "4948fb8e4c62"
+   "es": "Nada, porque Dataflow usa el modo exactly-once",
+   "src": "b0a6a3530230"
   },
   "block.check.choices.1.why": {
-   "es": "El procesamiento exactly-once no es una promesa general para efectos secundarios externos cualquiera.",
-   "src": "1b7c8b414642"
+   "es": "Ese modo protege los resultados dentro de Dataflow. No puede deshacer ni frenar un cobro externo.",
+   "src": "36164b86a5f4"
   },
   "block.check.choices.2.text": {
-   "es": "Una regla que diga que el ID del mensaje es el ID del negocio",
-   "src": "0418e5ffa4b9"
+   "es": "Usar el ID del mensaje como ID del pedido",
+   "src": "772ea2338200"
   },
   "block.check.choices.2.why": {
-   "es": "Define un ID de evento estable en lugar de equiparar la identidad del mensaje con la identidad del negocio.",
-   "src": "fccf815116fc"
+   "es": "Si la tienda publica otra vez el pedido, el ID del mensaje es nuevo y el cobro se repite.",
+   "src": "c0a972c85a81"
   },
   "verification.note": {
    "es": "Se comprobó que exactly-once es el modo predeterminado, que at-least-once es opcional, que Dataflow deduplica por ID de mensaje y que los efectos secundarios de un DoFn personalizado pueden repetirse. No se comprobó el diseño de idempotencia para endpoints de pagos.",
@@ -1815,32 +1815,32 @@
    "src": "95702693907a"
   },
   "block.check.question": {
-   "es": "Un trabajo nocturno de PySpark de 20 minutos lee Parquet de Cloud Storage y escribe en BigQuery sin usar HDFS. ¿Qué opción encaja mejor?",
-   "src": "60815567dc2a"
+   "es": "Un trabajo de PySpark corre 20 minutos cada noche. Lee de Cloud Storage y no deja nada en discos locales. ¿Dónde lo ejecutas?",
+   "src": "338630a84ef7"
   },
   "block.check.choices.0.text": {
-   "es": "Mantener un clúster persistente de Dataproc encendido las 24 horas",
-   "src": "d08c03f008ff"
+   "es": "En un clúster de Dataproc encendido 24 horas al día",
+   "src": "21b6d797453f"
   },
   "block.check.choices.0.why": {
-   "es": "Un clúster permanente desperdicia presupuesto para una ejecución nocturna de 20 minutos.",
-   "src": "e7d47c2e1f79"
+   "es": "Pagarías todo el día por 20 minutos de trabajo.",
+   "src": "0da0ac00b3d8"
   },
   "block.check.choices.1.text": {
-   "es": "Ejecutar Managed Service for Apache Spark (Dataproc Serverless) por lote",
-   "src": "25796721c61a"
+   "es": "En Managed Service for Apache Spark, serverless",
+   "src": "7bfdf42c2794"
   },
   "block.check.choices.1.why": {
-   "es": "Spark serverless asigna cómputo solo durante los 20 minutos de ejecución sin administrar clústeres.",
-   "src": "2c2ad8163ce2"
+   "es": "Google te da máquinas para esos 20 minutos y después las quita. Este servicio se llamaba Dataproc Serverless.",
+   "src": "27bb56a3195b"
   },
   "block.check.choices.2.text": {
-   "es": "Reescribir todo el código PySpark en Java de Apache Beam de inmediato",
-   "src": "a3e99cd55bb7"
+   "es": "En Dataflow, después de reescribirlo en Apache Beam",
+   "src": "7cfc306f450f"
   },
   "block.check.choices.2.why": {
-   "es": "Spark serverless ejecuta tu código PySpark directamente sin necesidad de reescribirlo en otro marco.",
-   "src": "3cda1a787c7e"
+   "es": "El código ya funciona en Spark. Reescribirlo cuesta tiempo y aquí no aporta nada.",
+   "src": "c09df3876d71"
   },
   "verification.note": {
    "es": "Se comprobó que Spark serverless ejecuta cargas por lotes y sesiones interactivas sin un clúster propio, que escala solo, que se cobra mientras se ejecuta y que la documentación usa el nombre Managed Service for Apache Spark. No se comprobaron las imágenes.",
@@ -1969,32 +1969,32 @@
    "src": "ba091e766ce1"
   },
   "block.check.question": {
-   "es": "Pasas una agregación en Apache Beam desde archivos en Cloud Storage hacia mensajes vivos de Pub/Sub en Dataflow. ¿Qué debes añadir?",
-   "src": "54242db3e997"
+   "es": "Un flujo de Apache Beam suma archivos de Cloud Storage. Ahora debe leer mensajes en vivo de Pub/Sub en Dataflow. ¿Qué agregas?",
+   "src": "1bac501b72ff"
   },
   "block.check.choices.0.text": {
-   "es": "Nada, porque Dataflow calcula totales globales automáticamente sin ventanas",
-   "src": "5cebb11ac315"
+   "es": "Nada, porque Dataflow da el total por sí solo",
+   "src": "f3a69ca0f8a7"
   },
   "block.check.choices.0.why": {
-   "es": "Un flujo continuo de Pub/Sub nunca termina, así que las agregaciones no emiten resultados sin ventanas.",
-   "src": "56e0fe2b2fc3"
+   "es": "Un flujo en vivo nunca termina, así que un total que espera el final nunca sale.",
+   "src": "22ec98debb07"
   },
   "block.check.choices.1.text": {
-   "es": "Cambiar la entrada a CSV porque Pub/Sub solo acepta colecciones acotadas",
-   "src": "999cc866d9d1"
+   "es": "Un paso que cambia el formato de los mensajes a CSV",
+   "src": "0bb15500fd28"
   },
   "block.check.choices.1.why": {
-   "es": "Pub/Sub es una fuente de streaming no acotada sin importar el formato de los datos.",
-   "src": "9d23bafc8d37"
+   "es": "El formato no es el problema. Los mensajes siguen llegando en cualquier formato.",
+   "src": "6a5a4dca128d"
   },
   "block.check.choices.2.text": {
-   "es": "Ventanas por tiempo de evento, triggers y políticas de atraso permitido para el flujo continuo",
-   "src": "81cf968b89a4"
+   "es": "Ventanas y reglas sobre cuándo mostrar resultados",
+   "src": "8013deec82d1"
   },
   "block.check.choices.2.why": {
-   "es": "Agregar sobre un flujo sin fin exige límites de ventana y triggers para saber cuándo emitir resultados.",
-   "src": "ed9e9267e379"
+   "es": "Dicen a Dataflow cómo dividir un flujo que no tiene final. También decides cuánto esperar los mensajes tardíos.",
+   "src": "15a533d38d76"
   },
   "verification.note": {
    "es": "Se comprobó que las canalizaciones de Beam son transformaciones sobre colecciones acotadas o no acotadas, que Dataflow ejecuta canalizaciones de Beam y que Beam puede correr en otros runners. No se comprobó la paridad de conectores entre runners.",
@@ -2119,32 +2119,32 @@
    "src": "ed0540d3aa90"
   },
   "block.check.question": {
-   "es": "¿Qué cambio de esquema de BigQuery exige volver a crear la tabla?",
-   "src": "ca129652dc82"
+   "es": "¿Qué cambio en una columna te obliga a crear otra tabla en BigQuery?",
+   "src": "887c6145c055"
   },
   "block.check.choices.0.text": {
-   "es": "Relajar REQUIRED a NULLABLE",
-   "src": "9a7aba501921"
+   "es": "De REQUIRED a NULLABLE",
+   "src": "401902d2919a"
   },
   "block.check.choices.0.why": {
-   "es": "Esta es la dirección de relajar, que es distinta de cambiar NULLABLE a REQUIRED.",
-   "src": "7f49a00a334e"
+   "es": "BigQuery lo acepta en la misma tabla. Las filas viejas tienen un valor, y eso sigue siendo válido.",
+   "src": "e87362eca069"
   },
   "block.check.choices.1.text": {
-   "es": "Cambiar NULLABLE a REQUIRED",
-   "src": "513e91ac0e04"
+   "es": "De NULLABLE a REQUIRED",
+   "src": "243fffef7d8a"
   },
   "block.check.choices.1.why": {
-   "es": "Relajar REQUIRED a NULLABLE es distinto de cambiar NULLABLE a REQUIRED, que exige volver a crear la tabla.",
-   "src": "f14941d3691b"
+   "es": "Algunas filas viejas pueden estar vacías, así que BigQuery no lo permite en la misma tabla.",
+   "src": "98435286a933"
   },
   "block.check.choices.2.text": {
-   "es": "Añadir un campo",
-   "src": "8593fa1c4a1d"
+   "es": "Agregar una columna NULLABLE",
+   "src": "cfead057382d"
   },
   "block.check.choices.2.why": {
-   "es": "BigQuery admite añadir campos según reglas documentadas de modo y de operación.",
-   "src": "67957e643973"
+   "es": "BigQuery lo acepta. Las filas viejas simplemente no tienen valor ahí.",
+   "src": "e28b58a8fc68"
   },
   "verification.note": {
    "es": "Se comprobó que REQUIRED a NULLABLE es el único cambio de modo, que NULLABLE a REQUIRED necesita una tabla recreada y que las columnas añadidas deben ser NULLABLE o REPEATED. No se comprobaron las reglas por método de ingesta ni los consejos de despliegue.",
@@ -2277,32 +2277,32 @@
    "src": "b50f9a78367e"
   },
   "block.check.question": {
-   "es": "Un cambio de ventanas es incompatible. ¿Cuál es el camino?",
-   "src": "632e7562a545"
+   "es": "Una versión nueva de un trabajo en vivo agrupa los eventos de otra forma, así que no puede usar los totales viejos en memoria. ¿Cómo reemplazas el trabajo?",
+   "src": "f178ffe990d7"
   },
   "block.check.choices.0.text": {
-   "es": "Cancelar el trabajo viejo de inmediato",
-   "src": "606602988126"
+   "es": "Cancelar de inmediato el trabajo viejo e iniciar el nuevo",
+   "src": "a4bf56c0736f"
   },
   "block.check.choices.0.why": {
-   "es": "Drenar procesa el trabajo en curso. Cancelar puede descartarlo.",
-   "src": "189e9f7c0125"
+   "es": "Cancelar puede perder los datos que todavía estaban dentro del trabajo.",
+   "src": "d0f0ed74d933"
   },
   "block.check.choices.1.text": {
-   "es": "Poner un indicador para que la actualización sea compatible",
-   "src": "5c6fcddc6482"
+   "es": "Forzar la actualización del trabajo viejo con una opción",
+   "src": "e9ccf3dca12c"
   },
   "block.check.choices.1.why": {
-   "es": "Un indicador de despliegue no demuestra compatibilidad semántica.",
-   "src": "323bad23b835"
+   "es": "Ninguna opción hace que los totales viejos quepan en los grupos nuevos. Dataflow rechaza la actualización.",
+   "src": "1e2768da505e"
   },
   "block.check.choices.2.text": {
-   "es": "Conservar los mensajes del origen, drenar el trabajo viejo, arrancar el reemplazo y reconciliar las salidas",
-   "src": "706e22a14c6b"
+   "es": "Drenar el trabajo viejo y después iniciar el nuevo",
+   "src": "3d85d340e8ba"
   },
   "block.check.choices.2.why": {
-   "es": "Este es el escenario de la lección.",
-   "src": "11a0c9b434a5"
+   "es": "Drenar termina el trabajo que ya entró. Mientras tanto, Pub/Sub guarda los mensajes nuevos. Al final, compara los totales.",
+   "src": "131c4017e30f"
   },
   "verification.note": {
    "es": "Se comprobó que las actualizaciones compatibles conservan el estado, que las incompatibles necesitan detener y reemplazar, que cancelar puede perder datos en curso y que se prefiere drenar, y que los cambios grandes de ventanas son impredecibles. No se comprobó la retención del origen.",
@@ -2419,32 +2419,32 @@
    "src": "8fe12d88d23a"
   },
   "block.check.question": {
-   "es": "Una aserción de Dataform falló por pedidos duplicados, pero la tabla ejecutiva en BigQuery igual se actualizó con filas repetidas. ¿Por qué?",
-   "src": "4bee094378fe"
+   "es": "Una prueba en Dataform encontró pedidos repetidos, pero la tabla de la gerencia en BigQuery se actualizó igual. ¿Por qué?",
+   "src": "6f02eff76420"
   },
   "block.check.choices.0.text": {
-   "es": "La tabla ejecutiva no declaró la aserción como dependencia previa",
-   "src": "c84c2e661545"
+   "es": "Esa tabla no declara la prueba como dependencia",
+   "src": "01ac126932ed"
   },
   "block.check.choices.0.why": {
-   "es": "Las aserciones aisladas registran el fallo pero no detienen tablas posteriores si no están conectadas como dependencia.",
-   "src": "6db2acc71d1f"
+   "es": "Una prueba que falla detiene solo las tablas que la esperan.",
+   "src": "5b251f31be57"
   },
   "block.check.choices.1.text": {
-   "es": "Las aserciones de Dataform aprueban cuando devuelven más de cero filas",
-   "src": "7802ec3ffdc6"
+   "es": "Una prueba pasa cuando encuentra filas repetidas",
+   "src": "daae0ab6c4f0"
   },
   "block.check.choices.1.why": {
-   "es": "Una aserción aprueba solo cuando devuelve cero filas con errores, no cuando encuentra fallos.",
-   "src": "cbad9a7c0e76"
+   "es": "Es al revés. Pasa solo cuando no encuentra filas malas.",
+   "src": "2173d60f0f83"
   },
   "block.check.choices.2.text": {
-   "es": "Las tablas incrementales de BigQuery deduplican solas con el filtro de fecha",
-   "src": "539248b32c6d"
+   "es": "Las tablas incrementales quitan solas las filas repetidas",
+   "src": "506a73a3e25b"
   },
   "block.check.choices.2.why": {
-   "es": "Un filtro de fecha incremental aún produce duplicados si no configuras fusión por uniqueKey.",
-   "src": "dfb75c711ca5"
+   "es": "No lo hacen, a menos que digas a Dataform qué clave debe ser única.",
+   "src": "bd286d3fbdbe"
   },
   "verification.note": {
    "es": "Se comprobó que las aserciones son consultas que devuelven las filas que violan la regla, que existen las comprobaciones integradas nonNull, uniqueKey y rowConditions y que las dependencias deben incluir las aserciones de forma explícita. No se comprobaron el lookback incremental ni los consejos de backfill.",

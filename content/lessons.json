@@ -133,22 +133,22 @@
       },
       "keyFact": "Give the smallest role that works, only on the resource that needs it.",
       "check": {
-        "question": "A nightly loader reads one Cloud Storage bucket and writes one BigQuery dataset. Which permission setup fits best?",
+        "question": "A program reads one Cloud Storage bucket every night and writes in one BigQuery dataset. Which access do you give?",
         "choices": [
           {
-            "text": "Bucket read, dataset write and BigQuery job roles for its own service account",
+            "text": "Three small roles for the program's own account",
             "correct": true,
-            "why": "The program gets only what it needs to read, write and run its load jobs, and unrelated tables stay protected."
+            "why": "It can read that bucket, write in that dataset and run BigQuery jobs. It cannot touch anything else."
           },
           {
-            "text": "Project Owner for the engineer who deployed it",
+            "text": "The Project Owner role for the engineer who prepared the program",
             "correct": false,
-            "why": "Giving the engineer Project Owner exposes every resource in the project and does not scope the worker."
+            "why": "The program uses its own account, so this does not help it. It also gives one person control of everything."
           },
           {
-            "text": "A project-wide Editor role for the loader",
+            "text": "The Editor role on the whole project",
             "correct": false,
-            "why": "A project-wide Editor role lets the loader modify almost anything in the project instead of one bucket and one dataset."
+            "why": "It works, but the program could then change almost anything in the project."
           }
         ]
       }
@@ -273,22 +273,22 @@
       },
       "keyFact": "The person who starts a job and the account that reads the data are different, and each needs its own permission.",
       "check": {
-        "question": "An engineer starts a Dataflow job, yet workers fail with permission denied reading Cloud Storage. What should you inspect first?",
+        "question": "An engineer starts a Dataflow job. The workers get \"permission denied\" when they read Cloud Storage. What do you check first?",
         "choices": [
           {
-            "text": "The worker service account IAM roles on the Cloud Storage bucket",
+            "text": "The roles of the workers' service account on the bucket",
             "correct": true,
-            "why": "The attached worker service account performs the bucket read, not the human launcher."
+            "why": "The workers read the bucket with their own account, so that account needs the permission."
           },
           {
-            "text": "Giving the engineer Project Owner on the service project",
+            "text": "Whether the engineer is Project Owner",
             "correct": false,
-            "why": "Broad human project roles violate least privilege and do not grant permissions to the worker account."
+            "why": "The engineer only started the job. More access for the engineer changes nothing for the workers."
           },
           {
-            "text": "Opening public internet ingress on the Shared VPC firewall",
+            "text": "Whether the firewall is open to the internet",
             "correct": false,
-            "why": "A permission denied error is an IAM block, not a missing public firewall rule."
+            "why": "\"Permission denied\" comes from IAM. A network problem usually looks like a timeout."
           }
         ]
       }
@@ -431,22 +431,22 @@
       },
       "keyFact": "Encryption protects the stored data. It does not decide which rows or columns each person can see.",
       "check": {
-        "question": "Analysts need all customers but must not see national IDs. Which control restricts those fields?",
+        "question": "Analysts need to see all customers, but not their national ID numbers. What do you use?",
         "choices": [
           {
-            "text": "Row policies",
+            "text": "A row policy that hides some customers",
             "correct": false,
-            "why": "Row policies restrict records, not fields."
+            "why": "It hides complete customers, and the analysts need all of them."
           },
           {
-            "text": "Column policies",
+            "text": "A policy tag on the ID column",
             "correct": true,
-            "why": "Column policies restrict fields, so they can protect the columns that hold sensitive values."
+            "why": "It protects one column, and all the customers stay visible."
           },
           {
-            "text": "A firewall rule",
+            "text": "A firewall rule for the analysts",
             "correct": false,
-            "why": "A firewall rule alone cannot express which BigQuery columns a user can read."
+            "why": "A firewall controls network connections. It knows nothing about the columns of a table."
           }
         ]
       }
@@ -570,22 +570,22 @@
       },
       "keyFact": "If the data must stay in one region, that includes temporary files, workers, logs and Cloud KMS keys, not only the final table.",
       "check": {
-        "question": "Legal rules require all data to stay inside one region, yet business asks to survive a full outage of that region. What should you do first?",
+        "question": "The law says that all data must stay in one region. The business wants to survive the loss of that region. What do you do first?",
         "choices": [
           {
-            "text": "Switch to a multi-region BigQuery dataset without telling legal",
+            "text": "Copy the data to more regions and tell nobody",
             "correct": false,
-            "why": "Multi-region storage can place copies outside the allowed single region and violate residency rules."
+            "why": "The copies would be outside the allowed place, and the company would break the law."
           },
           {
-            "text": "Surface the conflict explicitly and compare dual-region options against legal constraints",
+            "text": "Say that the two rules conflict and ask who can decide",
             "correct": true,
-            "why": "Single-region residency and cross-region disaster survival directly conflict, so stakeholders must approve the legal boundary."
+            "why": "Both rules cannot be met at once. The people responsible must allow a second region or accept the stop."
           },
           {
-            "text": "Assume regional backups automatically fail over compute jobs with zero downtime",
+            "text": "Trust the backups in the same region",
             "correct": false,
-            "why": "Storage availability alone never creates automatic compute failover or zero recovery time."
+            "why": "If the region is lost, those backups are not available either."
           }
         ]
       }
@@ -722,22 +722,22 @@
       },
       "keyFact": "Compare the total amount as well as the number of rows. The same number of rows can hide a wrong value.",
       "check": {
-        "question": "A payment retry arrives twice. What helps most?",
+        "question": "The same payment arrives twice because of a network failure. What helps most?",
         "choices": [
           {
-            "text": "Blindly appending the rerun output",
+            "text": "Adding every row that arrives",
             "correct": false,
-            "why": "Blindly appending rerun output can double the result."
+            "why": "The payment would be saved twice, and the total would be too high."
           },
           {
-            "text": "Exactly-once processing alone",
+            "text": "Trusting only the exactly-once option of the processing tool",
             "correct": false,
-            "why": "Exactly-once processing alone does not protect an arbitrary external API call."
+            "why": "It protects the results of that tool. A call to an outside payment service can still be repeated."
           },
           {
-            "text": "A stable event ID and an idempotent write",
+            "text": "A fixed ID per payment and a write safe to repeat",
             "correct": true,
-            "why": "A repeated retry changes nothing, and reconciling the final totals confirms the result."
+            "why": "Both copies carry the same ID, so the second write changes nothing."
           }
         ]
       }
@@ -878,22 +878,22 @@
       },
       "keyFact": "Keep clean data in open formats with shared rules, so you can change the tool that reads it.",
       "check": {
-        "question": "Data scientists use Spark while analysts query BigQuery over the same curated datasets. How do you avoid duplicate CSV copies?",
+        "question": "One team uses Spark and another uses BigQuery. Both need the same tables. How do you avoid making copies?",
         "choices": [
           {
-            "text": "Schedule nightly jobs to export separate CSV copies for each team",
+            "text": "Export a CSV file for each team every night",
             "correct": false,
-            "why": "Duplicate CSV exports create stale silos and lose central schema and access governance."
+            "why": "Those files are copies. Soon each team sees different numbers."
           },
           {
-            "text": "Store Parquet tables in Cloud Storage only without any catalog or access layer",
+            "text": "Leave Parquet files in a bucket with no more information",
             "correct": false,
-            "why": "Raw files alone leave schemas, lineage, and row access policies unmanaged across engines."
+            "why": "Both tools can open them, but nobody knows what they mean or who may read them."
           },
           {
-            "text": "Keep open Parquet or Iceberg files in Cloud Storage governed through Lakehouse (formerly BigLake) and Knowledge Catalog",
+            "text": "Keep one set of open files, with a catalog and controlled access",
             "correct": true,
-            "why": "Lakehouse and Knowledge Catalog expose one governed open-format source of truth to both BigQuery and Spark."
+            "why": "Lakehouse (formerly BigLake) controls the access, and Knowledge Catalog explains the tables. Both tools read the same files."
           }
         ]
       }
@@ -1034,22 +1034,22 @@
       },
       "keyFact": "A full load copies the records that already exist. Change data capture (CDC) copies the changes that come later.",
       "check": {
-        "question": "At 20 megabits per second, 1 petabyte needs about 12.7 years. The deadline is six months. What closes the gap?",
+        "question": "Copying 1 petabyte at 20 megabits per second takes about 12.7 years. You have six months. What do you do?",
         "choices": [
           {
-            "text": "A different transfer path",
+            "text": "Send the data on Transfer Appliance devices",
             "correct": true,
-            "why": "A six-month deadline requires a different path."
+            "why": "The network is far too slow. Shipping the data avoids it."
           },
           {
-            "text": "Protocol tuning",
+            "text": "Adjust the settings of the network",
             "correct": false,
-            "why": "Protocol tuning cannot close that gap."
+            "why": "Settings may save a little time. They cannot turn 12.7 years into six months."
           },
           {
-            "text": "Skipping validation before cutover",
+            "text": "Save time by not checking the totals",
             "correct": false,
-            "why": "Reconcile counts, checksums or business totals before cutover."
+            "why": "The check is short compared with the copy. Without it, you do not know whether data is missing."
           }
         ]
       }
@@ -1171,22 +1171,22 @@
       },
       "keyFact": "Start reading the changes from the exact point of the first copy, and order them by the number the source gives them, not by arrival time.",
       "check": {
-        "question": "During a CDC cutover, an older retried update arrives after a newer commit for the same order ID. What prevents overwriting newer state?",
+        "question": "You copy a live database. An old change to an order arrives after a newer one. How do you keep the right value?",
         "choices": [
           {
-            "text": "Deduplicate and guard the BigQuery MERGE using source log sequence order",
+            "text": "Compare the sequence numbers from the source",
             "correct": true,
-            "why": "Ordering by the source transaction log sequence guarantees older retried events never overwrite newer commits."
+            "why": "The old change has a lower number, so the MERGE ignores it."
           },
           {
-            "text": "Sort incoming rows by destination ingestion arrival timestamp",
+            "text": "Keep the change that arrived last in BigQuery",
             "correct": false,
-            "why": "Network retries and pipeline delays can make arrival timestamps differ from source commit order."
+            "why": "The old one arrived last. You would replace the right value with it."
           },
           {
-            "text": "Skip the initial snapshot log offset and approximate with wall-clock time",
+            "text": "Note only the clock time of the first copy",
             "correct": false,
-            "why": "Approximate clock time can miss or duplicate transactions committed around snapshot export."
+            "why": "Several changes can happen in the same second, so some would be lost or repeated."
           }
         ]
       }
@@ -1326,22 +1326,22 @@
       },
       "keyFact": "Moving files and following a live database need different tools. Calculate the network time before you choose.",
       "check": {
-        "question": "You must replicate an active Cloud SQL transactional database to BigQuery for analytics with minimal impact on the source. Which tool fits?",
+        "question": "A Cloud SQL database receives orders all day. You want its changes in BigQuery for reports. Which tool do you use?",
         "choices": [
           {
-            "text": "Storage Transfer Service scheduled daily",
+            "text": "Storage Transfer Service every night",
             "correct": false,
-            "why": "Storage Transfer Service moves object files into Cloud Storage and does not stream database change logs."
+            "why": "It copies files. It does not see the changes inside a database."
           },
           {
-            "text": "Datastream for continuous CDC replication into BigQuery",
+            "text": "Datastream",
             "correct": true,
-            "why": "Datastream captures live inserts, updates, and deletes from transactional databases directly into BigQuery."
+            "why": "It reads each new, changed or deleted row and sends it to BigQuery."
           },
           {
-            "text": "Transfer Appliance shipped weekly",
+            "text": "Transfer Appliance every week",
             "correct": false,
-            "why": "Transfer Appliance is for multi-terabyte offline object shipments, not live analytical CDC."
+            "why": "It is a device for shipping many files once. It does not follow a live database."
           }
         ]
       }
@@ -1481,22 +1481,22 @@
       },
       "keyFact": "Workers need two things to read and write: an IAM permission and a network route.",
       "check": {
-        "question": "A Dataflow job starts cleanly, yet workers fail while reading Cloud Storage and writing BigQuery. What must workers always have?",
+        "question": "A Dataflow job starts, but its workers cannot read Cloud Storage or write in BigQuery. What do the workers always need?",
         "choices": [
           {
-            "text": "Only the job submitter's Project Owner role",
+            "text": "That the person who starts the job is Project Owner",
             "correct": false,
-            "why": "The submitter starts the job, while the worker service account needs permissions on the source and sink."
+            "why": "That person only starts the job. The workers use another account."
           },
           {
-            "text": "IAM roles on source and sink plus a route to Google Cloud APIs",
+            "text": "Permission for their account and a network route",
             "correct": true,
-            "why": "Workers run in a VPC subnet and use a worker service account, so they need both permissions and network reachability."
+            "why": "Permission is the key and the network is the road. If one is missing, the job fails."
           },
           {
-            "text": "A new message bridge for every external database",
+            "text": "One more messaging service in the middle",
             "correct": false,
-            "why": "Adding an unnecessary bridge increases latency when an existing private connection can reach the source directly."
+            "why": "If the network already reaches the source, one more service only adds work and delay."
           }
         ]
       }
@@ -1618,22 +1618,22 @@
       },
       "keyFact": "Put your own ID in each message, so you can recognize a repeated order and not charge it twice.",
       "check": {
-        "question": "A publisher retry submits the same logical order twice. What should you preserve?",
+        "question": "A store publishes the same order twice in Pub/Sub. How can you know that it is one order?",
         "choices": [
           {
-            "text": "Nothing, because exactly-once pull merges the two",
+            "text": "The exactly-once option joins the two messages",
             "correct": false,
-            "why": "A supported exactly-once pull subscription does not automatically recognize two different message IDs as the same business order."
+            "why": "It avoids delivering the same message ID again. Here there are two different IDs."
           },
           {
-            "text": "Nothing, because message IDs already identify the order",
+            "text": "Both messages have the same Pub/Sub ID",
             "correct": false,
-            "why": "A publisher retry can submit the same logical order as distinct messages."
+            "why": "Pub/Sub gives a new ID each time something is published."
           },
           {
-            "text": "A stable business ID",
+            "text": "The store puts its own order ID in each message",
             "correct": true,
-            "why": "Preserve a stable business ID and protect external effects."
+            "why": "The two messages carry the same order ID, so you can keep only one."
           }
         ]
       },
@@ -1792,22 +1792,22 @@
       },
       "keyFact": "Choose Managed Service for Apache Kafka when your programs already use Kafka. If not, start with Pub/Sub.",
       "check": {
-        "question": "A team is building brand-new serverless event pipelines inside Google Cloud with no existing Kafka code. Which messaging service fits best?",
+        "question": "A team starts a new application in Google Cloud. It has no Kafka code. Which messaging service is the simplest start?",
         "choices": [
           {
-            "text": "Managed Service for Apache Kafka with manually sized broker clusters",
+            "text": "Managed Service for Apache Kafka",
             "correct": false,
-            "why": "Running managed Kafka requires sizing cluster capacity and partitions when no Kafka protocol compatibility is needed."
+            "why": "It makes sense when your programs already use Kafka. Here you would choose the size of a cluster without need."
           },
           {
-            "text": "Cloud Storage buckets polled every minute by Dataflow",
+            "text": "A bucket that Dataflow checks every minute",
             "correct": false,
-            "why": "Polling object storage adds latency that push or pull event delivery avoids."
+            "why": "A bucket keeps files. Each message would wait until the next check."
           },
           {
-            "text": "Pub/Sub with serverless topics and subscriptions",
+            "text": "Pub/Sub",
             "correct": true,
-            "why": "Pub/Sub scales automatically with zero broker management and integrates natively with Dataflow and BigQuery."
+            "why": "There are no servers to size, and it connects directly with Dataflow and BigQuery."
           }
         ]
       }
@@ -1950,22 +1950,22 @@
       },
       "keyFact": "The code you already have is a strong reason to choose one tool over another.",
       "check": {
-        "question": "A team has hundreds of Spark jobs and a short migration deadline. What is the lesson's approach?",
+        "question": "A team has hundreds of Spark jobs and only a few weeks to move them. What does it do?",
         "choices": [
           {
-            "text": "Move durable inputs to Cloud Storage and keep the Spark execution model",
+            "text": "Move the files and run the same Spark code",
             "correct": true,
-            "why": "This keeps the existing model and leaves a later SQL rewrite for after the deadline."
+            "why": "It reuses code that already works. What is worth rewriting can wait until after the deadline."
           },
           {
-            "text": "Rewrite every job as SQL first",
+            "text": "Rewrite every job in SQL before moving anything",
             "correct": false,
-            "why": "The lesson plans a SQL rewrite later, not before the deadline."
+            "why": "There is no time to rewrite and test hundreds of jobs before the deadline."
           },
           {
-            "text": "Pick the engine described as serverless",
+            "text": "Choose any tool that says \"serverless\"",
             "correct": false,
-            "why": "Serverless, managed and real time are not complete architectures. Compare compatibility first."
+            "why": "That word means that you manage no servers. It does not say whether your code will work."
           }
         ]
       },
@@ -2110,22 +2110,22 @@
       },
       "keyFact": "If the Pub/Sub queue grows and the Dataflow CPU is low, the workers are waiting. Look for a hot key, joined steps or a slow destination.",
       "check": {
-        "question": "A streaming Dataflow pipeline falls behind while worker CPU stays at 15 percent and one GroupByKey worker hits memory limits. What is the best fix?",
+        "question": "A Dataflow job falls behind. The CPU is at 15 percent, and one worker runs out of memory because one key has most of the records. What do you do?",
         "choices": [
           {
-            "text": "Salt the skewed key or add partial combining before GroupByKey",
+            "text": "Divide the work of that key among several workers",
             "correct": true,
-            "why": "One hot key traps work on a single worker, so spreading keys or pre-combining removes the bottleneck."
+            "why": "You can split the key or add partial totals first. Then no worker has to do everything alone."
           },
           {
-            "text": "Double max workers without changing the pipeline transforms",
+            "text": "Double the number of workers",
             "correct": false,
-            "why": "Extra idle workers cannot share work bound to a single unsplit hot key."
+            "why": "All the records of the key still go to one worker. The new ones would have nothing to do."
           },
           {
-            "text": "Disable Pub/Sub acknowledgements so backlog numbers look lower",
+            "text": "Change how Pub/Sub confirms messages, so the queue looks shorter",
             "correct": false,
-            "why": "Changing acknowledgement settings risks data loss without resolving worker key skew."
+            "why": "The problem stays, and you could lose messages that nobody processed."
           }
         ]
       }
@@ -2266,22 +2266,22 @@
       },
       "keyFact": "A watermark is an estimate of how far the data has arrived. It does not guarantee that nothing older is missing.",
       "check": {
-        "question": "A click created at minute 2 arrives after one created at minute 9. Where does it belong?",
+        "question": "A click happened at minute 2. It arrives after a click from minute 9. In which window do you count it?",
         "choices": [
           {
-            "text": "The window of its arrival time",
+            "text": "In the window of the moment it arrived",
             "correct": false,
-            "why": "Preserve source timestamps rather than replacing them with processing time."
+            "why": "That would count the click at a time when it did not happen."
           },
           {
-            "text": "The earlier event-time window, if it still accepts data",
+            "text": "In the window of minute 2, if it still accepts late events",
             "correct": true,
-            "why": "It belongs to the earlier event-time window, if that window is still allowed to accept data."
+            "why": "The event belongs to the time it happened. Allowed lateness decides until when it is accepted."
           },
           {
-            "text": "Nowhere, because the watermark guarantees completeness",
+            "text": "In none, because everything from minute 2 already arrived",
             "correct": false,
-            "why": "A watermark is not a guarantee that every earlier event arrived."
+            "why": "Nobody can be sure of that. The watermark is only an estimate."
           }
         ]
       }
@@ -2405,22 +2405,22 @@
       },
       "keyFact": "If each result is the full total and you add them all, you count the same events several times.",
       "check": {
-        "question": "A Dataflow window emits an early count of 3 and a revised accumulating count of 5 when late records arrive. How should BigQuery store this?",
+        "question": "A window shows 3 orders. Late orders arrive, and it now shows the full total, 5. How do you save it in BigQuery?",
         "choices": [
           {
-            "text": "Append every pane and run SUM over all rows for that window",
+            "text": "Save both results and add them",
             "correct": false,
-            "why": "Summing 3 and 5 produces 8 instead of the true revised total of 5."
+            "why": "3 plus 5 gives 8, and there were only 5 orders."
           },
           {
-            "text": "Upsert the keyed window row or switch the pipeline to delta discarding panes",
+            "text": "Replace the 3 with the 5",
             "correct": true,
-            "why": "Replacing the window row or summing incremental deltas keeps the final BigQuery total accurate at 5."
+            "why": "The 5 already includes the first 3. The table must keep one row per window."
           },
           {
-            "text": "Remove allowed lateness so delayed events are dropped silently",
+            "text": "Stop accepting late orders",
             "correct": false,
-            "why": "Dropping late business records distorts totals instead of correcting them safely."
+            "why": "The table would say 3, and two real orders would be missing."
           }
         ]
       }
@@ -2562,22 +2562,22 @@
       },
       "keyFact": "Send broken records to a dead-letter output with the original data, the error and the event ID.",
       "check": {
-        "question": "A temporary API outage makes some records fail. What fits?",
+        "question": "An outside service does not answer for a few seconds, and some records fail. What do you do with them?",
         "choices": [
           {
-            "text": "Treat it as permanent invalid data",
+            "text": "Mark them as broken and set them aside",
             "correct": false,
-            "why": "Distinguish permanent invalid data from temporary service errors."
+            "why": "The records are correct. The service was the one that failed."
           },
           {
-            "text": "Repeat the record indefinitely",
+            "text": "Try again without end",
             "correct": false,
-            "why": "Repeating permanent bad input indefinitely consumes capacity and blocks useful work."
+            "why": "If the service stays down, those records block the others."
           },
           {
-            "text": "Bounded retry with backoff",
+            "text": "Try again a few times, waiting longer each time",
             "correct": true,
-            "why": "Use bounded retry with backoff for transient failures."
+            "why": "The problem is temporary, so a later try can work. The limit stops you from trying forever."
           }
         ]
       }
@@ -2703,22 +2703,22 @@
       },
       "keyFact": "The Storage Write API can avoid repeated rows in one stream. For MERGE, you must remove the duplicates of the new data first.",
       "check": {
-        "question": "A BigQuery MERGE job fails because two rows in the staging batch share the same primary key. What fixes the contract cleanly?",
+        "question": "A MERGE in BigQuery fails because two new rows have the same key. What do you do?",
         "choices": [
           {
-            "text": "Switch the staging load from Cloud Storage to the default Write API stream",
+            "text": "Load the new rows through the default stream",
             "correct": false,
-            "why": "The default stream offers at-least-once delivery and still leaves duplicate keys in staging."
+            "why": "It changes how the rows arrive. The two rows with the same key are still there."
           },
           {
-            "text": "Keep arbitrary duplicates and expect the target primary key to reject the extra rows",
+            "text": "Leave both rows and let BigQuery choose",
             "correct": false,
-            "why": "Ignoring duplicate keys in MERGE corrupts target state rather than picking the latest version."
+            "why": "BigQuery does not choose. When two new rows match one row of the table, the MERGE stops with an error."
           },
           {
-            "text": "Deduplicate staging with ROW_NUMBER ordered by source sequence before MERGE",
+            "text": "Keep only the newest row of each key before the MERGE",
             "correct": true,
-            "why": "Deterministic ordering guarantees at most one winning staging row matches each target key in MERGE."
+            "why": "ROW_NUMBER orders the versions with the sequence number of the source, and you keep the first."
           }
         ]
       }
@@ -2859,22 +2859,22 @@
       },
       "keyFact": "Remove personal data first, send the records to Vertex AI in groups and check every answer before you save it.",
       "check": {
-        "question": "A Dataflow pipeline calls a Vertex AI LLM and checks only for HTTP 200 before writing labels to BigQuery. What risk remains?",
+        "question": "A pipeline asks a model in Vertex AI to label reviews. It only checks that the answer is HTTP 200. What can go wrong?",
         "choices": [
           {
-            "text": "The LLM can return HTTP 200 JSON with hallucinated category names or schema errors",
+            "text": "The model can return a label that is not on your list",
             "correct": true,
-            "why": "Valid JSON syntax does not guarantee the predicted label belongs to your allowed enum or schema."
+            "why": "HTTP 200 only means that the request worked. You must still check the content."
           },
           {
-            "text": "Batching requests causes BigQuery to drop valid rows automatically",
+            "text": "BigQuery deletes rows when you send reviews in groups",
             "correct": false,
-            "why": "Batching improves inference throughput and does not drop BigQuery rows by itself."
+            "why": "Sending records in groups only saves requests. It deletes nothing."
           },
           {
-            "text": "Sensitive Data Protection blocks every numeric field in JSON responses",
+            "text": "Sensitive Data Protection deletes the labels",
             "correct": false,
-            "why": "Redaction targets personal identifiers like emails before calling the model, not valid categories."
+            "why": "Here it hides the personal data in the review before the model sees it. It does not touch the labels."
           }
         ]
       }
@@ -3009,22 +3009,22 @@
       },
       "keyFact": "Even if Dataflow counts each record once, an outside service can still receive the same request twice.",
       "check": {
-        "question": "A pipeline calls an external payment endpoint and then writes an analytical record. What do you design?",
+        "question": "A pipeline charges a card through an outside service and then saves a row. How do you avoid charging twice?",
         "choices": [
           {
-            "text": "An idempotency contract at that endpoint",
+            "text": "Send a fixed ID with each charge",
             "correct": true,
-            "why": "A processing guarantee is not proof that the endpoint cannot receive a repeated request."
+            "why": "If the pipeline repeats the call, the service recognizes the ID and does not charge again. The service must support this."
           },
           {
-            "text": "Nothing, because exactly-once mode covers the endpoint",
+            "text": "Nothing, because Dataflow uses exactly-once mode",
             "correct": false,
-            "why": "Exactly-once processing is not a blanket promise for arbitrary external side effects."
+            "why": "That mode protects the results inside Dataflow. It cannot undo or stop an outside charge."
           },
           {
-            "text": "A rule that the message ID is the business ID",
+            "text": "Use the message ID as the order ID",
             "correct": false,
-            "why": "Define a stable event ID rather than equating message identity with business identity."
+            "why": "If the store publishes the order again, the message ID is new, and the charge is repeated."
           }
         ]
       }
@@ -3159,22 +3159,22 @@
       },
       "keyFact": "For a PySpark job that runs and ends, with its files in Cloud Storage, use Managed Service for Apache Spark (Dataproc Serverless).",
       "check": {
-        "question": "A 20-minute nightly PySpark job reads Parquet from Cloud Storage and writes to BigQuery with no HDFS dependencies. Which option fits best?",
+        "question": "A PySpark job runs for 20 minutes every night. It reads from Cloud Storage and leaves nothing on local disks. Where do you run it?",
         "choices": [
           {
-            "text": "Keep a persistent Dataproc cluster running 24 hours a day",
+            "text": "On a Dataproc cluster that is on 24 hours a day",
             "correct": false,
-            "why": "An always-on cluster wastes compute budget for a 20-minute nightly batch job."
+            "why": "You would pay all day for 20 minutes of work."
           },
           {
-            "text": "Run Managed Service for Apache Spark (Dataproc Serverless) per batch",
+            "text": "On Managed Service for Apache Spark, serverless",
             "correct": true,
-            "why": "Serverless Spark provisions compute only for the 20-minute run with no cluster sizing or idle cost."
+            "why": "Google gives you machines for those 20 minutes and then removes them. This service was called Dataproc Serverless."
           },
           {
-            "text": "Rewrite every PySpark dataframe into Apache Beam Java immediately",
+            "text": "On Dataflow, after rewriting it in Apache Beam",
             "correct": false,
-            "why": "Serverless Spark runs existing PySpark code directly without rewriting into another framework."
+            "why": "The code already works in Spark. Rewriting it costs time and adds nothing here."
           }
         ]
       }
@@ -3311,22 +3311,22 @@
       },
       "keyFact": "The Apache Beam steps can be reused. But to add up a live stream from Pub/Sub, you must set windows or a trigger.",
       "check": {
-        "question": "You move a working batch aggregation in Apache Beam from Cloud Storage files to live Pub/Sub messages on Dataflow. What must you add?",
+        "question": "An Apache Beam pipeline adds up files from Cloud Storage. Now it must read live messages from Pub/Sub on Dataflow. What do you add?",
         "choices": [
           {
-            "text": "Nothing, because Dataflow automatically creates global totals without windows",
+            "text": "Nothing, because Dataflow gives the total by itself",
             "correct": false,
-            "why": "An unbounded Pub/Sub stream never finishes, so aggregations stay stuck without explicit windowing."
+            "why": "A stream never ends, so a total that waits for the end never comes out."
           },
           {
-            "text": "Switch the input to CSV because Pub/Sub only accepts bounded collections",
+            "text": "A step that changes the format of the messages to CSV",
             "correct": false,
-            "why": "Pub/Sub is an unbounded streaming source regardless of payload format."
+            "why": "The format is not the problem. The messages keep arriving in any format."
           },
           {
-            "text": "Event-time windows, triggers, and allowed-lateness policies for the unbounded stream",
+            "text": "Windows, and rules about when to show results",
             "correct": true,
-            "why": "Aggregations over endless streams need window boundaries and triggers to know when to emit panes."
+            "why": "They tell Dataflow how to divide a stream that has no end. You also decide how long to wait for late messages."
           }
         ]
       }
@@ -3460,22 +3460,22 @@
       },
       "keyFact": "Zero, \"we do not know\" and \"it does not apply\" are three different things. Do not save them all as zero.",
       "check": {
-        "question": "Which BigQuery schema change requires a table recreation?",
+        "question": "Which change to a column makes you create another table in BigQuery?",
         "choices": [
           {
-            "text": "Relaxing REQUIRED to NULLABLE",
+            "text": "From REQUIRED to NULLABLE",
             "correct": false,
-            "why": "This is the relaxing direction, which differs from changing NULLABLE to REQUIRED."
+            "why": "BigQuery accepts it in the same table. The old rows have a value, and that is still valid."
           },
           {
-            "text": "Changing NULLABLE to REQUIRED",
+            "text": "From NULLABLE to REQUIRED",
             "correct": true,
-            "why": "Relaxing REQUIRED to NULLABLE differs from changing NULLABLE to REQUIRED, which requires a table recreation."
+            "why": "Some old rows may be empty, so BigQuery does not allow it in the same table."
           },
           {
-            "text": "Adding a field",
+            "text": "Adding a NULLABLE column",
             "correct": false,
-            "why": "BigQuery supports adding fields under documented mode and operation rules."
+            "why": "BigQuery accepts it. The old rows simply have no value there."
           }
         ]
       }
@@ -3626,22 +3626,22 @@
       },
       "keyFact": "Drain finishes the work that already entered. Cancel can throw it away.",
       "check": {
-        "question": "A windowing change is incompatible. What is the path?",
+        "question": "A new version of a live job groups events in a different way, so it cannot use the old totals in memory. How do you replace the job?",
         "choices": [
           {
-            "text": "Cancel the old job at once",
+            "text": "Cancel the old job at once and start the new one",
             "correct": false,
-            "why": "Draining processes in-flight work. Canceling may discard it."
+            "why": "Cancel can lose the data that was still inside the job."
           },
           {
-            "text": "Set a flag so the update is compatible",
+            "text": "Force the update of the old job with an option",
             "correct": false,
-            "why": "A deployment flag is not proof of semantic compatibility."
+            "why": "No option makes the old totals fit in the new groups. Dataflow rejects the update."
           },
           {
-            "text": "Retain the source messages, drain the old job, start the replacement, reconcile outputs",
+            "text": "Drain the old job and then start the new one",
             "correct": true,
-            "why": "This is the scenario in the lesson."
+            "why": "Drain finishes the work that already entered. Meanwhile, Pub/Sub keeps the new messages. At the end, compare the totals."
           }
         ]
       }
@@ -3764,22 +3764,22 @@
       },
       "keyFact": "A check in Dataform (an assertion) stops the next BigQuery table only if that table lists it as a dependency.",
       "check": {
-        "question": "A Dataform assertion failed on duplicate order IDs, yet the executive BigQuery table still refreshed with duplicate rows. Why?",
+        "question": "A check in Dataform found repeated orders, but the managers' table in BigQuery was updated anyway. Why?",
         "choices": [
           {
-            "text": "The executive table did not declare the assertion as an upstream dependency",
+            "text": "That table does not list the check as a dependency",
             "correct": true,
-            "why": "Standalone assertions report failure without halting downstream tables unless wired into their dependencies."
+            "why": "A check that fails stops only the tables that wait for it."
           },
           {
-            "text": "Dataform assertions pass whenever more than zero rows return",
+            "text": "A check passes when it finds repeated rows",
             "correct": false,
-            "why": "Assertions pass strictly when zero violating rows return, not when violations exist."
+            "why": "It is the opposite. It passes only when it finds no bad rows."
           },
           {
-            "text": "Incremental BigQuery tables automatically deduplicate every date filter",
+            "text": "Incremental tables remove repeated rows by themselves",
             "correct": false,
-            "why": "Date-filtered incremental SQL still creates duplicates without explicit uniqueKey merge rules."
+            "why": "They do not, unless you tell Dataform which key must be unique."
           }
         ]
       }
@@ -3926,22 +3926,22 @@
       },
       "keyFact": "The number of gigabytes does not tell you which storage service to choose.",
       "check": {
-        "question": "Sensor lookups need milliseconds while daily analytics need joins. What fits?",
+        "question": "A screen needs one sensor reading in milliseconds. Every day, a report combines all the readings. What do you use?",
         "choices": [
           {
-            "text": "One warehouse for both, because the data is large",
+            "text": "BigQuery for the screen and for the report, because there is a lot of data",
             "correct": false,
-            "why": "Data volume alone cannot answer these questions."
+            "why": "The size does not decide. BigQuery works for the report, but it is not made to find one row in milliseconds."
           },
           {
-            "text": "Serve the keyed path from Bigtable and publish a warehouse copy",
+            "text": "Bigtable for the screen and a copy in BigQuery for the report",
             "correct": true,
-            "why": "The keyed path and the analytical scans are different needs, so each gets its own store."
+            "why": "They are two different kinds of reading, so each one has its own store."
           },
           {
-            "text": "A cache such as Memorystore as the only store",
+            "text": "Memorystore for the screen and for the report",
             "correct": false,
-            "why": "A cache is a separate serving layer and does not replace the durable source."
+            "why": "It is a fast copy in memory. If it is lost, you need the original data in another place."
           }
         ]
       }
@@ -4080,22 +4080,22 @@
       },
       "keyFact": "The Archive class makes a file cheaper to store. It does not stop anyone from deleting it.",
       "check": {
-        "question": "An audit archive is rarely read and must stay immutable for years. What fits?",
+        "question": "Almost nobody reads some audit records, and nobody may delete them for years. What do you use?",
         "choices": [
           {
-            "text": "An archival class alone",
+            "text": "Only the Archive class",
             "correct": false,
-            "why": "An archival class does not by itself make an object immutable or restrict who can read it."
+            "why": "It makes storage cheaper, but a person with permission can still delete the files."
           },
           {
-            "text": "A lifecycle delete rule",
+            "text": "A lifecycle rule that deletes old files",
             "correct": false,
-            "why": "A lifecycle delete rule does not override an active retention requirement."
+            "why": "That rule deletes files. You need the opposite."
           },
           {
-            "text": "An archival class and a retention policy, then test retrieval",
+            "text": "The Archive class and a locked retention policy",
             "correct": true,
-            "why": "The class sets storage economics and the retention policy prevents deletion before the required age."
+            "why": "The class lowers the price, and the policy blocks deletion. Test a restore too."
           }
         ]
       }
@@ -4238,22 +4238,22 @@
       },
       "keyFact": "Before you choose, test the database with the reads and writes of your real application.",
       "check": {
-        "question": "Checkout transactions and hourly sales analysis need different access paths. What do you keep?",
+        "question": "A store charges its customers all day and wants a sales report every hour. What do you build?",
         "choices": [
           {
-            "text": "An authoritative transaction system and validated analytical data",
+            "text": "One database for the payments and a copy for the reports",
             "correct": true,
-            "why": "Document freshness, deletion propagation and reconciliation between the systems."
+            "why": "Heavy reports do not slow the payments. Agree on how late the copy may be."
           },
           {
-            "text": "One database that serves every query",
+            "text": "One database for the payments and the reports together",
             "correct": false,
-            "why": "The lesson advises against demanding that one database serve every query."
+            "why": "A large report would compete with the customers who are paying at that moment."
           },
           {
-            "text": "A store picked only from data size",
+            "text": "The database that holds the most gigabytes",
             "correct": false,
-            "why": "Compare supported features, transaction scope, scale and location instead of choosing only from data size."
+            "why": "The size does not tell you whether it can save a payment and reduce the stock together."
           }
         ]
       }
@@ -4394,22 +4394,22 @@
       },
       "keyFact": "In a table without clustering, LIMIT does not reduce the bytes that BigQuery reads.",
       "check": {
-        "question": "Orders are queried by recent date and customer. What layout fits?",
+        "question": "People search for orders by recent date and by customer. How do you build the table in BigQuery?",
         "choices": [
           {
-            "text": "Copy the transactional normalization into every model",
+            "text": "Many small tables, the same as in the store's own application",
             "correct": false,
-            "why": "Avoid copying a transactional normalization rule into every analytical model."
+            "why": "Each question would need several joins, and joins of large tables are slow."
           },
           {
-            "text": "Add LIMIT to cut the bytes read",
+            "text": "One table without order, with LIMIT in each query",
             "correct": false,
-            "why": "On a non-clustered table, LIMIT does not by itself reduce the bytes read from all referenced columns."
+            "why": "In a table without clustering, LIMIT does not reduce the data that BigQuery reads."
           },
           {
-            "text": "Partition by order date, cluster by customer ID, nest line items",
+            "text": "Partitions by date and clustering by customer",
             "correct": true,
-            "why": "This matches the common range filter, the selective access pattern and the reporting model."
+            "why": "BigQuery opens only the days you need and quickly finds the customer. You can also keep the products inside the order."
           }
         ]
       },
@@ -4553,22 +4553,22 @@
       },
       "keyFact": "Reduce the products to one row per order before the join, or keep them nested inside the order.",
       "check": {
-        "question": "A one-to-many join repeats a parent order amount, which is then summed. What is the risk?",
+        "question": "You join orders with their products and then add the order total. What can happen?",
         "choices": [
           {
-            "text": "Revenue can be multiplied",
+            "text": "The sum is higher than the real sales",
             "correct": true,
-            "why": "A one-to-many join repeats fields from the parent row."
+            "why": "An order with three products appears three times, so its total is added three times."
           },
           {
-            "text": "SUM(DISTINCT amount) is a general repair",
+            "text": "Nothing, if you use SUM(DISTINCT)",
             "correct": false,
-            "why": "SUM(DISTINCT amount) is not a general repair for duplicated parent rows."
+            "why": "If two different orders cost the same, it counts only one of them."
           },
           {
-            "text": "COUNT(DISTINCT parent_id) fixes every sum",
+            "text": "Nothing, if you use COUNT(DISTINCT) for the orders",
             "correct": false,
-            "why": "It can fix one count but does not automatically fix every sum in the same query."
+            "why": "That gives the right number of orders. The sum of money is still wrong."
           }
         ]
       }
@@ -4709,22 +4709,22 @@
       },
       "keyFact": "A catalog says which tables exist and what they mean. It does not clean the files.",
       "check": {
-        "question": "A team needs reusable curated sales objects. What do you do?",
+        "question": "Stores upload files every day, and other teams want to use them. What do you do first?",
         "choices": [
           {
-            "text": "Treat every uploaded object as trustworthy",
+            "text": "Trust all the files, because they arrived on time and in the right bucket",
             "correct": false,
-            "why": "Validate incoming partitions instead of trusting every uploaded object."
+            "why": "A file can arrive with missing columns or broken rows."
           },
           {
-            "text": "Publish schema, owner and freshness target, then validate partitions",
+            "text": "Check each file and write who owns the table and when it is updated",
             "correct": true,
-            "why": "Each transition should say which validation was performed."
+            "why": "People then know what is inside, whom to ask and whether it is recent."
           },
           {
-            "text": "Rely on the catalog to cleanse the files",
+            "text": "Wait for the catalog to find and clean the broken files",
             "correct": false,
-            "why": "A catalog organizes metadata and does not automatically cleanse files."
+            "why": "A catalog describes the files. It does not correct them."
           }
         ]
       }
@@ -4849,22 +4849,22 @@
       },
       "keyFact": "Creating an external table does not give people permission to read its files. BigLake solves this with a connection account.",
       "check": {
-        "question": "How can analysts read supported external storage without broad direct object access?",
+        "question": "Analysts must query files in Cloud Storage, but they may not open the bucket. What do you do?",
         "choices": [
           {
-            "text": "Give each analyst direct object permissions",
+            "text": "Give each analyst permission on the files",
             "correct": false,
-            "why": "Delegated access can avoid broad direct object access for each analyst."
+            "why": "Then they can open all the files directly, and that is what you wanted to avoid."
           },
           {
-            "text": "Keep files external because it is always faster",
+            "text": "Leave the files outside, because that is always faster",
             "correct": false,
-            "why": "Keeping files external is not automatically faster or cheaper for every repeated workload."
+            "why": "It is not always faster, and it says nothing about who can read them."
           },
           {
-            "text": "Through a BigLake connection with access managed at the table layer",
+            "text": "Create a BigLake table with a connection account",
             "correct": true,
-            "why": "The connection reads the storage and consumer authorization is managed at the table layer."
+            "why": "The connection account reads the files, and the analysts get permission only on the table."
           }
         ]
       }
@@ -4996,22 +4996,22 @@
       },
       "keyFact": "BigQuery only reads BigLake external tables. It can read and change Iceberg managed tables.",
       "check": {
-        "question": "A team wants BigQuery-managed mutation of an open-format table in its own bucket. What do you evaluate?",
+        "question": "BigQuery must correct rows each night in a table with open files in your own bucket. Which table do you choose?",
         "choices": [
           {
-            "text": "Managed Iceberg, testing its supported access paths",
+            "text": "An Iceberg table managed by BigQuery",
             "correct": true,
-            "why": "Managed Iceberg tables store data in customer-owned buckets and support documented table mutations."
+            "why": "BigQuery can change its rows, and the open files stay in your bucket."
           },
           {
-            "text": "An external BigLake table",
+            "text": "A BigLake external table",
             "correct": false,
-            "why": "Those external tables are read-only in BigQuery."
+            "why": "BigQuery can only read it. The nightly correction would fail."
           },
           {
-            "text": "Any open-format table, since external engines may write it",
+            "text": "Any open table, and let every tool write in it",
             "correct": false,
-            "why": "Open format does not imply every external engine may safely write the same managed table."
+            "why": "Open means that many tools can read it. If several write without control, the table can break."
           }
         ]
       }
@@ -5151,22 +5151,22 @@
       },
       "keyFact": "Keep the raw files for a time, even when the clean table exists. You need them to correct a mistake.",
       "check": {
-        "question": "A raw daily feed becomes a curated monthly data product. What stays discoverable?",
+        "question": "You turn raw daily files into a clean monthly table. What do you keep?",
         "choices": [
           {
-            "text": "Only the curated table, so raw data can be deleted",
+            "text": "Only the clean table, because it has everything people need",
             "correct": false,
-            "why": "Do not delete raw replay data merely because a curated table exists."
+            "why": "If you find a mistake later, you have no raw files to start again."
           },
           {
-            "text": "The raw replay contract, curated schema, validation results and owner",
+            "text": "The raw files, the clean table and the result of the checks",
             "correct": true,
-            "why": "These keep the product understandable and replayable."
+            "why": "You can repeat the work and show that no rows were lost."
           },
           {
-            "text": "Metadata alone, as proof the records are complete",
+            "text": "The clean table and a description of its columns",
             "correct": false,
-            "why": "Publishing metadata cannot prove that the records are complete."
+            "why": "If you find a mistake later, you have no raw files, and a description does not prove that all the rows arrived."
           }
         ]
       }
@@ -5305,22 +5305,22 @@
       },
       "keyFact": "Describing a table in the catalog does not give anyone permission to read it.",
       "check": {
-        "question": "Marketing and finance publish curated assets. What controls real access?",
+        "question": "Marketing publishes a table in the catalog. What decides who can read its rows?",
         "choices": [
           {
-            "text": "The shared catalog entry",
+            "text": "Being able to find it in the catalog",
             "correct": false,
-            "why": "Governance metadata does not grant readers permission to the data."
+            "why": "The catalog shows that the table exists and what it means. It does not open it."
           },
           {
-            "text": "A separate spreadsheet catalog per team",
+            "text": "A spreadsheet with the names of the readers",
             "correct": false,
-            "why": "Use platform capabilities rather than a separate spreadsheet catalog for each team."
+            "why": "It is only a list. BigQuery does not look at it."
           },
           {
-            "text": "Storage IAM and table policies",
+            "text": "The IAM permissions and the policies of the table",
             "correct": true,
-            "why": "The shared catalog exposes meaning and lineage while these continue to control access."
+            "why": "They are checked each time someone asks for the data."
           }
         ]
       }
@@ -5462,22 +5462,22 @@
       },
       "keyFact": "A logical view saves the SQL, not the result.",
       "check": {
-        "question": "Hundreds of users repeatedly sum sales by day. What avoids repeating the same large computation?",
+        "question": "Hundreds of people open a dashboard that adds the sales per day. How do you avoid repeating the same calculation?",
         "choices": [
           {
-            "text": "A logical view",
+            "text": "With a logical view that saves the SQL",
             "correct": false,
-            "why": "A logical view is a stored query definition, not a stored result."
+            "why": "It does not save the result. BigQuery does the calculation again each time."
           },
           {
-            "text": "More capacity alone",
+            "text": "With more slots",
             "correct": false,
-            "why": "Capacity may help resource pressure but does not fix avoidable work."
+            "why": "The same work is still repeated. You only pay for more power to do it."
           },
           {
-            "text": "A supported materialized aggregate",
+            "text": "With a materialized view",
             "correct": true,
-            "why": "It stores computed results so the same large computation is not repeated."
+            "why": "BigQuery saves the result once, and all the dashboards reuse it."
           }
         ]
       }
@@ -5601,22 +5601,22 @@
       },
       "keyFact": "A saved result is useful only while it is recent enough for the business.",
       "check": {
-        "question": "A materialized view is refreshed but the report still looks stale. Why?",
+        "question": "BigQuery has just updated a materialized view, but the dashboard still shows old numbers. Why?",
         "choices": [
           {
-            "text": "The view and the report cache are separate layers, so refreshing one does not refresh the other",
+            "text": "The dashboard is showing its own saved copy",
             "correct": true,
-            "why": "Changing one layer does not automatically repair stale data in the others."
+            "why": "There are two copies, one in BigQuery and one in the dashboard. Updating one does not update the other."
           },
           {
-            "text": "A materialized view is just a logical view",
+            "text": "A materialized view saves only SQL",
             "correct": false,
-            "why": "A logical view stores SQL while a materialized view stores computed results."
+            "why": "That is a logical view. A materialized view saves the result."
           },
           {
-            "text": "Precomputation removes the freshness target",
+            "text": "Saved results do not have to be recent",
             "correct": false,
-            "why": "Precomputation is not permission to ignore the business freshness target."
+            "why": "They do. The business decides how old a number may be."
           }
         ]
       }
@@ -5754,22 +5754,22 @@
       },
       "keyFact": "A high score in training does not show that the model works with new data.",
       "check": {
-        "question": "Demand prediction uses scaled prices. How should a single serving request be scaled?",
+        "question": "A model learned with prices divided by an average of 100. Now one live request arrives. What do you divide its price by?",
         "choices": [
           {
-            "text": "Recompute statistics on that one request",
+            "text": "By the average of that one request",
             "correct": false,
-            "why": "Reuse the fitted parameters rather than recomputing them on a single request."
+            "why": "With only one price, the result is always 1, and the model learns nothing from it."
           },
           {
-            "text": "Reuse the fitted scaling parameters",
+            "text": "By 100, the average from training",
             "correct": true,
-            "why": "The same transformation must apply in training and serving."
+            "why": "The model understands prices only if they are prepared in the same way as in training."
           },
           {
-            "text": "Fit statistics on the evaluation data",
+            "text": "By the average of the test data",
             "correct": false,
-            "why": "Fitting statistics on future evaluation data can leak information."
+            "why": "That number is different, and the test data must not help to prepare the model."
           }
         ]
       }
@@ -5890,22 +5890,22 @@
       },
       "keyFact": "A good test score does not guarantee the same result in real life.",
       "check": {
-        "question": "A majority-class predictor shows high accuracy on a rare event. What does that show?",
+        "question": "Fraud is very rare. A model always answers \"no fraud\" and is right almost every time. What does that tell you?",
         "choices": [
           {
-            "text": "The model is useful",
+            "text": "That the model is good and ready to use",
             "correct": false,
-            "why": "Accuracy can hide failure on a rare class."
+            "why": "It is right only because there is almost no fraud. It does not do its job."
           },
           {
-            "text": "Recall no longer matters",
+            "text": "That recall is not important when fraud is so rare",
             "correct": false,
-            "why": "Precision and recall change with the threshold and carry operational cost."
+            "why": "Recall is the number that shows the problem. Here it is zero."
           },
           {
-            "text": "It can find none of the rare positives",
+            "text": "That it may never find a real fraud",
             "correct": true,
-            "why": "A majority-class predictor can have high accuracy while finding none."
+            "why": "For rare cases, look at how many real frauds it finds."
           }
         ]
       }
@@ -6055,22 +6055,22 @@
       },
       "keyFact": "A vector index makes the search faster. It does not check whether the text is true or allowed.",
       "check": {
-        "question": "A restricted passage has a vector close to the question. What should happen?",
+        "question": "The text most similar to a question is private, and this person may not read it. What should happen?",
         "choices": [
           {
-            "text": "Enforce access so it is not retrieved for unauthorized users",
+            "text": "The search leaves it out before the model sees it",
             "correct": true,
-            "why": "The model should not receive a restricted passage simply because its vector is close."
+            "why": "The model cannot reveal a text that it never received."
           },
           {
-            "text": "Send it, because it is the closest match",
+            "text": "The model receives it, because it is the most similar",
             "correct": false,
-            "why": "Closeness alone does not justify sending a restricted passage."
+            "why": "Similar does not mean allowed. The answer could reveal the private text."
           },
           {
-            "text": "Rely on the vector index to keep answers authorized",
+            "text": "The vector index decides whether it is allowed",
             "correct": false,
-            "why": "A vector index improves performance but does not guarantee authorized answers."
+            "why": "The index only finds similar texts quickly. It knows nothing about permissions unless you add a filter."
           }
         ]
       }
@@ -6194,22 +6194,22 @@
       },
       "keyFact": "An embedding helps to compare texts. It does not say what is true or who may read it.",
       "check": {
-        "question": "A document is deleted or has its access revoked. What must happen?",
+        "question": "Someone deletes a document that the assistant uses. What must you do?",
         "choices": [
           {
-            "text": "Nothing, the old embedding is harmless",
+            "text": "Nothing, because the original no longer exists",
             "correct": false,
-            "why": "An old embedding can still lead to stale or forbidden context."
+            "why": "The search uses a copy. The assistant can still show parts of the deleted document."
           },
           {
-            "text": "Update the retrieval representation and its metadata",
+            "text": "Delete its pieces from the search copy too",
             "correct": true,
-            "why": "Changes, deletions and revocations must reach the retrieval representation."
+            "why": "From then on, the search cannot find them, and the assistant cannot use them."
           },
           {
-            "text": "Treat the embedding as the authorization decision",
+            "text": "Let the embedding decide who may read it",
             "correct": false,
-            "why": "An embedding is a representation for comparison, not an authorization decision."
+            "why": "An embedding is a list of numbers to compare texts. It does not hold permissions."
           }
         ]
       }
@@ -6350,22 +6350,22 @@
       },
       "keyFact": "Sending the link of a report does not give permission on the data behind it.",
       "check": {
-        "question": "A partner needs only aggregated regional sales. What do you do?",
+        "question": "A partner needs only the total sales per region. What do you share?",
         "choices": [
           {
-            "text": "Expose the permitted aggregation and publish its contract",
+            "text": "Only the totals, with their explanation",
             "correct": true,
-            "why": "Do not grant broad access to raw customer rows."
+            "why": "The partner gets what it needs, and the customer data stays private."
           },
           {
-            "text": "Grant access to the raw customer rows",
+            "text": "The full table with all the customers",
             "correct": false,
-            "why": "The partner needs only the permitted aggregation."
+            "why": "It contains personal data that the partner does not need."
           },
           {
-            "text": "Send a report URL",
+            "text": "The link to a dashboard with sales charts",
             "correct": false,
-            "why": "A report link does not authorize access to the underlying data."
+            "why": "The partner could look at charts, but it could not query the totals with SQL."
           }
         ]
       }
@@ -6508,22 +6508,22 @@
       },
       "keyFact": "A smaller machine is not a saving if the job ends too late.",
       "check": {
-        "question": "A smaller machine saves money but the job now misses its deadline. Is it an optimization?",
+        "question": "A smaller machine costs less, but now the report arrives after the deadline. Is it a good change?",
         "choices": [
           {
-            "text": "Yes, a smaller machine always costs less",
+            "text": "Yes, a smaller machine always saves money",
             "correct": false,
-            "why": "A cheaper instance is not necessarily cheaper per successful business run."
+            "why": "It costs less per hour, but the job may take many more hours."
           },
           {
-            "text": "No, it breaks the required completion time",
+            "text": "No, because the report no longer arrives on time",
             "correct": true,
-            "why": "A cost change that violates the required completion time is not a complete solution."
+            "why": "A cheaper job that misses its deadline does not solve what the business needs."
           },
           {
-            "text": "Yes, if scanned bytes went down",
+            "text": "Yes, if the job now reads fewer bytes",
             "correct": false,
-            "why": "Fewer scanned bytes does not guarantee the same drop in a capacity bill."
+            "why": "Reading less is good, but the report is still late."
           }
         ]
       }
@@ -6662,22 +6662,22 @@
       },
       "keyFact": "LIMIT 10 decides how many rows you see. It is not a limit for the cost.",
       "check": {
-        "question": "A non-clustered on-demand query ends with LIMIT 10. Does it read fewer bytes?",
+        "question": "You add LIMIT 10 to a query on a table without clustering. You pay for the data read. Do you pay less?",
         "choices": [
           {
-            "text": "Yes, LIMIT stops the scan after ten rows",
+            "text": "Yes, because BigQuery stops after ten rows",
             "correct": false,
-            "why": "A LIMIT on a non-clustered table does not reduce the bytes read."
+            "why": "It shows ten rows, but first it reads the complete columns."
           },
           {
-            "text": "Yes, it also caps the bill",
+            "text": "Yes, because LIMIT sets the highest price",
             "correct": false,
-            "why": "LIMIT is a result-size control, not a query-cost ceiling."
+            "why": "LIMIT is about rows. To set a maximum, use maximum_bytes_billed."
           },
           {
-            "text": "No, selecting fewer columns and filtering partitions does",
+            "text": "No, you must read fewer columns or fewer days",
             "correct": true,
-            "why": "A LIMIT on a non-clustered table does not reduce the bytes read."
+            "why": "You pay for the data read. Choose only the columns you need and filter by the partition date."
           }
         ]
       }
@@ -6818,22 +6818,22 @@
       },
       "keyFact": "If everything is in one task, you cannot repeat only the part that failed.",
       "check": {
-        "question": "A daily process fetches files, decrypts them and runs SQL. How do you build it?",
+        "question": "Every day a process downloads files, decrypts them and runs SQL. How do you build it?",
         "choices": [
           {
-            "text": "Separate DAG tasks, so only the failed stage reruns",
+            "text": "One task for each step",
             "correct": true,
-            "why": "Separate tasks preserve evidence of earlier successful stages."
+            "why": "If one step fails, you repeat from that step and not from the beginning."
           },
           {
-            "text": "One operator that does everything",
+            "text": "One task that does everything",
             "correct": false,
-            "why": "One operator hides the recovery boundaries."
+            "why": "If the last step fails, you must also repeat the ones that worked."
           },
           {
-            "text": "Catch every error and report success",
+            "text": "Tasks that hide their errors and say that they finished well",
             "correct": false,
-            "why": "Reporting success after an error defeats downstream dependency logic."
+            "why": "The next steps would work with incomplete data, and nobody would know."
           }
         ]
       }
@@ -6971,22 +6971,22 @@
       },
       "keyFact": "A green DAG says that the tasks finished. It does not say that the numbers are right.",
       "check": {
-        "question": "A daily load succeeds but its notification task fails. What makes the rerun safe?",
+        "question": "The daily sales load works, but the message to the team fails. Someone runs everything again. What keeps the total correct?",
         "choices": [
           {
-            "text": "Read the latest data on every retry",
+            "text": "Reading the newest file again in each new try",
             "correct": false,
-            "why": "A retry that reads latest data can see different inputs."
+            "why": "The second try may read a different file from the first."
           },
           {
-            "text": "An idempotent write keyed to the interval",
+            "text": "Replacing the whole day in each load",
             "correct": true,
-            "why": "Re-running should not append the same business rows again."
+            "why": "The second load writes over the first, so no sale is doubled."
           },
           {
-            "text": "Trust the green DAG status",
+            "text": "Seeing the DAG in green",
             "correct": false,
-            "why": "A green DAG does not prove the data meets the business contract."
+            "why": "Green means that the tasks finished. It does not check the total."
           }
         ]
       }
@@ -7125,22 +7125,22 @@
       },
       "keyFact": "A budget alert tells you how much you have spent. It does not stop the spending.",
       "check": {
-        "question": "Dashboards slow down during ETL. What gives them protected capacity?",
+        "question": "The dashboards become slow each time a large load runs. What protects them?",
         "choices": [
           {
-            "text": "Interactive priority on the dashboard queries",
+            "text": "Giving interactive priority to their queries",
             "correct": false,
-            "why": "Priority describes execution behavior and does not allocate capacity."
+            "why": "It only helps them start sooner. They still share the slots with the load."
           },
           {
-            "text": "A budget alert on the project",
+            "text": "A budget alert for the whole project",
             "correct": false,
-            "why": "A budget alert reports spend and is not a resource boundary."
+            "why": "It sends a message about the spending. It does not reserve computing power."
           },
           {
-            "text": "A separate reservation assignment for dashboards",
+            "text": "A separate reservation for the dashboards",
             "correct": true,
-            "why": "Reservation assignments allocate workload capacity."
+            "why": "They have their own slots, and the load cannot take them while they are needed."
           }
         ]
       }
@@ -7280,22 +7280,22 @@
       },
       "keyFact": "Buying more slots does not repair every Resources exceeded error.",
       "check": {
-        "question": "A query fails during a large sort. What do you check first?",
+        "question": "A query fails while it sorts a very large table. What do you look at first?",
         "choices": [
           {
-            "text": "Raise the API request quota",
+            "text": "The limit of requests per minute of the project",
             "correct": false,
-            "why": "API request quotas are separate from execution memory."
+            "why": "That limit counts requests. This is one query that needs too much memory."
           },
           {
-            "text": "The execution graph and memory pressure",
+            "text": "The execution graph of the query",
             "correct": true,
-            "why": "Reduce the sorted intermediate data or restructure the query."
+            "why": "It shows how much data reaches each step and which step does not fit in memory. Then you can sort fewer rows or columns."
           },
           {
-            "text": "Add more slots and rerun",
+            "text": "The price of more slots for the whole team",
             "correct": false,
-            "why": "More slots do not guarantee that the error disappears."
+            "why": "More slots may not help, because the final sort can end in a single worker."
           }
         ]
       }
@@ -7418,22 +7418,22 @@
       },
       "keyFact": "The first red chart you see is not always the cause.",
       "check": {
-        "question": "A query shows Resources exceeded. What is the right first move?",
+        "question": "A query stops with the error Resources exceeded. What do you do first?",
         "choices": [
           {
-            "text": "Reserve more capacity for every failing query",
+            "text": "Buy more slots for all the queries",
             "correct": false,
-            "why": "A reservation is not a universal repair for every failing operator."
+            "why": "They can help in some cases, but first you must know which step failed and why."
           },
           {
-            "text": "Raise the API request rate quota",
+            "text": "Ask Google for a higher limit of requests per minute",
             "correct": false,
-            "why": "API request rate quotas are a different constraint from execution memory."
+            "why": "The error is about the memory or space of one query, not about how many you send."
           },
           {
-            "text": "Inspect the reason in the execution evidence",
+            "text": "Find the step that failed in the execution graph",
             "correct": true,
-            "why": "It can indicate different memory, shuffle or planning problems."
+            "why": "A large join and a huge sort have different solutions. The graph tells you which one it is."
           }
         ]
       }
@@ -7573,22 +7573,22 @@
       },
       "keyFact": "A pipeline can look healthy while some of the data is missing.",
       "check": {
-        "question": "Backlog grows, writes fail and worker CPU is modest. What do you do?",
+        "question": "The queue grows, the writes to BigQuery fail and the CPU of the workers is low. What do you do?",
         "choices": [
           {
-            "text": "Check write errors, permissions, quota and capacity",
+            "text": "Read the write errors and check permissions",
             "correct": true,
-            "why": "Adding workers cannot repair a denied sink."
+            "why": "The workers are free because they wait for BigQuery. The error says what to repair, such as a permission or a quota."
           },
           {
-            "text": "Add more workers",
+            "text": "Add more workers to empty the queue faster",
             "correct": false,
-            "why": "Adding workers cannot repair a denied sink."
+            "why": "BigQuery would reject their writes too."
           },
           {
-            "text": "Diagnose from CPU alone",
+            "text": "Look at the CPU until it goes up again",
             "correct": false,
-            "why": "Correlate stage evidence rather than diagnosing from CPU alone."
+            "why": "Low CPU shows that the workers wait. It does not say what they wait for."
           }
         ]
       }
@@ -7730,22 +7730,22 @@
       },
       "keyFact": "Keeping copies for thirty days does not mean that you lose little data. That depends on how often you make them.",
       "check": {
-        "question": "A daily export is the only backup. Can it meet a target below twenty-four hours?",
+        "question": "You export the data once a day. You promised to lose less than 24 hours of data. Can you keep the promise?",
         "choices": [
           {
-            "text": "Yes, a copy exists so recovery is covered",
+            "text": "Yes, because there is a copy every day",
             "correct": false,
-            "why": "A table copy existing is not a rehearsed recovery procedure."
+            "why": "The export takes time. A failure just before it ends costs you more than 24 hours."
           },
           {
-            "text": "Yes, a multi-region label is enough",
+            "text": "Yes, if the data is stored in a multi-region",
             "correct": false,
-            "why": "A multi-region label alone is not a complete disaster recovery plan."
+            "why": "That protects against the loss of one place. It does not make the export more frequent."
           },
           {
-            "text": "Not safely without more frequent copies or replication",
+            "text": "No, you need copies more often",
             "correct": true,
-            "why": "A daily export can lose nearly a day of changes."
+            "why": "The time between copies, plus the time each one takes, must be less than 24 hours."
           }
         ]
       }
@@ -7871,22 +7871,22 @@
       },
       "keyFact": "A replica can copy a mistake in seconds. To go back in time, you need a backup.",
       "check": {
-        "question": "A backup file exists. Is that a tested runbook?",
+        "question": "The team has a backup file. Is it ready for a disaster?",
         "choices": [
           {
-            "text": "Yes, the filename proves it",
+            "text": "Yes, because the file exists and it is recent",
             "correct": false,
-            "why": "Do not count a backup filename as a tested runbook."
+            "why": "Nobody knows yet whether it can be opened or whether it is complete."
           },
           {
-            "text": "No, a test must show restoration and validation",
+            "text": "No, until someone restores it and checks it",
             "correct": true,
-            "why": "A test should validate totals, access, keys and downstream behavior."
+            "why": "A drill shows whether the keys, the permissions, the totals and the dashboards work."
           },
           {
-            "text": "Yes, a fast copy proves a short RTO",
+            "text": "Yes, because the file can be copied in a few minutes",
             "correct": false,
-            "why": "A fast copy operation does not prove a short end-to-end objective."
+            "why": "The copy is only one part. Permissions and checks can take hours."
           }
         ]
       }
