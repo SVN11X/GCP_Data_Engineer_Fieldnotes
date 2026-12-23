@@ -9,7 +9,7 @@ An independent, bilingual (English and Spanish) and visual study site for the Go
 Start with one of three original two-minute playgrounds, or choose a five-minute guided session. Every chapter explains its situation, why it matters and the idea to keep. Short sessions reveal one step at a time and resume after interruption.
 
 - 52 lessons mapped to all 19 standard-guide objectives; review dates and scope are visible.
-- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 160 original explained scenarios (78 legacy retired questions are cleanly archived by default via `content/imported-review.json` and remain inspectable under a filter).
+- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 160 original explained scenarios (93 questions that do not fit the current exam guide, are outdated or repeat another one are archived by default via `content/imported-review.json` and remain inspectable under a filter).
 - Selectable text for ten code/text images and an accessible table alternative; every original image stays available at full size.
 - Foundation / Applied levels, multiple-select answers and weighted timed sessions from the established pool of 124 original questions. The other 36 scenarios stay in the practice bank and linked lessons.
 - 28 service cards and side-by-side architectural comparisons.

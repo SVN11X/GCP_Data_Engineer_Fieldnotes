@@ -84,8 +84,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Banco examen 2026 (${activeQuestions.length} vigentes)` : `2026 Question Bank (${activeQuestions.length} active)`,
       desc: isEs
-        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 78 archivadas.'
-        : '160 original scenarios + current bank with 2026 name bridges, spaced review, and 78 archived.',
+        ? '160 escenarios originales + preguntas vigentes con puente de nombres 2026, repaso espaciado y 93 archivadas.'
+        : '160 original scenarios + current bank with 2026 name bridges, spaced review, and 93 archived.',
     },
     {
       href: '#exam',

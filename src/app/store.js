@@ -533,7 +533,7 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     lesson: reviewItem.lesson || q.lesson,
     examRelevance: reviewItem.examRelevance || q.examRelevance,
     modernEquivalent: reviewItem.modernEquivalent ?? q.modernEquivalent,
-    retiredReason: reviewItem.retiredReason ?? q.retiredReason,
+    retiredReason: (useEs && reviewItem.retiredReasonEs) || (reviewItem.retiredReason ?? q.retiredReason),
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
     displayChoices: reviewItem.displayChoices ?? q.displayChoices,
     ...(studySummary ? { studySummary } : {}),

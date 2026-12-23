@@ -77,7 +77,7 @@ test('a reviewed answer replaces the shown answer, keeps the source key and has 
   const imported = readJson('content/imported.json').questions;
   const review = readJson('content/imported-review.json').items;
   const reviewed = Object.entries(review).filter(([, rv]) => rv.reviewedAnswer);
-  assert.deepEqual(Object.fromEntries(reviewed.map(([id, rv]) => [id, rv.reviewedAnswer])), { 'imp-328': ['B'], 'imp-342': ['D'] });
+  assert.deepEqual(Object.fromEntries(reviewed.map(([id, rv]) => [id, rv.reviewedAnswer])), { 'imp-270': ['B'], 'imp-328': ['B'], 'imp-342': ['D'] });
   for (const [id, rv] of reviewed) {
     const orig = imported.find(q => q.id === id);
     const note = readExplain(orig.domain)[id];
@@ -88,4 +88,18 @@ test('a reviewed answer replaces the shown answer, keeps the source key and has 
     assert.deepEqual(merged.choices.filter(c => c.why.startsWith('Correcta. ')).map(c => c.letter), rv.reviewedAnswer);
     assert.ok(rv.evidence.length && rv.evidence.every(u => /^https:\/\/(docs\.)?cloud\.google\.com\//.test(u)));
   }
+});
+
+test('archived questions say why, and a duplicate points to an active question', () => {
+  const data = readJson('content/imported-review.json');
+  const entries = Object.entries(data.items);
+  const count = kind => entries.filter(([, rv]) => rv.examRelevance === kind).length;
+  assert.deepEqual(data.summary, { retired: count('retired'), current: count('current'), renamed: count('renamed') });
+  const home = fs.readFileSync(new URL('../src/app/views/HomeView.jsx', import.meta.url), 'utf8');
+  assert.ok(home.includes(`${count('retired')} archived`) && home.includes(`${count('retired')} archivadas`));
+  for (const [id, rv] of entries) {
+    if (rv.examRelevance === 'retired') assert.ok(rv.retiredReason, id + ' has no reason');
+    else assert.ok(!rv.duplicateOf, id + ' is active and marked as a duplicate');
+  }
+  for (const id of ['imp-209', 'imp-211', 'imp-258', 'imp-306']) assert.notEqual(data.items[data.items[id].duplicateOf].examRelevance, 'retired');
 });
