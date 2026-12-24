@@ -170,10 +170,12 @@ export function saveProgress(state) {
 
 export function loadLang() {
   try {
-    return localStorage.getItem(LANG_KEY) === 'es' ? 'es' : 'en';
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'es' || saved === 'en') return saved;
   } catch {
-    return 'en';
+    // Storage unavailable
   }
+  return /^es\b/i.test(navigator.languages?.[0] ?? navigator.language ?? '') ? 'es' : 'en';
 }
 
 export function saveLang(lang) {
