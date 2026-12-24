@@ -24,4 +24,4 @@ The lessons followed the order of the official exam guide. A newcomer started wi
 
 ## Consequences
 
-Easier: a newcomer meets storage and tables before the pipelines and permissions that use them. Saved progress is not affected, because it stores lesson ids. Harder: a new lesson must also be added to `content/route.json`. Not solved: practice questions still use words that the route has not taught yet (93 of 166 original questions, 96 before). To undo, remove the route file and its use in the build and in the lesson views.
+Easier: a newcomer meets storage and tables before the pipelines and permissions that use them. Saved progress is not affected, because it stores lesson ids. Harder: a new lesson must also be added to `content/route.json`. Practice questions can use words that the route has not taught yet, so the build writes `dist/data/lesson-later.json` with the questions that use a word of a later lesson, and the lesson shows them in a second group, "For later". Words that no lesson teaches do not count, because waiting would not help. To undo, remove the route file and its use in the build and in the lesson views.

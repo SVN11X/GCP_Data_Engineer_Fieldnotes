@@ -10,7 +10,7 @@ import {validateOverlay as validateQuestionOverlay,overlayDomains as questionDom
 import {validateOverlay as validateImportedOverlay,overlayDomains as importedDomains,readOverlay as readImportedOverlay,englishImported} from './imported-es.mjs';
 import {validateContentOverlay,overlayKinds,readOverlay as readContentOverlay,englishItems} from './content-es.mjs';
 import {DOMAINS as explainDomains,readExplain,readExplainEs,validateExplain,validateExplainEs} from './imported-explain.mjs';
-import {newTermsByLesson} from '../src/app/terms.js';
+import {laterQuestionsByLesson,newTermsByLesson} from '../src/app/terms.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=n=>JSON.parse(fs.readFileSync(path.join(root,'content',n+'.json'),'utf8'));
 const imported=read('imported'),importedReview=read('imported-review'),imageText=read('image-text'),preservation=read('imported-preservation');
@@ -112,6 +112,8 @@ write('basics',basics);
 write('sql',read('sql'));
 write('cloud-labs',read('cloud-labs'));
 write('glossary',data.glossary);
+const activeQuestions=[...data.questions.filter(q=>q.origin==='authored'&&q.examRelevance!=='retired'),...imported.questions.filter(q=>importedReview.items[q.id].examRelevance!=='retired').map(q=>({...q,lesson:importedReview.items[q.id].lesson}))];
+write('lesson-later',laterQuestionsByLesson(inRouteOrder(data.lessons),activeQuestions,data.glossary,basicsTermIds));
 write('lesson-terms',newTermsByLesson(inRouteOrder(data.lessons),data.glossary,basicsTermIds));
 const search=[];
 const add=(type,id,title,summary,href,domain,text)=>search.push({type,id,title,summary,href,domain,search:normalize(text)});

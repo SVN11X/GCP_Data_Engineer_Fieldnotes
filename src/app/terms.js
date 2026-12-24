@@ -85,3 +85,19 @@ export function newTermsByLesson(lessons, glossary, basicsTermIds = []) {
   }
   return out;
 }
+
+/* Lesson id -> ids of its questions that use a term taught in a later lesson. Lessons come in route order.
+   A term that no lesson teaches does not count: waiting would not help, and its definition opens from the question. */
+export function laterQuestionsByLesson(lessons, questions, glossary, basicsTermIds = []) {
+  const compiled = compileTerms(glossary, 'en');
+  const newTerms = newTermsByLesson(lessons, glossary, basicsTermIds);
+  const taughtAt = new Map(lessons.flatMap((l, i) => newTerms[l.id].map(id => [id, i])));
+  const position = new Map(lessons.map((l, i) => [l.id, i]));
+  const out = Object.fromEntries(lessons.map(l => [l.id, []]));
+  for (const q of questions) {
+    const here = position.get(q.lesson);
+    const terms = splitByTerms([q.text, ...q.choices.map(c => c.text)].join('\n'), compiled);
+    if (terms.some(({ entry }) => entry && taughtAt.get(entry.id) > here)) out[q.lesson].push(q.id);
+  }
+  return out;
+}
