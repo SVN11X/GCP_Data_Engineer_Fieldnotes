@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {compileTerms,splitByTerms,lessonTexts,newTermsByLesson} from '../src/app/terms.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'),basics=read('content/basics.json'),authored=read('content/curated.json');
+const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'),route=read('content/route.json').parts.flatMap(p=>p.lessons),basics=read('content/basics.json'),authored=read('content/curated.json');
+const inRoute=route.map(id=>lessons.find(l=>l.id===id));
 const idOf=new Map(glossary.map(g=>[g.term,g.id])),basicsIds=basics.cards.flatMap(c=>c.terms).map(t=>idOf.get(t));
 
 /* Units, literal values, code names and words from outside the course. They need no definition. */
@@ -37,8 +38,8 @@ test('every glossary entry has a definition in both languages and every match li
  }
 });
 test('each term is introduced by the basics page or by the first lesson that uses it',()=>{
- const byLesson=newTermsByLesson(lessons,glossary,basicsIds),compiled=compileTerms(glossary,'en'),known=new Set(basicsIds);
- for(const l of lessons){
+ const byLesson=newTermsByLesson(inRoute,glossary,basicsIds),compiled=compileTerms(glossary,'en'),known=new Set(basicsIds);
+ for(const l of inRoute){
   for(const id of byLesson[l.id]){assert.ok(!known.has(id),id+' introduced twice');known.add(id);}
   for(const t of lessonTexts(l))for(const {entry} of splitByTerms(t,compiled))if(entry)assert.ok(known.has(entry.id),entry.term+' used in '+l.id+' before it is introduced');
  }
@@ -65,5 +66,5 @@ test('the glossary size shown on the site matches the glossary',()=>{
 test('the glossary is loaded on demand and stays out of the startup catalog',()=>{
  assert.ok(!('glossary' in read('dist/data/boot-catalog.json')));
  assert.deepEqual(read('dist/data/glossary.json'),glossary);
- assert.deepEqual(read('dist/data/lesson-terms.json'),newTermsByLesson(lessons,glossary,basicsIds));
+ assert.deepEqual(read('dist/data/lesson-terms.json'),newTermsByLesson(inRoute,glossary,basicsIds));
 });

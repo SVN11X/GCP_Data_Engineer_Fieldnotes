@@ -19,6 +19,7 @@ import {
   applyImportedReview,
   esStudyNote,
   fetchData,
+  importedDomainsFor,
   localizeLesson,
   localizeQuestion,
   localizeDiagram,
@@ -439,6 +440,11 @@ export default function LessonView({
     setQuickChoice(null);
     setShowExercise(false);
 
+    const importedDomains = importedDomainsFor(meta, catalog.questions);
+    const loadImported = (folder, fallback) =>
+      Promise.all(importedDomains.map(d => fetchData(`${folder}/domain-${d}.json`).catch(() => fallback)));
+    const loadOverlay = folder => loadImported(folder, null).then(parts => Object.assign({}, ...parts));
+
     Promise.all([
       fetchData(`lessons/domain-${meta.domain}.json`),
       isEs ? fetchData(`es/lessons/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
@@ -447,13 +453,13 @@ export default function LessonView({
       fetchData('comparisons.json').catch(() => []),
       isEs ? fetchData('es/comparisons.json').catch(() => null) : Promise.resolve(null),
       fetchData(`questions/domain-${meta.domain}.json`).catch(() => []),
-      fetchData(`imported/domain-${meta.domain}.json`).catch(() => []),
+      loadImported('imported', []).then(parts => parts.flat()),
       fetchData('imported-review.json').catch(() => ({ items: {} })),
-      fetchData(`imported-explain/domain-${meta.domain}.json`).catch(() => null),
-      isEs ? fetchData(`es/imported-explain/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
+      loadOverlay('imported-explain'),
+      isEs ? loadOverlay('es/imported-explain') : Promise.resolve(null),
       fetchData('verification-log.json').catch(() => []),
       isEs ? fetchData(`es/questions/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
-      isEs ? fetchData(`es/imported/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
+      isEs ? loadOverlay('es/imported') : Promise.resolve(null),
       import('../components/FlowCanvas.jsx'),
     ])
       .then(([domainLessons, esOverlay, dgs, esDgs, cmps, esCmps, authoredQs, importedQs, impRev, enExplain, esExplain, vlog, esAuthQs, esImpQs, flowMod]) => {
@@ -521,6 +527,8 @@ export default function LessonView({
       .map(c => (isEs ? localizeComparison(c, comparisonsEs) : c));
   }, [comparisons, comparisonsEs, meta.id, isEs]);
 
+  const partIndex = catalog.route.findIndex(p => p.lessons.includes(meta.id));
+  const part = catalog.route[partIndex];
   const completed = (progress.completed || []).includes(meta.id);
   const badgeColor = DOMAIN_BADGE_COLORS[meta.domain] || '#1d4ed8';
 
@@ -611,6 +619,9 @@ export default function LessonView({
           </span>
           <span className="text-xs font-medium text-[var(--fg-muted)]">
             {lesson.minutes} min · {alignedQuestions.length} {copy.home.activeQs}
+          </span>
+          <span className="text-xs font-medium text-[var(--fg-muted)]">
+            {copy.learn.part} {partIndex + 1} {copy.learn.partOf} {catalog.route.length}: {part.title[isEs ? 'es' : 'en']}
           </span>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--fg)] sm:text-3xl">

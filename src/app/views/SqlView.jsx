@@ -28,7 +28,7 @@ const COPY = {
     sources: 'Official sources',
     prev: 'Back',
     next: 'Next',
-    toLesson: 'Go to the lesson about joins and totals',
+    toLesson: 'Go to the first lesson',
     reviewLead: '8 questions, one for each step. The queries are new.',
     seeStep: 'Read the step again',
     score: (n, total) => `${n} of ${total} correct`,
@@ -60,7 +60,7 @@ const COPY = {
     sources: 'Fuentes oficiales',
     prev: 'Atrás',
     next: 'Siguiente',
-    toLesson: 'Ir a la lección sobre uniones y totales',
+    toLesson: 'Ir a la primera lección',
     reviewLead: '8 preguntas, una por cada paso. Las consultas son nuevas.',
     seeStep: 'Volver a leer el paso',
     score: (n, total) => `${n} de ${total} correctas`,
@@ -394,7 +394,7 @@ export default function SqlView({ catalog, lang, param, onNavigate }) {
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </button>
         ) : (
-          <button type="button" onClick={() => onNavigate('#learn/sql-grain')} className={PRIMARY}>
+          <button type="button" onClick={() => onNavigate(`#learn/${catalog.lessons[0].id}`)} className={PRIMARY}>
             {copy.toLesson}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </button>

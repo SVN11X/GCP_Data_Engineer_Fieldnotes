@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import {
+  byObjective,
   fetchData,
   equalAnswers,
   localizeLesson,
@@ -242,7 +243,7 @@ export function FastReviewView({ catalog, progress, lang, onNavigate }) {
 
       <div className="space-y-4">
         {catalog.domains.map(d => {
-          const lessons = catalog.lessons.filter(l => l.domain === d.id);
+          const lessons = byObjective(catalog.lessons.filter(l => l.domain === d.id));
           const esMeta = DOMAIN_NAMES_ES[d.id];
           const badgeColor = DOMAIN_BADGE_COLORS[d.id] || '#1d4ed8';
           return (

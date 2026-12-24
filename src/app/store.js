@@ -481,6 +481,20 @@ export function localizeComparison(cmp, overlay) {
   };
 }
 
+/* The catalog lists lessons in route order. Views about one domain follow the exam guide instead. */
+export const byObjective = lessons => [...lessons].sort((a, b) => a.objective.localeCompare(b.objective));
+
+/* Imported questions are filed by their source domain, but the review can assign one to a lesson of another domain. */
+export function importedDomainsFor(lesson, questions) {
+  const domains = new Set(
+    questions
+      .filter(q => q.origin === 'imported' && q.lesson === lesson.id && q.examRelevance !== 'retired')
+      .map(q => q.domain),
+  );
+  const own = d => (d === lesson.domain ? 0 : 1);
+  return [...domains].sort((a, b) => own(a) - own(b) || a - b);
+}
+
 /* Supports BOTH authored overlays (text, choices.i.text, explanation) AND imported overlays (html, choices.i.html, sourceExplanation, reviewNote). */
 export function localizeQuestion(q, overlay) {
   if (!q || !overlay?.[q.id]) return q;
