@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lessons now show 104 active imported questions that were hidden because they are filed under another domain.
 - Ordered the 52 lessons in an 8-part route for newcomers (`content/route.json`, decision 0021) and stopped labelling exam topics as optional.
 - Rewrote the 10 Domain 5 lessons (`content/lessons.json` and `content/es/lessons-d5.json`, completing item 51) for zero prior knowledge in English and Spanish covering cost optimization, warehouse economics, Managed Service for Apache Airflow retries, BigQuery reservations, execution graph diagnosis, SLO monitoring and RPO/RTO recovery runbooks.
 - Rewrote the 7 Domain 4 lessons (`content/lessons.json` and `content/es/lessons-d4.json`, part of item 51) for zero prior knowledge in English and Spanish covering BI Engine, materialized freshness, BigQuery ML `TRANSFORM`, validation splits, RAG chunking and retrieval evaluation and BigQuery sharing.
