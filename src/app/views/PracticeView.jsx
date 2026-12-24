@@ -18,6 +18,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import {
+  byObjective,
   applyImportedReview,
   esStudyNote,
   fetchData,
@@ -435,7 +436,7 @@ export default function PracticeView({
           className="min-h-[38px] min-w-0 w-full max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--fg)]"
         >
           <option value="">{copy.practice.allLessons}</option>
-          {catalog.lessons
+          {byObjective(catalog.lessons)
             .filter(l => !domain || l.domain === domain)
             .map(l => (
               <option key={l.id} value={l.id}>

@@ -481,6 +481,9 @@ export function localizeComparison(cmp, overlay) {
   };
 }
 
+/* The catalog lists lessons in route order. Views about one domain follow the exam guide instead. */
+export const byObjective = lessons => [...lessons].sort((a, b) => a.objective.localeCompare(b.objective));
+
 /* Supports BOTH authored overlays (text, choices.i.text, explanation) AND imported overlays (html, choices.i.html, sourceExplanation, reviewNote). */
 export function localizeQuestion(q, overlay) {
   if (!q || !overlay?.[q.id]) return q;

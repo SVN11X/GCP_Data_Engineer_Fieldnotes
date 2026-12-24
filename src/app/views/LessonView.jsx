@@ -521,6 +521,8 @@ export default function LessonView({
       .map(c => (isEs ? localizeComparison(c, comparisonsEs) : c));
   }, [comparisons, comparisonsEs, meta.id, isEs]);
 
+  const partIndex = catalog.route.findIndex(p => p.lessons.includes(meta.id));
+  const part = catalog.route[partIndex];
   const completed = (progress.completed || []).includes(meta.id);
   const badgeColor = DOMAIN_BADGE_COLORS[meta.domain] || '#1d4ed8';
 
@@ -611,6 +613,9 @@ export default function LessonView({
           </span>
           <span className="text-xs font-medium text-[var(--fg-muted)]">
             {lesson.minutes} min · {alignedQuestions.length} {copy.home.activeQs}
+          </span>
+          <span className="text-xs font-medium text-[var(--fg-muted)]">
+            {copy.learn.part} {partIndex + 1} {copy.learn.partOf} {catalog.route.length}: {part.title[isEs ? 'es' : 'en']}
           </span>
         </div>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--fg)] sm:text-3xl">
