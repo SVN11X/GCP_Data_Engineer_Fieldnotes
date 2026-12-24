@@ -6,7 +6,7 @@ import { RichText } from '../components/Terms.jsx';
 const COPY = {
   en: {
     title: 'Labs in Google Cloud',
-    lead: 'Five short labs to do in your own Google Cloud account. Each one says what to run, what you should see and how to delete it.',
+    lead: 'Six short labs to do in your own Google Cloud account. Each one says what to run, what you should see and how to delete it.',
     origin: 'The commands were checked against the official documentation. The site does not run them, and the results were not recorded from a real project.',
     minutes: n => `About ${n} minutes`,
     free: 'Free sandbox, no card needed',
@@ -38,7 +38,7 @@ const COPY = {
   },
   es: {
     title: 'Laboratorios en Google Cloud',
-    lead: 'Cinco laboratorios cortos para hacer en tu propia cuenta de Google Cloud. Cada uno dice qué ejecutar, qué deberías ver y cómo borrarlo.',
+    lead: 'Seis laboratorios cortos para hacer en tu propia cuenta de Google Cloud. Cada uno dice qué ejecutar, qué deberías ver y cómo borrarlo.',
     origin: 'Los comandos se revisaron con la documentación oficial. El sitio no los ejecuta y los resultados no se grabaron en un proyecto real.',
     minutes: n => `Unos ${n} minutos`,
     free: 'Sandbox gratis, sin tarjeta',

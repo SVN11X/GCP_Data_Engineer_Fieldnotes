@@ -189,6 +189,125 @@
       }
     },
     {
+      "id": "dataflow",
+      "domain": 2,
+      "lesson": "beam-portability",
+      "billing": true,
+      "checked": "2026-12-24",
+      "minutes": 45,
+      "references": [
+        "dfpython",
+        "dfworker",
+        "beam"
+      ],
+      "title": {
+        "en": "Clean a file with Dataflow",
+        "es": "Limpia un archivo con Dataflow"
+      },
+      "goal": {
+        "en": "Write a small Apache Beam pipeline, test it for free in Cloud Shell and then run the same code in Dataflow. Good rows go to one table and broken rows to another.",
+        "es": "Escribe un flujo pequeño de Apache Beam, pruébalo gratis en Cloud Shell y después ejecuta el mismo código en Dataflow. Las filas buenas van a una tabla y las dañadas a otra."
+      },
+      "steps": [
+        {
+          "run": "shell",
+          "code": "PROJECT_ID=$(gcloud config get-value project)\ncat > orders.csv <<'EOF'\norder_id,store,total\n1,Lima,50\n2,Quito,30\n3,Lima,abc\n4,Quito,100\nEOF\npython3 -m venv beam-env\nsource beam-env/bin/activate\npip install 'apache-beam[gcp]'",
+          "body": {
+            "en": "Write a small file and install Apache Beam in its own folder. The total of order 3 is not a number.",
+            "es": "Escribe un archivo pequeño e instala Apache Beam en su propia carpeta. El total del pedido 3 no es un número."
+          },
+          "expect": {
+            "en": "The line starts with (beam-env). The installation takes a few minutes.",
+            "es": "La línea empieza con (beam-env). La instalación tarda unos minutos."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "cat > pipeline.py <<'EOF'\nimport argparse\nimport apache_beam as beam\nfrom apache_beam.options.pipeline_options import PipelineOptions\n\nclass ReadOrder(beam.DoFn):\n    def process(self, line):\n        try:\n            order_id, store, total = line.split(',')\n            yield {'order_id': int(order_id), 'store': store, 'total': int(total)}\n        except ValueError as error:\n            yield beam.pvalue.TaggedOutput('rejected', {'line': line, 'reason': str(error)})\n\nSCHEMAS = {\n    'orders': 'order_id:INTEGER,store:STRING,total:INTEGER',\n    'rejected': 'line:STRING,reason:STRING',\n}\n\nif __name__ == '__main__':\n    parser = argparse.ArgumentParser()\n    parser.add_argument('--input', required=True)\n    parser.add_argument('--dataset')\n    args, beam_args = parser.parse_known_args()\n    with beam.Pipeline(options=PipelineOptions(beam_args)) as p:\n        lines = p | 'Read file' >> beam.io.ReadFromText(args.input, skip_header_lines=1)\n        rows = lines | 'Check rows' >> beam.ParDo(ReadOrder()).with_outputs('rejected', main='orders')\n        for name, schema in SCHEMAS.items():\n            if args.dataset:\n                rows[name] | f'Save {name}' >> beam.io.WriteToBigQuery(\n                    f'{args.dataset}.{name}', schema=schema,\n                    write_disposition=beam.io.BigQueryDisposition.WRITE_TRUNCATE)\n            else:\n                rows[name] | f'Show {name}' >> beam.Map(lambda row, table: print(table, row), name)\nEOF",
+          "body": {
+            "en": "Write the pipeline. ReadOrder turns each line into a row. If a value is not valid, it sends the line to a second exit with the reason. With --dataset the pipeline saves tables, and without it only shows the rows.",
+            "es": "Escribe el flujo. ReadOrder convierte cada línea en una fila. Si un valor no es válido, envía la línea a una segunda salida con el motivo. Con --dataset el flujo guarda tablas, y sin esa opción solo muestra las filas."
+          },
+          "expect": {
+            "en": "Nothing is printed. ls shows pipeline.py and orders.csv.",
+            "es": "No se muestra nada. ls muestra pipeline.py y orders.csv."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "python pipeline.py --input orders.csv",
+          "body": {
+            "en": "Test it in Cloud Shell. Beam uses the local runner, so no Dataflow job starts.",
+            "es": "Pruébalo en Cloud Shell. Beam usa el ejecutor local, así que no se inicia ningún trabajo de Dataflow."
+          },
+          "expect": {
+            "en": "Among other messages, 3 lines that start with orders and 1 that starts with rejected, with the value abc in its reason. The order of the lines can change.",
+            "es": "Entre otros mensajes, 3 líneas que empiezan con orders y 1 que empieza con rejected, con el valor abc en su motivo. El orden de las líneas puede cambiar."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud services enable dataflow.googleapis.com compute.googleapis.com\ngcloud storage buckets create gs://$PROJECT_ID-dataflow --location=us-central1\ngcloud storage cp orders.csv gs://$PROJECT_ID-dataflow/\nbq --location=us-central1 mk --dataset lab_dataflow",
+          "body": {
+            "en": "Turn on Dataflow, and create a bucket and a dataset in the same region.",
+            "es": "Activa Dataflow, y crea un bucket y un dataset en la misma región."
+          },
+          "expect": {
+            "en": "The file is in the bucket and lab_dataflow exists.",
+            "es": "El archivo está en el bucket y lab_dataflow existe."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud iam service-accounts create lab-dataflow\nWORKER=lab-dataflow@$PROJECT_ID.iam.gserviceaccount.com\nfor ROLE in roles/dataflow.worker roles/bigquery.dataEditor roles/bigquery.jobUser; do\n  gcloud projects add-iam-policy-binding $PROJECT_ID \\\n    --member=\"serviceAccount:$WORKER\" --role=$ROLE --condition=None --quiet > /dev/null\ndone\ngcloud storage buckets add-iam-policy-binding gs://$PROJECT_ID-dataflow \\\n  --member=\"serviceAccount:$WORKER\" --role=roles/storage.objectAdmin",
+          "body": {
+            "en": "Create a service account for the machines of the job. It can work for Dataflow, write tables and use this bucket. If a command says that the account does not exist, wait a minute and run the commands after the first one again.",
+            "es": "Crea una cuenta de servicio para las máquinas del trabajo. Puede trabajar para Dataflow, escribir tablas y usar este bucket. Si un comando dice que la cuenta no existe, espera un minuto y ejecuta otra vez los comandos que siguen al primero."
+          },
+          "expect": {
+            "en": "The last command shows the bucket permissions, with lab-dataflow in the list.",
+            "es": "El último comando muestra los permisos del bucket, con lab-dataflow en la lista."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "python pipeline.py \\\n  --input gs://$PROJECT_ID-dataflow/orders.csv \\\n  --dataset $PROJECT_ID:lab_dataflow \\\n  --runner DataflowRunner --project $PROJECT_ID --region us-central1 \\\n  --temp_location gs://$PROJECT_ID-dataflow/temp \\\n  --service_account_email $WORKER --max_num_workers 1",
+          "body": {
+            "en": "Run the same code in Dataflow, with one machine at most. While it works, open Dataflow in the console and look at the graph of the job.",
+            "es": "Ejecuta el mismo código en Dataflow, con una máquina como máximo. Mientras trabaja, abre Dataflow en la consola y mira el gráfico del trabajo."
+          },
+          "expect": {
+            "en": "The job ends with the state JOB_STATE_DONE. It can take several minutes, because Google first starts a machine.",
+            "es": "El trabajo termina con el estado JOB_STATE_DONE. Puede tardar varios minutos, porque Google primero enciende una máquina."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "bq query --use_legacy_sql=false 'SELECT store, SUM(total) AS total FROM lab_dataflow.orders GROUP BY store ORDER BY store'\nbq query --use_legacy_sql=false 'SELECT line, reason FROM lab_dataflow.rejected'",
+          "body": {
+            "en": "Look at the two tables.",
+            "es": "Mira las dos tablas."
+          },
+          "expect": {
+            "en": "Lima has 50 and Quito has 130. The rejected table has the line 3,Lima,abc and its reason.",
+            "es": "Lima tiene 50 y Quito tiene 130. La tabla rejected tiene la línea 3,Lima,abc y su motivo."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "shell",
+        "code": "for ROLE in roles/dataflow.worker roles/bigquery.dataEditor roles/bigquery.jobUser; do\n  gcloud projects remove-iam-policy-binding $PROJECT_ID \\\n    --member=\"serviceAccount:$WORKER\" --role=$ROLE --condition=None --quiet > /dev/null\ndone\ngcloud iam service-accounts delete $WORKER --quiet\ngcloud storage rm --recursive gs://$PROJECT_ID-dataflow\nbq rm -r -f --dataset lab_dataflow\ndeactivate\nrm -r beam-env"
+      },
+      "think": {
+        "en": "You run the job again with the same file. Why does each table keep the same number of rows?",
+        "es": "Ejecutas el trabajo otra vez con el mismo archivo. ¿Por qué cada tabla conserva la misma cantidad de filas?"
+      },
+      "answer": {
+        "en": "Because WRITE_TRUNCATE replaces the content of the table. With WRITE_APPEND, every new run would add the same rows again and the totals would grow.",
+        "es": "Porque WRITE_TRUNCATE reemplaza el contenido de la tabla. Con WRITE_APPEND, cada ejecución agregaría otra vez las mismas filas y los totales crecerían."
+      }
+    },
+    {
       "id": "stream",
       "domain": 2,
       "lesson": "pubsub-contracts",
