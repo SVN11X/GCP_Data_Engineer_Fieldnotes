@@ -84,8 +84,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Preguntas de práctica (${activeQuestions.length})` : `Practice questions (${activeQuestions.length})`,
       desc: isEs
-        ? '161 escritas para este sitio y 252 importadas, con la razón de cada opción. Hay 109 archivadas más.'
-        : '161 written for this site and 252 imported, with the reason for each option. Plus 109 archived ones.',
+        ? '163 escritas para este sitio y 252 importadas, con la razón de cada opción. Hay 109 archivadas más.'
+        : '163 written for this site and 252 imported, with the reason for each option. Plus 109 archived ones.',
     },
     {
       href: '#exam',

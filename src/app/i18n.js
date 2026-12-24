@@ -21,7 +21,7 @@ export const UI = {
       sources: 'Sources & Credits',
     },
     search: 'Search',
-    searchPlaceholder: 'Search 52 lessons, 522 questions, 28 GCP services, 458 terms...',
+    searchPlaceholder: 'Search 52 lessons, 524 questions, 28 GCP services, 458 terms...',
     focusMode: 'Focus',
     themeLight: 'Light',
     themeDark: 'Dark',
@@ -148,10 +148,10 @@ export const UI = {
     },
     practice: {
       title: 'Practice questions',
-      subtitle: '173 questions written for this site and 349 imported ones. This is not an official Google question bank. Questions about topics that left the exam are archived, and you can still open them.',
+      subtitle: '175 questions written for this site and 349 imported ones. This is not an official Google question bank. Questions about topics that left the exam are archived, and you can still open them.',
       scopes: {
         active: 'Topics of the current exam',
-        all: 'All 522, also archived',
+        all: 'All 524, also archived',
         archived: 'Archived',
         authored: 'Written for this site',
         bookmarked: 'Bookmarked',
@@ -227,7 +227,7 @@ export const UI = {
       sources: 'Fuentes y Créditos',
     },
     search: 'Buscar',
-    searchPlaceholder: 'Busca 52 lecciones, 522 preguntas, 28 servicios GCP, 458 términos...',
+    searchPlaceholder: 'Busca 52 lecciones, 524 preguntas, 28 servicios GCP, 458 términos...',
     focusMode: 'Enfoque',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
@@ -354,10 +354,10 @@ export const UI = {
     },
     practice: {
       title: 'Preguntas de práctica',
-      subtitle: '173 preguntas escritas para este sitio y 349 importadas. No es un banco de preguntas oficial de Google. Las de temas que salieron del examen están archivadas, y puedes abrirlas igual.',
+      subtitle: '175 preguntas escritas para este sitio y 349 importadas. No es un banco de preguntas oficial de Google. Las de temas que salieron del examen están archivadas, y puedes abrirlas igual.',
       scopes: {
         active: 'Temas del examen actual',
-        all: 'Las 522, también archivadas',
+        all: 'Las 524, también archivadas',
         archived: 'Archivadas',
         authored: 'Escritas para este sitio',
         bookmarked: 'Guardadas',
