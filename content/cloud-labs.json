@@ -1,0 +1,470 @@
+{
+  "checked": "2026-12-23",
+  "labs": [
+    {
+      "id": "partition",
+      "domain": 5,
+      "lesson": "warehouse-economics",
+      "billing": false,
+      "minutes": 20,
+      "references": [
+        "partition",
+        "bqcost",
+        "bqsandbox"
+      ],
+      "title": {
+        "en": "Read one day instead of the whole table",
+        "es": "Lee un día en vez de toda la tabla"
+      },
+      "goal": {
+        "en": "Build the same table twice, with and without partitions, and compare how much data one query reads.",
+        "es": "Crea la misma tabla dos veces, con particiones y sin ellas, y compara cuántos datos lee una consulta."
+      },
+      "steps": [
+        {
+          "run": "sql",
+          "code": "CREATE SCHEMA lab_costs OPTIONS (location = 'US')",
+          "body": {
+            "en": "Create a dataset, the folder for the tables of this lab.",
+            "es": "Crea un dataset, la carpeta para las tablas de este laboratorio."
+          },
+          "expect": {
+            "en": "lab_costs appears in the Explorer panel.",
+            "es": "lab_costs aparece en el panel Explorer."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE TABLE lab_costs.orders_plain AS\nSELECT n AS order_id,\n  DATE_SUB(CURRENT_DATE(), INTERVAL MOD(n, 30) DAY) AS order_date,\n  MOD(n, 100) AS total\nFROM UNNEST(GENERATE_ARRAY(1, 300000)) AS n",
+          "body": {
+            "en": "Invent 300,000 orders spread over the last 30 days. GENERATE_ARRAY makes the numbers and UNNEST turns them into rows.",
+            "es": "Inventa 300,000 pedidos repartidos en los últimos 30 días. GENERATE_ARRAY crea los números y UNNEST los convierte en filas."
+          },
+          "expect": {
+            "en": "A table with 300,000 rows.",
+            "es": "Una tabla con 300,000 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE TABLE lab_costs.orders_by_day\nPARTITION BY order_date AS\nSELECT * FROM lab_costs.orders_plain",
+          "body": {
+            "en": "Copy it into a table with one partition per day.",
+            "es": "Cópiala en una tabla con una partición por día."
+          },
+          "expect": {
+            "en": "The details of the new table say that it is partitioned by order_date.",
+            "es": "Los detalles de la tabla nueva dicen que está particionada por order_date."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT COUNT(*) AS order_count, SUM(total) AS total_sold\nFROM lab_costs.orders_plain\nWHERE order_date = CURRENT_DATE()",
+          "body": {
+            "en": "Ask for one day in the plain table. Then open the Job information tab and write down the bytes processed.",
+            "es": "Pide un solo día en la tabla simple. Después abre la pestaña Job information y anota los bytes procesados."
+          },
+          "expect": {
+            "en": "10,000 orders and 450,000 in total. BigQuery read the date and the total of all 300,000 rows.",
+            "es": "10,000 pedidos y 450,000 en total. BigQuery leyó la fecha y el total de las 300,000 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT COUNT(*) AS order_count, SUM(total) AS total_sold\nFROM lab_costs.orders_by_day\nWHERE order_date = CURRENT_DATE()",
+          "body": {
+            "en": "Ask the same in the partitioned table and compare the bytes processed.",
+            "es": "Pregunta lo mismo en la tabla particionada y compara los bytes procesados."
+          },
+          "expect": {
+            "en": "The same answer, but it reads about 30 times less, because it opens one of 30 partitions.",
+            "es": "La misma respuesta, pero lee unas 30 veces menos, porque abre una de 30 particiones."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "sql",
+        "code": "DROP SCHEMA lab_costs CASCADE"
+      },
+      "think": {
+        "en": "What happens if the filter uses order_id instead of order_date?",
+        "es": "¿Qué pasa si el filtro usa order_id en vez de order_date?"
+      },
+      "answer": {
+        "en": "BigQuery cannot discard partitions, so it reads all of them. A partition only helps when the query filters by its column.",
+        "es": "BigQuery no puede descartar particiones, así que las lee todas. Una partición solo ayuda cuando la consulta filtra por su columna."
+      }
+    },
+    {
+      "id": "bad-file",
+      "domain": 2,
+      "lesson": "bad-records",
+      "billing": true,
+      "minutes": 30,
+      "references": [
+        "bqcsv",
+        "bqsql"
+      ],
+      "title": {
+        "en": "Load a file with a broken row",
+        "es": "Carga un archivo con una fila dañada"
+      },
+      "goal": {
+        "en": "Load a CSV file from Cloud Storage to BigQuery, see it fail, and keep the broken row instead of losing it.",
+        "es": "Carga un archivo CSV de Cloud Storage a BigQuery, mira cómo falla y conserva la fila dañada en vez de perderla."
+      },
+      "steps": [
+        {
+          "run": "shell",
+          "code": "PROJECT_ID=$(gcloud config get-value project)\ncat > orders.csv <<'EOF'\norder_id,order_date,total\n1,2026-03-01,50\n2,2026-03-01,30\n3,2026-03-02,abc\n4,2026-03-03,100\nEOF",
+          "body": {
+            "en": "Save your project ID and write a small file. The total of order 3 is not a number.",
+            "es": "Guarda el ID de tu proyecto y escribe un archivo pequeño. El total del pedido 3 no es un número."
+          },
+          "expect": {
+            "en": "cat orders.csv shows one header and 4 rows.",
+            "es": "cat orders.csv muestra un encabezado y 4 filas."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud storage buckets create gs://$PROJECT_ID-lab --location=US\ngcloud storage cp orders.csv gs://$PROJECT_ID-lab/\nbq --location=US mk --dataset lab_load",
+          "body": {
+            "en": "Create a bucket and a dataset in the same location, and copy the file.",
+            "es": "Crea un bucket y un dataset en la misma ubicación, y copia el archivo."
+          },
+          "expect": {
+            "en": "The file is in the bucket and lab_load exists.",
+            "es": "El archivo está en el bucket y lab_load existe."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "bq load --source_format=CSV --skip_leading_rows=1 \\\n  lab_load.orders gs://$PROJECT_ID-lab/orders.csv \\\n  order_id:INTEGER,order_date:DATE,total:INTEGER",
+          "body": {
+            "en": "Load it with strict types.",
+            "es": "Cárgalo con tipos estrictos."
+          },
+          "expect": {
+            "en": "The load fails and the message points to the value abc. By default, one bad row stops the whole load.",
+            "es": "La carga falla y el mensaje señala el valor abc. Por defecto, una fila mala detiene toda la carga."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "bq load --source_format=CSV --skip_leading_rows=1 --max_bad_records=1 \\\n  lab_load.orders gs://$PROJECT_ID-lab/orders.csv \\\n  order_id:INTEGER,order_date:DATE,total:INTEGER\nbq query --use_legacy_sql=false 'SELECT COUNT(*) AS order_count FROM lab_load.orders'",
+          "body": {
+            "en": "Allow one bad row and count what arrived.",
+            "es": "Permite una fila mala y cuenta lo que llegó."
+          },
+          "expect": {
+            "en": "3 rows. The load works, but order 3 is missing from the table.",
+            "es": "3 filas. La carga funciona, pero el pedido 3 falta en la tabla."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "bq load --source_format=CSV --skip_leading_rows=1 \\\n  lab_load.orders_raw gs://$PROJECT_ID-lab/orders.csv \\\n  order_id:STRING,order_date:STRING,total:STRING\nbq query --use_legacy_sql=false 'SELECT * FROM lab_load.orders_raw WHERE SAFE_CAST(total AS INT64) IS NULL'",
+          "body": {
+            "en": "Load everything as text first. SAFE_CAST tries to convert the value and gives NULL when it cannot.",
+            "es": "Carga primero todo como texto. SAFE_CAST intenta convertir el valor y da NULL cuando no puede."
+          },
+          "expect": {
+            "en": "One row, order 3 with total abc. Now you can fix it or report it.",
+            "es": "Una fila, el pedido 3 con total abc. Ahora puedes corregirla o avisar."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "shell",
+        "code": "gcloud storage rm --recursive gs://$PROJECT_ID-lab\nbq rm -r -f --dataset lab_load"
+      },
+      "think": {
+        "en": "Why is max_bad_records dangerous in a daily job?",
+        "es": "¿Por qué max_bad_records es peligroso en un proceso diario?"
+      },
+      "answer": {
+        "en": "The job looks successful while rows are missing. If you use it, count the rows and keep the rejected ones somewhere.",
+        "es": "El proceso parece correcto aunque falten filas. Si lo usas, cuenta las filas y guarda en algún lugar las rechazadas."
+      }
+    },
+    {
+      "id": "stream",
+      "domain": 2,
+      "lesson": "pubsub-contracts",
+      "billing": true,
+      "minutes": 30,
+      "references": [
+        "pubsubbq",
+        "dead"
+      ],
+      "title": {
+        "en": "Send messages to a table without code",
+        "es": "Envía mensajes a una tabla sin programar"
+      },
+      "goal": {
+        "en": "Connect a Pub/Sub topic to a BigQuery table and see what happens with a repeated message and a broken one.",
+        "es": "Conecta un topic de Pub/Sub con una tabla de BigQuery y mira qué pasa con un mensaje repetido y con uno dañado."
+      },
+      "steps": [
+        {
+          "run": "shell",
+          "code": "PROJECT_ID=$(gcloud config get-value project)\nPROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')\ngcloud services enable pubsub.googleapis.com",
+          "body": {
+            "en": "Save the ID and the number of your project, and turn on Pub/Sub.",
+            "es": "Guarda el ID y el número de tu proyecto, y activa Pub/Sub."
+          },
+          "expect": {
+            "en": "echo $PROJECT_NUMBER shows a number.",
+            "es": "echo $PROJECT_NUMBER muestra un número."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "bq --location=US mk --dataset lab_stream\nbq mk --table lab_stream.orders order_id:STRING,total:INTEGER\ngcloud pubsub topics create lab-orders",
+          "body": {
+            "en": "Create the table that receives the data and the topic that receives the messages.",
+            "es": "Crea la tabla que recibe los datos y el topic que recibe los mensajes."
+          },
+          "expect": {
+            "en": "The table is empty and the topic exists.",
+            "es": "La tabla está vacía y el topic existe."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud beta services identity create --service=pubsub.googleapis.com\nbq add-iam-policy-binding \\\n  --member=serviceAccount:service-$PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com \\\n  --role=roles/bigquery.dataEditor --table lab_stream.orders",
+          "body": {
+            "en": "Pub/Sub writes with its own identity, called a service agent. Give it permission on this table only.",
+            "es": "Pub/Sub escribe con su propia identidad, llamada agente de servicio. Dale permiso solo sobre esta tabla."
+          },
+          "expect": {
+            "en": "The policy of the table lists the service agent.",
+            "es": "La política de la tabla incluye al agente de servicio."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud pubsub subscriptions create lab-orders-to-bq \\\n  --topic=lab-orders \\\n  --bigquery-table=$PROJECT_ID.lab_stream.orders \\\n  --use-table-schema",
+          "body": {
+            "en": "Create the subscription that writes to the table. If it says that a permission is missing, wait a minute and repeat it.",
+            "es": "Crea la suscripción que escribe en la tabla. Si dice que falta un permiso, espera un minuto y repítelo."
+          },
+          "expect": {
+            "en": "The subscription is created.",
+            "es": "La suscripción queda creada."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "gcloud pubsub topics publish lab-orders --message='{\"order_id\":\"A1\",\"total\":50}'\ngcloud pubsub topics publish lab-orders --message='{\"order_id\":\"A1\",\"total\":50}'\ngcloud pubsub topics publish lab-orders --message='{\"order_id\":\"A2\",\"total\":\"many\"}'\nsleep 20\nbq query --use_legacy_sql=false 'SELECT order_id, total FROM lab_stream.orders'",
+          "body": {
+            "en": "Publish order A1 twice, and A2 with a total that is not a number. Then read the table.",
+            "es": "Publica dos veces el pedido A1, y el A2 con un total que no es un número. Después lee la tabla."
+          },
+          "expect": {
+            "en": "A1 appears twice and A2 does not appear. If you see nothing, wait a little and run the last line again.",
+            "es": "A1 aparece dos veces y A2 no aparece. Si no ves nada, espera un poco y repite la última línea."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "shell",
+        "code": "gcloud pubsub subscriptions delete lab-orders-to-bq\ngcloud pubsub topics delete lab-orders\nbq rm -r -f --dataset lab_stream"
+      },
+      "think": {
+        "en": "Where is message A2, and how would you stop losing sight of it?",
+        "es": "¿Dónde está el mensaje A2 y cómo evitarías perderlo de vista?"
+      },
+      "answer": {
+        "en": "It waits in the subscription, because the table rejects it. A dead-letter topic would keep it apart with the reason. The repeated A1 is a different problem. For Pub/Sub those are two messages, so your query or your load must remove duplicates by order_id.",
+        "es": "Espera en la suscripción, porque la tabla lo rechaza. Un topic de mensajes fallidos lo guardaría aparte con el motivo. El A1 repetido es otro problema. Para Pub/Sub son dos mensajes, así que tu consulta o tu carga debe quitar duplicados por order_id."
+      }
+    },
+    {
+      "id": "row-access",
+      "domain": 1,
+      "lesson": "protect-data",
+      "billing": true,
+      "minutes": 15,
+      "references": [
+        "row"
+      ],
+      "title": {
+        "en": "Show each person only their rows",
+        "es": "Muestra a cada persona solo sus filas"
+      },
+      "goal": {
+        "en": "Add a row access policy to a table and see how the same query returns different rows.",
+        "es": "Agrega una política de acceso por fila a una tabla y mira cómo la misma consulta devuelve filas distintas."
+      },
+      "steps": [
+        {
+          "run": "sql",
+          "code": "CREATE SCHEMA lab_access OPTIONS (location = 'US');\nCREATE TABLE lab_access.customers AS\nSELECT 'Ana' AS name, 'Lima' AS city UNION ALL\nSELECT 'Luis', 'Quito' UNION ALL\nSELECT 'Marta', 'Lima' UNION ALL\nSELECT 'Iván', 'Bogotá'",
+          "body": {
+            "en": "Create a table with 4 customers in 3 cities.",
+            "es": "Crea una tabla con 4 clientes en 3 ciudades."
+          },
+          "expect": {
+            "en": "A table with 4 rows.",
+            "es": "Una tabla con 4 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE ROW ACCESS POLICY only_lima\nON lab_access.customers\nGRANT TO ('user:YOUR_EMAIL')\nFILTER USING (city = 'Lima')",
+          "body": {
+            "en": "Replace YOUR_EMAIL with the Google account you are using. This policy lets you see only Lima.",
+            "es": "Cambia YOUR_EMAIL por la cuenta de Google que estás usando. Esta política te deja ver solo Lima."
+          },
+          "expect": {
+            "en": "The policy is created.",
+            "es": "La política queda creada."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT name, city\nFROM lab_access.customers\nORDER BY name",
+          "body": {
+            "en": "Read the whole table. The query has no WHERE.",
+            "es": "Lee toda la tabla. La consulta no tiene WHERE."
+          },
+          "expect": {
+            "en": "Only Ana and Marta, although you created the table.",
+            "es": "Solo Ana y Marta, aunque tú creaste la tabla."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE ROW ACCESS POLICY only_quito\nON lab_access.customers\nGRANT TO ('user:YOUR_EMAIL')\nFILTER USING (city = 'Quito')",
+          "body": {
+            "en": "Add a second policy for yourself. Then run the query of step 3 again.",
+            "es": "Agrega una segunda política para ti. Después repite la consulta del paso 3."
+          },
+          "expect": {
+            "en": "Ana, Luis and Marta. Policies add up, so you see the rows allowed by any of them.",
+            "es": "Ana, Luis y Marta. Las políticas se suman, así que ves las filas que permite cualquiera de ellas."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "sql",
+        "code": "DROP SCHEMA lab_access CASCADE"
+      },
+      "think": {
+        "en": "What does a colleague with access to the table, but in no policy, see?",
+        "es": "¿Qué ve una persona de tu equipo que tiene acceso a la tabla, pero no está en ninguna política?"
+      },
+      "answer": {
+        "en": "No rows. The query works, but it returns nothing. Once a table has a row access policy, only the people named in one of them see rows.",
+        "es": "Ninguna fila. La consulta funciona, pero no devuelve nada. Cuando una tabla tiene una política por fila, solo ven filas las personas nombradas en alguna de ellas."
+      }
+    },
+    {
+      "id": "recover",
+      "domain": 5,
+      "lesson": "recovery",
+      "billing": true,
+      "minutes": 15,
+      "references": [
+        "time",
+        "bqmerge"
+      ],
+      "title": {
+        "en": "Get back rows deleted by mistake",
+        "es": "Recupera filas borradas por error"
+      },
+      "goal": {
+        "en": "Delete rows from a table and bring them back with time travel, the feature that reads a table as it was before.",
+        "es": "Borra filas de una tabla y recupéralas con time travel, la función que lee una tabla como estaba antes."
+      },
+      "steps": [
+        {
+          "run": "sql",
+          "code": "CREATE SCHEMA lab_recovery OPTIONS (location = 'US');\nCREATE TABLE lab_recovery.orders AS\nSELECT n AS order_id, n * 10 AS total\nFROM UNNEST(GENERATE_ARRAY(1, 5)) AS n",
+          "body": {
+            "en": "Create a table with 5 orders.",
+            "es": "Crea una tabla con 5 pedidos."
+          },
+          "expect": {
+            "en": "A table with 5 rows.",
+            "es": "Una tabla con 5 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT CURRENT_TIMESTAMP() AS before_mistake",
+          "body": {
+            "en": "Wait a minute, run this and copy the time. It marks the moment before the mistake.",
+            "es": "Espera un minuto, ejecuta esto y copia la hora. Marca el momento antes del error."
+          },
+          "expect": {
+            "en": "A date and time that ends in UTC.",
+            "es": "Una fecha y hora que termina en UTC."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "DELETE FROM lab_recovery.orders\nWHERE order_id > 2",
+          "body": {
+            "en": "Make the mistake.",
+            "es": "Comete el error."
+          },
+          "expect": {
+            "en": "3 rows are deleted and 2 remain.",
+            "es": "Se borran 3 filas y quedan 2."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT order_id, total\nFROM lab_recovery.orders\n  FOR SYSTEM_TIME AS OF TIMESTAMP 'PASTE_TIME_HERE'\nORDER BY order_id",
+          "body": {
+            "en": "Paste the time you copied and read the table as it was.",
+            "es": "Pega la hora que copiaste y lee la tabla como estaba."
+          },
+          "expect": {
+            "en": "The 5 orders, although the table has only 2 now.",
+            "es": "Los 5 pedidos, aunque ahora la tabla solo tiene 2."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE TABLE lab_recovery.orders_before AS\nSELECT *\nFROM lab_recovery.orders\n  FOR SYSTEM_TIME AS OF TIMESTAMP 'PASTE_TIME_HERE'",
+          "body": {
+            "en": "Save that version in another table. BigQuery does not let you insert into a table while you read an older version of the same table.",
+            "es": "Guarda esa versión en otra tabla. BigQuery no deja insertar en una tabla mientras lees una versión anterior de esa misma tabla."
+          },
+          "expect": {
+            "en": "orders_before has 5 rows.",
+            "es": "orders_before tiene 5 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "INSERT INTO lab_recovery.orders (order_id, total)\nSELECT order_id, total\nFROM lab_recovery.orders_before\nWHERE order_id > 2",
+          "body": {
+            "en": "Put back only the deleted rows, with the same condition as the mistake.",
+            "es": "Devuelve solo las filas borradas, con la misma condición del error."
+          },
+          "expect": {
+            "en": "3 rows are added. The table has 5 orders again and SUM(total) gives 150.",
+            "es": "Se agregan 3 filas. La tabla vuelve a tener 5 pedidos y SUM(total) da 150."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "sql",
+        "code": "DROP SCHEMA lab_recovery CASCADE"
+      },
+      "think": {
+        "en": "Does time travel replace a backup?",
+        "es": "¿Time travel reemplaza una copia de seguridad?"
+      },
+      "answer": {
+        "en": "No. It only reaches a few days back. If you need older versions, use table snapshots or exports, and test that you can restore them.",
+        "es": "No. Solo llega unos días hacia atrás. Si necesitas versiones más antiguas, usa snapshots de tablas o exportaciones, y prueba que puedes restaurarlas."
+      }
+    }
+  ]
+}

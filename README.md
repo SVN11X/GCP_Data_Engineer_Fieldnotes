@@ -15,6 +15,7 @@ Start with one of three original two-minute playgrounds, or choose a five-minute
 - 28 service cards and side-by-side architectural comparisons.
 - Four original interactive solution patterns with accepted / rejected paths and keyboard-accessible node explanations.
 - 12 synthetic workshops and the existing event-time, scan and architecture labs.
+- Five labs to do in your own Google Cloud account, with the expected result of each step and the commands to delete what you created. The site does not run them.
 - A readiness page that turns saved progress into study goals per domain and adds six points that only the learner can confirm. The goals belong to this site and are not official marks.
 - A page that teaches how to read SQL from zero: 8 steps over one small shop, a review and an optional practice in the BigQuery sandbox. A test runs its queries and checks every result shown.
 - 458 English terms with definitions in English and Spanish, saved vocabulary, flashcards and browser pronunciation.

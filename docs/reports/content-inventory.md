@@ -187,3 +187,6 @@ Archive SHA-256: c6602210fc23c1c5959b96e0dfc418eb8543e570262066521f26ee9f68b600a
 - [Log-based metrics overview](https://docs.cloud.google.com/logging/docs/logs-based-metrics), Google Cloud, official, editorial date 2026-12-23.
 - [BigQuery sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox), Google Cloud, official, editorial date 2026-12-23.
 - [Introduction to logical views](https://docs.cloud.google.com/bigquery/docs/views-intro), Google Cloud, official, editorial date 2026-12-23.
+- [Loading CSV data from Cloud Storage](https://docs.cloud.google.com/bigquery/docs/loading-data-cloud-storage-csv), Google Cloud, official, editorial date 2026-12-23.
+- [Create BigQuery subscriptions](https://docs.cloud.google.com/pubsub/docs/create-bigquery-subscription), Google Cloud, official, editorial date 2026-12-23.
+- [Shut down and restore projects](https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects), Google Cloud, official, editorial date 2026-12-23.
