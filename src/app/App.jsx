@@ -288,7 +288,7 @@ export default function App() {
             onClick={() => navigate('#home')}
             className="flex min-h-[40px] items-center gap-2.5 text-left"
           >
-            <img src="./assets/icons/gcp/google-cloud.svg" alt="" width="28" height="28" className="h-7 w-7 shrink-0" />
+            <img src="./assets/icons/gcp/google-cloud.svg" alt="" width="28" height="28" className="h-7 w-7 shrink-0 max-[359px]:hidden" />
             <div className="leading-tight">
               <div className="text-sm font-extrabold tracking-tight text-[var(--fg)]">{copy.brand}</div>
               <div className="hidden text-[10px] font-semibold text-[var(--fg-muted)] sm:block">
@@ -299,7 +299,7 @@ export default function App() {
 
           {/* Primary Center Nav Pills */}
           {!focusMode && (
-            <nav className="hidden items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-1 md:flex" aria-label={isEs ? 'Navegación principal' : 'Main navigation'}>
+            <nav className="hidden items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-1 lg:flex" aria-label={isEs ? 'Navegación principal' : 'Main navigation'}>
               {primaryNav.map(item => {
                 const active = activeNavId === item.id;
                 return (
@@ -361,7 +361,7 @@ export default function App() {
             </nav>
           )}
 
-          {/* Right Controls: Search ⌘K, Lang ES/EN, Focus (F), Theme */}
+          {/* Right Controls: Search ⌘K, Lang, Focus (F), Theme */}
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -377,10 +377,10 @@ export default function App() {
             <button
               type="button"
               onClick={toggleLang}
-              aria-label="Toggle language"
-              className="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--fg)] hover:border-blue-600/50"
+              lang={lang === 'es' ? 'en' : 'es'}
+              className="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg)] hover:border-blue-600/50"
             >
-              {lang === 'es' ? 'ES' : 'EN'}
+              {lang === 'es' ? 'English' : 'Español'}
             </button>
 
             <button
@@ -412,7 +412,7 @@ export default function App() {
               onClick={() => setMobileMenu(v => !v)}
               aria-label={isEs ? 'Menú' : 'Menu'}
               aria-expanded={mobileMenu}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--fg)] md:hidden"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--fg)] lg:hidden"
             >
               {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -421,7 +421,7 @@ export default function App() {
 
         {/* Mobile Drawer */}
         {mobileMenu && (
-          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 md:hidden">
+          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
               {[...primaryNav, ...moreItems].map(item => (
                 <button

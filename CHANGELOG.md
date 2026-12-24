@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A first visit opens in Spanish when the browser is in Spanish. A saved choice always wins. The language button now says "Español" or "English" (decision 0022). The top bar no longer runs off the screen on tablets, where it now uses the folded menu.
 - Added a sixth Google Cloud lab: write an Apache Beam pipeline, test it for free and run it in Dataflow.
 - Three lessons now teach data preparation in BigQuery, data canvas and the snowflake schema, with three questions (`lab-180` to `lab-182`).
 - The machine learning lesson now teaches BigQuery ML with SQL and how to choose a model. The storage lesson now teaches row keys in Bigtable. Four questions go with them (`lab-176` to `lab-179`).

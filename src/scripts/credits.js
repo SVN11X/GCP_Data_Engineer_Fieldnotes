@@ -27,8 +27,9 @@
  }
  applyTheme();
  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
- let lang='en';
- try{lang=localStorage.getItem('data-engineer-fieldnotes.lang.v1')==='es'?'es':'en';}catch{}
+ let lang=null;
+ try{lang=localStorage.getItem('data-engineer-fieldnotes.lang.v1');}catch{}
+ if(lang!=='es'&&lang!=='en')lang=/^es\b/i.test(navigator.languages?.[0]??navigator.language??'')?'es':'en';
  if(lang==='es'){
   document.documentElement.lang='es';
   const s=document.createElement('script');
