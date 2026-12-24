@@ -38,6 +38,13 @@ export default function LabView({
   const [predictionInput, setPredictionInput] = useState('');
   const [predictionResult, setPredictionResult] = useState(null); // null | { ok, expected }
   const [loadError, setLoadError] = useState('');
+  const [esTitles, setEsTitles] = useState(null);
+
+  useEffect(() => {
+    if (isEs && !esTitles) {
+      fetchData('es/titles.json').then(setEsTitles).catch(() => {});
+    }
+  }, [isEs, esTitles]);
 
   useEffect(() => {
     setTab(initialTab);
@@ -240,7 +247,7 @@ export default function LabView({
                       onClick={() => onNavigate(`#learn/${lid}`)}
                       className="min-h-[30px] rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-semibold text-blue-700 hover:border-blue-600 dark:text-blue-400"
                     >
-                      {l.objective} · {l.title}
+                      {l.objective} · {(isEs && esTitles?.[l.id]?.title?.es) || l.title}
                     </button>
                   );
                 })}

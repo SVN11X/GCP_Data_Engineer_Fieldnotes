@@ -422,6 +422,14 @@ export default function LessonView({
   const [viewMode, setViewMode] = useState('steps'); // steps | cram | full
   const [quickChoice, setQuickChoice] = useState(null);
   const [showExercise, setShowExercise] = useState(false);
+  const [esTitles, setEsTitles] = useState(null);
+  const titleOf = m => (isEs && esTitles?.[m.id]?.title?.es) || m.title;
+
+  useEffect(() => {
+    if (isEs && !esTitles) {
+      fetchData('es/titles.json').then(setEsTitles).catch(() => {});
+    }
+  }, [isEs, esTitles]);
 
   const loadLessonAll = () => {
     let alive = true;
@@ -955,7 +963,7 @@ export default function LessonView({
               className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {prevMeta.objective} · {prevMeta.title}
+              {prevMeta.objective} · {titleOf(prevMeta)}
             </button>
           ) : <div />}
 
@@ -965,7 +973,7 @@ export default function LessonView({
               onClick={() => onNavigate(`#learn/${nextMeta.id}`)}
               className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
             >
-              {nextMeta.objective} · {nextMeta.title}
+              {nextMeta.objective} · {titleOf(nextMeta)}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}

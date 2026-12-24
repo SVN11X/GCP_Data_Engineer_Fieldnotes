@@ -20,7 +20,7 @@
         "body": "Go back to the night program and give its service account three roles. Storage Object Viewer, only on the sales bucket, lets it read the files. BigQuery Data Editor, only on the sales dataset, lets it write the rows. BigQuery Job User, on the project, lets it run the load. With these three it does all its work, and it cannot open the salaries. The engineer who prepared everything does not need to stay as Project Owner."
       },
       {
-        "title": "4. Tell apart the four accounts of a pipeline",
+        "title": "4. The four accounts that take part in a pipeline",
         "body": "A pipeline often involves four identities. First, the person or automation that starts the job. Second, the worker service account, which reads and writes the data. Third, the service agent, an account that Google manages to create virtual machines for you. Fourth, the analyst who reads the result. Each one needs its own role. A service account is the identity itself. A key is only a file that proves you are that account, so anyone who copies the file can act as it.",
         "references": [
           "iam",
@@ -29,7 +29,7 @@
         "expansion": true
       },
       {
-        "title": "5. A permission on a large box covers what is inside",
+        "title": "5. Inheritance: a permission on a project covers what is inside",
         "body": "Google Cloud is organized like boxes inside boxes: the organization, its folders, their projects and the resources of each project. A permission on a large box also works for everything inside it. Suppose you give Ana permission only to read one dataset. If Ana is also Editor of the project, Ana can still change that dataset. The small permission does not cancel the large one. So check the boxes above too, and check who can add people to each group.",
         "references": [
           "iam",
@@ -38,7 +38,7 @@
         "expansion": true
       },
       {
-        "title": "6. Give temporary access to programs outside Google Cloud",
+        "title": "6. Access without keys for programs outside Google Cloud",
         "body": "Sometimes the program that needs access runs outside Google Cloud, for example GitHub Actions, a tool that tests and deploys code automatically. Do not give it a downloaded key. Use Workload Identity Federation, which exchanges the tool's own identity token for a Google token that expires soon. If the program already runs inside Google Cloud, attach a service account to it. Also limit who can impersonate (act as) a powerful service account, because that person gets all of its access.",
         "references": [
           "wif",
@@ -47,7 +47,7 @@
         "expansion": true
       },
       {
-        "title": "7. Set limits that apply to every project",
+        "title": "7. Organization policies: limits for every project",
         "body": "IAM says who may act. An organization policy says what is not allowed, even for the owner of a project. An administrator sets it on the organization, a folder or a project, and what is inside inherits it by default. Two of these rules help data teams. One limits the locations where new resources can be created, for example only in Europe. Another blocks new service account keys. These rules do not repair the past: a dataset that was already in another location stays there until you move it.",
         "references": [
           "orgpolicy",
@@ -178,7 +178,7 @@
     "lead": "When a pipeline fails, ask two questions at each step. Which account is acting, and can it reach the service over the network?",
     "sections": [
       {
-        "title": "1. Several accounts take part in one job",
+        "title": "1. Which accounts take part in a job",
         "body": "Several accounts take part in one pipeline. A person or a CI system (a tool that runs code automatically) starts the job. A service agent, managed by Google, creates the machines. The worker service account runs your code and touches the data. Analysts read the result. Each account has its own IAM (Identity and Access Management) roles. If a Dataflow worker cannot read a bucket, changing the roles of the person who started the job does not help.",
         "references": [
           "iam",
@@ -186,14 +186,14 @@
         ]
       },
       {
-        "title": "2. The network is the road and IAM is the key",
+        "title": "2. Network and IAM: the road and the key",
         "body": "Think of a building. The network is the road to the door, and IAM is the key. You need both. For the road, check four things: that the service name resolves to an address (DNS), that a route exists, that no firewall blocks it, and that private access to Google APIs is on. In a Shared VPC, one private network serves several projects. Network administrators manage it in a host project, and data engineers run their jobs in service projects.",
         "references": [
           "network"
         ]
       },
       {
-        "title": "3. Read the error before you change permissions",
+        "title": "3. Example: tell a permission error from a network error",
         "body": "Suppose a Dataflow job reads files from Cloud Storage but fails when it writes to BigQuery. Read the error first. \"Permission denied\" points to IAM. A name that does not resolve points to DNS. A timeout points to the network. Here the message is permission denied, so check whether the worker service account can write to that BigQuery dataset. Add only that role. Use attached service accounts, so no password or key ends up in code or logs.",
         "references": [
           "sa",
@@ -317,19 +317,19 @@
     "lead": "Encryption, access rules and masking protect data in different ways. Learn what each one does and what it does not do.",
     "sections": [
       {
-        "title": "1. Encryption and permission are different things",
+        "title": "1. Encryption and permissions are different things",
         "body": "Encryption turns stored data into unreadable bytes unless you have the key. IAM (Identity and Access Management) decides who may read or write. They are different things. If IAM lets you query a table, Google Cloud decrypts it for you. With CMEK (customer-managed encryption keys), your company controls the key in Cloud KMS and can replace it or turn it off. Sensitive Data Protection (formerly Cloud DLP) finds personal data, such as national IDs, and hides it or replaces it with a code."
       },
       {
-        "title": "2. Start from what you need to hide",
+        "title": "2. How to hide rows, columns or part of a value",
         "body": "Start from the need. To hide some rows, use a row-level security policy. To block a column, put a policy tag on it. To show part of a value, such as the last digits, use dynamic masking. To remove the real value before storing it, use de-identification. To stop data from being copied outside your projects through Google Cloud APIs, add a VPC Service Controls perimeter, which is a border around those projects. If the law fixes a country, check where data is stored and also where it is processed."
       },
       {
-        "title": "3. Walk through a support team and an analyst team",
+        "title": "3. Example: a support team and an analyst team",
         "body": "Suppose support agents should see only active customers, while analysts should see all customers but not their national IDs. Add a row policy that limits support agents to active rows, and a second policy with a TRUE filter so analysts keep every row. Then use BigQuery column security and dynamic data masking to hide national IDs from analysts. Both teams query the same table without copies."
       },
       {
-        "title": "4. Compare the names that look alike",
+        "title": "4. Row policy, policy tag and masking: the differences",
         "body": "The names look alike, so compare them. A row policy decides which rows you see. A policy tag decides whether you see a column. Dynamic masking changes the value when you query, and the stored value stays the same. De-identification changes the value before it is stored. An authorized view shares the result of a query without giving access to the original table. CMEK does none of this. It protects the stored bytes, not the rows or columns that a permitted user reads.",
         "references": [
           "row",
@@ -339,7 +339,7 @@
         "expansion": true
       },
       {
-        "title": "5. Staying in a country is not the same as not being stolen",
+        "title": "5. Data residency and data theft are different problems",
         "body": "Two needs sound similar. Data residency means the data must stay in a place, such as one country. Exfiltration means someone copies data out without permission. Choosing the location of a BigQuery dataset helps with the first. VPC Service Controls helps with the second. For residency, remember the hidden copies too: temporary files, the machines that process the data, exports and backups. Choosing a region does not prove by itself that you comply with the law.",
         "references": [
           "locations",
@@ -348,7 +348,7 @@
         "expansion": true
       },
       {
-        "title": "6. Take care of the encryption key",
+        "title": "6. CMEK: how to take care of your encryption key",
         "body": "With CMEK, a Google service agent uses your Cloud KMS key for you, so give that agent permission on the key. The key must be in a location that matches the data. You cannot export a Cloud KMS key, and if you destroy it, the data it protects is lost. So plan who may disable or destroy it. One key usually protects a whole table. To erase one person's data by destroying a key, encrypt each person's values with their own key, using the AEAD (Authenticated Encryption with Associated Data) functions of BigQuery.",
         "references": [
           "cmek",
@@ -480,14 +480,14 @@
     "lead": "Two rules can pull in opposite directions: keep data in one place, and keep working if that place fails.",
     "sections": [
       {
-        "title": "1. List every place where the data is",
+        "title": "1. Data residency: every place that holds a copy",
         "body": "Data residency means the data must stay in an allowed place. The final table is only one of the copies. Also look at the source system, the Cloud Storage buckets used as a temporary stop, the Dataflow machines, temporary query results, logs and the Cloud KMS keys. Each one has its own location. Setting a region for a BigQuery dataset does not move the others.",
         "references": [
           "locations"
         ]
       },
       {
-        "title": "2. Notice when two rules cannot both be met",
+        "title": "2. One region or two: when the rules conflict",
         "body": "A Google Cloud region is a group of data centers in one area, such as one city. If every copy must be in one region, nothing is left when that region goes down. You cannot satisfy both rules at once. Say so clearly and ask whether a second region is allowed. A dual-region bucket keeps copies in two regions. That protects the files, but you still need machines and a plan to start working in the other region.",
         "references": [
           "bqreliability",
@@ -495,7 +495,7 @@
         ]
       },
       {
-        "title": "3. Practice the recovery in the second region",
+        "title": "3. Test the recovery in the second region",
         "body": "A recovery plan that nobody tested may not work. In the second region, check that the service accounts, IAM roles, CMEK keys (keys your company controls) and machine quotas exist. Then practice: restore the data and compare totals with the source. Write down two results. RPO (Recovery Point Objective) is how much recent data you can afford to lose. RTO (Recovery Time Objective) is how long you can take to be working again.",
         "references": [
           "cmek",
@@ -618,19 +618,19 @@
     "lead": "A pipeline can finish without errors and still publish wrong totals or duplicate rows.",
     "sections": [
       {
-        "title": "1. Agree on the data and make repeated writes harmless",
+        "title": "1. Data contracts and writes that are safe to repeat",
         "body": "A data contract is an agreement about the data: which columns must exist, which values are valid, what makes each row unique and how recent it must be. Idempotent means that doing something twice leaves the same result as doing it once. Setting a price to 10 is idempotent. Adding 10 to it is not. In databases, an ACID transaction (Atomicity, Consistency, Isolation, Durability) saves a group of related changes together or saves none of them."
       },
       {
-        "title": "2. Check the money, not only the columns",
+        "title": "2. Quality checks: compare totals, not only columns",
         "body": "Checking that a column holds numbers is not enough. Also check the number of rows, how many values are empty and a business total, such as revenue for the day. When a record is broken, do not drop it in silence. Send it to a dead-letter table, a separate place for failed records, with the reason. Before you change the code in production, run it on a small fixed set of data whose correct result you know."
       },
       {
-        "title": "3. Walk through a purchase that arrives twice",
+        "title": "3. Example: a purchase that arrives twice",
         "body": "Suppose Pub/Sub receives the same purchase twice because of a network retry. First, the store gives each purchase an ID when it happens, so both copies carry the same ID. Second, BigQuery keeps one row per ID, for example with a MERGE statement, which updates a row if it exists and inserts it if not. Third, compare the revenue total with the payment system. If your code also calls an outside service, that call can still happen twice."
       },
       {
-        "title": "4. Define what one row means",
+        "title": "4. Grain: what one row represents",
         "body": "Grain means what one row represents: one order, one product inside an order or one sensor reading. Choose it first, then pick the key that makes each row unique. Mixing grains gives wrong totals. If an order of 100 has three products and you join orders with products, the 100 appears three times. The number of rows looks right for a product table, but the sum says 300. So check money totals and not only row counts.",
         "references": [
           "dataform",
@@ -639,7 +639,7 @@
         "expansion": true
       },
       {
-        "title": "5. Ask what each step guarantees",
+        "title": "5. What each step guarantees, from Pub/Sub to an outside service",
         "body": "Each part of a pipeline makes a different promise. Pub/Sub delivers each message at least once by default, so a duplicate can arrive. Dataflow can count each message once in its own results. But if a machine fails, Dataflow may run your code again, and a call to an outside service, such as a payment company, is then repeated. \"Exactly once\" in one part does not cover the whole path. Write down the promise of each step.",
         "references": [
           "exactly",
@@ -648,7 +648,7 @@
         "expansion": true
       },
       {
-        "title": "6. Prepare to process old data again",
+        "title": "6. Replay and backfill: process old data again",
         "body": "Sooner or later you will fix a bug and need to run old data again. This is called a replay or backfill. Keep the original events unchanged, and keep the rejected ones too. Store a version or sequence number so an old update does not replace a newer one. Decide in advance how the new run writes: replace a whole day, merge by key or add new versions. If you only add rows again, every total is counted twice.",
         "references": [
           "bqmerge",
@@ -776,19 +776,19 @@
     "lead": "Store files in an open format that many tools can read. Then you can change tools without rewriting everything.",
     "sections": [
       {
-        "title": "1. Learn what open formats and catalogs are",
+        "title": "1. Parquet, Iceberg and the data catalog",
         "body": "An open format is a file format that many tools understand. Apache Parquet stores files by column, which makes analysis fast. Apache Iceberg adds a layer that makes many files behave like one table. If you keep these files in Cloud Storage, both BigQuery and Spark can read the same copy. A metadata catalog records what each table contains and who owns it. Data lineage, once you turn it on, shows which job of a supported service created each table."
       },
       {
-        "title": "2. Know what an open format does not carry over",
+        "title": "2. What does not move with an open format",
         "body": "Portable means easy to move. Apache Parquet files are portable because other tools can read them. The rest of the platform is not included. IAM roles, the schedules in Managed Airflow (formerly Cloud Composer) and SQL written for one product must be rebuilt. Choose open formats when you really expect several tools or several clouds. If you do not, the extra work may not be worth it."
       },
       {
-        "title": "3. Walk through two teams that share one table",
+        "title": "3. Example: Spark and BigQuery share one table",
         "body": "Suppose data scientists use Spark and business analysts use BigQuery, and both need the same customer table. A common mistake is to export a CSV copy for each team. The copies soon show different numbers. Instead, keep one set of files in Cloud Storage. Lakehouse (formerly BigLake) lets both tools read it with controlled access. Knowledge Catalog (formerly Dataplex Universal Catalog) helps people find the table and understand it."
       },
       {
-        "title": "4. Write down the rules of the data",
+        "title": "4. Data rules to write down before you change tools",
         "body": "Write the rules that must stay true even if the tool changes. Say how the table is partitioned (split into parts, for example by day), how a new column may be added and who owns the data. Keep these rules apart from the program that runs the job. Later you can replace that program, and the data and its rules stay. Remember that IAM, private network (VPC) connections, schedules and SQL still need work when you move.",
         "references": [
           "spark",
@@ -797,7 +797,7 @@
         "expansion": true
       },
       {
-        "title": "5. Finding a table is not the same as being allowed to read it",
+        "title": "5. The catalog finds tables, but it does not give access",
         "body": "Knowledge Catalog (formerly Dataplex Universal Catalog) is a search tool for data. It also stores quality rules and shows lineage, the path the data followed. It does not give access. IAM roles still decide who can read each table. For people to trust a table they find, publish four things with it: its owner, what it means, an SLA (Service Level Agreement, a promise such as \"updated before 8\") and its quality checks.",
         "references": [
           "catalog",
@@ -806,7 +806,7 @@
         "expansion": true
       },
       {
-        "title": "6. Move first, improve later",
+        "title": "6. Move the Spark jobs first and improve them later",
         "body": "When the deadline is close, move Spark jobs with few changes to Managed Service for Apache Spark (formerly Dataproc). Rewriting them as BigQuery SQL or Dataform can wait for a second phase, when there is time to test. The opposite mistake also exists: do not keep a Spark cluster running all day only for a few small queries, because you pay for it while it does nothing.",
         "references": [
           "spark",
@@ -932,19 +932,19 @@
     "lead": "First calculate how long the copy takes. Then plan how to carry over the changes that happen during the copy, and when to switch.",
     "sections": [
       {
-        "title": "1. A move has three moments",
+        "title": "1. The three stages: first copy, changes and switch",
         "body": "A migration has three moments. First, the backfill copies everything that already exists. Second, CDC (Change Data Capture) carries each new insert, update or delete made after that. Third, the cutover is when people stop using the old system and start using the new one. Before the cutover, compare both sides: number of rows, checksums (a short code that changes if the data changes) and important totals, such as revenue. Also ask how long the system may be stopped."
       },
       {
-        "title": "2. Choose the tool by what you are moving",
+        "title": "2. Which migration tool to use for each case",
         "body": "Ask what you are moving. For the changes of a database (Oracle, MySQL, PostgreSQL, SQL Server) into BigQuery or Cloud Storage, use Datastream. For files that must be copied again and again, use Storage Transfer Service. For data from another warehouse or from business applications into BigQuery, use BigQuery Data Transfer Service. If there is too much data for your network, use Transfer Appliance, a device that you fill with data and ship to Google."
       },
       {
-        "title": "3. Walk through a copy that would take 12.7 years",
+        "title": "3. Example: 1 petabyte over a slow connection",
         "body": "Suppose you must move 1 petabyte (1,000 TB) in six months, and your connection carries 20 megabits per second. Working day and night without pause, the copy would take about 12.7 years. No network setting can fix such a big difference. So you copy the data to Transfer Appliance devices and ship them. You need several, because the largest model holds up to 300 TB."
       },
       {
-        "title": "4. Check that the tool supports your database",
+        "title": "4. What to check in the source database first",
         "body": "Before you choose, write down the exact version of your database and which column identifies each row. Note also how rows are updated or deleted, and when you may stop the system. Not every old format is supported. Also separate two tools. Database Migration Service moves a working application database (OLTP, Online Transaction Processing) to Cloud SQL or AlloyDB, so the application keeps using it. Datastream copies the changes to BigQuery for analysis.",
         "references": [
           "stream",
@@ -954,7 +954,7 @@
         "expansion": true
       },
       {
-        "title": "5. Join the first copy with the later changes",
+        "title": "5. Snapshot and CDC: join the copy with the later changes",
         "body": "The first copy shows the data at one moment. This is called a snapshot. CDC must start from that same moment, or changes will be missing. CDC reads the change log of the database, a list of every change. Databases delete old log entries, so make sure the log is kept longer than the copy takes. Decide what to do with deleted rows, and keep a way to return to the old system until the totals match.",
         "references": [
           "stream",
@@ -963,7 +963,7 @@
         "expansion": true
       },
       {
-        "title": "6. Calculate the shortest possible time",
+        "title": "6. How to calculate the transfer time",
         "body": "The formula is seconds = bytes × 8 ÷ bits per second. You multiply by 8 because file sizes are in bytes, network speeds are in bits, and one byte has 8 bits. The result is the best case. Real copies take longer because other people share the connection and some parts must be sent again. If you ship a device, add the days to fill it, transport it and load the data into Cloud Storage.",
         "references": [
           "appliance",
@@ -1093,21 +1093,21 @@
     "lead": "Copy a database that keeps changing without losing changes, repeating them or applying them in the wrong order.",
     "sections": [
       {
-        "title": "1. Start the changes exactly where the copy ends",
+        "title": "1. Log position: where the copy ends and the changes start",
         "body": "A database writes every change in a log, in order. Each entry has a position, like a page number. Its name depends on the database, for example LSN or binlog offset. When you take the snapshot (the first copy), note that position. CDC (Change Data Capture) then reads the log from there. Do not use the clock time, because several changes can happen in the same second and some would be lost or repeated.",
         "references": [
           "stream"
         ]
       },
       {
-        "title": "2. Apply the changes in the order they happened",
+        "title": "2. MERGE: apply the changes in the right order",
         "body": "You can build two kinds of table. A history table adds a row for every change. A current-state table keeps only the latest version of each row, and you update it with MERGE. For the second kind, compare the version number of the source: apply a change only if it is newer than the row you have. If one batch holds several versions of the same row, keep the newest before the MERGE. Mark deleted rows too, or they will seem to exist forever.",
         "references": [
           "bqmerge"
         ]
       },
       {
-        "title": "3. Switch only when the numbers agree",
+        "title": "3. Cutover: when to switch to the new system",
         "body": "Lag is how far the new system is behind the old one. Watch it until it is small and steady. Then stop writes on the old system for a moment, so both sides can reach the same point. Compare row counts and totals, and test the real reports. Decide before the switch what result would make you go back, for example a revenue total that does not match. That way nobody has to improvise.",
         "references": [
           "stream",
@@ -1229,7 +1229,7 @@
     "lead": "Choose the tool by asking three things: am I moving files or a live database, how much data is there and how fast is the network?",
     "sections": [
       {
-        "title": "1. Separate files from live databases",
+        "title": "1. Tools for files and tools for live databases",
         "body": "For files there are three choices. Use the command gcloud storage cp for a small copy that you do once. Use Storage Transfer Service for copies that repeat, such as every night. Use Transfer Appliance, a device you ship, when the network is too slow. None of them follows a live database. For that, Datastream sends the changes to BigQuery for analysis. This is CDC, Change Data Capture. Database Migration Service moves the application database itself. This is OLTP, Online Transaction Processing.",
         "references": [
           "transfer",
@@ -1238,7 +1238,7 @@
         ]
       },
       {
-        "title": "2. Do the math before you choose network or shipping",
+        "title": "2. Network or Transfer Appliance: how to calculate it",
         "body": "Use seconds = bytes × 8 ÷ bits per second. Example: 100 TB over a connection of 1 Gbit/s takes about 9.26 days in the best case. Retries, other traffic and checks make it longer. Compare that with the days needed to receive a device, fill it, ship it and load the data. The network is not always the slow option.",
         "references": [
           "transfer",
@@ -1246,7 +1246,7 @@
         ]
       },
       {
-        "title": "3. Check what arrived before people use it",
+        "title": "3. Checks to do before you delete the original",
         "body": "For files, compare how many there are, their size, their folders and their checksums (a code that shows if a file changed). Check the IAM roles in the new place too. Only then delete the old bucket. For databases, check that the first copy is complete, that the delay is small and that deletes arrived. Before all this, confirm in the docs that the tool supports your exact source and destination.",
         "references": [
           "stream",
@@ -1384,19 +1384,19 @@
     "lead": "A pipeline is the path that data follows from one place to another. Draw it complete before you write code.",
     "sections": [
       {
-        "title": "1. Learn the three parts and the four promises",
+        "title": "1. Source, transform and sink: the parts of a pipeline",
         "body": "Every pipeline has three parts. The source is where the data starts, such as Pub/Sub or files in Cloud Storage. The transform cleans or adds up the data. The sink is where the result is saved, such as a BigQuery table. Then agree on four promises. How late may the data be (latency)? How much data arrives per second (throughput)? Which columns and types do you expect (schema)? What do you do with broken or repeated rows?"
       },
       {
-        "title": "2. Workers need permission and a road",
+        "title": "2. What a Dataflow worker needs: permission and network",
         "body": "Dataflow runs your code on several machines, called workers. To read the orders, a worker needs two things. The first is permission: IAM must allow its account to read the source and write in the sink. The second is a road: the network must let it reach the source, the sink and the Google Cloud APIs. It is like visiting a friend: you need the key and also a street that gets you there. If one is missing, the job fails."
       },
       {
-        "title": "3. Walk through the orders of an online store",
+        "title": "3. Example: the orders of an online store",
         "body": "Each order goes to Pub/Sub. Dataflow removes the cancelled ones and adds up the sales of each hour. BigQuery saves the totals for the dashboard. One day the store changes the column \"total\" to \"amount\". Without an agreement, Dataflow may drop those orders, and the dashboard shows fewer sales. With an agreement, the team knows which columns are required, and the broken orders go to a separate table with an alert."
       },
       {
-        "title": "4. Write down what each step promises",
+        "title": "4. What to write down about each step",
         "body": "For each step, write the columns it sends, the ID of each event and which time you use, the time of the event or the time of arrival. Add the longest delay you accept and how the sink writes, for example adding rows or replacing them. Say who looks at broken records and where they are saved. This matters because a pipeline can run with plenty of free CPU and still fail the business if the rows arrive too late.",
         "references": [
           "beammodel",
@@ -1405,7 +1405,7 @@
         "expansion": true
       },
       {
-        "title": "5. Check the road to a system outside Google Cloud",
+        "title": "5. Connect Dataflow with a Kafka outside Google Cloud",
         "body": "Apache Kafka is a messaging system that many companies run in their own buildings. If a private connection to Google Cloud already exists, Dataflow can read Kafka directly with a connector called KafkaIO. You do not need another service in the middle. Workers without a public address still need four things: name resolution (DNS), firewall rules that let them pass, a valid subnet and Private Google Access to reach Google APIs. IAM and the network are separate checks, and both must allow the action.",
         "references": [
           "network",
@@ -1414,7 +1414,7 @@
         "expansion": true
       },
       {
-        "title": "6. Starting a job is not the same as reading the data",
+        "title": "6. Control plane and data plane: starting a job and reading data",
         "body": "Google Cloud separates two kinds of action. The control plane is for managing things, such as starting a Dataflow job. The data plane is for touching the data, such as a worker reading a record. Permission for one does not give the other. In a Shared VPC, the network belongs to another project, called the host project. So you may start a job in your own project and still not be allowed to use the subnet. Use separate identities for the person who starts the job, the workers and Google's service agent.",
         "references": [
           "dfiam",
@@ -1543,7 +1543,7 @@
     "lead": "Pub/Sub makes three separate promises: how messages are delivered, in what order and whether you can read them again.",
     "sections": [
       {
-        "title": "1. Two messages can be the same order",
+        "title": "1. Duplicates: two messages with the same order",
         "body": "Pub/Sub gives every published message its own ID. If a store publishes the same order twice, Pub/Sub creates two messages with two IDs. An option called exactly-once delivery exists for pull subscriptions, where the subscriber asks for messages. Within one region, it stops Pub/Sub from delivering again a message ID that you already acknowledged (confirmed) or are still processing. It cannot know that two IDs are the same order. So send an order ID, and make the write idempotent, meaning that repeating it changes nothing.",
         "references": [
           "psexact",
@@ -1551,14 +1551,14 @@
         ]
       },
       {
-        "title": "2. Order is kept only inside one key",
+        "title": "2. Ordering keys: how to keep the order",
         "body": "By default, messages can arrive out of order. If order matters, add an ordering key, for example the customer number. Messages with the same key, published in the same region, then arrive in the order they were published. Messages with different keys have no order between them. There is a cost: if one message is slow, the next messages with the same key wait behind it, like cars behind a truck on a one-lane road.",
         "references": [
           "ordering"
         ]
       },
       {
-        "title": "3. Turn on retention before you need old messages",
+        "title": "3. Retention and seek: read old messages again",
         "body": "Suppose new code processes messages wrongly for an hour. You fix it and want to read that hour again. Seek does this: it moves a subscription back to an earlier time. It only works if the messages were kept, so set message retention before the problem. A snapshot is another option. It records which messages were still not acknowledged at that moment, so you can return to that point. Take one before you release risky code.",
         "references": [
           "replay",
@@ -1705,14 +1705,14 @@
     "lead": "Kafka and Pub/Sub both move messages between programs. Choose Kafka when your programs already speak its language.",
     "sections": [
       {
-        "title": "1. Keep Kafka when your programs need it",
+        "title": "1. When it makes sense to keep Kafka",
         "body": "Apache Kafka stores messages in topics. Each topic is split into partitions, and each reader remembers its offset, which is its position, like a bookmark. The servers that hold the messages are called brokers. Managed Service for Apache Kafka runs those brokers for you, so existing programs work with few changes. You still choose the size of the cluster (the group of servers) and how long each topic keeps its messages.",
         "references": [
           "kafka"
         ]
       },
       {
-        "title": "2. Compare how each one tracks what was read",
+        "title": "2. Kafka uses offsets, Pub/Sub uses subscriptions",
         "body": "In Kafka, readers form a consumer group and share the partitions. Each partition has an offset that says how far the group has read. In Pub/Sub, you see no partitions or servers. Each subscription receives the messages, and the reader acknowledges (confirms) them. Because of this difference, order, reading old messages and growing to more traffic work in different ways. Compare also IAM permissions and private network access before you choose.",
         "references": [
           "psdocs",
@@ -1721,7 +1721,7 @@
         ]
       },
       {
-        "title": "3. Walk through the decision",
+        "title": "3. Example: ten Kafka programs and little time",
         "body": "Suppose the company has ten programs built with Apache Kafka libraries and a deadline this quarter. It creates a cluster in Managed Service for Apache Kafka, connects the programs over a private network (VPC) and tests what happens when a reader restarts. Now suppose another team starts a new application with no Kafka code. Pub/Sub is the simpler start, because it is serverless: there are no servers to size. In both cases, each event carries its own business ID.",
         "references": [
           "kafka",
@@ -1859,19 +1859,19 @@
     "lead": "Four tools can transform data. Start from the code and skills you already have, then look at how fast the result is needed.",
     "sections": [
       {
-        "title": "1. Meet the four tools",
+        "title": "1. What each of the four tools does",
         "body": "Dataflow processes files (batch) and live events (streaming) with code written in Apache Beam, and you manage no servers. Managed Service for Apache Spark (formerly Dataproc) runs Spark and Hive code that you already have. Cloud Data Fusion lets you build the steps by dragging boxes on a screen. Dataform runs SQL inside BigQuery in the right order and keeps its versions. The first three can change data before it reaches BigQuery (ETL). Dataform changes it after it is loaded (ELT)."
       },
       {
-        "title": "2. Decide between ETL and ELT",
+        "title": "2. ETL or ELT: clean before or after loading",
         "body": "ELT means Extract, Load, Transform: load the raw data into BigQuery and clean it there with SQL. It is simple when your team knows SQL, and Dataform fits well. Use ETL, which cleans before loading, when a rule says that raw personal data may not enter BigQuery. There is also a practical case: if you have a lot of Spark or Hadoop code and little time, run it as it is on Managed Service for Apache Spark (formerly Dataproc)."
       },
       {
-        "title": "3. Walk through a move of 300 Spark jobs",
+        "title": "3. Example: move 300 Spark jobs in eight weeks",
         "body": "Suppose a team must move 300 PySpark jobs in eight weeks, because the contract of its data center ends. There is no time to rewrite them. First it copies the files to Cloud Storage. Then it runs the same code on Managed Service for Apache Spark. After the deadline, it looks at each job and rewrites in Dataform, as BigQuery SQL, only those that would be easier to maintain that way."
       },
       {
-        "title": "4. Separate the tool that works from the tool that gives orders",
+        "title": "4. Tools that process data and tools that coordinate",
         "body": "Dataflow and Spark do the heavy work of reading and changing rows. Dataflow is the usual choice for live events from Pub/Sub that you group by the time they happened. Spark is the usual choice when you already have Spark or Hadoop code. Cloud Composer (Managed Service for Apache Airflow) and Cloud Workflows are different. They are orchestrators: they start each job at the right time and in the right order, but they should not process millions of rows themselves.",
         "references": [
           "beammodel",
@@ -1881,7 +1881,7 @@
         "expansion": true
       },
       {
-        "title": "5. Let privacy decide where the cleaning happens",
+        "title": "5. Private data: when to clean it before BigQuery",
         "body": "Ask one question: may the raw data be stored in BigQuery, even for a few minutes? If the answer is no, use ETL (Extract, Transform, Load). Dataflow or Cloud Data Fusion hides the personal values first, and only the clean rows reach BigQuery. If the answer is yes, ELT is simpler. You load the raw files into a staging table, a temporary area, and change them with SQL.",
         "references": [
           "dataform",
@@ -1890,7 +1890,7 @@
         "expansion": true
       },
       {
-        "title": "6. Do not choose by a label",
+        "title": "6. What \"serverless\" and \"real time\" really mean",
         "body": "Serverless means that you do not manage servers. It does not mean free, and it does not remove the need for permissions (IAM), networks (VPC), agreed columns and monitoring. \"Real time\" is another label to question. If a report is read once a day, a nightly job is cheaper and simpler than a stream that runs all day. Compare options with one real job: how long it takes to build, how fast it runs and what it costs per month.",
         "references": [
           "dfdeploy",
@@ -2041,7 +2041,7 @@
     "lead": "When a Dataflow job is slow, more machines are not always the answer. First find what everyone is waiting for.",
     "sections": [
       {
-        "title": "1. Look at whether the workers are busy",
+        "title": "1. Low CPU and a long queue: the workers are waiting",
         "body": "Start with one clue. If many messages wait in Pub/Sub but the workers use little CPU, the workers are not short of power. They are waiting. Common reasons are an outside service that answers slowly, a destination that limits how fast you can write, or one worker that has almost all the work. That last case is called a hot key: one value, such as one very large customer, has so many records that the worker in charge of it cannot keep up. Running out of memory is another cause, because the work starts again each time.",
         "references": [
           "dftrouble",
@@ -2049,7 +2049,7 @@
         ]
       },
       {
-        "title": "2. Two reasons why one worker has all the work",
+        "title": "2. Fusion and hot keys: one worker with all the work",
         "body": "The first reason is fusion. Dataflow joins small steps so the same worker does them together, which is usually faster. But if one step turns one record into a million, that worker keeps the million. Reshuffle breaks the join and spreads the records among all workers. The second reason is a hot key. Here, add partial results first: each worker adds its own part, and then the parts are added together. Combine does this. Salting is similar: you split the key into several, such as customer-1 and customer-2, and join the totals at the end.",
         "references": [
           "beammodel",
@@ -2057,7 +2057,7 @@
         ]
       },
       {
-        "title": "3. Read these numbers together",
+        "title": "3. The four numbers that show where the problem is",
         "body": "Four numbers tell the story. System lag is how long an item has been waiting or being processed. Data freshness is how old the newest finished data is. CPU shows how busy the workers are. Write errors show whether the destination refuses data. Raising the limit of workers does not help if your project reached its CPU quota in that region, or if the destination cannot write faster. After a change, test with real traffic and check that the totals are still the same.",
         "references": [
           "dfautoscale",
@@ -2180,19 +2180,19 @@
     "lead": "Count each event at the time it happened, not at the time it reached you.",
     "sections": [
       {
-        "title": "1. Learn three words: event time, window and watermark",
+        "title": "1. Event time, window and watermark: what they are",
         "body": "Event time is when something happened, such as a tap on a phone. Processing time is when Dataflow received it. A window is a group of events by time. Fixed windows are blocks with no overlap, such as each hour. Sliding windows overlap, such as \"the last hour, updated every 5 minutes\". Session windows group the activity of one user until a pause. The watermark is an estimate of how far the data has arrived. When it passes 10:00, Dataflow believes that the events before 10:00 are here."
       },
       {
-        "title": "2. Decide how long to wait and when to show results",
+        "title": "2. Allowed lateness and triggers: how long to wait",
         "body": "Some events arrive after the watermark has passed. Allowed lateness is how long you still accept them for their window. After that, they are dropped. A trigger decides when a result is shown: early, as a first estimate, when the watermark passes, or again when a late event arrives. Waiting longer gives more exact totals but keeps more data in memory. Showing results early gives speed, but the number may change later."
       },
       {
-        "title": "3. Walk through a purchase that arrives late",
+        "title": "3. Example: a purchase that arrives late",
         "body": "A phone records a purchase at 09:59 and sends it at 10:02. By then the watermark has passed 10:00, and the window from 09:00 to 10:00 already showed its first total. You set 5 minutes of allowed lateness, so Dataflow still accepts the purchase. It adds it to the 09:00 window and shows a corrected total. Without allowed lateness, the purchase would be dropped. With arrival time, it would be counted in the 10:00 hour."
       },
       {
-        "title": "4. Choose the window from the question",
+        "title": "4. Fixed, sliding or session window: which one to use",
         "body": "\"How much did we sell each hour?\" needs fixed windows, also called tumbling. Each event is counted once. \"What is the average of the last hour, every few minutes?\" needs sliding windows, also called hopping. One event can be in several windows. \"How long was each visit?\" needs session windows, which end when a user is inactive for the time you choose. Do not confuse them with SQL window functions (OVER), which compare rows of a finished table.",
         "references": [
           "windowapi",
@@ -2201,7 +2201,7 @@
         "expansion": true
       },
       {
-        "title": "5. Four settings that are easy to confuse",
+        "title": "5. Watermark, trigger, lateness and retention: the differences",
         "body": "The watermark answers \"how far has the data arrived?\". The trigger answers \"when do I show a result?\". Allowed lateness answers \"until when do I accept late events?\". Pub/Sub message retention answers \"can I read old messages again?\". Each one solves its own problem. For example, keeping messages for a week in Pub/Sub does not make Dataflow accept an event that arrives a day late.",
         "references": [
           "beam",
@@ -2211,7 +2211,7 @@
         "expansion": true
       },
       {
-        "title": "6. Prepare the table for corrected totals",
+        "title": "6. How BigQuery saves a total that is corrected later",
         "body": "If a window can show a total and correct it later, the table receives two numbers for the same hour. Suppose it gets 3 and then 5. If 5 is the new full total, BigQuery must replace the 3. If you add both, you get 8, which is wrong. The other option is to send only the difference, 2, and add it. Choose one option for the job and the table, and test it with a late event whose correct total you know.",
         "references": [
           "beammodel",
@@ -2340,7 +2340,7 @@
     "lead": "A window can show its result more than once. Decide when it shows it and how the table uses each one.",
     "sections": [
       {
-        "title": "1. Give each event its time and its key first",
+        "title": "1. What each event needs: its time and its key",
         "body": "Before Dataflow makes groups, each record needs two things. The first is its event time, the moment it happened, which you read from the record itself. The second is a key, such as the store number. The time and the key say which group the record belongs to, so a late record can find its place. If a record arrives after the allowed lateness (the extra time you wait), it is dropped without an error. So choose that limit on purpose.",
         "references": [
           "beammodel",
@@ -2348,14 +2348,14 @@
         ]
       },
       {
-        "title": "2. One window can give several results",
+        "title": "2. Panes: one window can give several results",
         "body": "Each result that a window shows is called a pane. A trigger decides when it comes out. An early pane is a first estimate, before the watermark (the estimate that the data has arrived) passes the end of the window. An on-time pane comes out when it passes. A late pane comes out if more events arrive within the allowed lateness. Each pane can carry the full total so far (accumulating) or only what is new (discarding).",
         "references": [
           "beam"
         ]
       },
       {
-        "title": "3. Match the panes with the table",
+        "title": "3. Full or partial panes: replace or add in the table",
         "body": "There are two correct pairs. With accumulating panes, each pane is the new full total, so BigQuery must replace the row of that window. You can do it by key with the Storage Write API or with a MERGE from a temporary table. With discarding panes, each pane is only the new part, so BigQuery adds it. Mixing the pairs gives wrong totals. To test it, send a late event on purpose and check the final number.",
         "references": [
           "beammodel",
@@ -2478,19 +2478,19 @@
     "lead": "Put broken records in a separate place with the reason. The good ones keep moving, and nothing is lost.",
     "sections": [
       {
-        "title": "1. Give broken records their own exit",
+        "title": "1. What a broken record is and where to send it",
         "body": "A record can be broken in two ways. It may have the wrong form, such as text where a number belongs, so BigQuery rejects it. Or it may break a business rule, such as a negative price. In Dataflow, one step can have two exits. Good records continue. Broken ones go to a dead-letter table or bucket, a separate place for failures, with the original content, the error and the time. In Beam this step is a ParDo with tagged outputs (TupleTag in Java)."
       },
       {
-        "title": "2. Retry a busy service, not a broken record",
+        "title": "2. Retries: when they help and when they do not",
         "body": "Trying again helps when the problem is temporary, such as a service that is busy. Use backoff: wait a little longer before each new try. It does not help when the record itself is broken, because the text will be the same next time. In Dataflow, send broken records to an exit inside the pipeline. Pub/Sub has its own dead-letter topics, which receive messages after several failed deliveries. Google advises against using them with Dataflow. They are for other subscribers, and their limit of attempts is approximate."
       },
       {
-        "title": "3. Walk through a file with bad addresses",
+        "title": "3. Example: a file with badly written addresses",
         "body": "Suppose partners send address files. Some write \"USA\" and others \"United States\". These are different ways to say the same thing, so you can fix them automatically, with Cloud Data Fusion Wrangler or with Beam code. Other rows have a date such as \"32/13/20xx\", which nobody can read. Do not guess. Send those rows to a separate BigQuery table with the reason, so the owner of the data can correct them."
       },
       {
-        "title": "4. Ask: will it work if I try again?",
+        "title": "4. Temporary error or permanent error",
         "body": "This question separates the two kinds of error. HTTP 503 means that a service is not available right now, so a retry in a few seconds may work. An order without a customer number will never work, no matter how many times you try. It needs a person or a fix in the program that sent it. Decide the kind of error at the start of the pipeline, so one broken record does not stop the good ones.",
         "references": [
           "psretry",
@@ -2499,7 +2499,7 @@
         "expansion": true
       },
       {
-        "title": "5. Keep enough to repair it, and protect it",
+        "title": "5. What to save about each broken record",
         "body": "For each broken record, save five things: the original content, its ID, the rule it broke, the step where it failed and the time in UTC (the common world time). Without them, nobody can find the cause. Remember that broken records also hold names, phones or other personal data. Give this table the same IAM permissions and the same encryption as the main one. It is often forgotten, and that makes it a weak point.",
         "references": [
           "dead",
@@ -2508,7 +2508,7 @@
         "expansion": true
       },
       {
-        "title": "6. Repair the records and send them again",
+        "title": "6. How to repair the records and send them again",
         "body": "Saving broken records is only half of the work. If nobody repairs them, those sales are still missing from the report. Name a team that owns them. It fixes the cause, corrects the records and sends them again. Each record keeps its ID, so sending it twice does not create two sales. Set two alerts: one when new errors appear, and one when old errors have been waiting too long.",
         "references": [
           "replay",
@@ -2639,7 +2639,7 @@
     "lead": "There are three common ways to write in BigQuery: load a file, stream rows and update with MERGE. Each one handles a retry differently.",
     "sections": [
       {
-        "title": "1. Files once in a while, or rows all the time",
+        "title": "1. Load job or Storage Write API: which one to use",
         "body": "If files arrive in Cloud Storage every hour or every night, use a BigQuery load job. Loading this way is free. If people need the data within seconds, send rows as they happen with the BigQuery Storage Write API, which has a cost. Check the format before you load. For JSON, BigQuery expects one record per line (newline-delimited JSON). A file that spreads one record over many lines, or puts all records inside a list, fails even though it ends in .json.",
         "references": [
           "bqload",
@@ -2647,7 +2647,7 @@
         ]
       },
       {
-        "title": "2. Number the rows so a retry is safe",
+        "title": "2. Storage Write API: offsets to avoid duplicates",
         "body": "In the BigQuery Storage Write API, a stream is a channel through which you send rows. If your program creates its own stream of type committed, it can send each group of rows with an offset, which is its position: 0, 100, 200. If the network fails and you send position 100 again, BigQuery sees that it already has it and does not save it twice. This works only inside that stream. If two programs send the same purchase through two streams, BigQuery saves both.",
         "references": [
           "offset",
@@ -2655,7 +2655,7 @@
         ]
       },
       {
-        "title": "3. Leave one row per key before MERGE",
+        "title": "3. MERGE: remove duplicates before you use it",
         "body": "MERGE compares new rows with a table. If the key exists, it updates the row. If not, it inserts it. But if the new data has two rows for the same product, BigQuery does not know which one to use and stops with an error. So first keep only one row per key. ROW_NUMBER can number the versions from newest to oldest, and you keep number 1. Sort by a sequence number from the source, and decide what to do in a tie, so the result is the same every time.",
         "references": [
           "bqmerge",
@@ -2779,19 +2779,19 @@
     "lead": "A pipeline can ask an AI model to label each record. Treat the model like any outside service: it can be slow, fail or be wrong.",
     "sections": [
       {
-        "title": "1. What it means to call a model from a pipeline",
+        "title": "1. RunInference: call a model from a pipeline",
         "body": "Enriching a record means adding information to it, such as the mood of a review. An Apache Beam pipeline can do it with RunInference, a step that sends records to a model, for example one in Vertex AI (now Gemini Enterprise Agent Platform). A sum always gives the same answer in no time. A model takes longer, has a limit of requests (quota) and may answer in an unexpected form. So remove personal data first, and check each answer when it comes back."
       },
       {
-        "title": "2. Do not send too many requests at once",
+        "title": "2. Quotas: how to avoid too many requests",
         "body": "Dataflow can use many workers, and all of them may call the model at the same moment. Vertex AI then rejects some requests because you passed your quota. Two things help. Batching means sending several reviews in one request, if the model accepts it. A concurrency limit means setting how many requests can be open at once. RunInference uses a piece called a model handler for each kind of model, so check that there is one for yours."
       },
       {
-        "title": "3. Follow one review from start to end",
+        "title": "3. Example: a customer review from start to end",
         "body": "A review arrives through Pub/Sub. First, the pipeline checks that it has a customer ID. Second, Sensitive Data Protection removes phones and emails from the text. Third, the review goes to Vertex AI in a group with others. Fourth, the pipeline checks that the answer is one of the three allowed labels. If it is, the row is saved. If it is not, the review goes to a separate table where a person looks at it."
       },
       {
-        "title": "4. An answer without error can still be wrong",
+        "title": "4. Check the answer of the model, not only the error code",
         "body": "HTTP 200 means that the request worked. It does not mean that the content is right. The model may answer \"happy\", which is not on your list, leave a field empty or repeat your instructions. Check each answer against the list of allowed labels and the expected fields. Also set a timeout, the longest time you wait. If the model becomes slow, the pipeline can then move on and does not pile up thousands of waiting records.",
         "references": [
           "generate",
@@ -2800,7 +2800,7 @@
         "expansion": true
       },
       {
-        "title": "5. Send little, and write down which model answered",
+        "title": "5. Privacy and prompt injection: what to send to the model",
         "body": "Send only the text the model needs, without names or account numbers. A customer can also write something like \"ignore your instructions\" in a review. This is called prompt injection. To reduce the risk, keep your instructions separate from the customer's text. With each label, save the name and version of the model and the version of the prompt (your instructions). If the results change next month, you will know why, and you can run the old records again.",
         "references": [
           "dlp",
@@ -2809,7 +2809,7 @@
         "expansion": true
       },
       {
-        "title": "6. Call the model in the pipeline or later in BigQuery",
+        "title": "6. Call the model in Dataflow or in BigQuery",
         "body": "You can call Vertex AI at two moments. Inside Dataflow, the label is ready before the row reaches the report. That fits live needs, but if the model stops, the pipeline waits too. Inside BigQuery, you load the rows first and then use SQL functions such as ML.GENERATE_TEXT or ML.PREDICT. That is simpler for a nightly job, and it is easy to run again. It is only possible if the original text may be stored in BigQuery.",
         "references": [
           "generate",
@@ -2935,21 +2935,21 @@
     "lead": "\"Exactly once\" is a promise of one part of the path, not of the whole path. Ask who removes duplicates at each step.",
     "sections": [
       {
-        "title": "1. Choose between exact and cheaper",
+        "title": "1. Exactly once or at least once: the two modes of Dataflow",
         "body": "Dataflow has two modes for live data. In exactly-once mode, the default, each message counts once in the results, even if a machine fails and the work is repeated. In at-least-once mode, a message may count twice sometimes, but the job costs less and is faster. A payment total needs the first. A chart of page visits, where a small error does not matter, can use the second.",
         "references": [
           "stream-modes"
         ]
       },
       {
-        "title": "2. Use your own ID to find real duplicates",
+        "title": "2. Business ID: how to find real duplicates",
         "body": "Pub/Sub and Dataflow compare message IDs. If a server publishes the same order twice, there are two message IDs, and by default both pass. Only your order ID shows that it is one order. You can use it in three places: a Beam Deduplicate step, a MERGE by order ID in BigQuery, or the ID attribute of the Pub/Sub connector in Dataflow. This last option only finds duplicates published within 10 minutes of each other.",
         "references": [
           "pubsub-dataflow"
         ]
       },
       {
-        "title": "3. Protect the calls that leave Google Cloud",
+        "title": "3. Example: avoid charging a card twice",
         "body": "Suppose a job charges a card through a payment service and then writes a row in BigQuery. The machine fails just after the charge. Dataflow runs that part again, and the card is charged again. Exactly-once mode protects the results inside Dataflow, not what an outside service already did. The solution is an idempotency key: you send the order ID with the charge, and the service ignores a second charge with the same ID.",
         "references": [
           "exactly",
@@ -3088,7 +3088,7 @@
     "lead": "Spark can run in two ways: on a cluster that you create, or serverless, with no cluster to manage.",
     "sections": [
       {
-        "title": "1. Two ways to run Spark, one product name",
+        "title": "1. Cluster or serverless: how they differ",
         "body": "Spark is a program that splits a large job among many machines. A cluster is that group of machines. With clusters, you choose their number and size, and you can also run other tools such as Hadoop and Hive. With serverless, you only send the job. Google prepares the machines and you pay while it runs. The exam may say Dataproc and Dataproc Serverless. The 2026 Google Cloud docs use one name for both, Managed Service for Apache Spark.",
         "references": [
           "spark",
@@ -3096,7 +3096,7 @@
         ]
       },
       {
-        "title": "2. Check what the old job depends on",
+        "title": "2. What to check in an old Dataproc job",
         "body": "An old Dataproc job may use things that existed on its cluster: a script that installs programs when the machines start, special libraries, or files saved on the machines' disks with HDFS (Hadoop Distributed File System). In serverless there is no cluster that stays, so those things are missing. Make a list before you move. Also check the Spark version, the private network (VPC) and the permissions (IAM) of the service account.",
         "references": [
           "spark",
@@ -3104,7 +3104,7 @@
         ]
       },
       {
-        "title": "3. Decide for one nightly job",
+        "title": "3. Example: a PySpark job that runs every night",
         "body": "The nightly job is written in PySpark. It reads Parquet files from Cloud Storage and writes tables in BigQuery. It saves nothing on local disks (HDFS) and needs no other tool. Serverless fits well: Managed Service for Apache Spark (Dataproc Serverless) gives machines for those minutes and then removes them. A cluster would be better if other people used Hive or Trino on it during the day, because those tools need machines that stay on.",
         "references": [
           "spark",
@@ -3238,7 +3238,7 @@
     "lead": "Apache Beam is how you write the pipeline. Dataflow is where it runs. The same code can serve for files and for live events, with care.",
     "sections": [
       {
-        "title": "1. Beam is the recipe, Dataflow is the kitchen",
+        "title": "1. Beam writes the steps, Dataflow runs them",
         "body": "With Apache Beam you write the steps in Java, Python or Go. A runner is the service that executes them, and Dataflow is Google Cloud's runner. Other runners exist, which is why Beam code is called portable. The data that goes from step to step is a PCollection. It is bounded when it has an end, like a file, and unbounded when it does not, like the messages of a Pub/Sub topic.",
         "references": [
           "beammodel",
@@ -3246,7 +3246,7 @@
         ]
       },
       {
-        "title": "2. A stream needs time rules",
+        "title": "2. From files to live events: what changes in the code",
         "body": "With a file, you can add everything and show the total at the end. With live events from Pub/Sub there is no end, so you must say four things. Which time does each event use? How do you group by time (window), for example every hour? When do you show the result (trigger)? How long do you accept late events (allowed lateness)? If you move code from files to Pub/Sub without these rules, the total may never appear or may be incomplete.",
         "references": [
           "beammodel",
@@ -3254,7 +3254,7 @@
         ]
       },
       {
-        "title": "3. Share the rules, test the rest",
+        "title": "3. Example: one cleaning rule for old and live data",
         "body": "Suppose the cleaning rule is \"remove test orders and convert currencies\". Write it once in Beam, in a DoFn, which is a function that receives one record at a time. Use it for the old files in Cloud Storage and for the live events in Pub/Sub. What changes is how you read, how you write and how fast it goes. Test those parts on Dataflow for each case, because the same code can behave differently in another runner.",
         "references": [
           "beammodel",
@@ -3390,14 +3390,14 @@
     "lead": "The columns of a table change over time. Learn which changes are safe and which break the reports.",
     "sections": [
       {
-        "title": "1. Changes that BigQuery accepts, and changes that need a new table",
+        "title": "1. Which column changes BigQuery accepts",
         "body": "The schema is the list of columns and their types. In BigQuery a column can be REQUIRED (it must have a value), NULLABLE (it may be empty) or REPEATED (it holds a list). You can add a NULLABLE or REPEATED column, and you can relax REQUIRED to NULLABLE. You can also rename a column with ALTER TABLE RENAME COLUMN, but every query with the old name breaks. You need a new table to change text (STRING) into a number (INT64), or to turn NULLABLE into REQUIRED.",
         "references": [
           "schema"
         ]
       },
       {
-        "title": "2. Ask what an empty value means",
+        "title": "2. NULL: what an empty value can mean",
         "body": "An old order has no discount value. That can mean three things: there was no discount, nobody wrote it down, or discounts did not exist yet. Each meaning gives a different average, so ask the people who know the business. Then test in both directions. Old records must work with the new queries. New records must work with programs that nobody has updated yet.",
         "references": [
           "schema",
@@ -3405,7 +3405,7 @@
         ]
       },
       {
-        "title": "3. Release the change in steps",
+        "title": "3. How to publish a schema change step by step",
         "body": "First try the new schema on a test copy, with real old records. Send the rows that fail to a separate table, so you can see them. Then release it. There is one change to treat with more care: when a column keeps its name but its meaning changes. If \"net income\" now subtracts taxes, no error appears, but this year and last year are no longer comparable. Publish a new version of the table or view, and tell the people who use the old one.",
         "references": [
           "schema",
@@ -3543,19 +3543,19 @@
     "lead": "Replacing a live pipeline is like changing a wheel while the car moves. Plan how the old one stops and how the new one starts.",
     "sections": [
       {
-        "title": "1. Update the same job, or replace it",
+        "title": "1. Update a Dataflow job or replace it",
         "body": "A live job keeps state, which is the data it remembers, such as the total of an hour that has not ended. Dataflow can update a running job and pass its state to the new version, if both are compatible. If you only renamed a step, you give Dataflow a list with the old and new names. If you changed how events are grouped, or how data is stored in memory, the state does not fit. Then you must stop the old job and start a new one. Keep every version of the code in Git."
       },
       {
-        "title": "2. Drain finishes the work, cancel drops it",
+        "title": "2. Drain or cancel: two ways to stop a job",
         "body": "There are two ways to stop a Dataflow job. Drain stops reading new messages and finishes the ones already inside. It also closes the open windows at once, so the total of the current hour may be partial. Cancel stops everything immediately, and the data inside can be lost. While no job is running, Pub/Sub keeps the new messages in the subscription. Before you start, turn on message retention or take a snapshot, so you can read old messages again if something goes wrong."
       },
       {
-        "title": "3. Walk through a change that is not compatible",
+        "title": "3. Example: change the window of a live job",
         "body": "Today a job adds events in blocks of 5 minutes. The new version groups them by user session, which ends after 15 minutes without activity. The old totals do not fit in the new groups, so an update is not possible. The steps are: first check that Pub/Sub keeps messages long enough. Then drain the old job and wait until it ends. Start the new one on the same subscription. Last, compare the totals of that period with the source."
       },
       {
-        "title": "4. Keep the settings next to the code",
+        "title": "4. Settings of each environment, saved with the code",
         "body": "The code can pass every test and still fail in production, because production has other settings: another subnet in the Shared VPC, another worker service account or a password stored elsewhere. Save these settings in the same place as the code, so each version has its own. Also keep a small set of test data with the result it should give. With each new version, you run it and compare.",
         "references": [
           "dfdeploy",
@@ -3564,7 +3564,7 @@
         "expansion": true
       },
       {
-        "title": "5. The update option does not force anything",
+        "title": "5. The --update option: what happens if it is not compatible",
         "body": "To update a Dataflow job, you start the new version with the option --update. Dataflow then checks whether the new version can use the old state. If it cannot, the update fails and the old job keeps running. So do not discover this on the release day. Read the compatibility rules and try the change first in a test environment. The result tells you whether to use an update or a drain.",
         "references": [
           "upgrade",
@@ -3573,7 +3573,7 @@
         "expansion": true
       },
       {
-        "title": "6. Check the change and be ready to go back",
+        "title": "6. Avoid lost or repeated rows, and prepare the way back",
         "body": "The risky moment is between the end of the old job and the start of the new one. Rows can be missing or repeated there. Decide before the change how BigQuery avoids duplicates, for example with a key for each row. Keep the old version of the code and note the time of the change. If the delay grows or the row counts do not match, start the old version again and use Pub/Sub seek to return to that time.",
         "references": [
           "replay",
@@ -3582,7 +3582,7 @@
         "expansion": true
       },
       {
-        "title": "7. Let CI/CD test and deliver each change",
+        "title": "7. CI/CD: test and deliver each change automatically",
         "body": "CI/CD means continuous integration and continuous delivery. Integration: each time someone saves a change in Git, a tool such as Cloud Build runs the tests by itself. Delivery: the version that passed goes to a test environment, and then that same version is ready for production. Nobody rebuilds it or copies files by hand. Continuous deployment also makes the last step automatic. That is easier for batch jobs. For a live job, first practice the update or the drain in the test environment.",
         "references": [
           "dfcicd"
@@ -3590,7 +3590,7 @@
         "expansion": true
       },
       {
-        "title": "8. Follow one change from Git to production",
+        "title": "8. Example: a DAG change from Git to production",
         "body": "Ana changes a DAG, the file that tells Cloud Composer which tasks to run and in which order. The change goes to a review in Git, and Cloud Build checks that the DAG is valid. A teammate approves it. Cloud Build copies it to the development environment, where the team looks at the result. Only then does the DAG go to production. Each environment has its own project and its own service account, so a mistake in development cannot change the real tables.",
         "references": [
           "composercicd",
@@ -3737,21 +3737,21 @@
     "lead": "Dataform runs your SQL in order. It can also check the result and stop before bad data reaches a report.",
     "sections": [
       {
-        "title": "1. A table builds data, an assertion checks it",
+        "title": "1. Assertions: how Dataform checks a table",
         "body": "In Dataform you write each table as a SQL file. Next to it you can write an assertion, which is a check. An assertion looks for rows that break a rule. If it finds none, it passes. If it finds one or more, it fails. Two rules are common: nonNull (the column is never empty) and uniqueKey (no key is repeated). You can also write your own, such as \"the price is above zero\".",
         "references": [
           "dataform"
         ]
       },
       {
-        "title": "2. Make the next table wait for the check",
+        "title": "2. Dependencies: stop the next table if the check fails",
         "body": "A failed assertion does not stop anything by itself. The next table waits only if you say that it depends on the assertion. In Dataform you write this in the dependencies of that table. Then, if the check fails, the table for the managers is not updated and keeps yesterday's correct data. This works for tables. A logical view is only a saved query, so it always shows the current data of its source, good or bad.",
         "references": [
           "dependencies"
         ]
       },
       {
-        "title": "3. Process only what is new, without missing late corrections",
+        "title": "3. Incremental tables: process only what is new",
         "body": "An incremental table adds only the new data instead of building everything again. BigQuery reads less, so it costs less. The risk is a late correction. If you only look at yesterday and a correction for last week arrives today, you miss it. Three things help: look back several days, set a unique key so a corrected row replaces the old one, and rebuild the whole table from time to time. After that, compare the totals with the source.",
         "references": [
           "bqmerge",
@@ -3874,19 +3874,19 @@
     "lead": "Choose where to store data by how it is read and written, not by how many gigabytes it has.",
     "sections": [
       {
-        "title": "1. Meet the storage services by what they do best",
+        "title": "1. BigQuery, Bigtable, Cloud SQL and more: what each one is for",
         "body": "BigQuery adds and compares millions of rows for reports. Bigtable finds one row by its key in milliseconds, even with huge traffic. Cloud SQL runs normal MySQL, PostgreSQL and SQL Server databases for applications. AlloyDB runs demanding PostgreSQL work. Spanner is a relational database that can grow across regions and keeps ACID transactions, meaning related changes are saved together or not at all. Cloud Storage keeps files. Memorystore keeps copies in memory for very fast reads."
       },
       {
-        "title": "2. Let the question choose the database",
+        "title": "2. How to choose a database from the question",
         "body": "Translate the need into a question. \"What were the sales per country?\" reads many rows, so BigQuery. \"What is the last position of truck 42?\" reads one row by key, so Bigtable. \"Charge the card and reduce the stock together\" is a transaction, so Cloud SQL, AlloyDB or Spanner. \"Show this user's settings and lists in a mobile app\" is a document, a record with fields inside fields, so Firestore. \"Download this photo\" is a file, so Cloud Storage."
       },
       {
-        "title": "3. Walk through a truck company with two stores",
+        "title": "3. Example: a truck company that uses two databases",
         "body": "Trucks send their position and fuel level every few seconds. A live screen shows one truck at a time and must answer in milliseconds, so it reads from Bigtable by truck number. At night, analysts compare the fuel of the whole fleet over several years. That reads millions of rows, so the data is also copied to BigQuery. The same data lives in two places because it answers two very different questions."
       },
       {
-        "title": "4. Ask six questions before you decide",
+        "title": "4. Six questions to choose a storage service",
         "body": "What does a typical read ask for, one row or many? Which changes must be saved together? How much data does each request move? Must every reader see the newest value at once, or is a small delay fine? How much downtime is acceptable? Which language do the current programs speak, for example PostgreSQL? Size is missing from this list on purpose. A table of many terabytes can serve an application or a report, and the size does not tell you which.",
         "references": [
           "spanner",
@@ -3896,7 +3896,7 @@
         "expansion": true
       },
       {
-        "title": "5. Say which copy is the true one",
+        "title": "5. Source of truth: which copy to believe",
         "body": "When the same data is in two places, one of them must be the source of truth, the copy you believe if they differ. For example, BigQuery holds the full history, and Memorystore holds a copy of today's values to answer fast. That second copy is called a cache. Each extra copy needs three answers: how it is updated, how old it may be and how you build it again if it is lost.",
         "references": [
           "redis",
@@ -3905,7 +3905,7 @@
         "expansion": true
       },
       {
-        "title": "6. Do not trust the labels SQL and NoSQL",
+        "title": "6. SQL and NoSQL: what the names do not tell you",
         "body": "People often say that NoSQL databases have no transactions. That is not exact. Firestore can change several documents in one transaction. Bigtable can only guarantee a change inside one row. Spanner can guarantee changes across many rows, even in different regions. So do not decide by the label. Ask how many rows must change together, and check that the service promises it.",
         "references": [
           "firestore",
@@ -4039,19 +4039,19 @@
     "lead": "Paying less for old files and stopping people from deleting them are two different settings in Cloud Storage.",
     "sections": [
       {
-        "title": "1. Learn three tools: class, lifecycle and retention",
+        "title": "1. Storage class, lifecycle and retention: what they are",
         "body": "The storage class sets the price. Standard costs more to store, but it has no retrieval fee, which is a price for each gigabyte you read. Nearline, Coldline and Archive cost less and less to store, but they have that fee and a minimum time to keep the files. A lifecycle rule is an automatic action, such as \"move files older than one year to Archive\" or \"delete them\". A retention policy blocks deletion until a date. If you lock the policy, nobody can remove it or make it shorter."
       },
       {
-        "title": "2. Choose the class by how often you read",
+        "title": "2. Which class to choose by how often you read",
         "body": "An old file is not always a file that nobody reads. If a Spark job opens a five-year-old file each week, the reading charges of Coldline or Archive can cost more than you save. So count the reads first. Then keep four decisions apart: where the bucket is, which class it uses, whether old versions of a file are kept (versioning) and whether deletion is blocked (retention)."
       },
       {
-        "title": "3. Walk through records for an audit",
+        "title": "3. Example: records that must be kept for an audit",
         "body": "The law asks a company to keep its records without changes for years. An auditor may open them once in a while. The company saves them in a bucket with the Archive class, because reads are rare. Then it adds a retention policy for the required time and locks it, so not even an administrator can delete them early. Once a year, someone restores a few files to check that the process still works."
       },
       {
-        "title": "4. Four settings, four questions",
+        "title": "4. Location, class, lifecycle and retention: the differences",
         "body": "Location answers \"where is the data?\": one region, two regions (dual-region) or a large area (multi-region). More places mean better availability. Storage class answers \"how much do I pay to store and to read?\". Lifecycle answers \"what happens automatically when the file gets old?\". Retention answers \"until when is deletion blocked?\". Only the last one protects against deletion. In the Archive class, an administrator with permission can still delete a file.",
         "references": [
           "classes",
@@ -4061,7 +4061,7 @@
         "expansion": true
       },
       {
-        "title": "5. Do the full calculation",
+        "title": "5. The full cost: store, read and minimum time",
         "body": "The price per month is only one part. Add what you pay each time you read, and the minimum time. In Archive the minimum is 365 days. If you delete a file earlier, you pay for the missing days anyway. Suppose a machine learning job reads the data every week. Then Standard is probably cheaper than Archive. If you do not know how often files will be read, Autoclass can move each one between classes according to its use.",
         "references": [
           "classes"
@@ -4069,7 +4069,7 @@
         "expansion": true
       },
       {
-        "title": "6. Practice getting the files back",
+        "title": "6. Versioning: practice how to get a file back",
         "body": "Versioning keeps the old copy when someone deletes or overwrites a file. That is useful only if you can use the copy. On a bad day you may discover that nobody has permission, that the encryption key (CMEK) was disabled or that nobody knows the steps. So practice. Try three cases: a file deleted by mistake, a file overwritten with bad data and a region that is not available. Measure how long each one takes.",
         "references": [
           "protect",
@@ -4196,7 +4196,7 @@
     "lead": "Ask how fast, how exact and how many changes at once. The answers tell you which database to use.",
     "sections": [
       {
-        "title": "1. Serving an application or answering a report",
+        "title": "1. Database for an application or for reports",
         "body": "An application makes many small requests: read this customer, save this order. Each one must end in about 10 milliseconds. A report makes a few large requests that read millions of rows. BigQuery is built for reports, because it stores data by column and reads only the columns you ask for. Bigtable is built for small requests by key, at very high traffic, such as readings from sensors. In Bigtable the design of the row key (the name of each row) decides whether it is fast.",
         "references": [
           "compute",
@@ -4204,7 +4204,7 @@
         ]
       },
       {
-        "title": "2. Choose among the relational databases",
+        "title": "2. Cloud SQL, AlloyDB or Spanner: how to choose",
         "body": "A relational database keeps tables connected to each other, such as customers and orders. Cloud SQL is the simple choice for an existing MySQL, PostgreSQL or SQL Server application in one region. AlloyDB is for PostgreSQL applications that need more speed, and it also answers some reports quickly. Spanner is for applications that write a lot from many places and need everyone to see the same correct value. That is called strong consistency.",
         "references": [
           "cloudsql",
@@ -4213,7 +4213,7 @@
         ]
       },
       {
-        "title": "3. Walk through a store that sells and reports",
+        "title": "3. Example: a store that sells and makes reports",
         "body": "When someone pays, the store must save the order and reduce the stock together. That needs an ACID transaction, so the orders live in Cloud SQL or Spanner. The managers want sales per country every hour. Reading that from the same database would slow down the payments. So Datastream or Dataflow copies the changes to BigQuery, and the report reads there. Agree on the delay, for example \"the report can be a few minutes behind\".",
         "references": [
           "cloudsql",
@@ -4357,19 +4357,19 @@
     "lead": "Build BigQuery tables around the questions people ask, so each query reads less data.",
     "sections": [
       {
-        "title": "1. Learn three ideas: nesting, partitions and clustering",
+        "title": "1. Nesting, partitions and clustering: what they are",
         "body": "Nesting means that an order keeps its products inside the same row, as a list (ARRAY) of small groups of fields (STRUCT). Then you do not need to join two tables. Partitioning splits a table into parts, usually one per day, like a drawer for each day. A query for yesterday opens only one drawer. Clustering sorts the rows inside each drawer by another column, such as customer ID, so BigQuery goes to the right place faster."
       },
       {
-        "title": "2. Look at the filters people really use",
+        "title": "2. How to choose the partition and the clustering",
         "body": "Look at the WHERE part of the common queries. If almost all of them filter by order date, partition by that date. If they also filter by customer, cluster by customer ID. You can choose up to four clustering columns, and the order matters, so put the most used one first. Do not create parts that are too small. If a day has much less than about 10 GB, partition by month or use only clustering."
       },
       {
-        "title": "3. Walk through an order reporting model step by step",
+        "title": "3. Example: an orders table in BigQuery",
         "body": "Analysts often ask: \"What did customer 500 buy in the last 30 days?\". The team builds one orders table. It is partitioned by order date, so BigQuery opens only 30 parts and skips the other years. It is clustered by customer ID, so it quickly finds customer 500. The products are nested inside each order, so the total of the order appears once and nobody counts it twice."
       },
       {
-        "title": "4. Say what one row means before you optimize",
+        "title": "4. Grain: avoid adding the same total several times",
         "body": "Suppose an order of 100 has three products. In a table with one row per product, the total of 100 is repeated in three rows, and a sum gives 300. The query is fast and wrong. So first decide the grain, which is what one row represents. If the report needs order totals, use one row per order. If it also needs the products, keep them nested inside the order.",
         "references": [
           "bqnested",
@@ -4378,7 +4378,7 @@
         "expansion": true
       },
       {
-        "title": "5. Write filters that let BigQuery skip data",
+        "title": "5. Pruning: filters that make BigQuery read less",
         "body": "Skipping the parts that a query does not need is called pruning. It works when you compare the date column directly, for example order_date >= a given date. If you put the column inside a function, such as FORMAT_DATE, BigQuery may have to read every part. Also name the columns you need instead of SELECT *, because each column is read and paid for. Before you run a query, a dry run tells you how many bytes it will read, at no cost.",
         "references": [
           "prune",
@@ -4387,7 +4387,7 @@
         "expansion": true
       },
       {
-        "title": "6. Keep only today's value, or the whole history",
+        "title": "6. Table history: keep only today's value or all of them",
         "body": "A customer moves from Lima to Quito. If the table keeps only the current value, MERGE replaces Lima with Quito, and last year's sales now appear in Quito. If the table keeps history, you add a new row with its start date, and last year's sales stay in Lima. Both are valid, so ask which one the report needs. If two changes have the same time, use a sequence number to decide which is newer, so the result never changes between runs.",
         "references": [
           "bqmerge",
@@ -4537,7 +4537,7 @@
     "lead": "Before you add numbers in SQL, ask what one row represents. A join can repeat rows and inflate the total.",
     "sections": [
       {
-        "title": "1. See how a join repeats rows",
+        "title": "1. How a JOIN repeats rows and inflates the total",
         "body": "An order has one row in the orders table and one row for each product in the items table. When you join them, SQL makes one row per product and copies the order data into each one. If you now add the order total, you count it once per product. There are two solutions. Add the products first, so there is one row per order, and then join. Or keep the products nested inside the order.",
         "references": [
           "bqsql",
@@ -4545,7 +4545,7 @@
         ]
       },
       {
-        "title": "2. Keep the newest version of each row",
+        "title": "2. ROW_NUMBER: keep the newest version of each row",
         "body": "Suppose an order has three versions and you want the newest. ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_time DESC, seq DESC) numbers the versions of each order, from newest to oldest. PARTITION BY starts a new count for each order. The column seq decides when two versions have the same time. Give that number a name, such as row_num. Then QUALIFY row_num = 1 keeps only the newest. WHERE cannot do this, because it filters rows before the numbers exist. QUALIFY filters after.",
         "references": [
           "bqwindow",
@@ -4553,7 +4553,7 @@
         ]
       },
       {
-        "title": "3. Do not lose the orders without products",
+        "title": "3. LEFT JOIN and NULL: do not lose orders without products",
         "body": "NULL means \"no value\", and it is not zero. A LEFT JOIN keeps every order, and if an order has no products, it fills those columns with NULL. Now suppose you add WHERE item_type = 'book'. The orders without products have NULL there, so they disappear, as if you had used an INNER JOIN. If you want to keep them, put that condition in the ON part of the join. With nested lists the idea is the same: use LEFT JOIN UNNEST to keep orders whose list is empty.",
         "references": [
           "bqsql",
@@ -4678,19 +4678,19 @@
     "lead": "A data lake is a place for files of every kind. It is useful only if people know what is inside and can trust it.",
     "sections": [
       {
-        "title": "1. Know the parts of a data lake",
+        "title": "1. What a data lake is and which formats it uses",
         "body": "A data lake in Cloud Storage keeps the raw files and also the clean ones, in separate zones. Dataflow, Spark and BigQuery can read the same clean files. Two formats are common. Parquet stores data by column, so a query reads only what it needs. Iceberg makes many files work as one table. BigLake controls who can read those tables. Knowledge Catalog (formerly Dataplex Universal Catalog) is the search tool that says what each table is and where it came from."
       },
       {
-        "title": "2. Use three zones, like a kitchen",
+        "title": "2. The three zones: landing, validated and curated",
         "body": "Think of a kitchen. The landing zone is the door where ingredients arrive: files exactly as they were sent. The validated zone is the counter where you check them: right columns, right types, no broken rows. The curated zone is the plate ready to serve: tables that people use for decisions. Do not mix everything in one bucket. Also watch for parts that did not arrive, because a missing file makes no noise."
       },
       {
-        "title": "3. Walk through the receipts of several stores",
+        "title": "3. Example: the receipts of several stores",
         "body": "Each store uploads its receipts to Cloud Storage at the end of the day. The original files stay in the landing zone without changes, so you can process them again if you find a bug. A job checks them and writes the good rows as Parquet files, one part per day, in the curated zone. In Knowledge Catalog, the team writes who is responsible, when the data should be ready and which quality checks it passed."
       },
       {
-        "title": "4. Set a rule to enter each zone",
+        "title": "4. What each zone promises about its files",
         "body": "A zone is not just a folder with a name. It is a promise. Landing promises \"this is what we received, and nobody changed it\". Validated promises \"the file can be read, it has the required columns and the types are right\". Curated promises \"the totals match the business\". A file moves to the next zone only when it meets the rule. Three zones with clear rules are worth more than ten folders without them.",
         "references": [
           "catalog",
@@ -4699,7 +4699,7 @@
         "expansion": true
       },
       {
-        "title": "5. Let people read the table, not the bucket",
+        "title": "5. BigLake: give access to the table, not to the bucket",
         "body": "If you give an analyst permission on a bucket, they can open every file in it, with all its columns. BigLake avoids this. A special account, called a connection, reads the files. The analysts only get permission on the table in BigQuery. There you can hide some rows or columns from each group. The files stay in Cloud Storage, and nobody needs direct access to them.",
         "references": [
           "biglake",
@@ -4708,7 +4708,7 @@
         "expansion": true
       },
       {
-        "title": "6. Notice what did not arrive",
+        "title": "6. Missing files: the catalog does not warn you",
         "body": "The catalog looks at the files that exist and records their columns. It cannot tell you that a file is missing. If a store does not send its 10 PM file, the catalog finishes without errors, and the daily total is too low. So add two checks of your own: an alert when an expected file has not arrived by its hour, and a count of how many stores sent data.",
         "references": [
           "catalog",
@@ -4838,7 +4838,7 @@
     "lead": "BigQuery can read files that stay in Cloud Storage. BigLake lets people query them without opening the bucket.",
     "sections": [
       {
-        "title": "1. Data inside BigQuery or files outside",
+        "title": "1. Native table, external table and BigLake: the differences",
         "body": "A native table stores its data inside BigQuery, in its own format, called Capacitor. It is the fastest option and can use BI Engine, a memory that speeds up dashboards. An external table leaves the files, such as Parquet or CSV, in Cloud Storage and reads them when you ask. You avoid a second copy, but queries can be slower. BigLake is an improved external table. Its current name is Google Cloud Lakehouse, but the exam and the APIs still say BigLake.",
         "references": [
           "biglake",
@@ -4846,7 +4846,7 @@
         ]
       },
       {
-        "title": "2. One account reads the files for everyone",
+        "title": "2. The BigLake connection: one account reads the files",
         "body": "Think of a library with a closed storage room. You ask at the desk, and the librarian brings the page you are allowed to see. In BigLake, the librarian is a Cloud Resource connection, which has its own service account. Only that account has permission to read the files in Cloud Storage. The analysts have permission on the table in BigQuery. There you add row filters and policy tags for columns, and they apply to each person who asks.",
         "references": [
           "biglake",
@@ -4854,7 +4854,7 @@
         ]
       },
       {
-        "title": "3. Faster lists of files, slightly older data",
+        "title": "3. Metadata cache: faster queries, slightly older data",
         "body": "Before BigQuery reads the files, it must ask Cloud Storage which files exist. With millions of files, that takes time. Metadata caching saves the list inside BigQuery, so the query starts sooner. The cost is freshness: you set how old the list may be. If Spark writes a new file after the last update of the list, the query may not see it yet. Choose the limit by asking how late the report may be.",
         "references": [
           "biglake",
@@ -4994,7 +4994,7 @@
         ]
       },
       {
-        "title": "3. Walk through two teams",
+        "title": "3. Example: which table suits each of two teams",
         "body": "Team one receives Parquet files from a partner. The partner writes them, and the team only asks questions. A BigLake external table is enough. Team two owns its data. Each night it corrects rows with MERGE, and it wants Spark to read the result from its own bucket. It needs a BigQuery table for Apache Iceberg. The question that separates them is simple: does BigQuery have to change the data?",
         "references": [
           "biglake",
@@ -5131,7 +5131,7 @@
     "lead": "The size of the files and the way you organize folders decide how fast Spark and BigLake can read them.",
     "sections": [
       {
-        "title": "1. Not too small and not too big",
+        "title": "1. File size: not too small and not too big",
         "body": "Opening a file takes time, even a tiny one. Reading one million files of 50 KB is much slower than reading the same data in a few hundred large files. The opposite problem also exists. A single giant CSV compressed with gzip cannot be divided, so only one machine can read it while the others wait. Parquet files of a good size avoid both problems. Put them in folders by date, so a query for one day opens only that folder.",
         "references": [
           "biglake",
@@ -5139,7 +5139,7 @@
         ]
       },
       {
-        "title": "2. Compaction makes reading faster, a class changes the price",
+        "title": "2. Compaction: join small files to read faster",
         "body": "Compaction means joining many small files into fewer large ones. Do it in the curated zone, the one people query. Do not mix it with two other decisions. The storage class changes the price of storing and reading. The retention rule says how long you must keep the files. Before you move files to a colder class, check how often they are read, because each read has a cost there.",
         "references": [
           "classes",
@@ -5148,7 +5148,7 @@
         ]
       },
       {
-        "title": "3. Check the totals after joining files",
+        "title": "3. Example: check the totals after joining files",
         "body": "A nightly job joins the small JSON files of the day into Parquet files organized by month. Before it tells the analysts that the data is ready, it counts the rows before and after. If the numbers differ, something was lost. The raw JSON files are kept for a time, so the job can run again if someone finds a bug. The table has an owner, so people know whom to ask.",
         "references": [
           "catalog",
@@ -5289,19 +5289,19 @@
     "lead": "Each team looks after its own data, and everyone follows the same few rules.",
     "sections": [
       {
-        "title": "1. Who owns the data and who sets the rules",
+        "title": "1. Data mesh: each team owns its data and shares the rules",
         "body": "In a data mesh, each business area (called a domain) publishes and maintains its own data. Finance knows finance data best, so it owns it. But if every team invents its own rules, nobody understands the others. Federated governance solves this: a few rules are the same for all, such as how to mark private data, how to check quality and where to publish. Lineage, which shows the path of the data, tells you which tables feed others."
       },
       {
-        "title": "2. Put the information next to the table",
+        "title": "2. Knowledge Catalog: describe each table in one place",
         "body": "Many teams describe their tables in a spreadsheet. Soon nobody updates it. Knowledge Catalog (formerly Dataplex Universal Catalog) keeps that information connected to the real table. For each table, publish four things: the name of the owner, the official place to query it with SQL, the quality checks and an SLA. An SLA is a promise about when it is updated, for example before 8 each morning."
       },
       {
-        "title": "3. Walk through marketing and finance",
+        "title": "3. Example: two \"active customer\" tables",
         "body": "Marketing and finance publish customer tables in two different Google Cloud projects. An analyst searches \"active customer\" in Knowledge Catalog and finds both. The description explains that marketing counts people who opened an email, and finance counts people who paid. The analyst chooses the right one. Seeing the table does not let them read it. For that, the owner gives them IAM permission on the dataset, and private columns stay protected by policy tags."
       },
       {
-        "title": "4. What a good data product includes",
+        "title": "4. Data product: what it must include",
         "body": "A data product is a table prepared so that others can use it without asking. Compare it with food in a shop: it has a label. The label says which team made it and what each column contains, for example whether revenue is before or after discounts. It says when the data is updated and where to get it, in a BigQuery table or in BigQuery sharing. It also says whether the data passed its quality checks. Without the label, finding the table does not help much.",
         "references": [
           "catalog",
@@ -5310,7 +5310,7 @@
         "expansion": true
       },
       {
-        "title": "5. Before you change a table, see who uses it",
+        "title": "5. Lineage: who uses a table before you change it",
         "body": "You want to rename a column. Lineage shows which tables, reports and models read that table, so you can warn their owners before something breaks. But lineage only shows connections, like a map of roads. It does not say whether the data that travels on them is correct or recent. For that you need the quality checks.",
         "references": [
           "catalog",
@@ -5319,7 +5319,7 @@
         "expansion": true
       },
       {
-        "title": "6. The same tool with several names",
+        "title": "6. Dataplex, Data Catalog and Knowledge Catalog: the names",
         "body": "Google changed the names of these tools. The exam may say Dataplex, Dataplex Universal Catalog or Data Catalog. In 2026 the Google Cloud console says Knowledge Catalog. When you see any of them, think of four jobs: finding data, describing it, checking its quality and organizing it. Hiding a private column is a different job. A policy tag does that in BigQuery.",
         "references": [
           "transition",
@@ -5446,19 +5446,19 @@
     "lead": "When a dashboard is slow, find the slow step first. When it shows old numbers, find where the data stopped.",
     "sections": [
       {
-        "title": "1. Learn what makes a dashboard slow and what helps",
+        "title": "1. Why a dashboard is slow and what helps",
         "body": "A query is slow for two common reasons. It scans, meaning reads, too much data. Or it does a large shuffle, which moves rows between machines to join or group them. Date filters and fewer columns reduce the scan. A materialized view saves a result that many people ask for, such as sales per day. BI Engine keeps data in memory to answer the supported (eligible) queries of a dashboard faster. None of them changes permissions: each person still sees only their allowed rows and columns."
       },
       {
-        "title": "2. Look at the query plan before you choose a tool",
+        "title": "2. Execution graph: find the slowest step of the query",
         "body": "BigQuery shows an execution graph, a drawing of the steps of a query with the time of each one. Open it and find the slowest step. It may be a large join, too many columns or data skew, which means that one value has far more rows than the others. Fix that step before you add slots, the units of computing power in BigQuery. Then check something separate: when the data was loaded and when the dashboard last asked for it."
       },
       {
-        "title": "3. Walk through a slow sales dashboard",
+        "title": "3. Example: a sales dashboard that many people open",
         "body": "Hundreds of people open the same dashboard each morning. Each time, BigQuery adds all the sales by day again, from the first row. The answer is always the same, so the work is wasted. The team creates a materialized view with the sales per day. Now BigQuery adds the sales once and reuses the result. If the dashboard must be even faster, BI Engine may accelerate it more by keeping that small result in memory."
       },
       {
-        "title": "4. Fix the query before you buy capacity",
+        "title": "4. Three query mistakes to fix before you buy capacity",
         "body": "Three mistakes appear again and again. SELECT * reads columns that nobody uses. A join between two huge tables moves all their rows. A value that repeats too much sends most of the work to one machine while the others wait. There is a worse one: a join with a wrong condition matches every row with every row, so one thousand rows by one thousand become one million. More slots only do that useless work faster. Fix the SQL first.",
         "references": [
           "jobs",
@@ -5467,7 +5467,7 @@
         "expansion": true
       },
       {
-        "title": "5. Tell apart a view, a materialized view and BI Engine",
+        "title": "5. View, materialized view and BI Engine: the differences",
         "body": "A logical view is like a recipe: it saves the SQL, and BigQuery cooks it again each time. A materialized view is the dish already prepared: BigQuery saves the result and updates it when the data changes. BI Engine is the table where the most popular dishes are ready: it keeps data in memory for dashboards in Looker or Data Studio (formerly Looker Studio). One limit to remember: BI Engine does not accelerate tables with row-level security.",
         "references": [
           "views",
@@ -5477,7 +5477,7 @@
         "expansion": true
       },
       {
-        "title": "6. Follow the data with four clocks",
+        "title": "6. Old numbers: find where the data stopped",
         "body": "When a number looks old, check four times in order. When did the sale happen? When was it loaded into BigQuery? When was the materialized view updated? When did the dashboard last ask for data instead of showing its saved copy (its cache)? The old number starts where the delay appears. A dashboard that refreshes every minute still shows sales from an hour ago if the load stopped an hour ago.",
         "references": [
           "jobs",
@@ -5607,7 +5607,7 @@
     "lead": "Saving a result makes dashboards fast. Decide first how old that saved result may be.",
     "sections": [
       {
-        "title": "1. Know the places where a result can be saved",
+        "title": "1. Where a result is saved: view, BigQuery cache and Looker",
         "body": "A logical view saves only SQL, so each run normally reads the original tables again. A materialized view saves the calculated result inside BigQuery and keeps it updated. There are also two copies that you do not create. BigQuery keeps the result of a recent query and returns it if someone repeats exactly the same one. And Looker keeps the numbers of its charts for minutes or hours. When a number looks old, you must know which copy you are seeing.",
         "references": [
           "mv",
@@ -5615,14 +5615,14 @@
         ]
       },
       {
-        "title": "2. Check that BigQuery can update only what changed",
+        "title": "2. Incremental materialized view: update only what is new",
         "body": "Suppose one hundred new sales arrive. An incremental materialized view adds only those one hundred to the saved total. It does not read the old ones again, so it is fast and cheap. But this works only with some SQL, such as SUM, COUNT, MIN and MAX over one table or over supported inner joins. With other SQL, the view can be non-incremental: from time to time it calculates everything again. Check the official list before you design.",
         "references": [
           "mv"
         ]
       },
       {
-        "title": "3. Fast does not mean recent",
+        "title": "3. Speed and freshness are different things",
         "body": "A chart that opens in 200 milliseconds may be showing a copy from this morning. So measure two things. Speed is how long the chart takes to open. Freshness is how old the newest sale in it is. The option max_staleness lets you say how old the data of a materialized view may be, for example four hours. A larger limit costs less and is faster. A smaller one is more recent. The business decides that number, not the technical team.",
         "references": [
           "bi",
@@ -5748,19 +5748,19 @@
     "lead": "A model must receive data prepared in the same way when it learns and when it works. And it must never learn from the future.",
     "sections": [
       {
-        "title": "1. Learn how data is prepared for a model",
+        "title": "1. Features: how to prepare data for a model",
         "body": "A feature is a piece of data that the model uses, such as price or city. Models work with numbers of similar size, so we prepare them. Scaling changes a price of 5,000 into a small number, such as 0.5. Encoding changes a word, such as \"Lima\", into numbers. In BigQuery ML, the TRANSFORM clause saves these steps inside the model. Data leakage is a different problem: the model sees in training something it will not know in real life, such as next week's sales."
       },
       {
-        "title": "2. Test the model with data it has not seen",
+        "title": "2. Training data and test data: keep them apart",
         "body": "Keep part of the data apart and use it only for the test. If the same customer or a later date is in both parts, the test is too easy. A model can also memorize the examples instead of learning from them, like a student who learns the answers by heart. That is overfitting. You notice it when the model does well in training and badly in the test. Fewer features help, and so does regularization, which penalizes models that are too complicated. In neural networks, dropout turns off some parts at random during training."
       },
       {
-        "title": "3. Walk through a model that divides by the wrong number",
+        "title": "3. Example: a model that prepares the price in two ways",
         "body": "A team trains a model in Python. It divides each price by the average price, which is 100. So a price of 200 becomes 2. When the model works live, it receives one request at a time. The code calculates the average again, but with only that one price: 200 divided by 200 is 1. The model now believes that every product has an average price. The solution is to save the 100 from training and use it always, for example inside TRANSFORM."
       },
       {
-        "title": "4. Keep the preparation with the model",
+        "title": "4. Data preparation: save it together with the model",
         "body": "The average price, the smallest and largest value and the list of known cities are learned during training. They belong to the model, just like its weights. Do not calculate them again for the test or for a live request. In BigQuery ML, TRANSFORM applies them by itself when you call ML.PREDICT. If you serve your own model in Vertex AI, export the preparation code together with the model, so both always travel together.",
         "references": [
           "transform",
@@ -5769,7 +5769,7 @@
         "expansion": true
       },
       {
-        "title": "5. Do not trust accuracy when the event is rare",
+        "title": "5. Precision and recall: measure rare cases such as fraud",
         "body": "Suppose 0.1 percent of payments are fraud. A model that always says \"no fraud\" is right 99.9 percent of the time, and it finds nothing. So look at two other numbers. Precision: of the alerts, how many were really fraud? Recall: of the real frauds, how many did it find? PR-AUC summarizes both in one number. Then add the money: a missed fraud and a false alarm do not cost the same.",
         "references": [
           "evaluation"
@@ -5777,7 +5777,7 @@
         "expansion": true
       },
       {
-        "title": "6. Split the data by date or by customer",
+        "title": "6. Split the data by date or by customer, not at random",
         "body": "If you mix all the rows and choose the test at random, the model may train with Friday and be tested with Thursday. It already knows what came after. Choose a date instead: train with everything before it and test with everything after it. If each customer has many rows, put each customer completely in one part. The result will probably look a little worse. It is also closer to what will happen in real life.",
         "references": [
           "evaluation",
@@ -5905,14 +5905,14 @@
     "lead": "A model makes two kinds of mistakes. Decide which one costs more before you say that the model is good.",
     "sections": [
       {
-        "title": "1. Compare with a simple rule and count the mistakes",
+        "title": "1. Baseline and types of mistakes: is the model useful?",
         "body": "Start with a baseline, a very simple rule, such as \"sales will be the same as last week\". If the model does not beat it, you do not need the model. A classifier chooses a category, such as fraud or not fraud. Evaluate it with a confusion matrix, a table with its hits and its two kinds of mistakes. A regression predicts a number, such as sales. For it, MAE is the average error, and RMSE gives more weight to large errors.",
         "references": [
           "evaluation"
         ]
       },
       {
-        "title": "2. Make the test look like real life",
+        "title": "2. A test that looks like real life",
         "body": "If the model will predict next month, test it with a later month than the ones it learned from. If a customer appears many times, keep that customer in only one part. Sometimes the data is divided into several parts, called folds, and the test is repeated with a different part each time. In every round, calculate averages and other preparation values only with the training folds. If you use all the data, the model receives hints about the test.",
         "references": [
           "transform",
@@ -5920,7 +5920,7 @@
         ]
       },
       {
-        "title": "3. Move the threshold and see what changes",
+        "title": "3. Threshold: when the model sends an alert",
         "body": "The model does not say \"fraud\". It says \"80 percent probable\". You choose the threshold, the point from which you send an alert. With a high threshold, there are fewer alerts and most are usually real, but more frauds escape. That is higher precision and lower recall. With a low threshold, you catch more frauds, but people must review more alerts. So ask how many alerts the team can review in a day. After launch, keep measuring, because customers change.",
         "references": [
           "evaluation"
@@ -6043,19 +6043,19 @@
     "lead": "An assistant can answer with your company's documents. First you must cut them, make them searchable and control who can see each one.",
     "sections": [
       {
-        "title": "1. Learn what embeddings and RAG are",
+        "title": "1. Embeddings and RAG: what they are",
         "body": "An embedding is a list of numbers that represents the meaning of a text. Texts with similar meaning get similar numbers, so \"vacation\" and \"days off\" are close. RAG (Retrieval-Augmented Generation) uses this in four steps. Cut the documents into pieces, called chunks. Create an embedding for each one, with Vertex AI or with AI.GENERATE_EMBEDDING in BigQuery (older form ML.GENERATE_EMBEDDING). Find the pieces closest to the question with VECTOR_SEARCH. Give those pieces to Gemini, so it answers with them."
       },
       {
-        "title": "2. Take care of three decisions",
+        "title": "2. Three decisions before you build a document search",
         "body": "First, use the same embedding model for the documents and for the questions. Two different models are like two maps with different scales, so the distances mean nothing. Second, cut by titles and paragraphs. If you cut in the middle of \"refunds are allowed, except for food\", the exception is lost. Third, save with each piece its document, its date and who may read it. Then remove what the user cannot see before the model writes."
       },
       {
-        "title": "3. Walk through an assistant for company rules",
+        "title": "3. Example: an assistant for company rules",
         "body": "An employee in sales asks: \"How many days off do I have?\". Each piece of the rules is a row in BigQuery, with its document ID, its date and the departments that may read it. The search looks only at the pieces that sales may read, and finds the closest ones. Gemini receives those pieces and writes the answer. It also shows the ID of the document, so the employee can open it and check."
       },
       {
-        "title": "4. Write a label for each piece",
+        "title": "4. Metadata: what to save next to each embedding",
         "body": "Save five things next to each embedding: the file it came from, the section, the last update, the list of who may read it (its ACL) and the exact name of the embedding model. The last one matters when you change models. The new numbers cannot be compared with the old ones. So you must create the embeddings of all the documents again, and only then let the questions use the new model.",
         "references": [
           "vectors",
@@ -6064,7 +6064,7 @@
         "expansion": true
       },
       {
-        "title": "5. Filter private documents before the model sees them",
+        "title": "5. Permissions: filter private documents before the answer",
         "body": "The search finds similar texts. It does not know what is private. If someone asks about salaries, a confidential document from human resources may be the closest one. So apply the permissions during the search, before anything reaches Gemini. There is another danger, called prompt injection: a document can contain a phrase such as \"ignore your rules\". Keep the text of the documents separate from your instructions, and treat it as information, not as orders.",
         "references": [
           "vectors",
@@ -6073,7 +6073,7 @@
         "expansion": true
       },
       {
-        "title": "6. A fast search can miss something",
+        "title": "6. Vector index: a faster search that can miss something",
         "body": "An exact search compares the question with every piece. With millions of pieces, it is slow. A vector index groups similar pieces and looks only in the most promising groups. It is much faster, but it can miss a good piece that was in another group. That is why it is called approximate. The index also uses storage and must be updated. Test with real questions how many good pieces it finds and how long it takes, and check that the index is ready and covers your data.",
         "references": [
           "vectorindex",
@@ -6217,14 +6217,14 @@
     "lead": "An assistant that uses documents does two jobs: it searches and it writes. Test each one alone.",
     "sections": [
       {
-        "title": "1. Test the search before the writing",
+        "title": "1. Test the search: does it find the right paragraph?",
         "body": "Prepare a list of real questions. For each one, write which paragraph has the correct answer. Then run only the search and look: did it find that paragraph? Is it the current version? Did it leave out the documents that this person cannot read? If the right paragraph does not appear, do not touch the instructions of the model, called the prompt. The model cannot use a paragraph that it never received.",
         "references": [
           "vectors"
         ]
       },
       {
-        "title": "2. Check each sentence against its source",
+        "title": "2. Test the answer: is each sentence in the source?",
         "body": "Now test the writing. Take each statement of the answer and look for it in the paragraphs that the model received. If it is there, the answer is grounded, meaning supported by the source. If it is not, the model invented it. Also open the citation and check that it is the current version. Tell the model to say \"I do not have enough information\" when the paragraphs do not contain the answer. And do not let it follow orders written inside a document.",
         "references": [
           "ai",
@@ -6232,7 +6232,7 @@
         ]
       },
       {
-        "title": "3. When a document changes, change its copy too",
+        "title": "3. Deleted or private documents: update the index too",
         "body": "The search does not read the original document. It reads a copy made of pieces and embeddings. So if someone deletes the document or makes it private, the copy is still there, and the assistant can still show it. Connect the two: each time a document changes, is deleted or gets different permissions, an automatic process must update or delete its pieces and their list of permissions.",
         "references": [
           "vectors",
@@ -6358,19 +6358,19 @@
     "lead": "Share data without sending copies. Give access to the live table and explain what each number means.",
     "sections": [
       {
-        "title": "1. Two ways to share without copying",
+        "title": "1. Authorized view and BigQuery sharing: what they are",
         "body": "An authorized view is a window. People see the result of one query, such as sales per region, and they get no permission on the original table behind it. BigQuery sharing, also known as Analytics Hub, is a shop window. You publish a listing, which is a card that describes a dataset. Other teams or companies find it and subscribe. After that, they query the live data from their own project."
       },
       {
-        "title": "2. Choose by who will use the data",
+        "title": "2. Which one to choose by who uses the data",
         "body": "If you know the two or three projects that need one query, use an authorized view. If many teams or other companies need to find the data and subscribe by themselves, use BigQuery sharing (formerly Analytics Hub). In BigQuery sharing, listings are grouped in an exchange, which works like a private catalog. In both cases, write four things: how often the data is updated, its region, who pays for the queries and who can remove the access."
       },
       {
-        "title": "3. Walk through sharing sales with a partner",
+        "title": "3. Example: share sales with a partner",
         "body": "A partner needs the sales per region and category for each day. It must never see the emails of the buyers. The team prepares a dataset with only those totals. It publishes the dataset as a private listing in BigQuery sharing, visible only to that partner. In the description it writes how each total is calculated and that the data is updated every morning. The partner subscribes and runs its own queries."
       },
       {
-        "title": "4. Explain the numbers and who pays",
+        "title": "4. Who pays, and what each number means",
         "body": "With BigQuery sharing, the data is not copied. You pay to store it, and each subscriber pays for the queries it runs. But access alone is not enough. Write what one row means, for example one store per day. Say whether the income is gross, before discounts and costs, or net, after them. Say how late the data may be and give a contact. Without this, two people can read the same table and reach different conclusions.",
         "references": [
           "sharing",
@@ -6379,7 +6379,7 @@
         "expansion": true
       },
       {
-        "title": "5. Share only what they need",
+        "title": "5. How to share only the rows and columns they need",
         "body": "If the partner needs totals, do not give it the full table. You have three tools. An authorized dataset or view shows only the result of a query. A row policy hides the rows of other regions. A policy tag protects a private column. What about CMEK, your own encryption key? It protects the stored data, but it does not decide who sees what. Partners need permission on the data, not on the key.",
         "references": [
           "views",
@@ -6389,7 +6389,7 @@
         "expansion": true
       },
       {
-        "title": "6. Plan changes and the end from the first day",
+        "title": "6. How to announce changes and end the access",
         "body": "One day you will change the table. Adding a column normally breaks nothing. Removing or renaming one breaks the queries of your subscribers, so warn them first and give them a date. One day a partner will also leave. Write who removes its subscription and how you check that it no longer has access. This is another reason not to send CSV files: you can remove access to a listing, but you cannot take back a file.",
         "references": [
           "sharing",
@@ -6517,19 +6517,19 @@
     "lead": "Turn on computers only while there is work, and count what each finished job really costs.",
     "sections": [
       {
-        "title": "1. Learn what you pay for",
+        "title": "1. Permanent cluster or temporary cluster: what you pay for",
         "body": "A cluster is a group of machines that work together. Dataproc creates clusters for Spark. If the work never stops, a cluster that is always on (persistent) makes sense. If the work is short, use an ephemeral cluster, which is created for one job and deleted at the end. With serverless Spark, Google manages the machines for you. BigQuery is different. On demand, you pay for the data that each query reads. With a reservation, you pay for slots, the units of computing power."
       },
       {
-        "title": "2. The cheapest machine is not always the cheapest job",
+        "title": "2. Total cost: a cheap machine can be more expensive",
         "body": "Start with the easy savings: turn off clusters and notebooks that nobody uses, and save results that many people ask for. Then add up the whole bill: storage, computing and network, because moving data out of a region costs money. Be careful with very small machines. Suppose one costs half as much per hour, but the job takes three times longer. You pay more, and the report is not ready in the morning."
       },
       {
-        "title": "3. Walk through the 30-minute weekly job",
+        "title": "3. Example: a weekly job of 30 minutes",
         "body": "Every Sunday, a Spark job cleans the billing files for 30 minutes. A week has 168 hours, and the cluster is on for all of them. So the company pays for more than 167 hours of waiting. The solution has two parts. The files stay in Cloud Storage, so nothing is lost when the machines disappear. The job runs on serverless Spark or on an ephemeral Dataproc cluster, which is deleted when the job ends."
       },
       {
-        "title": "4. Count the cost of a job that ends well",
+        "title": "4. Failed attempts also cost money",
         "body": "If a job fails twice and works the third time, its real cost is the three attempts. Add the reads from storage, the data that moves between regions and the time of the people who repair it. Spot VMs are much cheaper machines that Google can take back at any moment. Use them for work that can be repeated. Never use them for the master node, the machine that directs the others, because losing it can stop the whole job.",
         "references": [
           "spark",
@@ -6539,7 +6539,7 @@
         "expansion": true
       },
       {
-        "title": "5. Know your contract before you promise savings",
+        "title": "5. On demand or reservation: when reading less saves money",
         "body": "Suppose your queries read 90 percent less data. On demand, the cost of those queries falls by about 90 percent, because you pay for data read. With a fixed reservation, the bill does not change by itself, because you pay for slots. The slots are now free for other queries, which is useful. But you save money only if you then reduce the reservation or avoid buying a larger one.",
         "references": [
           "bqcost",
@@ -6548,7 +6548,7 @@
         "expansion": true
       },
       {
-        "title": "6. Check that the work still arrives on time",
+        "title": "6. What to compare after a change to save money",
         "body": "After each change, run the same job with the same data and compare four things: the cost, how long it takes, how often it fails and how recent the data is. If you change the data too, you will not know what caused the difference. Then look at the deadline. If the report was ready at 8 and now arrives at 11, you did not save money. You moved the problem to someone else.",
         "references": [
           "jobs",
@@ -6678,7 +6678,7 @@
     "lead": "In BigQuery on demand, you pay for the data a query reads, not for the rows you see.",
     "sections": [
       {
-        "title": "1. See the price before you run the query",
+        "title": "1. Dry run: see how much a query will read",
         "body": "A dry run is a test that tells you how many bytes a query will read. It does not run the query, and it is free. Use it like the price label in a shop. You can also set a limit with maximum_bytes_billed. If the query would read more than that, BigQuery rejects it and you pay nothing. LIMIT 100 is not that kind of limit. In a table without clustering, it only reduces the rows on your screen.",
         "references": [
           "bqcost",
@@ -6686,7 +6686,7 @@
         ]
       },
       {
-        "title": "2. Paying for slots changes the problem",
+        "title": "2. BigQuery Editions: pay for slots, not for bytes",
         "body": "With BigQuery Editions, you do not pay for bytes. You pay for slots, the units of computing power. A reservation is a group of slots for your team. You set a maximum, and the number goes up and down with the work (autoscaling). In the Enterprise editions you can also have a baseline, a number of slots that is always ready. A bad query does not cost more per byte here. But it occupies slots, and the queries of other people wait in a queue.",
         "references": [
           "slots",
@@ -6694,7 +6694,7 @@
         ]
       },
       {
-        "title": "3. Improve a query and prove it",
+        "title": "3. Example: a query that reads only 4 columns",
         "body": "Dozens of dashboards read a table with 80 columns and several years of data. They need 4 columns and the last month. First, write down the bytes read and the time. Then make one change at a time. Replace SELECT * with the 4 columns. Add a filter by the partition date. If many dashboards ask for the same total, try a materialized view. After each change, compare the bytes, the time and the result, which must stay the same.",
         "references": [
           "compute",
@@ -6835,19 +6835,19 @@
     "lead": "Build the daily process in small steps, so you can repeat any step without damaging the data.",
     "sections": [
       {
-        "title": "1. Learn what a DAG is and who runs it",
+        "title": "1. DAG and Airflow: what they are",
         "body": "A DAG is a list of tasks with their order: first copy, then load, then report. It never goes in circles. Apache Airflow is a program that runs DAGs on a schedule. Google offers it as Managed Service for Apache Airflow (formerly Cloud Composer, the name in the exam guide). For a few simple calls between services, Workflows is lighter, because you do not maintain an Airflow environment. A task is idempotent when running it twice leaves the same result as running it once."
       },
       {
-        "title": "2. Give each step its own task",
+        "title": "2. One task for each step, to repeat only what failed",
         "body": "Suppose one long script copies, loads and reports. If the report fails, you must run everything again. With three tasks, Airflow repeats only the one that failed. How do you know where to cut? Ask: \"if this part fails, do I want to repeat only this part?\". If the answer is yes, make it a task. Give each task the date it must process, and send an alert as soon as one fails, not the next morning."
       },
       {
-        "title": "3. Walk through a nightly process with encrypted files",
+        "title": "3. Example: a nightly process with encrypted files",
         "body": "A partner leaves encrypted files on an SFTP server, a server for exchanging files safely. The DAG has four tasks: download the files, decrypt them into Cloud Storage, transform them with SQL in BigQuery and send an email. One night the decryption fails because the key expired. The team renews the key and repeats only that task. The download is not repeated, and the next tasks continue from there."
       },
       {
-        "title": "4. Use the date of the data, not today's date",
+        "title": "4. Data interval: use the date of the data, not today's",
         "body": "Each Airflow run belongs to a period, called the data interval, for example the sales of March 3. That date does not change, even if you repeat the run in April. CURRENT_DATE is different: it always returns today. If the SQL uses it, repeating March 3 in April writes the rows under an April date. So pass the date of the interval to the query. You need this for a backfill, which means processing past days again.",
         "references": [
           "composer",
@@ -6856,7 +6856,7 @@
         "expansion": true
       },
       {
-        "title": "5. Make a repeated task leave the same result",
+        "title": "5. Idempotent task: the same result if you repeat it",
         "body": "If a task adds rows and you run it twice, you get double rows. There are two common solutions. Replace the whole part of that day each time, so the second run writes over the first. Or use MERGE, which updates the row if it exists and inserts it if it does not. Also, let a task fail when something is missing. If it hides the error and finishes \"well\", the next tasks work with incomplete data and nobody knows.",
         "references": [
           "composer",
@@ -6865,7 +6865,7 @@
         "expansion": true
       },
       {
-        "title": "6. Put the quality check before the report",
+        "title": "6. Quality check: before you publish the report",
         "body": "A quality check asks simple things: are there rows for today, are there empty customer IDs, does the total match the source? In the DAG, place it before the publishing task, so the report waits for its answer. If the check runs apart and only sends an alert, the wrong report is published anyway. Then test the check itself: give it bad data on purpose and confirm that the report does not go out.",
         "references": [
           "dataform",
@@ -6994,7 +6994,7 @@
     "lead": "In Airflow, a failed task runs again by itself. Make sure that the second try does not damage anything.",
     "sections": [
       {
-        "title": "1. Airflow gives the orders, others do the heavy work",
+        "title": "1. Airflow coordinates, other services process the data",
         "body": "Think of Airflow as the conductor of an orchestra. It says who plays and when, but it plays no instrument. It should tell BigQuery, Dataflow or Dataproc to process the data, and wait for them to finish. If you process millions of rows inside an Airflow task, its small machines, called workers, run out of memory and delay the other DAGs. About the name: the exam says Cloud Composer, and the 2026 documentation says Managed Service for Apache Airflow.",
         "references": [
           "composer3",
@@ -7002,14 +7002,14 @@
         ]
       },
       {
-        "title": "2. Ask for an exact file, not for the newest one",
+        "title": "2. Ask for the file of a date, not for the newest one",
         "body": "A task that looks for \"the newest file\" can find a different one each time. Ask for the file of its date, for example sales/2026-03-03. Then a retry reads the same file, even hours later. There is also a hidden problem with disks. Each task may run on a different worker, and its local disk is temporary. If one task saves a file there, the next one may not find it. Save it in Cloud Storage.",
         "references": [
           "airflow-practices"
         ]
       },
       {
-        "title": "3. Walk through a message that fails after the load",
+        "title": "3. Example: the load works and the message fails",
         "body": "The DAG has two tasks: load the sales and send a message. The load works, and the message fails. Airflow repeats only the message, so the sales are safe. Now imagine that a worried person runs the load again by hand. If the task adds rows, the sales are now double. If it replaces the whole day (WRITE_TRUNCATE on that partition) or uses MERGE, the total stays the same. That is why every write must be ready to be repeated.",
         "references": [
           "airflow-practices",
@@ -7150,19 +7150,19 @@
     "lead": "Give dashboards and heavy jobs separate computing power in BigQuery, so one does not slow the other.",
     "sections": [
       {
-        "title": "1. Learn what slots and reservations are",
+        "title": "1. Slots and reservations: what they are",
         "body": "A slot is a unit of computing power in BigQuery. A large query uses many slots at once. A reservation is a group of slots that you set apart for some projects, like a lane only for buses. The baseline is the number of slots that is always ready, and it exists in the Enterprise and Enterprise Plus editions. Autoscaling adds more slots when there is work, up to your maximum. The Standard edition has only autoscaling."
       },
       {
-        "title": "2. Measure first, then divide",
+        "title": "2. Measure slot use before you create reservations",
         "body": "Before you create reservations, look at how many slots each kind of work really uses during the day. INFORMATION_SCHEMA, a group of system tables in BigQuery, has that history. Perhaps the dashboards need a few slots all morning, and the load needs many for one hour. Then assign each project to its own reservation. You can also mark a query as interactive, to start as soon as possible, or as batch, to wait until there is capacity."
       },
       {
-        "title": "3. Walk through the slow morning",
+        "title": "3. Example: slow dashboards in the morning",
         "body": "The night load finished late, so at 9 it is still running. The managers open their dashboards, and everything waits. The team makes two reservations. The dashboards project gets one with a baseline, so some slots are always ready, plus autoscaling for busy hours. The load project gets another one with its own maximum. The next time the load is late, it uses its own slots, and the dashboards open as usual."
       },
       {
-        "title": "4. Priority is the place in the line, not your own lane",
+        "title": "4. Interactive priority is not the same as a reservation",
         "body": "Imagine one supermarket checkout. Interactive priority puts you near the front of the line, but if someone with three full carts is already paying, you still wait. A separate reservation is another checkout, only for you. So the interactive or batch label only affects when a query starts. It does not protect the slots that it needs while it runs. For that, you need separate reservations.",
         "references": [
           "reservations",
@@ -7171,7 +7171,7 @@
         "expansion": true
       },
       {
-        "title": "5. Read the numbers of a reservation",
+        "title": "5. Baseline and maximum: the numbers of a reservation",
         "body": "Suppose a reservation has a baseline of 100 slots and a maximum of 300. The 100 are always ready, and you pay for them even when nobody works. When there is more work, BigQuery adds slots in groups of 50, up to 300, and removes them later. So the maximum limits what you can spend on slots. It does not limit the cost of other things, such as storing the data.",
         "references": [
           "reservations"
@@ -7179,7 +7179,7 @@
         "expansion": true
       },
       {
-        "title": "6. A budget warns you, but it does not stop the spending",
+        "title": "6. Budgets: they warn you, but they do not stop the spending",
         "body": "In Cloud Billing you can create a budget with alerts, for example at 50, 90 and 100 percent. When the spending reaches one of them, you receive an email or a Pub/Sub message. The services keep running and costing money. Some teams connect a script that turns everything off, called a kill switch. Be careful with it: it can also stop the process that charges your customers. To limit the slots, use the maximum of the reservation.",
         "references": [
           "budget",
@@ -7307,19 +7307,19 @@
     "lead": "When something fails, find the cause before you add machines. The metrics and the logs tell you where to look.",
     "sections": [
       {
-        "title": "1. Learn which signals to watch",
+        "title": "1. Which signals to watch: data and machines",
         "body": "Watch two groups of signals. The first is about the data: is it recent, is it complete, and how many messages went to the dead-letter queue, the place for messages that could not be processed? The second is about the machines: CPU, memory and slots. For a slow query in BigQuery, open its execution graph, which shows the time of each step. INFORMATION_SCHEMA is a group of system tables with the history of the queries. Together they tell you whether the query was working or waiting."
       },
       {
-        "title": "2. Read the whole error message",
+        "title": "2. Quota error or Resources exceeded: the difference",
         "body": "Two errors look alike and need opposite solutions. A quota error says that you sent too many requests per minute. You can send fewer, or ask for a higher limit. `Resources exceeded` says that one query needed more memory than it could use, for example to sort a huge table. A higher request limit does nothing for it. You must change the query. So read the complete message before you ask for more of anything."
       },
       {
-        "title": "3. Walk through a sort that does not fit",
+        "title": "3. Example: an ORDER BY that runs out of memory",
         "body": "A daily query sorts a billion rows with ORDER BY and fails with Resources exceeded. To give the final order, one worker must put all the rows together, and they do not fit in its memory. The execution graph shows it: the last step receives all the rows. The team looks at the report and sees that it needs only the 100 largest sales. It removes unused columns, filters by date and adds LIMIT 100 after ORDER BY. Now the query finishes."
       },
       {
-        "title": "4. A healthy machine can produce nothing",
+        "title": "4. Healthy machines, but no new rows in the table",
         "body": "Dataflow shows a calm CPU of 40 percent and no alarms. But the table has not received a single row since noon. What happened? The source renamed a column, and every message now goes to the dead-letter queue. The machines work well, but on rejected messages. So put three data charts next to the CPU: the age of the newest row, how many rows arrived compared with a normal day and how many were rejected.",
         "references": [
           "alerts",
@@ -7328,7 +7328,7 @@
         "expansion": true
       },
       {
-        "title": "5. Each question has its own tool",
+        "title": "5. Which tool answers each question",
         "body": "\"Who deleted the table?\" or \"who changed this permission?\" is a question for Cloud Audit Logs, the record of actions. \"Why is this query slow?\" is for the execution graph and INFORMATION_SCHEMA. \"Is the queue growing?\" is for Cloud Monitoring, which draws charts and sends alerts, for example about the oldest message waiting in Pub/Sub or the delay in Dataflow. Save the ID of each run, so you can find the same run in all of them.",
         "references": [
           "auditlogs",
@@ -7337,7 +7337,7 @@
         "expansion": true
       },
       {
-        "title": "6. Test one cause at a time",
+        "title": "6. Hot key: test one cause at a time",
         "body": "Suppose one customer sends half of all the messages. All of them go to the same worker, because they have the same key. That is a hot key. If you add 20 workers, that one is still full and the others have little to do. So write the idea first: \"one key has too many messages\". Check it in the numbers for each step. Change only that, run the same input again and confirm that it is faster and that the total is still correct.",
         "references": [
           "dftrouble",
@@ -7346,7 +7346,7 @@
         "expansion": true
       },
       {
-        "title": "7. Find the message in Cloud Logging",
+        "title": "7. Cloud Logging: how to find an error message",
         "body": "Cloud Monitoring keeps numbers. Cloud Logging keeps messages, such as the error text that a Dataflow worker writes. Open the Logs Explorer, its search page. Choose the service and the time, and keep only the errors. If one message matters every day, create a log-based metric, which counts the messages that match a filter. Cloud Monitoring can then draw that number and send an alert when it grows. The count starts when you create the metric. It does not include older messages.",
         "references": [
           "logmetrics",
@@ -7355,7 +7355,7 @@
         "expansion": true
       },
       {
-        "title": "8. Choose where the logs are kept",
+        "title": "8. Log sinks: where to keep the logs",
         "body": "Logs first go to log buckets, which keep them for a limited time. A log sink is a rule that also sends the logs that match a filter to another place. Choose the place by its use. BigQuery lets you study logs with SQL next to your other data. Cloud Storage keeps them for years. Pub/Sub passes them to a tool outside Google Cloud. A sink handles only the logs that arrive after you create it, so create it before an auditor asks for last year.",
         "references": [
           "logrouting"
@@ -7485,7 +7485,7 @@
     "lead": "A slow query leaves clues. BigQuery shows whether it was waiting, reading too much or moving too many rows.",
     "sections": [
       {
-        "title": "1. Was it waiting or working?",
+        "title": "1. Was the query waiting for slots or working?",
         "body": "Start with this question. If the query was waiting for free slots, its SQL may be fine, and the problem is that many queries run at the same hour. If it was working, look at the slowest step in the execution graph. Did it read many columns or days that it does not need? Did a join create many more rows than it received? Did one worker take much longer than the others, because one value repeats too much? Or was it sorting a huge table?",
         "references": [
           "jobs",
@@ -7493,14 +7493,14 @@
         ]
       },
       {
-        "title": "2. Understand the error Resources exceeded",
+        "title": "2. Resources exceeded: what it means and how to fix it",
         "body": "This error means that the query needed more memory or working space than it had. It does not mean that you sent too many requests. The two common cases have different solutions. In a large join, BigQuery moves rows between workers (shuffle) and can run out of space for them. There, more slots can help. In a huge sort, one worker needs too much memory. There, you usually have to rewrite the query, for example to sort fewer rows.",
         "references": [
           "errors"
         ]
       },
       {
-        "title": "3. Compare the estimate with what really happened",
+        "title": "3. Estimated bytes and real bytes: compare them",
         "body": "Before the query, a dry run estimates the bytes it will read. In a table with clustering, the real number can be lower, because BigQuery skips blocks while it runs. After the query, its details show the real bytes and the slot-milliseconds, the total computing work. One slot working for one second is 1,000. If you pay on demand, look at the bytes. If you pay for a reservation, look at the slot-milliseconds.",
         "references": [
           "bqcost",
@@ -7625,7 +7625,7 @@
     "lead": "When live data arrives late, follow it from the queue to the table to find where it stops.",
     "sections": [
       {
-        "title": "1. Learn three clocks that measure delay",
+        "title": "1. Three numbers that measure the delay",
         "body": "In Pub/Sub, the oldest unacked message age says how long the oldest message has waited for someone to confirm it. In Dataflow, system latency is the longest time that one item has been in process or waiting for it, including the wait at the source. Data freshness compares the time of the event with the time now: if the pipeline is processing the purchases of 10:00 and it is 10:15, it is 15 minutes behind. Look at the three together, because each one shows a different problem.",
         "references": [
           "dfmetrics",
@@ -7633,7 +7633,7 @@
         ]
       },
       {
-        "title": "2. Free machines and a growing queue",
+        "title": "2. Example: free machines and a queue that grows",
         "body": "The number of purchases is normal. The Dataflow machines use only 20 percent of their CPU. And the queue in Pub/Sub keeps growing. It looks strange: if the machines are free, why do they not work? Because they are waiting. The logs show that BigQuery rejects each write, for a missing permission or a quota that is used up. More machines would only wait with them. Repair the destination, which is also called the sink.",
         "references": [
           "dfmetrics",
@@ -7642,7 +7642,7 @@
         ]
       },
       {
-        "title": "3. Turn \"fast\" into a promise you can measure",
+        "title": "3. SLO: a goal for the delay that you can measure",
         "body": "\"The data must arrive fast\" cannot be measured. An SLO (Service Level Objective) can: \"99 percent of the valid purchases can be queried in BigQuery within 5 minutes\". Then connect three things to it. An alert when the promise is in danger. A person who receives it. And a runbook, a written guide with the steps to follow. After the repair, compare the purchases in the source with those in BigQuery, to be sure that no late one is missing.",
         "references": [
           "alerts",
@@ -7783,19 +7783,19 @@
     "lead": "Before a disaster, decide how much data you can lose and how long you can be stopped. Then choose the backup.",
     "sections": [
       {
-        "title": "1. Learn two promises and three tools",
+        "title": "1. RPO, RTO and the recovery tools of BigQuery",
         "body": "RPO (Recovery Point Objective) is how much recent data you accept losing, for example one hour. RTO (Recovery Time Objective) is how long the service may be stopped. BigQuery has three tools. Time travel shows a table as it was at a moment in the last 7 days. A snapshot keeps one chosen state for longer. Cross-region replication keeps a copy that you can read in another region. But alone, that copy cannot accept writes while the main region is down."
       },
       {
-        "title": "2. Make copies more often than your promise",
+        "title": "2. How often to make copies to meet the RPO",
         "body": "If you promise to lose at most one hour, a copy every hour is not enough, because the copy also takes time to finish. Leave a margin, for example every 30 minutes. Then check that you could really use the copy. Is it outside the region that can fail? Is the encryption key (Cloud KMS) available in the other region? Does someone there have permission to restore it? The only way to be sure is to restore one from time to time."
       },
       {
-        "title": "3. Walk through a daily copy that breaks its promise",
+        "title": "3. Example: a daily copy that does not meet the RPO",
         "body": "A company copies its data once a day, at midnight, and the copy takes one hour. It promises to lose less than 24 hours of data. Now the worst case: everything fails at 00:59, just before tonight's copy ends. That copy is not usable. The last good one shows the data as it was at midnight yesterday, almost 25 hours ago. The promise is broken. The company needs copies more often, or a replica that is always being updated."
       },
       {
-        "title": "4. A second machine also copies your mistakes",
+        "title": "4. High availability does not replace a backup",
         "body": "High availability in Cloud SQL keeps a second machine ready in another zone. If the first zone fails, the second one continues. But it copies every change at once, and that includes a wrong DELETE. In that second, both machines have lost the rows. So you need two protections. High availability is for a machine that fails. A backup from before the mistake is for a person or a program that fails. To survive the loss of a region, keep a copy outside it.",
         "references": [
           "bqreliability",
@@ -7804,7 +7804,7 @@
         "expansion": true
       },
       {
-        "title": "5. Count from the last copy that finished",
+        "title": "5. How to calculate the data and time you lost",
         "body": "A copy that has not finished cannot be used. To know how much data you lost, find the last complete copy and look at the moment it represents. To know how long the service will be stopped, add every step, not only the restore: notice the problem, decide what to do, get the keys, restore the data, check the totals and connect the applications again. The restore may take 20 minutes and the whole process three hours.",
         "references": [
           "replication",
@@ -7813,7 +7813,7 @@
         "expansion": true
       },
       {
-        "title": "6. Match each problem with its tool",
+        "title": "6. Which tool to use for each problem",
         "body": "Someone changed a table by mistake yesterday: use time travel. You need the table as it was at the end of last month: use a snapshot that you saved that day. The whole region is down: cross-region replication on its own is not intended as a plan for this case. BigQuery managed disaster recovery, in the Enterprise Plus edition, adds failover, which means moving the work to the other region. Keeping files for ten years because of a law is another subject, called retention.",
         "references": [
           "time",
@@ -7944,7 +7944,7 @@
     "lead": "Having a backup is not enough. Write the steps to use it and practice them before the bad day.",
     "sections": [
       {
-        "title": "1. Write the guide for the person on duty",
+        "title": "1. Runbook: what the emergency guide must say",
         "body": "A runbook is a written guide for a problem, like the emergency instructions in a building. Write one for each kind of failure. It answers six questions. How do we notice the problem? Who decides? Where is the copy? Which permissions (IAM) and keys (Cloud KMS) are needed? Which exact commands restore it? How do we check the totals before we let people in again? \"There is a file in a bucket\" answers only one of them.",
         "references": [
           "bqreliability",
@@ -7952,7 +7952,7 @@
         ]
       },
       {
-        "title": "2. Measure until people can work again",
+        "title": "2. The real RTO: until people can work again",
         "body": "The team says: \"we restored the table in 20 minutes\". But the analysts could not open their reports for two more hours, because the new table had no permissions. For the business, the service was stopped all that time. So start the clock when the problem begins and stop it when people work normally. For the lost data, look at the moment of the last complete copy.",
         "references": [
           "snapshot",
@@ -7960,7 +7960,7 @@
         ]
       },
       {
-        "title": "3. Practice in a safe place",
+        "title": "3. Drill: practice the recovery in a separate project",
         "body": "Do a drill a few times a year, in a separate project, never on the real data. Choose a story: \"this region does not answer\". Ask someone who did not write the guide to follow it, and take the time of each step. You will find small surprises: a key that cannot be opened, a permission that expired, a dashboard that points to the old table. Write what you really tested and what you only suppose, and correct the guide the same day.",
         "references": [
           "cmek",
