@@ -56,6 +56,22 @@
       "es": "Mucha gente dice que las bases NoSQL no tienen transacciones. No es exacto. Firestore puede cambiar varios documentos en una transacción. Bigtable solo puede garantizar un cambio dentro de una fila. Spanner puede garantizar cambios en muchas filas, incluso en regiones distintas. Así que no decidas por la etiqueta. Pregunta cuántas filas deben cambiar juntas y comprueba que el servicio lo promete.",
       "src": "e9a15e9afa6a"
     },
+    "sections.6.title": {
+      "es": "7. Clave de fila en Bigtable: escribe la pregunta en el nombre de la fila",
+      "src": "576ead82a344"
+    },
+    "sections.6.body": {
+      "es": "Bigtable guarda sus filas en el orden de su clave de fila, como los nombres en una guía telefónica. Encuentra rápido una clave, todas las que empiezan con el mismo texto o todo lo que hay entre dos claves. Cualquier otra búsqueda lee la tabla completa. Por eso escribe primero tu pregunta más común y arma la clave para ella. Para \"dónde estuvo el camión 42 el 3 de mayo\", pon el camión y después la fecha y la hora: 042#2026-05-03#10:15. Las filas de ese camión están juntas, así que una lectura corta las encuentra. El orden es por texto, no por número, así que 9 va después de 42. Agrega ceros delante, como 009 y 042.",
+      "src": "6448540fb288"
+    },
+    "sections.7.title": {
+      "es": "8. Malas claves de fila: cómo evitar un hotspot",
+      "src": "69ba207a7818"
+    },
+    "sections.7.body": {
+      "es": "Si todas las claves empiezan con la hora, todas las filas nuevas van al mismo lugar, y una máquina hace el trabajo mientras las demás esperan. Eso es un hotspot. Los ID que suben de uno en uno también pueden causarlo. Empieza con algo que tenga muchos valores distintos, como el camión, y pon la hora después. No actualices la misma fila cada segundo. Escribe una fila nueva por cada lectura. Y no uses como clave un hash, un código que parece al azar. Reparte el trabajo, pero las filas de un camión ya no están juntas, así que no puedes leerlas de una vez.",
+      "src": "11aedf44a5c0"
+    },
     "trap": {
       "es": "BigQuery es rápido para informes, pero no está hecho para procesar miles de compras pequeñas al mismo tiempo.",
       "src": "fa6b498a8ad3"
@@ -161,8 +177,8 @@
       "src": "67d7947d6f14"
     },
     "verification.note": {
-      "es": "Se comprobaron Bigtable como NoSQL de columnas anchas, el modelo de documentos de Firestore, la consistencia fuerte de Spanner a gran escala, la compatibilidad de AlloyDB con PostgreSQL y Cloud SQL como base relacional administrada. No se comprobó el alcance de las transacciones de Spanner.",
-      "src": "d1bafe605ce1"
+      "es": "Se comprobó cómo Bigtable ordena y encuentra las filas, qué claves causan hotspots y que sus transacciones cubren una sola fila. Sigue vigente la revisión anterior de las demás bases de datos. No se comprobó el alcance de las transacciones de Spanner.",
+      "src": "26e2c20d5f02"
     }
   },
   "lifecycle": {
