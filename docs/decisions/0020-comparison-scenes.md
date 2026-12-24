@@ -22,4 +22,4 @@ Decision 0019 drew the key card building. Five more lessons explain an idea with
 
 ## Consequences
 
-A comparison added to a lesson later has no picture until someone draws it. To undo, remove the entry of the scene in `LessonScenes.jsx`.
+A comparison added to a lesson later has no picture until someone draws it. The star schema of `warehouse-model` was drawn on 2026-12-24 with the same frame, because its name describes a shape. To undo, remove the entry of the scene in `LessonScenes.jsx`.

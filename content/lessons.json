@@ -4394,6 +4394,24 @@
           "bqwindow"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Normalization: write each fact only once",
+        "body": "A shop writes the phone of the customer in every order. The customer changes it, someone forgets three orders, and now there are two phones. A normalized design avoids this: one table of customers, one of orders, and the customer ID links them. It suits the app of the shop, which changes small pieces of data all day. The cost appears when you read, because a report must join the tables again. That is why tables for analysis are often denormalized: related data stays together. In BigQuery, nesting is the recommended way to do it.",
+        "references": [
+          "bqnested",
+          "dwschema"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Star schema: one table of events and others that describe it",
+        "body": "In a star schema, the fact table is in the center. It has one row per sale, with its amount and some IDs. Around it are the dimension tables, which describe the customer, the product, the store and the date. To see sales by city, you join the sales with the stores. BigQuery supports this design. Nest the data that belongs to one row and is read with it, such as the products of an order. Use a dimension table for data that many sales share, such as the stores, so you change it in one place.",
+        "references": [
+          "bqnested",
+          "dwschema"
+        ],
+        "expansion": true
       }
     ],
     "trap": "LIMIT 10 shows ten rows, but in a table without clustering (non-clustered) BigQuery still reads the full columns, and you pay for them.",
@@ -4402,7 +4420,8 @@
       "cluster",
       "compute",
       "bqnested",
-      "bqmerge"
+      "bqmerge",
+      "dwschema"
     ],
     "code": "",
     "level": "Core",

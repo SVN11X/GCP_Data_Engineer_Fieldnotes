@@ -5,9 +5,9 @@ const text=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const src=text('src/app/components/LessonScenes.jsx'),lessons=JSON.parse(text('content/lessons.json'));
 const keys=[...src.matchAll(/^  '([\w-]+):sec-(\d+)': \{/gm)].map(m=>[m[1],Number(m[2])]);
 
-test('every comparison in a lesson has its drawing',()=>{
+test('every comparison in a lesson has its drawing, and so does the star schema',()=>{
  const compared=lessons.flatMap(l=>l.sections.map((s,i)=>/^Think of |\. Think of |^Imagine /.test(s.body)?l.id+':'+(i+1):null)).filter(Boolean);
- assert.deepEqual(keys.map(k=>k.join(':')).sort(),compared.sort());
+ assert.deepEqual(keys.map(k=>k.join(':')).sort(),[...compared,'warehouse-model:8'].sort());
 });
 test('every drawing has a text alternative and as many parts in both languages',()=>{
  const blocks=src.split(/^  '[\w-]+:sec-\d+': \{/m).slice(1);

@@ -9426,5 +9426,115 @@
     "issues": [],
     "reviewNote": "Original first practice scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
     "difficulty": "Foundation"
+  },
+  {
+    "id": "lab-172",
+    "number": 172,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.2",
+    "lesson": "warehouse-model",
+    "text": "A company writes the phone of the supplier in every product row. After a change, some products show the old phone and others the new one. Which design prevents this?",
+    "html": "A company writes the phone of the supplier in every product row. After a change, some products show the old phone and others the new one. Which design prevents this?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Partition the products by date, so each day keeps its own phone.",
+        "html": "Partition the products by date, so each day keeps its own phone.",
+        "why": "Partitions help a query read less. The phone is still written in many rows."
+      },
+      {
+        "letter": "B",
+        "text": "Keep the phone in a suppliers table and its ID in each product.",
+        "html": "Keep the phone in a suppliers table and its ID in each product.",
+        "why": "The phone is written once, so one change is enough. The ID finds it."
+      },
+      {
+        "letter": "C",
+        "text": "Cluster the products by supplier, so that its rows stay together.",
+        "html": "Cluster the products by supplier, so that its rows stay together.",
+        "why": "The rows are easier to find, but each one still keeps its own copy."
+      },
+      {
+        "letter": "D",
+        "text": "Run a query every night that lists products with two phones.",
+        "html": "Run a query every night that lists products with two phones.",
+        "why": "It finds the error after it happens. It does not prevent it."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Normalizing writes each fact once. It suits data that changes often in small pieces.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqnested",
+      "dwschema"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-173",
+    "number": 173,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.2",
+    "lesson": "warehouse-model",
+    "text": "A BigQuery table has one row per sale. Many reports group the sales by product category, and the team often moves products to another category. Reports must use the current category. Which design fits best?",
+    "html": "A BigQuery table has one row per sale. Many reports group the sales by product category, and the team often moves products to another category. Reports must use the current category. Which design fits best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Write the category in every sale and update old rows after each change.",
+        "html": "Write the category in every sale and update old rows after each change.",
+        "why": "The report is simple, but each change rewrites many old sales."
+      },
+      {
+        "letter": "B",
+        "text": "Nest the whole list of products and categories inside each sale.",
+        "html": "Nest the whole list of products and categories inside each sale.",
+        "why": "Nest only what belongs to the sale. This repeats the whole list in every row."
+      },
+      {
+        "letter": "C",
+        "text": "Keep the sales in a fact table and join a products table by its ID.",
+        "html": "Keep the sales in a fact table and join a products table by its ID.",
+        "why": "The category changes in one row of the products table, and every report sees it."
+      },
+      {
+        "letter": "D",
+        "text": "Create one table of sales per category and move the rows when it changes.",
+        "html": "Create one table of sales per category and move the rows when it changes.",
+        "why": "Each change moves many rows, and a report on all sales must read every table."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "This is a star schema. The sales are the facts, and the products describe them in one place.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqnested",
+      "dwschema"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
   }
 ]

@@ -1,6 +1,6 @@
 import React from 'react';
 
-/* Drawings for the comparisons that the lessons make. See docs/decisions/0019 and 0020. */
+/* Drawings for the comparisons that the lessons make, and for the star schema. See docs/decisions/0019 and 0020. */
 
 const LINE = 'var(--border-strong)';
 
@@ -213,6 +213,40 @@ function Checkouts() {
   );
 }
 
+const STAR = [
+  { x: 6, y: 8, dot: [130, 84] },
+  { x: 270, y: 8, dot: [230, 84] },
+  { x: 6, y: 142, dot: [130, 146] },
+  { x: 270, y: 142, dot: [230, 146] },
+];
+
+function StarSchema() {
+  return (
+    <>
+      {STAR.map((t, i) => (
+        <g key={i}>
+          <path d={`M${t.dot[0]} ${t.dot[1]} L${t.x === 6 ? 90 : 270} ${t.y + 32}`} stroke="var(--success)" strokeWidth="3" strokeDasharray="5 4" />
+          <rect x={t.x} y={t.y} width="84" height="64" rx="5" fill="var(--surface-2)" stroke={LINE} strokeWidth="2" />
+        </g>
+      ))}
+      <Person x={48} y={66} scale={0.45} />
+      <Obj name="tomato" x={294} y={22} size={36} />
+      <path d="M24 170 V198 H72 V170" fill="var(--surface)" stroke="var(--fg-muted)" strokeWidth="2.5" />
+      <path d="M20 170 L27 154 H69 L76 170 Z" fill="var(--accent)" />
+      <rect x="42" y="180" width="12" height="18" fill="var(--fg-muted)" />
+      <rect x="292" y="156" width="40" height="38" rx="3" fill="var(--surface)" stroke="var(--fg-muted)" strokeWidth="2.5" />
+      <path d="M292 167 H332 M302 151 V160 M322 151 V160" stroke="var(--fg-muted)" strokeWidth="2.5" />
+      <path d="M300 176 h6 M309 176 h6 M318 176 h6 M300 185 h6 M309 185 h6" stroke="var(--fg-muted)" strokeWidth="4" />
+      <rect x="130" y="56" width="100" height="118" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2.5" />
+      <path d="M130 78 H230 M130 102 H230 M130 126 H230 M130 150 H230 M180 56 V174" stroke="var(--accent)" strokeWidth="1.5" />
+      {STAR.map((t, i) => <circle key={i} cx={t.dot[0]} cy={t.dot[1]} r="5" fill="var(--success)" />)}
+      <Badge x={180} y={42} n={1} />
+      <Badge x={90} y={8 + 6} n={2} />
+      <Badge x={110} y={62} n={3} />
+    </>
+  );
+}
+
 const SCENES = {
   'least-privilege:sec-1': {
     Art: KeyCard,
@@ -323,6 +357,25 @@ const SCENES = {
         ['Prioridad interactiva', 'estás cerca del inicio de la fila, pero igual esperas.'],
         ['Consulta pesada', 'ya está pagando tres carros llenos y nadie la puede mover.'],
         ['Reserva separada', 'otra caja, solo para ti.'],
+      ],
+    },
+  },
+  'warehouse-model:sec-8': {
+    Art: StarSchema,
+    en: {
+      alt: 'A large sales table in the center. Lines link it to four small tables around it: customer, product, store and date.',
+      parts: [
+        ['Fact table', 'the sales, with one row for each one.'],
+        ['Dimension tables', 'the customer, the product, the store and the date. They describe each sale.'],
+        ['ID', 'the line that links a sale with its customer or its store.'],
+      ],
+    },
+    es: {
+      alt: 'Una tabla grande de ventas en el centro. Unas líneas la unen con cuatro tablas pequeñas alrededor: cliente, producto, tienda y fecha.',
+      parts: [
+        ['Tabla de hechos', 'las ventas, con una fila por cada una.'],
+        ['Tablas de dimensiones', 'el cliente, el producto, la tienda y la fecha. Describen cada venta.'],
+        ['ID', 'la línea que une una venta con su cliente o su tienda.'],
       ],
     },
   },
