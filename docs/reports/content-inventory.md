@@ -195,3 +195,5 @@ Archive SHA-256: c6602210fc23c1c5959b96e0dfc418eb8543e570262066521f26ee9f68b600a
 - [Write queries with Gemini assistance](https://docs.cloud.google.com/bigquery/docs/write-sql-gemini), Google Cloud, official, editorial date 2026-12-24.
 - [Create a Dataflow pipeline using Python](https://docs.cloud.google.com/dataflow/docs/guides/create-pipeline-python), Google Cloud, official, editorial date 2026-12-24.
 - [Dataflow security and permissions](https://docs.cloud.google.com/dataflow/docs/concepts/security-and-permissions), Google Cloud, official, editorial date 2026-12-24.
+- [Airflow quick start](https://airflow.apache.org/docs/apache-airflow/stable/start.html), Apache Airflow, official, editorial date 2026-12-24.
+- [Cloud Shell quotas and limits](https://docs.cloud.google.com/shell/docs/quotas-limits), Google Cloud, official, editorial date 2026-12-24.

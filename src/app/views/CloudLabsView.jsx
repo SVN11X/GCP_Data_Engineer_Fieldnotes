@@ -6,15 +6,18 @@ import { RichText } from '../components/Terms.jsx';
 const COPY = {
   en: {
     title: 'Labs in Google Cloud',
-    lead: 'Six short labs to do in your own Google Cloud account. Each one says what to run, what you should see and how to delete it.',
+    lead: 'Seven short labs to do in your own Google Cloud account. Each one says what to run, what you should see and how to delete it.',
     origin: 'The commands were checked against the official documentation. The site does not run them, and the results were not recorded from a real project.',
     minutes: n => `About ${n} minutes`,
-    free: 'Free sandbox, no card needed',
+    free: { sql: 'Free sandbox, no card needed', shell: 'Free in Cloud Shell' },
     billing: 'Needs a project with billing',
     open: 'Open lab',
     back: 'All labs',
     before: 'Before you start',
-    sandbox: ['Open BigQuery in the Google Cloud console and create a project.', 'Paste each query in the editor and press Run.'],
+    sandbox: {
+      sql: ['Open BigQuery in the Google Cloud console and create a project.', 'Paste each query in the editor and press Run.'],
+      shell: ['Open the Google Cloud console and press Activate Cloud Shell. It is a terminal inside the browser.', 'Keep the same session open until the end. It closes after 40 minutes without use.'],
+    },
     paid: ['Create a new project only for this lab and link a billing account.', 'It can cost money. The data is tiny, but check the current prices and the free limits first.'],
     sql: 'Open BigQuery in that project. Paste each query in the editor and press Run.',
     shell: 'Open Cloud Shell in that project. It is a terminal inside the browser. Keep the same session open, because the commands reuse PROJECT_ID.',
@@ -38,15 +41,18 @@ const COPY = {
   },
   es: {
     title: 'Laboratorios en Google Cloud',
-    lead: 'Seis laboratorios cortos para hacer en tu propia cuenta de Google Cloud. Cada uno dice qué ejecutar, qué deberías ver y cómo borrarlo.',
+    lead: 'Siete laboratorios cortos para hacer en tu propia cuenta de Google Cloud. Cada uno dice qué ejecutar, qué deberías ver y cómo borrarlo.',
     origin: 'Los comandos se revisaron con la documentación oficial. El sitio no los ejecuta y los resultados no se grabaron en un proyecto real.',
     minutes: n => `Unos ${n} minutos`,
-    free: 'Sandbox gratis, sin tarjeta',
+    free: { sql: 'Sandbox gratis, sin tarjeta', shell: 'Gratis en Cloud Shell' },
     billing: 'Necesita un proyecto con facturación',
     open: 'Abrir laboratorio',
     back: 'Todos los laboratorios',
     before: 'Antes de empezar',
-    sandbox: ['Abre BigQuery en la consola de Google Cloud y crea un proyecto.', 'Pega cada consulta en el editor y pulsa Run.'],
+    sandbox: {
+      sql: ['Abre BigQuery en la consola de Google Cloud y crea un proyecto.', 'Pega cada consulta en el editor y pulsa Run.'],
+      shell: ['Abre la consola de Google Cloud y pulsa Activate Cloud Shell. Es una terminal dentro del navegador.', 'Mantén abierta la misma sesión hasta el final. Se cierra después de 40 minutos sin uso.'],
+    },
     paid: ['Crea un proyecto nuevo solo para este laboratorio y vincula una cuenta de facturación.', 'Puede costar dinero. Los datos son mínimos, pero revisa antes los precios actuales y los límites gratuitos.'],
     sql: 'Abre BigQuery en ese proyecto. Pega cada consulta en el editor y pulsa Run.',
     shell: 'Abre Cloud Shell en ese proyecto. Es una terminal dentro del navegador. Mantén abierta la misma sesión, porque los comandos reutilizan PROJECT_ID.',
@@ -104,11 +110,11 @@ function Code({ run, code, about, copy }) {
 }
 
 function Tags({ lab, copy }) {
-  return <p className="mt-1 text-xs font-semibold text-[var(--fg-muted)]">{copy.minutes(lab.minutes)}. {lab.billing ? copy.billing : copy.free}.</p>;
+  return <p className="mt-1 text-xs font-semibold text-[var(--fg-muted)]">{copy.minutes(lab.minutes)}. {lab.billing ? copy.billing : copy.free[lab.steps[0].run]}.</p>;
 }
 
 function Lab({ lab, sources, l, copy, onNavigate }) {
-  const before = lab.billing ? [...copy.paid, copy[lab.steps[0].run]] : copy.sandbox;
+  const before = lab.billing ? [...copy.paid, copy[lab.steps[0].run]] : copy.sandbox[lab.steps[0].run];
   return (
     <>
       <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--fg)] sm:text-base"><RichText text={lab.goal[l]} /></p>
