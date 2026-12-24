@@ -183,6 +183,11 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
               </button>
             </div>
 
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-[var(--fg-muted)]">
+              <Languages className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-400" aria-hidden="true" />
+              {copy.home.examLanguage}
+            </p>
+
             {/* Compact live status strip */}
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-muted)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--fg)]">

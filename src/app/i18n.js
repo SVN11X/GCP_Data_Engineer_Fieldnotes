@@ -39,6 +39,7 @@ export const UI = {
       domainsTitle: 'The 5 parts of the exam, called domains',
       domainsSub: 'Choose one to see its lessons and questions.',
       lessonsCount: 'lessons',
+      examLanguage: 'The official exam is offered in English and Japanese.',
       activeQs: 'questions',
       weight: 'of the exam',
       studioTools: 'More ways to study',
@@ -186,6 +187,7 @@ export const UI = {
     },
     exam: {
       title: 'Practice exam with a timer',
+      language: 'The official exam is offered in English and Japanese. Practice in English at least once before you book it.',
       subtitle: 'Uses 113 questions written for this site. Each part of the exam has the same weight as in the official guide.',
       startFull: 'Start the full exam · 50 questions (120 min)',
       startSprint: 'Start the short exam · 15 questions (30 min)',
@@ -245,6 +247,7 @@ export const UI = {
       domainsTitle: 'Las 5 partes del examen, llamadas dominios',
       domainsSub: 'Elige una para ver sus lecciones y preguntas.',
       lessonsCount: 'lecciones',
+      examLanguage: 'El examen oficial se ofrece en inglés y japonés, no en español. Estudia en español y practica las preguntas en inglés.',
       activeQs: 'preguntas',
       weight: 'del examen',
       studioTools: 'Más formas de estudiar',
@@ -392,6 +395,8 @@ export const UI = {
     },
     exam: {
       title: 'Examen de práctica con tiempo',
+      language: 'El examen oficial se ofrece en inglés y japonés, no en español. Haz al menos un simulacro en inglés antes de reservarlo.',
+      languageSwitch: 'Cambiar a inglés',
       subtitle: 'Usa 113 preguntas escritas para este sitio. Cada parte del examen pesa lo mismo que en la guía oficial.',
       startFull: 'Empezar el examen completo · 50 preguntas (120 min)',
       startSprint: 'Empezar el examen corto · 15 preguntas (30 min)',

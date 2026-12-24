@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Timer, Flag, CheckCircle2, XCircle, Play, RotateCcw } from 'lucide-react';
+import { Timer, Flag, CheckCircle2, XCircle, Play, RotateCcw, Languages } from 'lucide-react';
 import { fetchData, localizeQuestion, equalAnswers } from '../store.js';
 import { RichText } from '../components/Terms.jsx';
 
@@ -25,7 +25,7 @@ export function domainQuotas(domains, total) {
   return Object.fromEntries(raw.map(r => [r.id, r.floor]));
 }
 
-export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam }) {
+export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam, onToggleLang }) {
   const isEs = lang === 'es';
   const [phase, setPhase] = useState('setup'); // setup | running | done
   const [questions, setQuestions] = useState([]);
@@ -196,6 +196,22 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
           </div>
           <h1 className="mt-3 text-2xl font-extrabold text-[var(--fg)] sm:text-3xl">{copy.exam.title}</h1>
           <p className="mt-2 text-sm text-[var(--fg-muted)]">{copy.exam.subtitle}</p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-700/40 bg-amber-500/12 p-4">
+            <p className="flex min-w-0 flex-1 basis-64 items-start gap-2.5 text-sm text-[var(--fg)]">
+              <Languages className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-400" aria-hidden="true" />
+              <span>{copy.exam.language}</span>
+            </p>
+            {isEs && (
+              <button
+                type="button"
+                onClick={onToggleLang}
+                className="min-h-[36px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600"
+              >
+                {copy.exam.languageSwitch}
+              </button>
+            )}
+          </div>
 
           {loadError && (
             <div className="mt-4 rounded-xl border border-rose-600/40 bg-rose-500/10 p-3 text-xs text-rose-800 dark:text-rose-200">

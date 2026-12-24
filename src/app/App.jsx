@@ -566,6 +566,7 @@ export default function App() {
                 copy={copy}
                 onRecordAttempt={handleRecordAttempt}
                 onSaveExam={exam => updateProgress(prev => ({ ...prev, exam }))}
+                onToggleLang={toggleLang}
               />
               </TermProvider>
             )}
