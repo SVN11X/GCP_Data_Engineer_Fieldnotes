@@ -584,6 +584,126 @@
         "en": "No. It only reaches a few days back. If you need older versions, use table snapshots or exports, and test that you can restore them.",
         "es": "No. Solo llega unos días hacia atrás. Si necesitas versiones más antiguas, usa snapshots de tablas o exportaciones, y prueba que puedes restaurarlas."
       }
+    },
+    {
+      "id": "airflow",
+      "domain": 5,
+      "lesson": "repeatability",
+      "billing": false,
+      "checked": "2026-12-24",
+      "minutes": 30,
+      "references": [
+        "airflowstart",
+        "airflow-practices",
+        "cloudshell",
+        "composer3"
+      ],
+      "title": {
+        "en": "Run a daily process with Airflow",
+        "es": "Ejecuta un proceso diario con Airflow"
+      },
+      "goal": {
+        "en": "Write a DAG, the list of tasks that Airflow runs in order. Run it for several days, repeat a day and see what happens when a task fails. Cloud Composer is Airflow managed by Google, and this lab does not create a Composer environment.",
+        "es": "Escribe un DAG, la lista de tareas que Airflow ejecuta en orden. Ejecútalo para varios días, repite un día y mira qué pasa cuando una tarea falla. Cloud Composer es Airflow administrado por Google, y este laboratorio no crea un entorno de Composer."
+      },
+      "steps": [
+        {
+          "run": "shell",
+          "code": "mkdir -p ~/airflow-lab/dags\ncd ~/airflow-lab\nexport AIRFLOW_HOME=~/airflow-lab\nexport AIRFLOW__CORE__LOAD_EXAMPLES=False\npython3 -m venv airflow-env\nsource airflow-env/bin/activate\nPY=$(python -c 'import sys; print(f\"{sys.version_info.major}.{sys.version_info.minor}\")')\npip install --no-cache-dir 'apache-airflow==3.4.1' \\\n  --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-$PY.txt\nairflow db migrate",
+          "body": {
+            "en": "Install Airflow in its own folder. This version needs Python 3.11 to 3.14. The constraints file fixes the version of each package, and the last command creates the small database where Airflow records each run.",
+            "es": "Instala Airflow en su propia carpeta. Esta versión necesita Python de 3.11 a 3.14. El archivo de restricciones fija la versión de cada paquete, y el último comando crea la pequeña base de datos donde Airflow anota cada ejecución."
+          },
+          "expect": {
+            "en": "The installation takes a few minutes. One of the last messages says Database migration done!",
+            "es": "La instalación tarda unos minutos. Uno de los últimos mensajes dice Database migration done!"
+          }
+        },
+        {
+          "run": "shell",
+          "code": "cat > orders.csv <<'EOF'\nday,store,total\n2026-01-01,Lima,50\n2026-01-01,Quito,30\n2026-01-02,Lima,100\nEOF\ncat > dags/daily_sales.py <<'EOF'\nimport csv\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\n\nfrom airflow.sdk import dag, task\n\nLAB = Path.home() / 'airflow-lab'\n\n@dag(schedule='@daily', start_date=datetime(2026, 1, 1), catchup=False,\n     default_args={'retries': 1, 'retry_delay': timedelta(seconds=5)})\ndef daily_sales():\n    @task\n    def read_orders(ds=None):\n        with open(LAB / 'orders.csv', encoding='utf-8') as file:\n            return [int(row['total']) for row in csv.DictReader(file) if row['day'] == ds]\n\n    @task\n    def check_orders(totals):\n        if not totals:\n            raise ValueError('No orders for this day')\n        return totals\n\n    @task\n    def save_total(totals, ds=None):\n        text = f'orders: {len(totals)}, total: {sum(totals)}\\n'\n        (LAB / f'sales-{ds}.txt').write_text(text, encoding='utf-8')\n\n    save_total(check_orders(read_orders()))\n\ndaily_sales()\nEOF",
+          "body": {
+            "en": "Write a file with 3 orders and the DAG. It reads the orders of one day, checks that there is at least one and saves the total. ds is the date that Airflow gives to each run. If a task fails, Airflow tries it one more time after 5 seconds.",
+            "es": "Escribe un archivo con 3 pedidos y el DAG. Lee los pedidos de un día, comprueba que haya al menos uno y guarda el total. ds es la fecha que Airflow le da a cada ejecución. Si una tarea falla, Airflow la intenta una vez más después de 5 segundos."
+          },
+          "expect": {
+            "en": "Nothing is printed. ls dags shows daily_sales.py.",
+            "es": "No se muestra nada. ls dags muestra daily_sales.py."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "airflow dags list-import-errors\nairflow tasks list daily_sales",
+          "body": {
+            "en": "Check that Airflow can read the file before you run it.",
+            "es": "Comprueba que Airflow puede leer el archivo antes de ejecutarlo."
+          },
+          "expect": {
+            "en": "No data found, which means no errors, and the names of the 3 tasks in alphabetical order.",
+            "es": "No data found, que significa que no hay errores, y los nombres de las 3 tareas en orden alfabético."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "airflow dags test daily_sales 2026-01-01 > run.log 2>&1\nairflow tasks states-for-dag-run daily_sales 2026-01-01\ncat sales-2026-01-01.txt",
+          "body": {
+            "en": "Run the DAG for January 1. The full log goes to run.log. Then look at the state of each task and at the result.",
+            "es": "Ejecuta el DAG para el 1 de enero. El registro completo va a run.log. Después mira el estado de cada tarea y el resultado."
+          },
+          "expect": {
+            "en": "The 3 tasks say success, and the file says orders: 2, total: 80.",
+            "es": "Las 3 tareas dicen success, y el archivo dice orders: 2, total: 80."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "airflow dags test daily_sales 2026-01-01 > run.log 2>&1\nairflow dags test daily_sales 2026-01-02 > run.log 2>&1\ngrep . sales-*.txt",
+          "body": {
+            "en": "Repeat January 1 and then run January 2.",
+            "es": "Repite el 1 de enero y después ejecuta el 2 de enero."
+          },
+          "expect": {
+            "en": "Two files. January 1 still says orders: 2, total: 80, with nothing added twice. January 2 says orders: 1, total: 100.",
+            "es": "Dos archivos. El 1 de enero sigue diciendo orders: 2, total: 80, sin nada sumado dos veces. El 2 de enero dice orders: 1, total: 100."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "airflow dags test daily_sales 2026-01-03 > run.log 2>&1\ngrep -c 'running task.*check_orders' run.log\nairflow tasks states-for-dag-run daily_sales 2026-01-03\nls sales-*.txt",
+          "body": {
+            "en": "Run January 3, a day without orders. The second command counts how many times Airflow tried check_orders.",
+            "es": "Ejecuta el 3 de enero, un día sin pedidos. El segundo comando cuenta cuántas veces intentó Airflow la tarea check_orders."
+          },
+          "expect": {
+            "en": "The number 2, the first try and the retry. check_orders says failed and save_total says upstream_failed, because it never ran. There is no file for January 3.",
+            "es": "El número 2, el primer intento y el reintento. check_orders dice failed y save_total dice upstream_failed, porque nunca se ejecutó. No hay archivo del 3 de enero."
+          }
+        },
+        {
+          "run": "shell",
+          "code": "echo '2026-01-03,Quito,70' >> orders.csv\nairflow dags test daily_sales 2026-01-03 > run.log 2>&1\nairflow tasks states-for-dag-run daily_sales 2026-01-03\ngrep . sales-*.txt",
+          "body": {
+            "en": "The missing order arrives. Add it and run only that day again.",
+            "es": "Llega el pedido que faltaba. Agrégalo y ejecuta otra vez solo ese día."
+          },
+          "expect": {
+            "en": "The 3 tasks say success. January 3 says orders: 1, total: 70, and the other two files did not change.",
+            "es": "Las 3 tareas dicen success. El 3 de enero dice orders: 1, total: 70, y los otros dos archivos no cambiaron."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "shell",
+        "code": "deactivate\ncd ~\nrm -r ~/airflow-lab\nunset AIRFLOW_HOME AIRFLOW__CORE__LOAD_EXAMPLES"
+      },
+      "think": {
+        "en": "Retrying did not fix January 3. When does a retry help?",
+        "es": "Reintentar no arregló el 3 de enero. ¿Cuándo ayuda un reintento?"
+      },
+      "answer": {
+        "en": "It helps when the problem goes away by itself, such as a network cut of a few seconds. If the data is missing or the code is wrong, the retry fails too. Fix the cause first and then run that day again. It is safe here because each run replaces the file of its own day.",
+        "es": "Ayuda cuando el problema se va solo, como un corte de red de unos segundos. Si faltan los datos o el código está mal, el reintento también falla. Primero arregla la causa y después ejecuta otra vez ese día. Aquí es seguro porque cada ejecución reemplaza el archivo de su propio día."
+      }
     }
   ]
 }

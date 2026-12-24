@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added a sixth Google Cloud lab: write an Apache Beam pipeline, test it for free and run it in Dataflow.
+- Added a seventh lab: write an Airflow DAG and run it, repeat it and break it for free in Cloud Shell.
 - The data quality lesson now teaches data profiling and how to check SQL written by Gemini, with two questions (`lab-174` and `lab-175`).
 - The BigQuery tables lesson now teaches normalization and the star schema, with a drawing and two questions (`lab-172` and `lab-173`).
 - Added five first practice questions (`lab-167` to `lab-171`) to the storage lesson, so a newcomer has eight to answer before the next lesson.

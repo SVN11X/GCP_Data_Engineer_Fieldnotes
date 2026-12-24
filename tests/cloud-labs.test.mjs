@@ -13,7 +13,7 @@ test('every lab is complete in both languages, with a lesson and official source
   for(const [k,x] of Object.entries(v))walk(x,path+'/'+k);
  };
  walk(data,'labs');
- assert.equal(data.labs.length,6);
+ assert.equal(data.labs.length,7);
  for(const x of data.labs){
   assert.equal(lessons.find(l=>l.id===x.lesson)?.domain,x.domain,x.id);
   for(const id of x.references)assert.equal(sources[id]?.kind,'official',id);
@@ -23,15 +23,16 @@ test('every lab is complete in both languages, with a lesson and official source
 test('the clean-up deletes everything that a lab creates',()=>{
  for(const x of data.labs){
   const made=codes(x),gone=x.cleanup.code;
-  const names=[...made.matchAll(/CREATE SCHEMA (\w+)|mk --dataset (\w+)|buckets create (\S+)|topics create ([\w-]+)|subscriptions create ([\w-]+)|service-accounts create ([\w-]+)|-m venv ([\w-]+)/g)].map(m=>m.slice(1).find(Boolean));
+  const names=[...made.matchAll(/CREATE SCHEMA (\w+)|mk --dataset (\w+)|buckets create (\S+)|topics create ([\w-]+)|subscriptions create ([\w-]+)|service-accounts create ([\w-]+)|-m venv ([\w-]+)|mkdir -p (~\/[\w-]+)/g)].map(m=>m.slice(1).find(Boolean));
   assert.ok(names.length,x.id);
-  for(const n of names)assert.ok(gone.includes(n)||(n==='lab-dataflow'&&/service-accounts delete \$WORKER/.test(gone)),x.id+' leaves '+n);
+  for(const n of names)assert.ok(gone.includes(n)||(n==='airflow-env'&&gone.includes('rm -r ~/airflow-lab'))||(n==='lab-dataflow'&&/service-accounts delete \$WORKER/.test(gone)),x.id+' leaves '+n);
   const roles=(s,verb)=>[...s.matchAll(/for ROLE in ([^;]+);[^;]*?projects (add|remove)-iam/g)].filter(m=>m[2]===verb).map(m=>m[1]);
   assert.deepEqual(roles(gone,'remove'),roles(made,'add'),x.id+' leaves roles');
  }
 });
-test('the sandbox lab needs no billing and changes no rows',()=>{
- assert.deepEqual(data.labs.filter(x=>!x.billing).map(x=>x.id),['partition']);
+test('only two labs are free, and neither one creates paid resources',()=>{
+ assert.deepEqual(data.labs.filter(x=>!x.billing).map(x=>x.id),['partition','airflow']);
+ assert.doesNotMatch(codes(lab('airflow')),/gcloud|bq /);
  assert.doesNotMatch(codes(lab('partition')),/^(INSERT|UPDATE|DELETE|MERGE)/m);
 });
 test('the numbers a learner should see are true',()=>{
@@ -47,6 +48,15 @@ test('the Dataflow lab promises what its file gives',()=>{
  assert.ok(steps[2].expect.en.includes(good.length+' lines that start with orders and '+bad.length));
  assert.ok(steps.at(-1).expect.en.includes(`Lima has ${sum('Lima')} and Quito has ${sum('Quito')}`));
  assert.ok(steps.at(-1).expect.en.includes(bad[0].join(',')));
+});
+test('the Airflow lab promises what its file gives',()=>{
+ const steps=lab('airflow').steps,parse=s=>s.trim().split('\n').map(l=>l.split(','));
+ const rows=[...parse(steps[1].code.split("<<'EOF'\n")[1].split('\nEOF')[0]).slice(1),...parse(steps.at(-1).code.match(/echo '([^']+)'/)[1])];
+ const day=d=>{const x=rows.filter(r=>r[0]===d);return `orders: ${x.length}, total: ${x.reduce((n,r)=>n+Number(r[2]),0)}`;};
+ for(const l of ['en','es']){
+  for(const [i,d] of [[3,'2026-01-01'],[4,'2026-01-01'],[4,'2026-01-02'],[6,'2026-01-03']])assert.ok(steps[i].expect[l].includes(day(d)),l+' '+d);
+ }
+ assert.ok(!steps[1].code.includes('2026-01-03'));
 });
 test('no statement writes to a table while it reads an older version of it',()=>{
  for(const x of data.labs)for(const s of x.steps)if(s.code.includes('FOR SYSTEM_TIME'))assert.doesNotMatch(s.code,/^(INSERT|UPDATE|DELETE|MERGE)/m);
