@@ -9,7 +9,6 @@ import {
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ChevronLeft, ChevronRight, RotateCcw, Sparkles } from 'lucide-react';
 import { gcpIconFor, roleToneFor } from '../store.js';
 
 /* WCAG 2.2 AA badge fills (all >= 4.5:1 with #ffffff) */
@@ -115,7 +114,7 @@ function GcpFlowNode({ data }) {
 const NODE_TYPES = { gcp: GcpFlowNode };
 
 export function diagramSpecToFlow(spec) {
-  if (!spec) return { nodes: [], edges: [], steps: [] };
+  if (!spec) return { nodes: [], edges: [] };
   const nodes = [];
   const dataPlane = spec.dataPlane || [];
   const transversal = spec.transversalPlane || [];
@@ -194,17 +193,11 @@ export function diagramSpecToFlow(spec) {
     };
   });
 
-  const steps = (spec.steps || []).map(s => ({
-    focus: s.focus || [],
-    edges: s.edges || [],
-    caption: s.caption || '',
-  }));
-
-  return { nodes, edges, steps, title: spec.title, description: spec.description };
+  return { nodes, edges, notes: (spec.steps || []).map(s => s.caption), title: spec.title, description: spec.description };
 }
 
 export function lessonDiagramToFlow(dg) {
-  if (!dg || !Array.isArray(dg.nodes)) return { nodes: [], edges: [], steps: [] };
+  if (!dg || !Array.isArray(dg.nodes)) return { nodes: [], edges: [] };
   const sorted = [...dg.nodes].sort((a, b) => a.y - b.y || a.x - b.x);
   const bands = [];
   for (const n of sorted) {
@@ -257,17 +250,11 @@ export function lessonDiagramToFlow(dg) {
     };
   });
 
-  const steps = nodes.map((n, i) => ({
-    focus: [n.id],
-    edges: edges.filter(e => e.source === n.id || e.target === n.id).map(e => e.id),
-    caption: `${i + 1}. ${n.data.title}${n.data.subtitle ? ': ' + n.data.subtitle : ''}`,
-  }));
-
-  return { nodes, edges, steps, title: dg.title, description: dg.description };
+  return { nodes, edges, notes: [], title: dg.title, description: dg.description };
 }
 
 export function architectureToFlow(arch, mode = 'success') {
-  if (!arch) return { nodes: [], edges: [], steps: [] };
+  if (!arch) return { nodes: [], edges: [] };
   const mainNodes = arch.nodes.filter(n => n.x < 250);
   const sideNodes = arch.nodes.filter(n => n.x >= 250);
 
@@ -338,40 +325,32 @@ export function architectureToFlow(arch, mode = 'success') {
     };
   });
 
-  return { nodes, edges, steps: [], title: arch.title, description: arch.goal };
+  return { nodes, edges, title: arch.title, description: arch.goal };
 }
 
 export default function FlowCanvas({
   nodes: rawNodes,
   edges: rawEdges,
-  steps = [],
+  notes = [],
   height = 360,
   copy,
   onSelectNode,
-  headerSlot,
   footerText,
   resetKey,
   dimOthers = true,
+  selectable = true,
 }) {
-  const [activeStep, setActiveStep] = useState(-1);
   const [selectedNodeId, setSelectedNodeId] = useState(null);
   const [rfInstance, setRfInstance] = useState(null);
   const isNarrow = useIsNarrow();
   const reducedMotion = prefersReducedMotion();
 
   useEffect(() => {
-    setActiveStep(-1);
     setSelectedNodeId(null);
-  }, [resetKey, rawNodes.length, steps.length]);
+  }, [resetKey, rawNodes.length]);
 
   const { nodes, edges } = useMemo(() => {
-    const stepObj = activeStep >= 0 && steps[activeStep] ? steps[activeStep] : null;
-    const focusSet = stepObj
-      ? new Set(stepObj.focus)
-      : selectedNodeId
-        ? new Set([selectedNodeId])
-        : null;
-    const activeEdgeSet = stepObj?.edges?.length ? new Set(stepObj.edges) : null;
+    const focusSet = selectedNodeId ? new Set([selectedNodeId]) : null;
 
     // On mobile (< 640px), stack nodes vertically so nothing clips off-screen horizontally
     const styledNodes = rawNodes.map((n, idx) => ({
@@ -381,39 +360,23 @@ export default function FlowCanvas({
         ...n.data,
         highlighted: focusSet ? focusSet.has(n.id) : Boolean(n.data.highlighted),
         dimmed: focusSet
-          ? (stepObj || dimOthers ? !focusSet.has(n.id) : Boolean(n.data.dimmed))
+          ? (dimOthers ? !focusSet.has(n.id) : Boolean(n.data.dimmed))
           : Boolean(n.data.dimmed),
       },
     }));
 
     const styledEdges = rawEdges.map(e => {
       const handles = isNarrow ? { sourceHandle: 'b-src', targetHandle: 't-tgt' } : {};
-      if (!stepObj) {
-        return {
-          ...e,
-          ...handles,
-          animated: reducedMotion ? false : Boolean(e.animated),
-          className: reducedMotion ? '' : e.className || '',
-        };
-      }
-      const on = activeEdgeSet
-        ? activeEdgeSet.has(e.id)
-        : focusSet && (focusSet.has(e.source) || focusSet.has(e.target));
       return {
         ...e,
         ...handles,
-        animated: reducedMotion ? false : Boolean(on),
-        className: !reducedMotion && on ? 'edge-flow-active' : '',
-        style: {
-          ...e.style,
-          opacity: on ? 1 : 0.2,
-          strokeWidth: on ? 2.8 : 1.4,
-        },
+        animated: reducedMotion ? false : Boolean(e.animated),
+        className: reducedMotion ? '' : e.className || '',
       };
     });
 
     return { nodes: styledNodes, edges: styledEdges };
-  }, [rawNodes, rawEdges, steps, activeStep, selectedNodeId, isNarrow, reducedMotion, dimOthers]);
+  }, [rawNodes, rawEdges, selectedNodeId, isNarrow, reducedMotion, dimOthers]);
 
   useEffect(() => {
     if (!rfInstance) return;
@@ -428,69 +391,12 @@ export default function FlowCanvas({
     [rawNodes, selectedNodeId],
   );
 
-  const activeCaption =
-    activeStep >= 0 && steps[activeStep]
-      ? steps[activeStep].caption
-      : selectedNode?.data?.detail || footerText || copy?.canvas?.clickHint || '';
+  const activeCaption = selectedNode?.data?.detail || footerText || copy?.canvas?.clickHint || '';
 
   const effectiveHeight = isNarrow ? Math.min(540, Math.max(300, rawNodes.length * 86)) : height;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
-      {(headerSlot || steps.length > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)]/70 px-4 py-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[var(--fg-muted)]">
-            {headerSlot || (
-              <>
-                <Sparkles className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
-                <span>
-                  {activeStep >= 0
-                    ? `${copy?.canvas?.step || 'Step'} ${activeStep + 1} ${copy?.canvas?.of || 'of'} ${steps.length}`
-                    : copy?.canvas?.clickHint || 'Interactive flow'}
-                </span>
-              </>
-            )}
-          </div>
-          {steps.length > 0 && (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedNodeId(null);
-                  setActiveStep(s => (s <= 0 ? steps.length - 1 : s - 1));
-                }}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--fg)] hover:border-blue-600/50"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                {copy?.canvas?.prev || 'Prev'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedNodeId(null);
-                  setActiveStep(s => (s + 1 >= steps.length ? 0 : s + 1));
-                }}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-blue-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-800"
-              >
-                {copy?.canvas?.next || 'Next'}
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-              {activeStep >= 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveStep(-1)}
-                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                  title={copy?.canvas?.showAll || 'Show all'}
-                  aria-label={copy?.canvas?.showAll || 'Show all'}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
       <div style={{ height: effectiveHeight }} className="relative w-full bg-[var(--bg)]">
         <ReactFlow
           nodes={nodes}
@@ -503,10 +409,10 @@ export default function FlowCanvas({
           maxZoom={1.5}
           nodesDraggable={!isNarrow}
           nodesConnectable={false}
-          elementsSelectable={true}
+          elementsSelectable={selectable}
+          nodesFocusable={selectable}
           proOptions={{ hideAttribution: true }}
-          onNodeClick={(_, node) => {
-            setActiveStep(-1);
+          onNodeClick={!selectable ? undefined : (_, node) => {
             setSelectedNodeId(prev => (prev === node.id ? null : node.id));
             if (onSelectNode) onSelectNode(node);
           }}
@@ -519,6 +425,11 @@ export default function FlowCanvas({
       {activeCaption && (
         <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs leading-relaxed text-[var(--fg)]">
           {activeCaption}
+          {notes.length > 0 && (
+            <ul className="mt-2 max-w-[75ch] list-disc space-y-1.5 pl-4">
+              {notes.map(note => <li key={note}>{note}</li>)}
+            </ul>
+          )}
         </div>
       )}
     </div>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { mentalModelVariantFor, partitionMentalModelSections } from '../mentalModel.js';
 import { RichText } from './Terms.jsx';
+import BuildingScene from './BuildingScene.jsx';
 
 function GcpChipRow({ chips, servicesLabel }) {
   if (!chips || chips.length === 0) return null;
@@ -138,7 +139,7 @@ function PillarTabButton({
   );
 }
 
-function ScannablePillarBody({ item, briefingContext, mmCopy, compact = false }) {
+function ScannablePillarBody({ item, briefingContext, mmCopy, compact = false, scene = null }) {
   const showScenario = item.role === 'walkthrough' && Boolean(briefingContext);
   return (
     <div className={compact ? 'space-y-2.5' : 'space-y-3'}>
@@ -154,6 +155,8 @@ function ScannablePillarBody({ item, briefingContext, mmCopy, compact = false })
       <p className="max-w-[65ch] text-sm font-semibold leading-relaxed text-[var(--fg)] sm:text-[15px]">
         <RichText text={item.lead} />
       </p>
+
+      {scene}
 
       {item.points.length > 0 && (
         <ul className="max-w-[65ch] space-y-2 text-sm leading-relaxed text-[var(--fg-muted)]">
@@ -261,7 +264,7 @@ function DeepDiveAccordion({ expansions, open, onToggle, mmCopy }) {
   );
 }
 
-export default function MentalModelStudio({ lesson, copy, fullView }) {
+export default function MentalModelStudio({ lesson, lang, copy, fullView }) {
   const mmCopy = copy.learn.mentalModel;
   const variant = mentalModelVariantFor(lesson);
   const { core, expansions } = useMemo(
@@ -296,6 +299,8 @@ export default function MentalModelStudio({ lesson, copy, fullView }) {
   const activeItem = core[safeIdx];
   const checkedCount = core.filter(item => checkedIds[item.id]).length;
   const briefingContext = lesson?.briefing?.context || '';
+
+  const sceneFor = item => (lesson.id === 'least-privilege' && item.id === 'sec-1' ? <BuildingScene lang={lang} /> : null);
 
   const tabId = idx => `${baseId}-tab-${idx}`;
   const panelId = idx => `${baseId}-panel-${idx}`;
@@ -424,6 +429,7 @@ export default function MentalModelStudio({ lesson, copy, fullView }) {
 
               <ScannablePillarBody
                 item={activeItem}
+                scene={sceneFor(activeItem)}
                 briefingContext={briefingContext}
                 mmCopy={mmCopy}
               />
@@ -575,6 +581,7 @@ export default function MentalModelStudio({ lesson, copy, fullView }) {
                     </h3>
                     <ScannablePillarBody
                       item={item}
+                      scene={sceneFor(item)}
                       briefingContext={briefingContext}
                       mmCopy={mmCopy}
                     />

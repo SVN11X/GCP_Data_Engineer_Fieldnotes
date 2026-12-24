@@ -56,6 +56,7 @@ export const UI = {
       nodeHint: 'Choose any box in the diagram to see what it does and what the exam asks about it.',
     },
     learn: {
+      prevStep: 'Previous',
       title: 'Lessons',
       basics: 'New to Google Cloud? Read the basics first',
       sql: 'Learn to read SQL',
@@ -197,12 +198,7 @@ export const UI = {
       hideChoices: 'Hide the reasons',
     },
     canvas: {
-      step: 'Step',
-      of: 'of',
-      prev: 'Prev',
-      next: 'Next',
-      showAll: 'Show all',
-      clickHint: 'Click a box or use Next to trace the flow',
+      clickHint: 'Click a box to see what it does',
     },
   },
   es: {
@@ -260,6 +256,7 @@ export const UI = {
       nodeHint: 'Elige cualquier caja del diagrama para ver qué hace y qué pregunta el examen sobre ella.',
     },
     learn: {
+      prevStep: 'Anterior',
       title: 'Lecciones',
       basics: '¿Primera vez con Google Cloud? Lee antes las bases',
       sql: 'Aprende a leer SQL',
@@ -401,12 +398,7 @@ export const UI = {
       hideChoices: 'Ocultar las razones',
     },
     canvas: {
-      step: 'Paso',
-      of: 'de',
-      prev: 'Anterior',
-      next: 'Siguiente',
-      showAll: 'Ver todo',
-      clickHint: 'Haz clic en una caja o pulsa Siguiente para seguir el flujo',
+      clickHint: 'Haz clic en una caja para ver qué hace',
     },
   },
 };

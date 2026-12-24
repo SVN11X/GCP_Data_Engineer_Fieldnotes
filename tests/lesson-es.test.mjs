@@ -229,7 +229,7 @@ test('the loader fetches the titles index once for lists, never a whole overlay,
   await loader.ensure('learn');
   assert.deepEqual(calls,['es/titles.json']);
   assert.notEqual(data.lessons.find(x=>x.id==='event-time').title,first,'the list title is Spanish without opening the lesson');
-  assert.ok(data.lessons.find(x=>x.id==='least-privilege').title.startsWith('Da a cada'));
+  assert.ok(data.lessons.find(x=>x.id==='least-privilege').title.startsWith('IAM: quién'));
   await loader.ensure('review');
   assert.ok(calls.every(c=>c==='es/titles.json'||c.startsWith('lessons/domain-')),calls.join());
   assert.ok(data.lessons.find(x=>x.id==='event-time').title!==first,'titles survive loading the full lessons');

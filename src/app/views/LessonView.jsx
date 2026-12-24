@@ -712,7 +712,8 @@ export default function LessonView({
                   <FlowCanvas
                     nodes={flowData.nodes}
                     edges={flowData.edges}
-                    steps={flowData.steps}
+                    notes={flowData.notes}
+                    selectable={false}
                     height={340}
                     copy={copy}
                     resetKey={`${meta.id}-${lang}`}
@@ -791,7 +792,7 @@ export default function LessonView({
                 <StreamingWatermarkPlayground lang={lang} />
               )}
 
-              <MentalModelStudio lesson={lesson} copy={copy} fullView={fullView} />
+              <MentalModelStudio lesson={lesson} lang={lang} copy={copy} fullView={fullView} />
               <DecisionTableCard lesson={lesson} comparisons={matchedComparisons} copy={copy} />
             </section>
           )}
@@ -874,7 +875,7 @@ export default function LessonView({
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--fg)] disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            {copy.canvas.prev}
+            {copy.learn.prevStep}
           </button>
 
           <div className="flex flex-wrap items-center gap-3">
