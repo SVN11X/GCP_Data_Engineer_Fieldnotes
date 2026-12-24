@@ -45,9 +45,9 @@ test('progress restore preserves a running deadline and rejects unknown identiti
  const bad=C.validateProgress({...input,exam:{...input.exam,ids:['imp-1']}},pack.lessons.map(l=>l.id),questions.map(q=>q.id),pack.glossary.map(g=>g.id));assert.equal(bad.exam,null);
 });
 test('all 349 supplied questions and their source keys remain alongside the original scenarios',()=>{
- assert.equal(questions.filter(q=>q.origin==='imported').length,349);assert.equal(questions.length,515);
+ assert.equal(questions.filter(q=>q.origin==='imported').length,349);assert.equal(questions.length,520);
  assert.equal(questions.filter(q=>q.origin==='authored'&&q.number<=100).length,100);
- assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,19);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false&&q.examRelevance!=='retired').length,41);
+ assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,19);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false&&q.examRelevance!=='retired').length,46);
  assert.deepEqual(map['imp-217'].sourceAnswer,['B']);assert.deepEqual(map['imp-217'].answer,['B','E']);
  for(const n of [54,69,103,326]){assert.equal(map['imp-'+n].gradable,false);assert.equal(map['imp-'+n].status,'disputed');}
 });
@@ -106,7 +106,7 @@ test('expanded progress preserves old records and validates workshop steps',()=>
  const resumed=C.validateProgress({...s,exam:{ids:['lab-51','lab-52'],answers:{'lab-51':['A','C']},index:1,startedAt:100,deadline:9999999999999,difficulty:'Applied'}},...ids,pack.workshops);
  assert.equal(resumed.exam.difficulty,'Applied');assert.deepEqual(resumed.exam.answers['lab-51'],['A','C']);
 });
-test('the 41 added scenarios cover every lesson with at least two questions and never enter a timed or diagnostic pool',()=>{
+test('the 46 added scenarios cover every lesson with at least two questions and never enter a timed or diagnostic pool',()=>{
  const authored=questions.filter(q=>q.origin==='authored');
  const per={};for(const q of authored)per[q.objective]=(per[q.objective]||0)+1;
  for(const [o,n] of Object.entries(per))assert.ok(n>=5,'objective '+o+' has '+n);
@@ -114,7 +114,7 @@ test('the 41 added scenarios cover every lesson with at least two questions and 
  for(const l of pack.lessons)assert.ok((perLesson[l.id]||0)>=2,'lesson '+l.id+' needs at least 2 authored questions, got '+(perLesson[l.id]||0));
  const extra=authored.filter(q=>q.timed===false);
  const archived=authored.filter(q=>q.examRelevance==='retired');
- assert.equal(archived.length,12);assert.equal(extra.length,41+archived.length);
+ assert.equal(archived.length,12);assert.equal(extra.length,46+archived.length);
  for(const q of archived)assert.ok(q.timed===false&&q.retiredReason&&q.retiredReasonEs,q.id);
  for(const l of pack.lessons)if(l.id!=='ml-evaluation')assert.ok(authored.some(q=>q.lesson===l.id&&q.examRelevance!=='retired'),'lesson '+l.id+' has no active original question');
  for(let i=0;i<20;i++){
