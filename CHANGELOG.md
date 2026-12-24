@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added five first practice questions (`lab-167` to `lab-171`) to the storage lesson, so a newcomer has eight to answer before the next lesson.
 - Each lesson shows first the questions that use only what the route already taught, and keeps the rest under "For later".
 - Lessons now show 104 active imported questions that were hidden because they are filed under another domain.
 - Ordered the 52 lessons in an 8-part route for newcomers (`content/route.json`, decision 0021) and stopped labelling exam topics as optional.

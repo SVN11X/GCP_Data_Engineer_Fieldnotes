@@ -5,7 +5,7 @@ The shared language of this project. Use these terms exactly, in code and in con
 | Term | Owner's word | Means here | Does not mean |
 |------|--------------|------------|---------------|
 | imported question | pregunta importada | One of the 349 owner-supplied questions in `content/imported.json`, kept with its ID, source key, review label and images. | An original question. Never edited or removed without a new explicit owner instruction. |
-| original question | pregunta original | A question written for this site (166 today, 12 of them archived) with an explained scenario. Also called authored. | An imported question or a real exam question. |
+| original question | pregunta original | A question written for this site (171 today, 12 of them archived) with an explained scenario. Also called authored. | An imported question or a real exam question. |
 | source key | clave de la fuente | The answer key that came with an imported question. | A technically reviewed answer. |
 | reviewed answer | respuesta revisada | The answer after a technical review, shown next to the source key. | The source key. |
 | review label | etiqueta de revisión | The `status` of an imported question: unreviewed, reviewed, corrected, disputed, conditional, incomplete or legacy. | A score. |
