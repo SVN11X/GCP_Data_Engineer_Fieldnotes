@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { mentalModelVariantFor, partitionMentalModelSections } from '../mentalModel.js';
 import { RichText } from './Terms.jsx';
-import BuildingScene from './BuildingScene.jsx';
+import LessonScene from './LessonScenes.jsx';
 
 function GcpChipRow({ chips, servicesLabel }) {
   if (!chips || chips.length === 0) return null;
@@ -220,7 +220,7 @@ function CodeSnippetPanel({ code, copy, copyStatus, onCopy }) {
   );
 }
 
-function DeepDiveAccordion({ expansions, open, onToggle, mmCopy }) {
+function DeepDiveAccordion({ expansions, open, onToggle, mmCopy, sceneFor }) {
   const panelId = useId();
   if (!expansions || expansions.length === 0) return null;
   return (
@@ -255,7 +255,7 @@ function DeepDiveAccordion({ expansions, open, onToggle, mmCopy }) {
                 <RoleBadge role={item.role} mmCopy={mmCopy} />
                 <h3 className="text-sm font-bold text-[var(--fg)]">{item.cleanTitle}</h3>
               </div>
-              <ScannablePillarBody item={item} mmCopy={mmCopy} compact />
+              <ScannablePillarBody item={item} mmCopy={mmCopy} scene={sceneFor(item)} compact />
             </div>
           ))}
         </div>
@@ -300,7 +300,7 @@ export default function MentalModelStudio({ lesson, lang, copy, fullView }) {
   const checkedCount = core.filter(item => checkedIds[item.id]).length;
   const briefingContext = lesson?.briefing?.context || '';
 
-  const sceneFor = item => (lesson.id === 'least-privilege' && item.id === 'sec-1' ? <BuildingScene lang={lang} /> : null);
+  const sceneFor = item => <LessonScene lessonId={lesson.id} sectionId={item.id} lang={lang} />;
 
   const tabId = idx => `${baseId}-tab-${idx}`;
   const panelId = idx => `${baseId}-panel-${idx}`;
@@ -512,6 +512,7 @@ export default function MentalModelStudio({ lesson, lang, copy, fullView }) {
 
             <ScannablePillarBody
               item={activeItem}
+              scene={sceneFor(activeItem)}
               briefingContext={briefingContext}
               mmCopy={mmCopy}
             />
@@ -598,6 +599,7 @@ export default function MentalModelStudio({ lesson, lang, copy, fullView }) {
         expansions={expansions}
         open={showDeepDive}
         onToggle={() => setShowDeepDive(v => !v)}
+        sceneFor={sceneFor}
         mmCopy={mmCopy}
       />
 

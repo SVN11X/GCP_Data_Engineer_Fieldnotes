@@ -13,7 +13,7 @@ The lesson diagrams also had Previous and Next buttons. In 39 lessons they repea
 
 ## Decision
 
-1. Draw the building as an SVG in `src/app/components/BuildingScene.jsx`. A person (principal) shows a card (role) that opens one door (resource) while two stay locked. The numbers in the drawing match a text list next to it.
+1. Draw the building as an SVG in `src/app/components/LessonScenes.jsx`. A person (principal) shows a card (role) that opens one door (resource) while two stay locked. The numbers in the drawing match a text list next to it.
 2. Keep it static, with the colors of both themes and a text alternative.
 3. Remove the Previous and Next buttons from the lesson diagrams and show their notes under the diagram.
 
