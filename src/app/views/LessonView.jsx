@@ -133,6 +133,43 @@ function QuickCheckCard({ lesson, quickChoice, onPick, copy }) {
   );
 }
 
+/* Splits the questions of a lesson into those a newcomer can answer now and those that need a later lesson. */
+function LessonQuestions({ questions, laterIds, copy, ...rest }) {
+  const later = questions.filter(q => laterIds.has(q.id));
+  const now = questions.filter(q => !laterIds.has(q.id));
+  const [showLater, setShowLater] = useState(now.length === 0 && later.length > 0);
+  const group = showLater ? later : now;
+
+  return (
+    <div className="space-y-4">
+      {later.length > 0 && now.length > 0 && (
+        <div role="group" aria-label={copy.learn.alignedTitle} className="flex flex-wrap gap-2">
+          {[
+            [false, copy.learn.forNow, now.length],
+            [true, copy.learn.forLater, later.length],
+          ].map(([value, label, count]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={showLater === value}
+              onClick={() => setShowLater(value)}
+              className={`min-h-[36px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                showLater === value
+                  ? 'border-blue-700 bg-blue-700 text-white'
+                  : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:border-blue-600'
+              }`}
+            >
+              {label} ({count})
+            </button>
+          ))}
+        </div>
+      )}
+      {showLater && <p className="text-xs text-[var(--fg-muted)]">{copy.learn.laterSub}</p>}
+      <InlineLessonQuestions key={String(showLater)} questions={group} copy={copy} {...rest} />
+    </div>
+  );
+}
+
 /* Inline aligned exam practice widget inside Step 4 of every lesson */
 function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecordAttempt, onNavigate }) {
   const isEs = lang === 'es';
@@ -417,6 +454,7 @@ export default function LessonView({
   const [comparisonsEs, setComparisonsEs] = useState(null);
   const [verificationEntry, setVerificationEntry] = useState(null);
   const [alignedQuestions, setAlignedQuestions] = useState([]);
+  const [laterIds, setLaterIds] = useState(() => new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [step, setStep] = useState(0);
@@ -461,8 +499,9 @@ export default function LessonView({
       isEs ? fetchData(`es/questions/domain-${meta.domain}.json`).catch(() => null) : Promise.resolve(null),
       isEs ? loadOverlay('es/imported') : Promise.resolve(null),
       import('../components/FlowCanvas.jsx'),
+      fetchData('lesson-later.json').catch(() => ({})),
     ])
-      .then(([domainLessons, esOverlay, dgs, esDgs, cmps, esCmps, authoredQs, importedQs, impRev, enExplain, esExplain, vlog, esAuthQs, esImpQs, flowMod]) => {
+      .then(([domainLessons, esOverlay, dgs, esDgs, cmps, esCmps, authoredQs, importedQs, impRev, enExplain, esExplain, vlog, esAuthQs, esImpQs, flowMod, later]) => {
         if (!alive) return;
         const found = domainLessons.find(l => l.id === meta.id) || meta;
         const localized = isEs ? localizeLesson(found, esOverlay) : found;
@@ -496,6 +535,7 @@ export default function LessonView({
           .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired');
 
         setAlignedQuestions([...matchedAuthored, ...matchedImported]);
+        setLaterIds(new Set(later[meta.id]));
       })
       .catch(err => {
         if (alive) setLoadError(err.message || 'Load error');
@@ -869,9 +909,10 @@ export default function LessonView({
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">{copy.learn.alignedSub}</p>
               </div>
-              <InlineLessonQuestions
+              <LessonQuestions
                 key={meta.id}
                 questions={alignedQuestions}
+                laterIds={laterIds}
                 lesson={lesson}
                 assets={catalog.assets}
                 lang={lang}

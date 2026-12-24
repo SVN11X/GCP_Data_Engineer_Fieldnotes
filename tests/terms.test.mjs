@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {compileTerms,splitByTerms,lessonTexts,newTermsByLesson} from '../src/app/terms.js';
+import {compileTerms,splitByTerms,lessonTexts,newTermsByLesson,laterQuestionsByLesson} from '../src/app/terms.js';
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const glossary=read('content/glossary.json'),lessons=read('content/lessons.json'),route=read('content/route.json').parts.flatMap(p=>p.lessons),basics=read('content/basics.json'),authored=read('content/curated.json');
 const inRoute=route.map(id=>lessons.find(l=>l.id===id));
@@ -67,4 +67,20 @@ test('the glossary is loaded on demand and stays out of the startup catalog',()=
  assert.ok(!('glossary' in read('dist/data/boot-catalog.json')));
  assert.deepEqual(read('dist/data/glossary.json'),glossary);
  assert.deepEqual(read('dist/data/lesson-terms.json'),newTermsByLesson(inRoute,glossary,basicsIds));
+});
+test('a question waits only when a later lesson teaches one of its words',()=>{
+ const g=['alpha','beta','gamma'].map(id=>({id,term:id,match:{en:[id],es:[id]}}));
+ const ls=[['a','alpha'],['b','beta']].map(([id,w])=>({id,title:w,sections:[]}));
+ const q=(id,lesson,text,choice='none')=>({id,lesson,text,choices:[{text:choice}]});
+ const later=laterQuestionsByLesson(ls,[q('now','a','alpha'),q('stem','a','beta'),q('choice','a','alpha','beta'),q('seen','b','alpha and beta'),q('never','a','gamma')],g);
+ assert.deepEqual(later,{a:['stem','choice'],b:[]});
+});
+test('the split covers only active questions of the same lesson and leaves something for now',()=>{
+ const later=read('dist/data/lesson-later.json'),active=read('dist/data/boot-catalog.json').questions.filter(q=>q.examRelevance!=='retired');
+ assert.deepEqual(Object.keys(later),route);
+ for(const id of route){
+  const own=active.filter(q=>q.lesson===id).map(q=>q.id);
+  assert.ok(later[id].every(x=>own.includes(x)),id);
+  assert.ok(!own.length||later[id].length<own.length,id+' has no question for now');
+ }
 });
