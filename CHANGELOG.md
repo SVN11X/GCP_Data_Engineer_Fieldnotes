@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added a sixth Google Cloud lab: write an Apache Beam pipeline, test it for free and run it in Dataflow.
+- Three lessons now teach data preparation in BigQuery, data canvas and the snowflake schema, with three questions (`lab-180` to `lab-182`).
 - The machine learning lesson now teaches BigQuery ML with SQL and how to choose a model. The storage lesson now teaches row keys in Bigtable. Four questions go with them (`lab-176` to `lab-179`).
 - Added a seventh lab: write an Airflow DAG and run it, repeat it and break it for free in Cloud Shell.
 - The data quality lesson now teaches data profiling and how to check SQL written by Gemini, with two questions (`lab-174` and `lab-175`).
