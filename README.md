@@ -9,7 +9,7 @@ An independent, bilingual (English and Spanish) and visual study site for the Go
 Start with one of three original two-minute playgrounds, or choose a five-minute guided session. Every chapter explains its situation, why it matters and the idea to keep. Short sessions reveal one step at a time and resume after interruption.
 
 - 52 lessons mapped to all 19 standard-guide objectives; review dates and scope are visible.
-- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 175 original explained scenarios (109 questions, 97 imported and 12 original, that do not fit the current exam guide, are outdated or repeat another one are archived by default and remain inspectable under a filter).
+- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 179 original explained scenarios (109 questions, 97 imported and 12 original, that do not fit the current exam guide, are outdated or repeat another one are archived by default and remain inspectable under a filter).
 - Selectable text for ten code/text images and an accessible table alternative; every original image stays available at full size.
 - Foundation / Applied levels, multiple-select answers and weighted timed sessions from a pool of 113 original questions. The other 47 original questions stay outside timed sessions.
 - 28 service cards and side-by-side architectural comparisons.
@@ -18,7 +18,7 @@ Start with one of three original two-minute playgrounds, or choose a five-minute
 - Five labs to do in your own Google Cloud account, with the expected result of each step and the commands to delete what you created. The site does not run them.
 - A readiness page that turns saved progress into study goals per domain and adds six points that only the learner can confirm. The goals belong to this site and are not official marks.
 - A page that teaches how to read SQL from zero: 8 steps over one small shop, a review and an optional practice in the BigQuery sandbox. A test runs its queries and checks every result shown.
-- 458 English terms with definitions in English and Spanish, saved vocabulary, flashcards and browser pronunciation.
+- 461 English terms with definitions in English and Spanish, saved vocabulary, flashcards and browser pronunciation.
 - Local progress, review flags, bookmarks, export / restore and resumed timed deadlines. Short sessions and full chapters are tracked separately.
 - Responsive layouts, system / light / dark themes and downloadable text alternatives.
 - A searchable local index requested only when search is opened.

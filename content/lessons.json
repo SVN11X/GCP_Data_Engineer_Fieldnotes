@@ -3931,6 +3931,23 @@
           "spanner"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Row key in Bigtable: write the question in the name of the row",
+        "body": "Bigtable keeps its rows in order by their row key, like names in a phone book. It quickly finds one key, all the keys that start with the same text, or everything between two keys. Any other search reads the whole table. So write your most common question first, and build the key for it. For \"where was truck 42 on May 3\", put the truck and then the date and time: 042#2026-05-03#10:15. The rows of that truck are together, so one short read finds them. The order is by text, not by number, so 9 comes after 42. Add zeros in front, such as 009 and 042.",
+        "references": [
+          "bigtable"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Bad row keys: how to avoid a hotspot",
+        "body": "If every key starts with the time, all the new rows go to the same place, and one machine does the work while the others wait. That is a hotspot. IDs that go up one by one can cause it too. Start with something that has many different values, such as the truck, and put the time after it. Do not update the same row every second. Write a new row for each reading. And do not use a hash, a code that looks random, as the key. It spreads the work, but the rows of a truck are no longer together, so you cannot read them in one go.",
+        "references": [
+          "bigtable",
+          "timeseries"
+        ],
+        "expansion": true
       }
     ],
     "trap": "BigQuery is fast for reports, but it is not made to process thousands of small purchases at the same time.",
@@ -3943,7 +3960,8 @@
       "bigtable",
       "biglake",
       "compute",
-      "bqreliability"
+      "bqreliability",
+      "timeseries"
     ],
     "code": "",
     "level": "Core",
@@ -5821,13 +5839,31 @@
           "transform"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. BigQuery ML: train a model with SQL",
+        "body": "BigQuery ML trains and uses a model without moving the data. There are three commands. CREATE MODEL learns from the rows of a query and saves the model in a dataset, next to your tables. ML.EVALUATE compares its predictions with what really happened. ML.PREDICT takes new rows and adds the prediction to each one. The column that the model learns to guess is called the label, for example whether a customer left. Give ML.EVALUATE the rows you kept apart, not the ones used in training. You pay for the training and for each query that uses the model.",
+        "references": [
+          "bqmlintro",
+          "evaluation"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Which model to choose: start from the question",
+        "body": "To predict an amount, such as the sales of a store, use linear regression. To choose a category, such as whether a customer will leave, use logistic regression. Its name is confusing, because it does not predict an amount. To predict an amount for each of the next 30 days, use a time series model, such as ARIMA_PLUS, because the order of the dates matters. To find customers who are similar, use k-means. It makes groups without a label, because no column has the right answer. To recommend a product, use matrix factorization, which learns from what other people bought or rated.",
+        "references": [
+          "bqmlintro"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A high score in training can mean that the model memorized the examples. Only the score on new data tells you whether it learned.",
     "references": [
       "transform",
       "ai",
-      "evaluation"
+      "evaluation",
+      "bqmlintro"
     ],
     "code": "",
     "level": "Core",

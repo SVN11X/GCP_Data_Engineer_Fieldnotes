@@ -84,8 +84,8 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       tone: 'text-blue-700 dark:text-blue-400 bg-blue-500/12',
       title: isEs ? `Preguntas de práctica (${activeQuestions.length})` : `Practice questions (${activeQuestions.length})`,
       desc: isEs
-        ? '163 escritas para este sitio y 252 importadas, con la razón de cada opción. Hay 109 archivadas más.'
-        : '163 written for this site and 252 imported, with the reason for each option. Plus 109 archived ones.',
+        ? '167 escritas para este sitio y 252 importadas, con la razón de cada opción. Hay 109 archivadas más.'
+        : '167 written for this site and 252 imported, with the reason for each option. Plus 109 archived ones.',
     },
     {
       href: '#exam',
@@ -100,7 +100,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Palabras técnicas (458)' : 'Technical words (458)',
+      title: isEs ? 'Palabras técnicas (461)' : 'Technical words (461)',
       desc: isEs
         ? 'Tarjetas con el significado, un ejemplo y la pronunciación en inglés.'
         : 'Cards with the meaning, an example and the pronunciation.',
