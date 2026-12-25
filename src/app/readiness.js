@@ -1,7 +1,7 @@
 /* Study goals of the readiness page. They are targets of this site, not official passing marks. */
 export const GOAL = { answered: 15, percent: 80 };
 
-export const MANUAL = ['explain', 'mock', 'sql', 'hands', 'guide', 'booking'];
+export const MANUAL = ['explain', 'mock', 'external', 'sql', 'hands', 'guide', 'booking'];
 
 export function readiness(catalog, progress, today) {
   const active = new Map(catalog.questions.filter(q => q.examRelevance !== 'retired').map(q => [q.id, q.domain]));
