@@ -2098,5 +2098,425 @@
    "es": "Time travel es para accidentes recientes. Para una fecha fija que debes conservar mucho tiempo, toma un snapshot ese mismo día.",
    "src": "e1bbd993026b"
   }
+ },
+ "lab-285": {
+  "text": {
+   "es": "Cada noche a las 2, un equipo debe iniciar un flujo de Workflows. No hay otras tareas ni dependencias. El equipo quiere el menor costo y ningún entorno que mantener. ¿Qué debe iniciarlo?",
+   "src": "1e94f5ef6321"
+  },
+  "choices.0.text": {
+   "es": "Un entorno de Managed Airflow con un DAG que tiene una sola tarea.",
+   "src": "0cc4eed86ed5"
+  },
+  "choices.0.why": {
+   "es": "Funciona, pero pagas por el entorno todo el día para hacer una llamada.",
+   "src": "371c8e6bc585"
+  },
+  "choices.1.text": {
+   "es": "Un trabajo de Cloud Scheduler que corre a esa hora.",
+   "src": "fa8a5e2c8c1e"
+  },
+  "choices.1.why": {
+   "es": "Inicia una sola cosa a una hora fija, y no hay entorno que mantener.",
+   "src": "bc71f4ffe5f1"
+  },
+  "choices.2.text": {
+   "es": "Un trabajo de streaming de Dataflow que espera hasta las 2 cada noche.",
+   "src": "5698ddff1647"
+  },
+  "choices.2.why": {
+   "es": "El trabajo corre y cuesta dinero todo el día solo para mirar el reloj.",
+   "src": "f11afb056bb7"
+  },
+  "choices.3.text": {
+   "es": "Una suscripción de Pub/Sub con mensajes guardados por 24 horas.",
+   "src": "844fbcae16c2"
+  },
+  "choices.3.why": {
+   "es": "Pub/Sub entrega mensajes. No inicia trabajo a una hora fija por sí solo.",
+   "src": "7fa190a0cfd1"
+  },
+  "explanation": {
+   "es": "Elige la herramienta más pequeña que haga el trabajo. Un inicio a una hora fija solo necesita Cloud Scheduler.",
+   "src": "d4d918f7321c"
+  }
+ },
+ "lab-286": {
+  "text": {
+   "es": "Un equipo de datos tiene 60 tareas diarias en BigQuery, Dataflow y Spark que dependen unas de otras. Cuando cambia una regla, debe ejecutar otra vez los últimos 30 días, una fecha a la vez. ¿Qué herramienta le conviene más?",
+   "src": "c7b7bcc623aa"
+  },
+  "choices.0.text": {
+   "es": "Cloud Scheduler, con un trabajo para cada una de las tareas.",
+   "src": "a8ed6c3838fe"
+  },
+  "choices.0.why": {
+   "es": "Inicia tareas por reloj. No sabe si la tarea anterior terminó bien.",
+   "src": "07d42de2627b"
+  },
+  "choices.1.text": {
+   "es": "Workflows, con todas las tareas en un solo flujo largo.",
+   "src": "69aec67dde72"
+  },
+  "choices.1.why": {
+   "es": "Puede llamar a los servicios, pero no trae un backfill para fechas pasadas.",
+   "src": "d60522af1856"
+  },
+  "choices.2.text": {
+   "es": "Cloud Run, con un contenedor que llama a los servicios.",
+   "src": "0ec74ddf3593"
+  },
+  "choices.2.why": {
+   "es": "Tendrías que escribir tú las dependencias, los reintentos y las fechas.",
+   "src": "eb953815d875"
+  },
+  "choices.3.text": {
+   "es": "Managed Airflow, con un DAG y su backfill.",
+   "src": "51207e1d2029"
+  },
+  "choices.3.why": {
+   "es": "Se hizo para tareas de datos con dependencias, y puede ejecutar otra vez fechas pasadas.",
+   "src": "16ce96dc0c17"
+  },
+  "explanation": {
+   "es": "Muchas tareas de datos dependientes y un backfill por fecha son las dos pistas de Managed Airflow.",
+   "src": "8ce490bcfc80"
+  }
+ },
+ "lab-291": {
+  "text": {
+   "es": "A las 10:32 una persona ejecuta un DELETE equivocado en una base de Cloud SQL con alta disponibilidad. A las 10:40 el equipo lo ve. Los backups y los logs están activos. ¿Cómo puede recuperar las filas?",
+   "src": "9fd7005e3327"
+  },
+  "choices.0.text": {
+   "es": "Cambiar al standby de la otra zona.",
+   "src": "94e464a985fc"
+  },
+  "choices.0.why": {
+   "es": "El standby copió el DELETE de inmediato, así que perdió las mismas filas.",
+   "src": "3dd40d378998"
+  },
+  "choices.1.text": {
+   "es": "Promover una réplica de lectura de otra región.",
+   "src": "4e57f5641b8b"
+  },
+  "choices.1.why": {
+   "es": "La réplica también recibió el DELETE, normalmente en segundos.",
+   "src": "16f558b09cc9"
+  },
+  "choices.2.text": {
+   "es": "Recuperar hasta las 10:31 en una instancia nueva y copiar las filas.",
+   "src": "03fbd3af9e6d"
+  },
+  "choices.2.why": {
+   "es": "La recuperación a un momento dado crea una instancia nueva con los datos de antes del error.",
+   "src": "b14e6a94b95c"
+  },
+  "choices.3.text": {
+   "es": "Reiniciar la instancia principal, para que lea otra vez los logs.",
+   "src": "5e9f5c83fc92"
+  },
+  "choices.3.why": {
+   "es": "Un reinicio no deshace un cambio que ya se guardó.",
+   "src": "5b69d8a4e687"
+  },
+  "explanation": {
+   "es": "Las copias que siguen cada cambio también copian los errores. Para un DELETE equivocado, vuelve atrás con la recuperación a un momento dado.",
+   "src": "8231b6ed297b"
+  }
+ },
+ "lab-292": {
+  "text": {
+   "es": "Una tienda guarda los carritos solo en Memorystore for Redis Cluster, con una réplica para cada shard. Después de una conmutación por error, algunos carritos perdieron su último producto. ¿Por qué pasó?",
+   "src": "398945518d06"
+  },
+  "choices.0.text": {
+   "es": "La réplica recibe los cambios un momento después, así que faltaban los últimos.",
+   "src": "c4c221c8d593"
+  },
+  "choices.0.why": {
+   "es": "Redis confirma una escritura antes de que la réplica la tenga. Una conmutación por error puede perderla.",
+   "src": "cc1fa939c2cf"
+  },
+  "choices.1.text": {
+   "es": "La conmutación necesita una persona, y nadie la inició a tiempo.",
+   "src": "9c371db97f30"
+  },
+  "choices.1.why": {
+   "es": "En Memorystore la réplica toma el control sola.",
+   "src": "d37e5c532d86"
+  },
+  "choices.2.text": {
+   "es": "Una réplica guarda solo la mitad de los datos de su shard.",
+   "src": "4124f5931ec1"
+  },
+  "choices.2.why": {
+   "es": "Una réplica guarda todos los datos de su shard.",
+   "src": "ebbd7fcbaca8"
+  },
+  "choices.3.text": {
+   "es": "La réplica estaba en otra zona, y las zonas no pueden compartir datos.",
+   "src": "2571cd80448f"
+  },
+  "choices.3.why": {
+   "es": "Las réplicas en otras zonas son normales, y se recomiendan.",
+   "src": "b699db5ddcaa"
+  },
+  "explanation": {
+   "es": "La copia a una réplica no es inmediata. Guarda en una base de datos lo que no puedes perder, y usa Redis como caché.",
+   "src": "2001133ca656"
+  }
+ },
+ "lab-301": {
+  "text": {
+   "es": "Un equipo pasa su proyecto de pago bajo demanda a una reserva con la edición Standard para ahorrar. Al día siguiente no funcionan su entrenamiento de BigQuery ML ni sus políticas de filas. ¿Qué debe hacer?",
+   "src": "00adce25db43"
+  },
+  "choices.0.text": {
+   "es": "Subir el máximo de slots de la reserva.",
+   "src": "ae762e85087a"
+  },
+  "choices.0.why": {
+   "es": "Más slots dan velocidad. No agregan funciones a la edición.",
+   "src": "2009db1127fb"
+  },
+  "choices.1.text": {
+   "es": "Dar al equipo el rol Owner en el proyecto.",
+   "src": "00e8f412eabc"
+  },
+  "choices.1.why": {
+   "es": "El problema no es un permiso. La edición no incluye esas funciones.",
+   "src": "cce7b17f7157"
+  },
+  "choices.2.text": {
+   "es": "Crear otra vez todas las tablas del proyecto con particiones.",
+   "src": "10894863fa99"
+  },
+  "choices.2.why": {
+   "es": "Las particiones reducen los bytes que lee una consulta. No cambian la edición.",
+   "src": "627965eed13a"
+  },
+  "choices.3.text": {
+   "es": "Usar la edición Enterprise o volver al pago bajo demanda.",
+   "src": "736964cb3974"
+  },
+  "choices.3.why": {
+   "es": "Las dos opciones incluyen BigQuery ML y seguridad por fila. Standard no.",
+   "src": "d88f06a7c1a4"
+  },
+  "explanation": {
+   "es": "Antes de elegir una edición por su precio, revisa que incluya las funciones que usas.",
+   "src": "156308310087"
+  }
+ },
+ "lab-302": {
+  "text": {
+   "es": "Un proyecto ejecuta cargas constantes todo el día. Otro proyecto es de dos analistas que envían unas pocas consultas pequeñas por semana. ¿Cómo debe pagar BigQuery la empresa?",
+   "src": "a4d672af0cad"
+  },
+  "choices.0.text": {
+   "es": "Una reserva para el primer proyecto y pago bajo demanda para el segundo.",
+   "src": "0731500d1409"
+  },
+  "choices.0.why": {
+   "es": "Cada proyecto puede usar el modelo que conviene a su trabajo.",
+   "src": "489795ec052c"
+  },
+  "choices.1.text": {
+   "es": "Bajo demanda para los dos, porque una empresa solo puede usar un modelo de pago.",
+   "src": "c4a63288bbee"
+  },
+  "choices.1.why": {
+   "es": "Una empresa puede mezclar los dos modelos, proyecto por proyecto.",
+   "src": "f5ec8d1c796e"
+  },
+  "choices.2.text": {
+   "es": "Un baseline en los dos proyectos, con la misma cantidad de slots.",
+   "src": "d718fffc4a5e"
+  },
+  "choices.2.why": {
+   "es": "Los analistas pagarían toda la semana por slots que casi nunca usan.",
+   "src": "aa0c7a173a15"
+  },
+  "choices.3.text": {
+   "es": "Enterprise Plus para los dos, porque siempre cuesta menos.",
+   "src": "53c043bc7078"
+  },
+  "choices.3.why": {
+   "es": "Agrega funciones como la recuperación ante desastres administrada. No es una forma de ahorrar.",
+   "src": "92576b73543a"
+  },
+  "explanation": {
+   "es": "El trabajo constante es bueno para slots, y las consultas pequeñas y raras para el pago bajo demanda. Eliges por proyecto.",
+   "src": "607ff87e3e48"
+  }
+ },
+ "lab-307": {
+  "text": {
+   "es": "Cada tarde 300 consultas de reportes compiten con los analistas, que esperan frente a su pantalla. Los reportes deben estar listos solo para la mañana siguiente. El equipo no quiere comprar slots. ¿Qué debe cambiar primero?",
+   "src": "aee259b6995e"
+  },
+  "choices.0.text": {
+   "es": "Agregar LIMIT 100 a cada consulta de reportes.",
+   "src": "74ad7757bd15"
+  },
+  "choices.0.why": {
+   "es": "Corta las filas del resultado. Normalmente no reduce el trabajo, y los reportes quedarían incompletos.",
+   "src": "229c48e7e1c3"
+  },
+  "choices.1.text": {
+   "es": "Enviar las consultas de los analistas con prioridad batch.",
+   "src": "bdccfb49fdbc"
+  },
+  "choices.1.why": {
+   "es": "Así las personas que esperan pasarían después de los reportes.",
+   "src": "86bff0e291b7"
+  },
+  "choices.2.text": {
+   "es": "Enviar las consultas de reportes con prioridad batch.",
+   "src": "f84ad3ce2933"
+  },
+  "choices.2.why": {
+   "es": "Esperan en la cola y empiezan cuando hay capacidad.",
+   "src": "62f2f21a6c3f"
+  },
+  "choices.3.text": {
+   "es": "Crear un presupuesto con una alerta al 90 por ciento.",
+   "src": "e8e9f7842a43"
+  },
+  "choices.3.why": {
+   "es": "Un presupuesto avisa sobre el dinero. No ordena las consultas.",
+   "src": "52781c769dd3"
+  },
+  "explanation": {
+   "es": "La prioridad batch es para trabajo que nadie está esperando. Las consultas interactivas pasan primero.",
+   "src": "06cf41a69bcd"
+  }
+ },
+ "lab-308": {
+  "text": {
+   "es": "Un gerente quiere duplicar los slots porque \"BigQuery está lento\". Antes de que la empresa pague, debes comprobar si la reserva de verdad llega a su máximo y a qué horas. ¿Dónde miras primero?",
+   "src": "20b4c1e1a68c"
+  },
+  "choices.0.text": {
+   "es": "En Cloud Audit Logs, para ver quién cambió la reserva.",
+   "src": "2355cc098441"
+  },
+  "choices.0.why": {
+   "es": "Muestran quién hizo una acción, no cuántos slots se usaban.",
+   "src": "2184ad38ae97"
+  },
+  "choices.1.text": {
+   "es": "En los gráficos de recursos de BigQuery, de las últimas semanas.",
+   "src": "df77d39dde3c"
+  },
+  "choices.1.why": {
+   "es": "Muestran el uso de slots a lo largo del tiempo, hasta 30 días atrás.",
+   "src": "78f1d7bf7d6b"
+  },
+  "choices.2.text": {
+   "es": "En un dry run de la consulta más lenta del mes.",
+   "src": "179dcbb6036b"
+  },
+  "choices.2.why": {
+   "es": "Estima los bytes de una consulta. No muestra la reserva.",
+   "src": "bdddcc689412"
+  },
+  "choices.3.text": {
+   "es": "En el informe de Cloud Billing del último mes.",
+   "src": "de0c6c6abf0a"
+  },
+  "choices.3.why": {
+   "es": "Muestra el costo por día, no los slots en uso a cada hora.",
+   "src": "4c251c69316e"
+  },
+  "explanation": {
+   "es": "Mide antes de comprar. Si el uso nunca llega al máximo, más slots no ayudarán.",
+   "src": "2f9a80d69ded"
+  }
+ },
+ "lab-309": {
+  "text": {
+   "es": "La factura de BigQuery de un proyecto, que paga bajo demanda, es cinco veces mayor esta semana. Ya sabes el proyecto y el día por el informe de facturación. ¿Qué haces después para encontrar la causa?",
+   "src": "904f41444e92"
+  },
+  "choices.0.text": {
+   "es": "Borrar las tablas más grandes del proyecto para reducir el almacenamiento.",
+   "src": "8ef44a177eb8"
+  },
+  "choices.0.why": {
+   "es": "Todavía no sabes si la causa es el almacenamiento, y podrías perder datos.",
+   "src": "39caca752051"
+  },
+  "choices.1.text": {
+   "es": "Comprar una reserva para el proyecto el mismo día.",
+   "src": "3d71470e4c5a"
+  },
+  "choices.1.why": {
+   "es": "Cambia la forma de pagar antes de saber la causa.",
+   "src": "25337011143c"
+  },
+  "choices.2.text": {
+   "es": "Quitar los roles de BigQuery a todos los analistas.",
+   "src": "bd53372367d3"
+  },
+  "choices.2.why": {
+   "es": "Detiene el trabajo de todos, y no muestra la causa.",
+   "src": "9f9b32bcad91"
+  },
+  "choices.3.text": {
+   "es": "Preguntar a INFORMATION_SCHEMA.JOBS qué consultas facturaron más bytes.",
+   "src": "a7f76247cde2"
+  },
+  "choices.3.why": {
+   "es": "Muestra cada consulta de ese día, sus bytes y quién la ejecutó.",
+   "src": "111af97b8e6b"
+  },
+  "explanation": {
+   "es": "Ve de lo grande a lo pequeño: proyecto, día, consulta y persona. Después corrige la causa.",
+   "src": "4382799e9308"
+  }
+ },
+ "lab-310": {
+  "text": {
+   "es": "Un analista nuevo puede ejecutar por error consultas que leen muchos terabytes. El proyecto paga bajo demanda. Quieres que BigQuery detenga a esa persona después de 2 terabytes en un día, sin afectar a los demás. ¿Qué usas?",
+   "src": "eec1986523d5"
+  },
+  "choices.0.text": {
+   "es": "Una cuota personalizada de bytes por usuario y día.",
+   "src": "31cda88a7d5e"
+  },
+  "choices.0.why": {
+   "es": "Cuando una persona llega al límite, solo fallan las consultas de esa persona.",
+   "src": "84c3ef8fe4e4"
+  },
+  "choices.1.text": {
+   "es": "Un presupuesto en Cloud Billing con una alerta por correo.",
+   "src": "be4610fa4c45"
+  },
+  "choices.1.why": {
+   "es": "Te avisa, pero las consultas continúan.",
+   "src": "1177038473f8"
+  },
+  "choices.2.text": {
+   "es": "Una etiqueta con el nombre del analista en cada consulta.",
+   "src": "1139f6e6cd58"
+  },
+  "choices.2.why": {
+   "es": "Ayuda a repartir el costo después. No detiene nada.",
+   "src": "dae4fc4e4c40"
+  },
+  "choices.3.text": {
+   "es": "Una cuota personalizada de bytes para todo el proyecto y día.",
+   "src": "df2dc72673a7"
+  },
+  "choices.3.why": {
+   "es": "Cuando se acaba, fallan las consultas de todas las personas.",
+   "src": "ebb5857b51de"
+  },
+  "explanation": {
+   "es": "Un presupuesto avisa, y una cuota personalizada detiene. La cuota por usuario deja trabajar a los demás.",
+   "src": "9335297904f0"
+  }
  }
 }
