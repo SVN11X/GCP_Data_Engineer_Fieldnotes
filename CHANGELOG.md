@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compared 228 imported answers with the official documentation. 150 are confirmed, link to their sources and now count in your score. 78 stay without a score and say that the answer is not confirmed (decision 0024).
 - Added 61 long cases (`lab-183` to `lab-243`) that only the full mock exam shows until you answer them. The first full mock exam is now new for every learner (decision 0023).
 - The home page and the mock exam now say that the official exam is offered in English and Japanese, and the mock exam has a button to switch to English.
 - A first visit opens in Spanish when the browser is in Spanish. A saved choice always wins. The language button now says "Español" or "English" (decision 0022). The top bar no longer runs off the screen on tablets, where it now uses the folded menu.

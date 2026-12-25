@@ -31,6 +31,7 @@ import { buildSocraticHints } from '../tutorHints.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
 import { RichText } from '../components/Terms.jsx';
 import { isReserved, seenIds } from '../mock.js';
+import { KeyCheck } from '../components/KeyCheck.jsx';
 
 function isTinyPlaceholder(meta) {
   return Boolean(meta && meta.width > 0 && meta.height > 0 && meta.width <= 20 && meta.height <= 20);
@@ -755,7 +756,7 @@ export default function PracticeView({
               <div className="flex items-center gap-2 font-bold">
                 {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
                 {!isGradable
-                  ? (isEs ? `Referencia técnica: ${displayQ.answer.join(', ')}` : `Reviewed reference: ${displayQ.answer.join(', ')}`)
+                  ? (isEs ? `Respuesta sin confirmar: ${displayQ.answer.join(', ')}` : `Answer not confirmed: ${displayQ.answer.join(', ')}`)
                   : isCorrect
                     ? `${copy.practice.correct} (${displayQ.answer.join(', ')})`
                     : `${copy.practice.incorrect} · ${displayQ.answer.join(', ')}`}
@@ -796,6 +797,8 @@ export default function PracticeView({
                 </div>
               )}
 
+              <KeyCheck check={displayQ.keyCheck} lang={lang} />
+
               {displayQ.reviewNote && (
                 <p className="text-xs italic opacity-90">{displayQ.reviewNote}</p>
               )}
@@ -808,7 +811,7 @@ export default function PracticeView({
 
               {displayQ.origin === 'imported' && displayQ.status && (
                 <p className="font-mono text-[11px] opacity-80">
-                  {isEs ? 'Estado de revisión:' : 'Review label:'} {displayQ.status}
+                  {isEs ? 'Etiqueta original:' : 'Original label:'} {displayQ.status}
                 </p>
               )}
             </div>

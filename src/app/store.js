@@ -556,6 +556,8 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
     displayChoices: useEs ? undefined : (reviewItem.displayChoices ?? q.displayChoices),
     ...(studySummary ? { studySummary } : {}),
+    ...(reviewItem.keyCheck ? { keyCheck: reviewItem.keyCheck } : {}),
+    gradable: reviewItem.keyCheck?.verdict === 'confirmed' || q.gradable,
     ...(reviewItem.reviewedAnswer ? { answer: reviewItem.reviewedAnswer, reviewNote: '' } : {}),
     choices: (q.choices || []).map(c => {
       const overlayWhy = esWhy?.[c.letter] || enWhy?.[c.letter];
