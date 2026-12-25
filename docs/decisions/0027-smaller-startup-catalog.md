@@ -1,9 +1,9 @@
 # 0027. Keep the startup catalog under its limit by writing shared values once
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-24
 - Proposed by: the AI tool, while it added lessons and practice questions
-- Accepted by: pending
+- Accepted by: owner, in chat on 2026-12-25
 
 ## Context
 
