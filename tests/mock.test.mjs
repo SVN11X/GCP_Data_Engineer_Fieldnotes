@@ -19,8 +19,12 @@ test('the first full exam has only new reserved cases, with the official weights
   for(const d of domains)assert.equal(picked.filter(q=>q.domain===d.id).length,quotas[d.id]);
  }
 });
-test('the next full exam uses every other new question before a seen one',()=>{
+test('the second full exam is also all new, and the third uses other new questions before seen ones',()=>{
  const seen=new Set(pickExam(pool,domains,50,none,true).map(q=>q.id));
+ const second=pickExam(pool,domains,50,seen,true);
+ assert.equal(second.length,50);
+ assert.ok(second.every(q=>q.mockOnly&&!seen.has(q.id)));
+ for(const q of second)seen.add(q.id);
  assert.ok(pickExam(pool,domains,50,seen,true).every(q=>!seen.has(q.id)));
 });
 test('a short exam does not use up reserved cases',()=>{
@@ -37,10 +41,10 @@ test('a reserved case opens for practice after one answer',()=>{
  assert.deepEqual(sanitizeProgress({version:1,mockSeen:[q.id]}).data.mockSeen,[q.id]);
 });
 test('reserved cases are long scenarios and their text is not sent with the start page or the search',()=>{
- assert.equal(reserved.length,61);
+ assert.equal(reserved.length,100);
  for(const q of reserved)assert.ok(q.text.length>=280,q.id);
  const boot=read('dist/data/boot-catalog.json').questions.filter(q=>q.mockOnly);
- assert.equal(boot.length,61);assert.ok(boot.every(q=>q.text===''));
+ assert.equal(boot.length,100);assert.ok(boot.every(q=>q.text===''));
  const ids=new Set(reserved.map(q=>q.id));
  assert.ok(read('dist/data/search-index.json').documents.every(d=>!ids.has(d.id)));
 });

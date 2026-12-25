@@ -45,9 +45,9 @@ test('progress restore preserves a running deadline and rejects unknown identiti
  const bad=C.validateProgress({...input,exam:{...input.exam,ids:['imp-1']}},pack.lessons.map(l=>l.id),questions.map(q=>q.id),pack.glossary.map(g=>g.id));assert.equal(bad.exam,null);
 });
 test('all 349 supplied questions and their source keys remain alongside the original scenarios',()=>{
- assert.equal(questions.filter(q=>q.origin==='imported').length,349);assert.equal(questions.length,592);
+ assert.equal(questions.filter(q=>q.origin==='imported').length,349);assert.equal(questions.length,631);
  assert.equal(questions.filter(q=>q.origin==='authored'&&q.number<=100).length,100);
- assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,80);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false&&q.examRelevance!=='retired').length,57);
+ assert.equal(questions.filter(q=>q.origin==='authored'&&q.number>100&&q.timed!==false).length,119);assert.equal(questions.filter(q=>q.origin==='authored'&&q.timed===false&&q.examRelevance!=='retired').length,57);
  assert.deepEqual(map['imp-217'].sourceAnswer,['B']);assert.deepEqual(map['imp-217'].answer,['B','E']);
  for(const n of [54,69,103,326]){assert.equal(map['imp-'+n].gradable,false);assert.equal(map['imp-'+n].status,'disputed');}
 });
