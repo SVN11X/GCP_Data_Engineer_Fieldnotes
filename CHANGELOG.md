@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- "Am I ready?" now says that AI wrote and checked the content, and it asks for a test that this site did not write. The minutes of each lesson now come from its text.
 - Two new labs: find why a query is slow and wrong, which is free, and train a model with BigQuery ML and discover a data leak.
 - 28 new practice questions, two for each lesson that gained sections, in English and Spanish. They stay outside timed sessions and mock exams.
 - Four lessons now teach VPN and Interconnect, private access to Google APIs, five ways to hide personal data, batch queries, resource charts, how to investigate a bill and planned use.

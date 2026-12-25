@@ -227,3 +227,4 @@ Archive SHA-256: c6602210fc23c1c5959b96e0dfc418eb8543e570262066521f26ee9f68b600a
 - [Query plan and timeline](https://docs.cloud.google.com/bigquery/docs/query-plan-explanation), Google Cloud, official, editorial date 2026-12-24.
 - [Use BigQuery ML to predict penguin weight](https://docs.cloud.google.com/bigquery/docs/linear-regression-tutorial), Google Cloud, official, editorial date 2026-12-24.
 - [CREATE MODEL statement for generalized linear models](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-glm), Google Cloud, official, editorial date 2026-12-24.
+- [Professional Data Engineer sample questions](https://docs.google.com/forms/d/e/1FAIpQLSfkWEzBCP0wQ09ZuFm7G2_4qtkYbfmk_0getojdnPdCYmq37Q/viewform), Google Cloud, official, editorial date 2026-12-24.
