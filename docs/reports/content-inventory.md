@@ -224,3 +224,6 @@ Archive SHA-256: c6602210fc23c1c5959b96e0dfc418eb8543e570262066521f26ee9f68b600a
 - [Cloud Billing reports](https://docs.cloud.google.com/billing/docs/how-to/reports), Google Cloud, official, editorial date 2026-12-24.
 - [Export Cloud Billing data to BigQuery](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery), Google Cloud, official, editorial date 2026-12-24.
 - [BigQuery custom query quotas](https://docs.cloud.google.com/bigquery/docs/custom-quotas), Google Cloud, official, editorial date 2026-12-24.
+- [Query plan and timeline](https://docs.cloud.google.com/bigquery/docs/query-plan-explanation), Google Cloud, official, editorial date 2026-12-24.
+- [Use BigQuery ML to predict penguin weight](https://docs.cloud.google.com/bigquery/docs/linear-regression-tutorial), Google Cloud, official, editorial date 2026-12-24.
+- [CREATE MODEL statement for generalized linear models](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-create-glm), Google Cloud, official, editorial date 2026-12-24.
