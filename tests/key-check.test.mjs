@@ -12,7 +12,7 @@ test('every active imported question without a review has an answer check',()=>{
  const open=imported.filter(q=>items[q.id].examRelevance!=='retired'&&q.status==='unreviewed');
  assert.equal(open.length,228);
  assert.ok(open.every(q=>items[q.id].keyCheck));
- assert.equal(open.filter(q=>items[q.id].keyCheck.verdict==='confirmed').length,147);
+ assert.equal(open.filter(q=>items[q.id].keyCheck.verdict==='confirmed').length,183);
 });
 test('a confirmed answer has official evidence and a score, and a doubtful one has no score',()=>{
  for(const q of imported){
@@ -21,6 +21,6 @@ test('a confirmed answer has official evidence and a score, and a doubtful one h
   assert.equal(shown.gradable,confirmed,q.id);
   assert.equal(boot[q.id].gradable,confirmed,q.id);
   assert.deepEqual(shown.sourceAnswer,q.sourceAnswer);
-  if(confirmed)assert.ok(check.evidence.length&&check.evidence.every(u=>/^https:\/\/((docs\.)?cloud|developers)\.google\.com\//.test(u)),q.id);
+  if(confirmed)assert.ok(check.evidence.length&&check.evidence.every(u=>/^https:\/\/(((docs\.)?cloud|developers)\.google\.com|(beam|airflow)\.apache\.org)\//.test(u)),q.id);
  }
 });

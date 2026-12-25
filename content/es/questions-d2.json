@@ -2518,5 +2518,467 @@
    "es": "Actualizar conserva el estado cuando el cambio es compatible. Cuando no lo es, drena para terminar el trabajo en curso. Cancela solo cuando lo puedes perder.",
    "src": "fd38024dd502"
   }
+ },
+ "lab-253": {
+  "text": {
+   "es": "Un programa lee pagos de una suscripción de Pub/Sub y los guarda en una base de datos. Mañana el equipo instalará una versión nueva. En el pasado, una versión defectuosa confirmó mensajes sin guardarlos, y esos pagos se perdieron. El equipo quiere poder procesar otra vez los mensajes si eso ocurre. ¿Qué deben hacer antes de la instalación?",
+   "src": "67d70dede63d"
+  },
+  "choices.0.text": {
+   "es": "Aumentar el tiempo que tiene el programa para confirmar cada uno de los mensajes.",
+   "src": "72d16c1976f9"
+  },
+  "choices.0.why": {
+   "es": "Un tiempo mayor evita repeticiones tempranas. No recupera un mensaje que ya fue confirmado.",
+   "src": "d3d5601b6921"
+  },
+  "choices.1.text": {
+   "es": "Crear un snapshot de la suscripción, y volver a él con seek si la versión falla.",
+   "src": "acf31c0508d5"
+  },
+  "choices.1.why": {
+   "es": "El snapshot recuerda qué mensajes no estaban confirmados todavía. Seek hace que Pub/Sub los entregue otra vez.",
+   "src": "6af65998b726"
+  },
+  "choices.2.text": {
+   "es": "Agregar un tema de mensajes fallidos que reciba los mensajes después de 5 intentos sin éxito.",
+   "src": "9d1d9dcff6a7"
+  },
+  "choices.2.why": {
+   "es": "La versión defectuosa confirmó los mensajes, así que Pub/Sub los contó como éxito y no como fallo.",
+   "src": "d92391e3a593"
+  },
+  "choices.3.text": {
+   "es": "Crear una segunda suscripción para el mismo tema después de que aparezca el problema.",
+   "src": "723c93219355"
+  },
+  "choices.3.why": {
+   "es": "Una suscripción nueva normalmente empieza con los mensajes publicados después de crearla, así que llega tarde.",
+   "src": "629e4c87ad8c"
+  },
+  "explanation": {
+   "es": "Un mensaje confirmado sale de la suscripción. Un snapshot tomado antes de un cambio riesgoso es el punto al que puedes volver.",
+   "src": "c9528c8a1254"
+  }
+ },
+ "lab-254": {
+  "text": {
+   "es": "Una empresa del clima recibe 200,000 mensajes de sensores por segundo en Pub/Sub. Tres departamentos los necesitan: uno guarda todo, otro envía alertas y otro entrena modelos una vez al día. Cuando el programa de modelos se detiene una hora, las alertas deben seguir sin ningún efecto. ¿Cómo debes conectar los tres programas?",
+   "src": "bdad0d7becb0"
+  },
+  "choices.0.text": {
+   "es": "Tres temas, y sensores que envían cada mensaje tres veces.",
+   "src": "7ee5482e560b"
+  },
+  "choices.0.why": {
+   "es": "Separaría los programas, pero los sensores enviarían el triple de tráfico y necesitarían un cambio por cada lector nuevo.",
+   "src": "62fbdaa46c02"
+  },
+  "choices.1.text": {
+   "es": "Un tema con una suscripción que los tres programas leen al mismo tiempo.",
+   "src": "a24699a61d40"
+  },
+  "choices.1.why": {
+   "es": "Los programas se repartirían los mensajes. Cada uno recibiría solo una parte.",
+   "src": "b68ffdd199a2"
+  },
+  "choices.2.text": {
+   "es": "Un tema con tres suscripciones, una para cada programa.",
+   "src": "1612e115cf37"
+  },
+  "choices.2.why": {
+   "es": "Cada suscripción recibe su propia copia de los mensajes y lleva su propio avance, así que una demora no toca a las demás.",
+   "src": "98c301c95b14"
+  },
+  "choices.3.text": {
+   "es": "Un programa que lee los mensajes y los pasa al siguiente en una cadena.",
+   "src": "4d806574b004"
+  },
+  "choices.3.why": {
+   "es": "Si un programa de la cadena se detiene, los que siguen también se detienen.",
+   "src": "ca6a720b883b"
+  },
+  "explanation": {
+   "es": "En Pub/Sub quien publica no conoce a los lectores. Da a cada lector independiente su propia suscripción, y agrega una nueva sin tocar los sensores.",
+   "src": "82f0469c2365"
+  }
+ },
+ "lab-255": {
+  "text": {
+   "es": "Un equipo de datos tiene un programa de Apache Spark que corre 20 minutos el primer día de cada mes. Hoy mantienen un clúster encendido todo el mes porque crearlo de nuevo les da mucho trabajo. Nadie en el equipo quiere elegir máquinas ni versiones del sistema. El código debe seguir en Spark. ¿Qué deben usar?",
+   "src": "68359e063c7f"
+  },
+  "choices.0.text": {
+   "es": "BigQuery, después de reescribir todo el programa en SQL.",
+   "src": "0f76c7872f88"
+  },
+  "choices.0.why": {
+   "es": "Quitaría el clúster, pero el código debe seguir en Spark.",
+   "src": "c7be77974cc8"
+  },
+  "choices.1.text": {
+   "es": "Una máquina grande de Compute Engine con Spark instalado, encendida a mano cada mes.",
+   "src": "234c84c07ae8"
+  },
+  "choices.1.why": {
+   "es": "Alguien tendría que instalarla, actualizarla y encenderla. Ese es el trabajo que el equipo quiere evitar.",
+   "src": "8bb1735249ac"
+  },
+  "choices.2.text": {
+   "es": "El mismo clúster, pero con menos máquinas durante el resto del mes.",
+   "src": "0c1ed6d998be"
+  },
+  "choices.2.why": {
+   "es": "Cuesta menos que hoy, pero el equipo sigue pagando todo el mes por 20 minutos de trabajo.",
+   "src": "287462f318af"
+  },
+  "choices.3.text": {
+   "es": "Serverless for Apache Spark, enviando el programa como una carga por lotes.",
+   "src": "dbeac47e00e2"
+  },
+  "choices.3.why": {
+   "es": "Google prepara las máquinas para la ejecución y las quita al terminar. El equipo paga solo el tiempo que usa.",
+   "src": "5e40e074e159"
+  },
+  "explanation": {
+   "es": "El trabajo de Spark corto y poco frecuente no necesita un clúster permanente. Un clúster tiene sentido cuando el equipo necesita controlar las máquinas o las usa muchas horas.",
+   "src": "a5aa0d3a955b"
+  }
+ },
+ "lab-256": {
+  "text": {
+   "es": "Un pipeline de Dataflow agrega la ciudad a cada entrega llamando a un servicio de mapas de otra empresa. Hace una llamada por cada entrega. Al mediodía hay 3000 entregas por segundo, el servicio de mapas responde con errores por demasiadas llamadas y el pipeline se atrasa. El servicio de mapas acepta hasta 100 direcciones en una llamada. ¿Qué debes cambiar?",
+   "src": "b91d7760d3ca"
+  },
+  "choices.0.text": {
+   "es": "Agrupar las entregas en lotes de hasta 100 y limitar cuántas llamadas corren a la vez.",
+   "src": "404019106cb4"
+  },
+  "choices.0.why": {
+   "es": "Al mediodía esto necesita unas 30 llamadas por segundo en lugar de 3000, y el límite protege al otro servicio.",
+   "src": "1dddc53fb94b"
+  },
+  "choices.1.text": {
+   "es": "Aumentar el número máximo de workers para que corran más llamadas al mismo tiempo.",
+   "src": "f2da7b5d7afc"
+  },
+  "choices.1.why": {
+   "es": "Más workers hacen más llamadas al mismo tiempo, así que el servicio de mapas daría todavía más errores.",
+   "src": "c8faf04def8e"
+  },
+  "choices.2.text": {
+   "es": "Repetir al instante cada llamada fallida, sin ninguna pausa, hasta que funcione.",
+   "src": "23584e8d1b62"
+  },
+  "choices.2.why": {
+   "es": "Repetir al instante suma llamadas cuando el servicio ya está lleno, y el problema crece.",
+   "src": "61f46407a69b"
+  },
+  "choices.3.text": {
+   "es": "Saltar las entregas que reciben un error y seguir con las siguientes.",
+   "src": "e50b4182d846"
+  },
+  "choices.3.why": {
+   "es": "El pipeline sería más rápido, pero muchas entregas quedarían sin ciudad.",
+   "src": "146c285b67f6"
+  },
+  "explanation": {
+   "es": "Tu pipeline puede crecer, pero un servicio externo tiene su propio límite. Envía varios elementos por llamada y controla cuántas llamadas haces a la vez.",
+   "src": "3ffbb43720f4"
+  }
+ },
+ "lab-257": {
+  "text": {
+   "es": "Una fábrica quiere detectar máquinas que se calientan poco a poco. La pantalla debe mostrar la temperatura promedio de los últimos 10 minutos de cada máquina, y el número debe renovarse cada minuto. Los sensores envían una lectura por segundo a Pub/Sub, y Dataflow las procesa. ¿Qué ventana debe usar el pipeline?",
+   "src": "7c0c90042d84"
+  },
+  "choices.0.text": {
+   "es": "Ventanas fijas de 1 minuto, una después de la otra.",
+   "src": "bdc5ebbac919"
+  },
+  "choices.0.why": {
+   "es": "El número se renueva cada minuto, pero cubre solo el último minuto y esconde el cambio lento.",
+   "src": "53caf8044014"
+  },
+  "choices.1.text": {
+   "es": "Ventanas deslizantes de 10 minutos que empiezan cada minuto.",
+   "src": "27aeec473884"
+  },
+  "choices.1.why": {
+   "es": "Cada ventana cubre 10 minutos, y una nueva se cierra cada minuto. Ese es el número que necesita la pantalla.",
+   "src": "d2dfda4dec06"
+  },
+  "choices.2.text": {
+   "es": "Ventanas fijas de 10 minutos, una después de la otra.",
+   "src": "a65d9f1f9d5a"
+  },
+  "choices.2.why": {
+   "es": "Dan el promedio correcto, pero solo un número nuevo cada 10 minutos.",
+   "src": "e5ab44ca98a1"
+  },
+  "choices.3.text": {
+   "es": "Ventanas de sesión con una pausa de 10 minutos para cada máquina.",
+   "src": "7fd4bffb138d"
+  },
+  "choices.3.why": {
+   "es": "Los sensores nunca dejan de enviar, así que la sesión nunca se cerraría y ningún promedio estaría listo.",
+   "src": "35a5434de5db"
+  },
+  "explanation": {
+   "es": "Haz dos preguntas sobre una ventana: cuánto tiempo cubre y cada cuánto necesitas un resultado. Cuando las dos respuestas son distintas, usa ventanas deslizantes.",
+   "src": "be64983ca2fa"
+  }
+ },
+ "lab-258": {
+  "text": {
+   "es": "Un trabajo de Dataflow copia registros de servidores web desde Pub/Sub a BigQuery sin ninguna agrupación. El equipo usa los registros para buscar errores, y unas pocas filas repetidas no importan. El trabajo corre todo el día y su costo ya es un problema. La demora también debe ser lo más pequeña posible. ¿Qué debes cambiar?",
+   "src": "e010096d9a8c"
+  },
+  "choices.0.text": {
+   "es": "Conservar el modo exactly-once y agregar más workers al trabajo.",
+   "src": "a9902710eaed"
+  },
+  "choices.0.why": {
+   "es": "Más workers pueden bajar la demora, pero suben el costo, y aquí nadie necesita resultados exactos.",
+   "src": "43bb9e59e89c"
+  },
+  "choices.1.text": {
+   "es": "Agregar un paso que quite las filas repetidas antes de escribir.",
+   "src": "ef84f558c5d2"
+  },
+  "choices.1.why": {
+   "es": "Esto agrega trabajo y costo para resolver algo que el equipo no ve como problema.",
+   "src": "8a8c19ef47cc"
+  },
+  "choices.2.text": {
+   "es": "Ejecutar el trabajo en el modo de streaming at-least-once.",
+   "src": "ef5fe5592d0d"
+  },
+  "choices.2.why": {
+   "es": "Dataflow deja de hacer el trabajo de quitar elementos repetidos. El trabajo cuesta menos y tiene menos demora.",
+   "src": "95bf9ea39f3b"
+  },
+  "choices.3.text": {
+   "es": "Ejecutar un trabajo por lotes una vez al día que lea todos los mensajes.",
+   "src": "99fc4fc42ccd"
+  },
+  "choices.3.why": {
+   "es": "Podría costar menos, pero el equipo vería los errores un día después.",
+   "src": "1abd873af931"
+  },
+  "explanation": {
+   "es": "El procesamiento exacto tiene un precio. Págalo para dinero e inventario, y elige at-least-once cuando un elemento repetido no hace daño.",
+   "src": "05c788f2eba3"
+  }
+ },
+ "lab-259": {
+  "text": {
+   "es": "Cada noche un trabajo de carga agrega archivos JSON de un socio a una tabla de BigQuery. El socio avisó que la próxima semana algunos registros incluirán un campo opcional nuevo llamado discount. Los registros viejos nunca lo tendrán. El trabajo no debe fallar esa noche, y los reportes que existen deben seguir funcionando. ¿Qué debes hacer?",
+   "src": "142f2218dfb8"
+  },
+  "choices.0.text": {
+   "es": "Indicar al trabajo que ignore los campos que la tabla no conoce.",
+   "src": "e9a46d63cae3"
+  },
+  "choices.0.why": {
+   "es": "El trabajo no fallaría, pero el descuento se perdería en silencio cada noche.",
+   "src": "5f9caf7629d4"
+  },
+  "choices.1.text": {
+   "es": "Crear una tabla nueva para el socio cada vez que cambien los archivos.",
+   "src": "43aa6c9b1293"
+  },
+  "choices.1.why": {
+   "es": "Los reportes tendrían que unir varias tablas, y cada cambio haría más grande el problema.",
+   "src": "3191be05d899"
+  },
+  "choices.2.text": {
+   "es": "Borrar la tabla y cargar los archivos de todos los años pasados con el campo nuevo.",
+   "src": "6760bc046547"
+  },
+  "choices.2.why": {
+   "es": "Es lento y tiene riesgo. Los registros viejos no tienen el campo, así que no se gana nada.",
+   "src": "b655a668c56b"
+  },
+  "choices.3.text": {
+   "es": "Permitir que el trabajo de carga agregue campos nuevos a la tabla, con la columna nueva aceptando valores vacíos.",
+   "src": "e17769a3be6c"
+  },
+  "choices.3.why": {
+   "es": "Las filas viejas quedan con un valor vacío en la columna nueva, y los reportes actuales no notan el cambio.",
+   "src": "70026c1d75cd"
+  },
+  "explanation": {
+   "es": "Agregar una columna opcional es un cambio seguro. Quitar una columna, cambiarle el nombre o el tipo puede romper los programas que leen la tabla.",
+   "src": "6cfd923de6a2"
+  }
+ },
+ "lab-260": {
+  "text": {
+   "es": "Cada hora llega un archivo con clientes nuevos y con clientes cuyos datos cambiaron. La tabla de clientes en BigQuery debe tener exactamente una fila por cliente con los datos más recientes. A veces el mismo archivo se carga dos veces por error, y eso no debe crear clientes repetidos. ¿Cómo debes aplicar cada archivo?",
+   "src": "cc282943bddf"
+  },
+  "choices.0.text": {
+   "es": "Cargar el archivo en una tabla de preparación y usar MERGE por ID de cliente hacia la tabla final.",
+   "src": "9a7b9b56bd05"
+  },
+  "choices.0.why": {
+   "es": "MERGE actualiza los clientes que existen y agrega los demás. Ejecutarlo dos veces da la misma tabla.",
+   "src": "d70ccc120508"
+  },
+  "choices.1.text": {
+   "es": "Agregar el archivo a la tabla final y quitar las filas repetidas al final del mes.",
+   "src": "211d0afd505d"
+  },
+  "choices.1.why": {
+   "es": "Durante el mes cada cliente modificado tendría varias filas, y los reportes lo contarían dos veces.",
+   "src": "6735c4da34f7"
+  },
+  "choices.2.text": {
+   "es": "Reemplazar toda la tabla final con el contenido del archivo cada hora.",
+   "src": "94e5501bc171"
+  },
+  "choices.2.why": {
+   "es": "El archivo solo tiene los clientes nuevos y modificados, así que todos los demás desaparecerían.",
+   "src": "bb4f8715cbec"
+  },
+  "choices.3.text": {
+   "es": "Ejecutar una instrucción INSERT por cada línea del archivo, directamente en la tabla final.",
+   "src": "e5cf75280fcb"
+  },
+  "choices.3.why": {
+   "es": "INSERT nunca actualiza una fila que existe, y una instrucción por línea es lenta.",
+   "src": "80df169680b9"
+  },
+  "explanation": {
+   "es": "Una carga se puede repetir sin riesgo cuando la segunda ejecución no cambia nada. MERGE con una clave única te da eso para filas nuevas y modificadas a la vez.",
+   "src": "4f0a37cff08f"
+  }
+ },
+ "lab-261": {
+  "text": {
+   "es": "Todos los datos de ventas de una empresa ya llegan a BigQuery. Cinco analistas que escriben SQL todos los días necesitan convertirlos en 40 tablas limpias, con pruebas y con el historial de cada cambio en Git. Nadie sabe Python ni Java. Un consultor propone un clúster de Dataproc que lea de BigQuery y escriba de vuelta los resultados. ¿Qué debes recomendar?",
+   "src": "4879e2f5c751"
+  },
+  "choices.0.text": {
+   "es": "El clúster de Dataproc, porque puede procesar más datos que BigQuery.",
+   "src": "42666a0e049c"
+  },
+  "choices.0.why": {
+   "es": "Los datos ya están en BigQuery, que puede procesarlos. El clúster agrega máquinas y un lenguaje que nadie conoce.",
+   "src": "008bb867c19d"
+  },
+  "choices.1.text": {
+   "es": "Dataform, con un archivo SQL por cada tabla y el trabajo ejecutándose dentro de BigQuery.",
+   "src": "100fffaab712"
+  },
+  "choices.1.why": {
+   "es": "Los analistas usan el lenguaje que conocen, los datos no se mueven, y las pruebas y Git son parte de la herramienta.",
+   "src": "2ad077d9ba23"
+  },
+  "choices.2.text": {
+   "es": "Dataflow, con un pipeline por cada tabla que lea y escriba en BigQuery.",
+   "src": "f3253de4a8a3"
+  },
+  "choices.2.why": {
+   "es": "Podría hacer el trabajo, pero necesita Python o Java, y 40 pipelines son mucho para mantener.",
+   "src": "5ca33fe720dc"
+  },
+  "choices.3.text": {
+   "es": "Una consulta programada por cada tabla, escrita en la consola de BigQuery.",
+   "src": "4711e95acd57"
+  },
+  "choices.3.why": {
+   "es": "Sirve para pocas tablas. Con 40, nadie controla el orden, las pruebas ni el historial de cambios.",
+   "src": "f34ee4d5c2ef"
+  },
+  "explanation": {
+   "es": "Cuando los datos ya están en BigQuery y el equipo sabe SQL, transfórmalos allí. Mover los datos a otro motor necesita una razón.",
+   "src": "6cc953897a45"
+  }
+ },
+ "lab-262": {
+  "text": {
+   "es": "Dos ingenieros escribieron un pipeline de Dataflow en Python que limpia archivos. Cada semana, analistas de diez oficinas les piden ejecutarlo con otra carpeta y otra tabla. Los analistas no tienen Python en sus computadoras, y los ingenieros quieren dejar de estar en el medio. ¿Qué debes hacer?",
+   "src": "49a7ccbf8c7a"
+  },
+  "choices.0.text": {
+   "es": "Enviar el código Python a las diez oficinas con instrucciones para instalar todo.",
+   "src": "45410e24ef81"
+  },
+  "choices.0.why": {
+   "es": "Cada computadora podría tener una versión distinta, y cada corrección habría que enviarla diez veces.",
+   "src": "363d1eb9f723"
+  },
+  "choices.1.text": {
+   "es": "Dar a los analistas la contraseña de un ingeniero para que puedan iniciar el trabajo.",
+   "src": "5b5530422dbf"
+  },
+  "choices.1.why": {
+   "es": "Una contraseña compartida esconde quién hizo qué, y da a los analistas mucho más acceso del que necesitan.",
+   "src": "ec6854ed7e3a"
+  },
+  "choices.2.text": {
+   "es": "Publicarlo como una Flex Template de Dataflow con la carpeta y la tabla como parámetros.",
+   "src": "e0b1a262d719"
+  },
+  "choices.2.why": {
+   "es": "Un analista con permiso abre la consola, completa dos campos e inicia el trabajo, sin nada de código.",
+   "src": "24f66687fa21"
+  },
+  "choices.3.text": {
+   "es": "Hacer diez copias del pipeline, una para cada oficina con su propia carpeta y tabla.",
+   "src": "3f4e7dd7b5cf"
+  },
+  "choices.3.why": {
+   "es": "La carpeta cambia cada semana, así que las copias también necesitarían cambios. Diez copias también son diez correcciones.",
+   "src": "8be058d06e1b"
+  },
+  "explanation": {
+   "es": "Una plantilla separa escribir un pipeline de ejecutarlo. El código se prepara una vez, y cada ejecución solo cambia los parámetros.",
+   "src": "316b61625e22"
+  }
+ },
+ "lab-263": {
+  "text": {
+   "es": "Un pipeline de Dataflow en streaming recibe 5000 ventas por segundo en muchas monedas y debe agregar el valor en dólares. Las tasas de cambio son una tabla pequeña de 170 filas que cambia una vez por hora. Hoy el pipeline hace una consulta a la base de datos por cada venta, y la base no puede responder tantas. ¿Qué debes cambiar?",
+   "src": "acd103c54996"
+  },
+  "choices.0.text": {
+   "es": "Escribir las 170 tasas dentro del código del pipeline y actualizarlo a mano.",
+   "src": "698a52c33344"
+  },
+  "choices.0.why": {
+   "es": "Las tasas cambian cada hora, así que alguien tendría que cambiar el trabajo 24 veces al día.",
+   "src": "32c1016927e1"
+  },
+  "choices.1.text": {
+   "es": "Enviar las ventas sin el valor en dólares y calcularlo una vez al mes.",
+   "src": "e9ef08a36eab"
+  },
+  "choices.1.why": {
+   "es": "La tasa del momento de la venta se perdería, y el valor llegaría demasiado tarde.",
+   "src": "a75ccc083092"
+  },
+  "choices.2.text": {
+   "es": "Pasar la base de datos a una máquina más grande y conservar una consulta por cada venta.",
+   "src": "5211f05e7b52"
+  },
+  "choices.2.why": {
+   "es": "Cuesta más, cada venta sigue esperando una respuesta, y el límite vuelve cuando crecen las ventas.",
+   "src": "19565b409b19"
+  },
+  "choices.3.text": {
+   "es": "Entregar las tasas a los workers como un side input que se renueva cada hora.",
+   "src": "4fb42ffe0fcf"
+  },
+  "choices.3.why": {
+   "es": "La tabla es pequeña, así que cada worker la guarda en memoria y encuentra la tasa sin llamar a la base de datos.",
+   "src": "5710dd1c80a0"
+  },
+  "explanation": {
+   "es": "Para agregar datos de una tabla pequeña que cambia poco, lleva la tabla a los workers. Cuando los dos lados son grandes, únelos por clave.",
+   "src": "95cce39dd3f3"
+  }
  }
 }

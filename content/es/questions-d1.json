@@ -2014,5 +2014,383 @@
    "es": "Una migración empieza por lo que las personas usan hoy. Muévela en grupos pequeños, mantén los dos sistemas por un tiempo y compara los resultados antes de cada cambio.",
    "src": "b79e2dc7fc08"
   }
+ },
+ "lab-244": {
+  "text": {
+   "es": "Una empresa contrata a un analista externo por tres meses. Debe ejecutar consultas SQL sobre las tablas de un dataset de BigQuery llamado sales. El mismo proyecto también tiene un dataset con salarios, que esta persona nunca debe leer. El equipo de seguridad rechaza cualquier permiso más amplio que la tarea. ¿Qué acceso debes dar?",
+   "src": "f1277a3408ca"
+  },
+  "choices.0.text": {
+   "es": "BigQuery Job User en el proyecto y BigQuery Data Viewer solo en el dataset sales.",
+   "src": "57a100cac5fc"
+  },
+  "choices.0.why": {
+   "es": "El primer rol permite ejecutar consultas. El segundo da lectura sobre ese dataset y sobre nada más.",
+   "src": "8557927af1a6"
+  },
+  "choices.1.text": {
+   "es": "BigQuery Data Viewer en el dataset sales, sin ningún rol en el proyecto.",
+   "src": "bb4488f87924"
+  },
+  "choices.1.why": {
+   "es": "La persona podría ver las tablas, pero ejecutar una consulta también exige permiso para crear trabajos en un proyecto.",
+   "src": "f85360fa6e48"
+  },
+  "choices.2.text": {
+   "es": "BigQuery Data Viewer en todo el proyecto, y una regla escrita de no abrir el dataset de salarios.",
+   "src": "bf79bc493ea2"
+  },
+  "choices.2.why": {
+   "es": "Un rol en el proyecto alcanza todos los datasets. Una regla escrita no impide que alguien lea los salarios.",
+   "src": "175e6c25c16a"
+  },
+  "choices.3.text": {
+   "es": "El rol Editor en el proyecto, con una fecha de fin a los tres meses.",
+   "src": "1b12e79bd0b2"
+  },
+  "choices.3.why": {
+   "es": "La fecha de fin es buena idea, pero Editor puede leer y cambiar casi todo en el proyecto.",
+   "src": "8f440c984789"
+  },
+  "explanation": {
+   "es": "BigQuery separa dos permisos: ejecutar trabajos en un proyecto y leer datos de un dataset. Da cada uno en el nivel más pequeño que funcione.",
+   "src": "bef8ab409ba9"
+  }
+ },
+ "lab-245": {
+  "text": {
+   "es": "Un hospital guarda tablas de pacientes en BigQuery. Los analistas necesitan leerlas, así que tienen los roles correctos. El equipo de riesgos teme que un analista copie una tabla a un proyecto personal fuera de la empresa, con la misma cuenta válida. No es posible quitar el permiso de lectura. ¿Qué control impide esa copia?",
+   "src": "bff080f4c0d6"
+  },
+  "choices.0.text": {
+   "es": "Una alerta que envíe un correo cuando alguien lea más de 1000 filas de una tabla.",
+   "src": "7fbe5542e5ec"
+  },
+  "choices.0.why": {
+   "es": "Una alerta avisa después del hecho. Los datos ya salieron cuando llega el correo.",
+   "src": "bd9933211dca"
+  },
+  "choices.1.text": {
+   "es": "Un perímetro de VPC Service Controls alrededor de los proyectos que tienen los datos de pacientes.",
+   "src": "84f72011b9d3"
+  },
+  "choices.1.why": {
+   "es": "El perímetro bloquea las copias hacia proyectos que están fuera, aunque la cuenta tenga permiso para leer los datos.",
+   "src": "5f20d526bf7a"
+  },
+  "choices.2.text": {
+   "es": "Una clave administrada por el cliente en Cloud KMS para cada tabla con datos de pacientes.",
+   "src": "3d976cdae67a"
+  },
+  "choices.2.why": {
+   "es": "La clave protege los datos guardados. BigQuery igual los descifra para un analista con acceso válido, que luego puede copiarlos.",
+   "src": "f620ca81296a"
+  },
+  "choices.3.text": {
+   "es": "Una regla de firewall que bloquee el tráfico de salida de la red de las oficinas del hospital.",
+   "src": "1a5f946e1abc"
+  },
+  "choices.3.why": {
+   "es": "La copia ocurre entre servicios de Google. No pasa por la red de la oficina.",
+   "src": "6ee41738741e"
+  },
+  "explanation": {
+   "es": "Los roles deciden quién puede usar los datos. Un perímetro de servicio decide a dónde pueden ir. Para frenar copias hechas con cuentas válidas necesitas los dos.",
+   "src": "d1dca72e4f6d"
+  }
+ },
+ "lab-246": {
+  "text": {
+   "es": "Una empresa tiene 300 datasets de BigQuery creados por muchos equipos durante ocho años. Una nueva ley de privacidad exige una lista de todas las tablas con números de identidad o de teléfono. Cada semana aparecen tablas nuevas, los nombres de las columnas no son fiables y nadie puede revisar las tablas a mano. ¿Qué debes hacer primero?",
+   "src": "e03ccf6c51c5"
+  },
+  "choices.0.text": {
+   "es": "Buscar en INFORMATION_SCHEMA los nombres de columna que contengan las palabras phone o identity.",
+   "src": "ca897ee8d73b"
+  },
+  "choices.0.why": {
+   "es": "Aquí los nombres no son fiables. Una columna llamada field_7 podría tener teléfonos y no saldría en la lista.",
+   "src": "f9b9188502a3"
+  },
+  "choices.1.text": {
+   "es": "Cifrar todos los datasets con una clave nueva para que la ley ya no se aplique a ellos.",
+   "src": "fa5ada1b9b90"
+  },
+  "choices.1.why": {
+   "es": "El cifrado no te dice dónde están los datos personales, y la ley pide esa lista.",
+   "src": "f9c968b8ebb9"
+  },
+  "choices.2.text": {
+   "es": "Activar el servicio de descubrimiento de Sensitive Data Protection para toda la organización.",
+   "src": "acf612a0bb3d"
+  },
+  "choices.2.why": {
+   "es": "Examina el contenido de las tablas, informa qué tipo de datos sensibles tienen y también cubre las tablas nuevas.",
+   "src": "e529f300f6c5"
+  },
+  "choices.3.text": {
+   "es": "Enviar un formulario a cada equipo y pedirle la lista de tablas con datos personales.",
+   "src": "ddfb5402e939"
+  },
+  "choices.3.why": {
+   "es": "Los equipos olvidan tablas viejas, y las respuestas quedan desactualizadas cuando aparecen tablas nuevas a la semana siguiente.",
+   "src": "9f1b34c874de"
+  },
+  "explanation": {
+   "es": "No puedes proteger datos que no has encontrado. El descubrimiento automático lee muestras del contenido, así que no depende de los nombres ni de la memoria de las personas.",
+   "src": "27ffaab72707"
+  }
+ },
+ "lab-247": {
+  "text": {
+   "es": "Después de una filtración, los directores de un banco preguntan quién leyó la tabla de clientes en los últimos seis meses. El banco usa 40 proyectos, y los administradores de cada proyecto pueden cambiar su configuración. Desde ahora, el equipo de auditoría necesita registros de cada lectura que esos administradores no puedan alterar. ¿Qué debes configurar?",
+   "src": "9dbe0e968872"
+  },
+  "choices.0.text": {
+   "es": "Un tablero que muestre cada día el tamaño de la tabla de clientes y su número de filas.",
+   "src": "568db0116cc3"
+  },
+  "choices.0.why": {
+   "es": "El tamaño y las filas cambian cuando alguien escribe. No dicen nada sobre quién leyó la tabla.",
+   "src": "52c82336ef7e"
+  },
+  "choices.1.text": {
+   "es": "Una tabla en cada proyecto donde cada analista anote las consultas que ejecuta.",
+   "src": "1dd6246facea"
+  },
+  "choices.1.why": {
+   "es": "Las personas pueden olvidarse o mentir, y los administradores del proyecto podrían editar esa tabla.",
+   "src": "d71eb8774188"
+  },
+  "choices.2.text": {
+   "es": "El rol Viewer para el equipo de auditoría en los 40 proyectos, para que miren allí los registros.",
+   "src": "4951ebea5629"
+  },
+  "choices.2.why": {
+   "es": "Podrían leer los registros, pero los administradores siguen controlando cuánto tiempo se guardan.",
+   "src": "31c1ab49556c"
+  },
+  "choices.3.text": {
+   "es": "Un receptor de la organización que envíe los registros de auditoría a un proyecto que solo controle el equipo de auditoría.",
+   "src": "2c1b01ab96cf"
+  },
+  "choices.3.why": {
+   "es": "El receptor trabaja por encima de los proyectos, y la copia vive donde sus administradores no tienen acceso.",
+   "src": "0b877004c68f"
+  },
+  "explanation": {
+   "es": "BigQuery escribe un registro de acceso a datos por cada lectura. La independencia viene del lugar donde se guardan los registros, no solo de los registros.",
+   "src": "fe088dc72f86"
+  }
+ },
+ "lab-248": {
+  "text": {
+   "es": "Un equipo nuevo recibe una tabla de BigQuery con 90 columnas de una empresa comprada el año pasado. Nadie sabe cuántos valores están vacíos, qué columnas se repiten ni qué rangos son normales. Necesitan ese panorama antes de escribir cualquier regla de calidad, y no quieren escribir 90 consultas. ¿Qué deben hacer?",
+   "src": "12cf1515dea9"
+  },
+  "choices.0.text": {
+   "es": "Ejecutar un análisis de perfil de datos sobre la tabla y leer los resultados de cada columna.",
+   "src": "732e0b8ed9a6"
+  },
+  "choices.0.why": {
+   "es": "El análisis informa los valores vacíos, los valores distintos y los rangos habituales de cada columna, sin escribir consultas.",
+   "src": "c5a6f77475ba"
+  },
+  "choices.1.text": {
+   "es": "Borrar las columnas que tengan al menos un valor vacío y conservar las demás.",
+   "src": "6eb9d2767897"
+  },
+  "choices.1.why": {
+   "es": "Un valor vacío puede ser correcto, como un segundo teléfono. Así se perderían datos útiles.",
+   "src": "823c49fa8fd9"
+  },
+  "choices.2.text": {
+   "es": "Escribir ya las reglas de calidad y corregirlas cada vez que alguna falle.",
+   "src": "529afd344b24"
+  },
+  "choices.2.why": {
+   "es": "Sin saber qué es normal, las primeras reglas son suposiciones y también fallarán con datos buenos.",
+   "src": "efeadd0a5b02"
+  },
+  "choices.3.text": {
+   "es": "Mirar las primeras 100 filas de la tabla y describir lo que ven allí.",
+   "src": "3e7ace40ec1a"
+  },
+  "choices.3.why": {
+   "es": "Las primeras filas no son una muestra justa. Los problemas raros y los registros viejos quedarían ocultos.",
+   "src": "98643476fb02"
+  },
+  "explanation": {
+   "es": "Primero describe los datos y después júzgalos. Un perfil da hechos sobre cada columna, y esos hechos ayudan a escribir reglas con sentido.",
+   "src": "353d4a72b18b"
+  }
+ },
+ "lab-249": {
+  "text": {
+   "es": "Ocho equipos publican mensajes de pedidos en el mismo tema de Pub/Sub. El mes pasado un equipo cambió el nombre de un campo, y tres programas que leen el tema fallaron durante la noche. La empresa quiere rechazar un mensaje incorrecto en el momento de publicarlo, antes de que lo vea algún lector. ¿Qué debes configurar?",
+   "src": "0d475e9350af"
+  },
+  "choices.0.text": {
+   "es": "Una clave de orden con el nombre del equipo que publica cada uno de los mensajes.",
+   "src": "bf824af4cf5e"
+  },
+  "choices.0.why": {
+   "es": "La clave controla el orden de entrega. No revisa qué campos tiene un mensaje.",
+   "src": "ab6aa3c3cb7e"
+  },
+  "choices.1.text": {
+   "es": "Un esquema para el tema, de modo que Pub/Sub revise cada mensaje cuando se publica.",
+   "src": "6b39b56c1081"
+  },
+  "choices.1.why": {
+   "es": "Un mensaje que no cumple el esquema se rechaza, y el equipo que lo envió recibe el error al instante.",
+   "src": "6799e10a3ea7"
+  },
+  "choices.2.text": {
+   "es": "Un tiempo de retención más largo en el tema, para que los lectores lo intenten de nuevo al día siguiente.",
+   "src": "83facbc742fe"
+  },
+  "choices.2.why": {
+   "es": "El mensaje seguiría con el campo incorrecto al día siguiente, y los lectores volverían a fallar.",
+   "src": "37a174717084"
+  },
+  "choices.3.text": {
+   "es": "Un tema de mensajes fallidos en cada suscripción, para los mensajes que un lector no pueda procesar.",
+   "src": "3c6f09e7da31"
+  },
+  "choices.3.why": {
+   "es": "Esto ayuda después de que falla un lector. El mensaje incorrecto ya entró al tema.",
+   "src": "5847ab9a5d7b"
+  },
+  "explanation": {
+   "es": "Un esquema es un contrato entre quienes publican y quienes leen. Revisarlo en la entrada le da el error al equipo que puede corregirlo.",
+   "src": "139090b6aa31"
+  }
+ },
+ "lab-250": {
+  "text": {
+   "es": "Una empresa tiene 60 programas que envían y leen eventos con Apache Kafka en sus propios servidores. Este año pasará a Google Cloud, pero un contrato dice que debe poder volver a sus servidores más adelante. Los programas no se pueden reescribir, y el equipo ya no quiere reparar máquinas de Kafka. ¿Qué servicio encaja?",
+   "src": "47e08fb0569e"
+  },
+  "choices.0.text": {
+   "es": "Pub/Sub, después de cambiar los 60 programas para que usen sus bibliotecas de cliente.",
+   "src": "5342eab4f2bf"
+  },
+  "choices.0.why": {
+   "es": "Pub/Sub es un buen servicio administrado, pero los programas no se pueden reescribir y la vuelta sería más difícil.",
+   "src": "5534adc399af"
+  },
+  "choices.1.text": {
+   "es": "Apache Kafka instalado por el equipo en máquinas de Compute Engine en dos zonas.",
+   "src": "5d99dec3f351"
+  },
+  "choices.1.why": {
+   "es": "El código no cambiaría, pero el equipo seguiría teniendo que reparar y actualizar las máquinas.",
+   "src": "a4c069f2b2a9"
+  },
+  "choices.2.text": {
+   "es": "Google Cloud Managed Service for Apache Kafka, con las mismas bibliotecas de cliente.",
+   "src": "fcf256313766"
+  },
+  "choices.2.why": {
+   "es": "Los programas siguen hablando Kafka, Google opera las máquinas y volver no exige cambiar el código.",
+   "src": "d4e5628e3236"
+  },
+  "choices.3.text": {
+   "es": "Archivos en Cloud Storage que cada programa escribe y los demás leen cada minuto.",
+   "src": "92fd6a577785"
+  },
+  "choices.3.why": {
+   "es": "Esto cambia eventos por archivos. Todos los programas necesitarían código nuevo y la demora crecería.",
+   "src": "9044f2643494"
+  },
+  "explanation": {
+   "es": "Cuando un sistema debe poder moverse en los dos sentidos, conserva la interfaz abierta y deja que el proveedor la opere. La interfaz es lo que lo hace portable.",
+   "src": "05177b9060db"
+  }
+ },
+ "lab-251": {
+  "text": {
+   "es": "Una empresa pasa su almacén de datos de Teradata a BigQuery. Tiene 4000 scripts SQL escritos en el dialecto de Teradata. Dos ingenieros intentaron reescribirlos a mano y terminaron 50 en un mes. El plan da seis meses para todos los scripts, y hay que probar los resultados. ¿Qué debes recomendar?",
+   "src": "8c6cc9059f6b"
+  },
+  "choices.0.text": {
+   "es": "Contratar más personas y seguir a mano, porque ninguna herramienta entiende el dialecto de Teradata.",
+   "src": "91241d85e943"
+  },
+  "choices.0.why": {
+   "es": "Los traductores de BigQuery admiten este dialecto. A mano, 4000 scripts tomarían años.",
+   "src": "972ccc5bb24d"
+  },
+  "choices.1.text": {
+   "es": "Conservar Teradata solo para los scripts y copiar sus resultados a BigQuery cada noche.",
+   "src": "9bf0bc83f980"
+  },
+  "choices.1.why": {
+   "es": "La empresa pagaría dos sistemas, y la migración nunca terminaría.",
+   "src": "8ccec1f6d772"
+  },
+  "choices.2.text": {
+   "es": "Ejecutar los scripts en BigQuery sin cambios y corregir solo los que den error.",
+   "src": "44f09d21e1de"
+  },
+  "choices.2.why": {
+   "es": "Muchos scripts fallarían, y algunos podrían ejecutarse y dar un resultado distinto sin ningún error.",
+   "src": "b830e96de5a4"
+  },
+  "choices.3.text": {
+   "es": "Traducirlos en bloque con el traductor de SQL por lotes de BigQuery, y luego revisar y probar el resultado.",
+   "src": "05140b7596b1"
+  },
+  "choices.3.why": {
+   "es": "La herramienta convierte la mayor parte del código e informa lo que no pudo convertir, así las personas trabajan solo en lo difícil.",
+   "src": "23722e8dd1f8"
+  },
+  "explanation": {
+   "es": "Usa una herramienta para el trabajo repetido y personas para el criterio. Un script traducido es un borrador hasta que sus resultados coinciden con el sistema anterior.",
+   "src": "c0a5944ea0fd"
+  }
+ },
+ "lab-252": {
+  "text": {
+   "es": "Una tienda usa Datastream para copiar sus pedidos de Oracle a BigQuery. La primera copia completa terminó ayer, y siguen llegando cambios nuevos. El lunes los reportes empezarán a leer BigQuery y se apagará el servidor de reportes anterior. El equipo de finanzas no acepta que falten pedidos. ¿Qué debes comprobar antes del cambio?",
+   "src": "c2961443c2f7"
+  },
+  "choices.0.text": {
+   "es": "Que la demora del flujo sea casi cero, y que los conteos y totales coincidan en los dos lados.",
+   "src": "b6e4110ff0f4"
+  },
+  "choices.0.why": {
+   "es": "Una demora pequeña muestra que los cambios llegan. Los totales iguales muestran que no se perdió nada en el camino.",
+   "src": "444ba88255d6"
+  },
+  "choices.1.text": {
+   "es": "Que las tablas de BigQuery tengan los mismos nombres de columna que las tablas de Oracle.",
+   "src": "a99932c3fd80"
+  },
+  "choices.1.why": {
+   "es": "Los nombres iguales ayudan a que los reportes funcionen, pero no prueban que llegaron todas las filas.",
+   "src": "84edccb96fb9"
+  },
+  "choices.2.text": {
+   "es": "Que el estado del flujo diga en ejecución en la consola el lunes por la mañana.",
+   "src": "4ba175c26ae8"
+  },
+  "choices.2.why": {
+   "es": "Un flujo puede estar en ejecución y aun así llevar horas de atraso, o tener tablas con errores.",
+   "src": "6df31bf0ee38"
+  },
+  "choices.3.text": {
+   "es": "Que la primera copia completa terminó sin errores, porque ya incluye todos los pedidos.",
+   "src": "7acb54c70509"
+  },
+  "choices.3.why": {
+   "es": "Esa copia no incluye los pedidos creados o cambiados después de leer cada tabla.",
+   "src": "a07aa35541fa"
+  },
+  "explanation": {
+   "es": "Antes de apagar una fuente, prueba dos cosas: que la copia está al día y que está completa. Una sin la otra no alcanza.",
+   "src": "02c14eb1390b"
+  }
  }
 }

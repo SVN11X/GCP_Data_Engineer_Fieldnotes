@@ -9,7 +9,7 @@ import '../dist/assets/entry-core.js';
 import '../dist/assets/loader.js';
 const QE=globalThis.FieldQuestionEs,C=globalThis.FieldCore,EC=C;
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const COUNTS={1:48,2:60,3:57,4:35,5:43};
+const COUNTS={1:57,2:71,3:64,4:40,5:50};
 const authored=()=>read('content/curated.json').filter(q=>q.origin==='authored');
 const overlays=()=>Object.fromEntries([1,2,3,4,5].map(d=>[d,readOverlay(d)]));
 /* Everything but the translatable strings, so two copies can be compared field by field. */
@@ -18,17 +18,17 @@ const demo=()=>({id:'demo',domain:1,origin:'authored',text:'Use BigQuery for 3 j
 const entry=(q,p,es)=>({es,src:sha12(new Map(questionPaths(q)).get(p))});
 const demoOverlay=q=>({demo:{text:entry(q,'text','Usa BigQuery para 3 trabajos con event_time.'),'choices.0.text':entry(q,'choices.0.text','BigQuery.'),'choices.1.text':entry(q,'choices.1.text','Ninguno.')}});
 
-test('there are 243 authored questions and one overlay file per domain',()=>{
- assert.equal(authored().length,243);
+test('there are 282 authored questions and one overlay file per domain',()=>{
+ assert.equal(authored().length,282);
  assert.deepEqual(overlayDomains(),[1,2,3,4,5]);
  for(const d of [1,2,3,4,5])assert.equal(englishQuestions(d).length,COUNTS[d],'domain '+d);
- assert.equal(Object.values(COUNTS).reduce((a,b)=>a+b,0),243);
+ assert.equal(Object.values(COUNTS).reduce((a,b)=>a+b,0),282);
 });
 test('paths list only the learner-visible strings of a question',()=>{
  const q=read('content/curated.json').find(x=>x.id==='lab-1');
  assert.deepEqual(questionPaths(q).map(x=>x[0]),['text','choices.0.text','choices.0.why','choices.1.text','choices.1.why','choices.2.text','choices.2.why','choices.3.text','choices.3.why','explanation']);
 });
-test('every shipped overlay is valid, current and covers 100 percent of the 243 authored questions',()=>{
+test('every shipped overlay is valid, current and covers 100 percent of the 282 authored questions',()=>{
  let total=0,ok=0;
  for(const d of [1,2,3,4,5]){
   const o=readOverlay(d),qs=englishQuestions(d);
@@ -37,7 +37,7 @@ test('every shipped overlay is valid, current and covers 100 percent of the 243 
   const c=coverage(o,qs);total+=c.total;ok+=c.ok;
   assert.ok(status(o,qs).every(x=>x.state==='ok'),'no missing or stale string in domain '+d);
  }
- assert.equal(total,2430);assert.equal(ok,2430);
+ assert.equal(total,2820);assert.equal(ok,2820);
 });
 test('the overlay holds only strings: no answer, key, letter or flag fields',()=>{
  for(const [d,o] of Object.entries(overlays())){
