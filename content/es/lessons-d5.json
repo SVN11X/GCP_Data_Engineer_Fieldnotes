@@ -712,6 +712,22 @@
    "es": "En Cloud Billing puedes crear un presupuesto con alertas, por ejemplo al 50, 90 y 100 por ciento. Cuando el gasto llega a una de ellas, recibes un correo o un mensaje de Pub/Sub. Los servicios siguen corriendo y costando dinero. Algunos equipos conectan un script que apaga todo, llamado interruptor de emergencia (kill switch). Ten cuidado: también puede detener el proceso que cobra a tus clientes. Para limitar los slots, usa el máximo de la reserva.",
    "src": "b7ca36f56b98"
   },
+  "sections.6.title": {
+   "es": "7. Consulta por lotes (batch): para trabajo que nadie está esperando",
+   "src": "51127861d73f"
+  },
+  "sections.6.body": {
+   "es": "Una consulta interactiva empieza lo antes posible, y es la opción por defecto. Una consulta batch tiene menos prioridad. Espera en la cola hasta que haya capacidad, así que pasan primero las personas que están esperando. Usa batch para un reporte que debe estar listo en la mañana, no en un minuto. Cuando empieza, corre como cualquier otra consulta. Una consulta no puede esperar para siempre: por defecto, una interactiva sale de la cola después de 6 horas y una batch después de 24 horas, con un error. Entonces revisa en la mañana que el reporte de verdad corrió.",
+   "src": "3818a967bb92"
+  },
+  "sections.7.title": {
+   "es": "8. Gráficos de recursos: mira los slots antes de comprar más",
+   "src": "749ee17e7a16"
+  },
+  "sections.7.body": {
+   "es": "BigQuery tiene gráficos para administradores. Muestran hasta 30 días de uso de slots, consultas que corren al mismo tiempo, cuánto tardaron y los errores. Míralos antes de cambiar una reserva. Si el uso toca el máximo todos los días a las 9, esa hora necesita más slots o menos trabajo. Si el baseline casi nunca se usa, hazlo más pequeño. Los gráficos leen INFORMATION_SCHEMA, así que también puedes preguntar lo mismo con SQL. Para ver toda la organización necesitas roles como BigQuery Resource Viewer.",
+   "src": "e64305ff6069"
+  },
   "trap": {
    "es": "Una alerta de presupuesto envía un mensaje. No detiene ninguna consulta de BigQuery.",
    "src": "9f245ed3cba4"
@@ -817,8 +833,8 @@
    "src": "f2c9e825af29"
   },
   "verification.note": {
-   "es": "Hay tres ediciones (editions): Standard, Enterprise y Enterprise Plus. Las ediciones son una propiedad del cómputo, no del almacenamiento. Puedes subir la edición de una reserva, pero no puedes bajarla.",
-   "src": "c54f462e368a"
+   "es": "Se comprobaron los límites de la cola para consultas interactivas y batch, y los gráficos de recursos. Las ediciones son una propiedad del cómputo, no del almacenamiento. Para cambiar la edición de una reserva, la borras y la creas otra vez.",
+   "src": "aa86ace34c65"
   }
  },
  "observability": {
@@ -893,6 +909,22 @@
   "sections.7.body": {
    "es": "Los logs van primero a buckets de logs, que los guardan por un tiempo limitado. Un receptor de logs (log sink) es una regla que además envía a otro lugar los logs que cumplen un filtro. Elige el lugar según el uso. BigQuery permite estudiar los logs con SQL junto a tus otros datos. Cloud Storage los guarda por años. Pub/Sub los pasa a una herramienta fuera de Google Cloud. Un receptor solo trata los logs que llegan después de crearlo, así que créalo antes de que un auditor pida los del año pasado.",
    "src": "cf84e756da4a"
+  },
+  "sections.8.title": {
+   "es": "9. Una factura demasiado alta: encuentra qué gastó el dinero",
+   "src": "299c5eeb0e43"
+  },
+  "sections.8.body": {
+   "es": "Ve de lo grande a lo pequeño. Primero, los informes de Cloud Billing muestran qué proyecto, servicio y día costaron más. Si fue BigQuery bajo demanda, pregunta a INFORMATION_SCHEMA.JOBS qué consultas facturaron más bytes y quién las ejecutó. Las etiquetas, como team:sales, reparten el costo entre equipos. Para más detalle, exporta los datos de facturación a una tabla de BigQuery y pregunta con SQL. Después evita que vuelva a pasar. Si pagas bajo demanda, una cuota personalizada limita cuántos bytes puede consultar un proyecto o una persona en un día. Cuando llegan al límite, sus consultas siguientes fallan.",
+   "src": "aa5abb501430"
+  },
+  "sections.9.title": {
+   "es": "10. Uso previsto: compara un día normal con hoy",
+   "src": "87bf90ae1ce1"
+  },
+  "sections.9.body": {
+   "es": "No puedes ver un día raro si no conoces uno normal. Anota los números habituales de cada trabajo: cuántas filas, cuántos minutos, cuántos bytes y slots. Después crea una alerta en Cloud Monitoring para lo que salga de ese rango, por ejemplo una carga que tarda el doble o no escribe filas. Antes de un día grande, como una oferta, compara el uso que esperas con tus cuotas. Una cuota mayor puede necesitar una solicitud, así que pídela antes de ese día, no durante el problema.",
+   "src": "a2b02ff3ace9"
   },
   "trap": {
    "es": "Más slots no reparan un join equivocado que crea mil millones de filas. Solo procesan más rápido las filas de más.",
@@ -999,8 +1031,8 @@
    "src": "2aa97a0388da"
   },
   "verification.note": {
-   "es": "Se comprobaron los buckets de logs, los destinos de los receptores y que las métricas basadas en logs cuentan solo entradas nuevas y pueden activar alertas. Sigue vigente la revisión anterior sobre metadatos de trabajos, errores de memoria al ordenar y registros de auditoría.",
-   "src": "c0a836331fb6"
+   "es": "Se comprobaron los informes y la exportación de facturación, las etiquetas, los bytes facturados por trabajo y las cuotas personalizadas. Siguen vigentes las revisiones anteriores sobre receptores de logs, métricas basadas en logs, metadatos de trabajos, errores de memoria al ordenar y registros de auditoría. El consejo sobre días normales es de este sitio.",
+   "src": "f2f33989bd07"
   }
  },
  "query-diagnosis": {
