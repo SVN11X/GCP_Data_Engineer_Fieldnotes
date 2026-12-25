@@ -2980,5 +2980,257 @@
    "es": "Para agregar datos de una tabla pequeña que cambia poco, lleva la tabla a los workers. Cuando los dos lados son grandes, únelos por clave.",
    "src": "95cce39dd3f3"
   }
+ },
+ "lab-283": {
+  "text": {
+   "es": "Una canalización de Dataflow une una tabla de 400 millones de pedidos con una de 300 millones de pagos. Los dos lados son mucho más grandes que la memoria de un worker. ¿Qué unión debe usar la canalización?",
+   "src": "9dfe566c3c8f"
+  },
+  "choices.0.text": {
+   "es": "Un side input con los pagos, que se carga otra vez cada hora.",
+   "src": "8369b1de3ca1"
+  },
+  "choices.0.why": {
+   "es": "Un side input que no cabe en memoria se lee una y otra vez del disco, y el trabajo es lento.",
+   "src": "ed45710b4068"
+  },
+  "choices.1.text": {
+   "es": "Un side input con los pedidos, porque son la tabla más grande.",
+   "src": "930efb671dec"
+  },
+  "choices.1.why": {
+   "es": "Un side input es para el lado pequeño. Este es el más grande.",
+   "src": "0bdc54c1b6bc"
+  },
+  "choices.2.text": {
+   "es": "CoGroupByKey por el ID del pedido, que reparte las dos tablas entre los workers.",
+   "src": "fa4a6f9862f0"
+  },
+  "choices.2.why": {
+   "es": "Agrupa por clave las filas de los dos lados, así que ningún worker necesita una tabla completa.",
+   "src": "80d21e11cb43"
+  },
+  "choices.3.text": {
+   "es": "Una consulta a la base de datos por cada pedido, enviada desde el DoFn.",
+   "src": "c8cd9ed5ff69"
+  },
+  "choices.3.why": {
+   "es": "Son 400 millones de consultas. La base de datos pasa a ser la parte más lenta.",
+   "src": "13d688f4130e"
+  },
+  "explanation": {
+   "es": "Un side input es para una tabla que cabe en la memoria de un worker. Cuando los dos lados son muy grandes, CoGroupByKey los une por clave.",
+   "src": "928dc9d94b36"
+  }
+ },
+ "lab-284": {
+  "text": {
+   "es": "Una canalización de streaming agrega el nombre de la tienda a cada venta. La lista tiene 900 tiendas y cambia una vez al día. Hoy cada venta llama a un servicio externo, y ese servicio falla en las horas de más trabajo. ¿Qué debes cambiar?",
+   "src": "e533ce0c756f"
+  },
+  "choices.0.text": {
+   "es": "Carga la lista como side input y cárgala otra vez cada día.",
+   "src": "b2a64a2e103c"
+  },
+  "choices.0.why": {
+   "es": "La lista es pequeña y cambia poco, así que cada worker puede guardarla en memoria.",
+   "src": "939b5c3c7d87"
+  },
+  "choices.1.text": {
+   "es": "Agrega más workers, para que todas las llamadas al servicio terminen antes.",
+   "src": "fc77aa086a37"
+  },
+  "choices.1.why": {
+   "es": "Más workers envían todavía más llamadas a un servicio que ya falla.",
+   "src": "f9adcec76f28"
+  },
+  "choices.2.text": {
+   "es": "Usa una ventana más larga, para que lleguen menos ventas.",
+   "src": "db7251427fe7"
+  },
+  "choices.2.why": {
+   "es": "Una ventana agrupa eventos por tiempo. La misma cantidad de ventas todavía necesita el nombre.",
+   "src": "17f27deee15e"
+  },
+  "choices.3.text": {
+   "es": "Envía las ventas sin nombre a un tema de dead-letter.",
+   "src": "56b34fd40721"
+  },
+  "choices.3.why": {
+   "es": "Las ventas son correctas. Un tema de dead-letter es para registros que no se pueden procesar.",
+   "src": "1e4db3e08e92"
+  },
+  "explanation": {
+   "es": "Una tabla pequeña que cambia poco es el mejor caso para un side input. Evita una llamada externa por cada evento.",
+   "src": "7ac87f57556e"
+  }
+ },
+ "lab-289": {
+  "text": {
+   "es": "Una canalización funciona en desarrollo y falla en producción, porque alguien creó a mano el bucket de producción en otra región. El equipo quiere entornos iguales y revisar cada cambio antes de que ocurra. ¿Qué debe adoptar?",
+   "src": "9f9da23be7a3"
+  },
+  "choices.0.text": {
+   "es": "Una lista escrita de pasos que cada persona sigue a mano.",
+   "src": "215583b5a969"
+  },
+  "choices.0.why": {
+   "es": "Una persona todavía puede saltarse un paso, y nada muestra el cambio antes de que ocurra.",
+   "src": "4f0f7f82d11c"
+  },
+  "choices.1.text": {
+   "es": "Archivos de Terraform en Git, con una revisión del plan.",
+   "src": "51c8124e00e4"
+  },
+  "choices.1.why": {
+   "es": "Los mismos archivos crean cada entorno, y el plan muestra qué va a cambiar.",
+   "src": "4ca4253ba550"
+  },
+  "choices.2.text": {
+   "es": "Un DAG en Managed Airflow que copia los datos cada noche.",
+   "src": "e6ac36d538aa"
+  },
+  "choices.2.why": {
+   "es": "Mueve datos. No define cómo deben ser los buckets.",
+   "src": "d77865981bee"
+  },
+  "choices.3.text": {
+   "es": "El rol Editor para todo el equipo, para que cualquiera lo arregle.",
+   "src": "0785d0f1fbaa"
+  },
+  "choices.3.why": {
+   "es": "Más permisos causan más cambios a mano y más diferencias.",
+   "src": "b1f7ec6b091b"
+  },
+  "explanation": {
+   "es": "La infraestructura como código describe el entorno en archivos. Terraform muestra primero el plan y después lo aplica.",
+   "src": "102e4e07a889"
+  }
+ },
+ "lab-290": {
+  "text": {
+   "es": "Un programa pequeño en Python convierte un archivo PDF en texto en 20 segundos. Debe correr cuando llega un mensaje a Pub/Sub, unos cientos de veces al día. El equipo no quiere administrar máquinas. ¿Dónde debe correr?",
+   "src": "341eb2d6677b"
+  },
+  "choices.0.text": {
+   "es": "En un clúster de Dataproc siempre encendido.",
+   "src": "b108f213a2b3"
+  },
+  "choices.0.why": {
+   "es": "Pagarías un clúster todo el día para una tarea pequeña.",
+   "src": "c4fb43b51c3e"
+  },
+  "choices.1.text": {
+   "es": "En un worker de Managed Airflow, dentro de una tarea.",
+   "src": "4deb12e29f71"
+  },
+  "choices.1.why": {
+   "es": "Airflow debe iniciar trabajo en otros servicios, no hacerlo en sus propias máquinas.",
+   "src": "7d836294e905"
+  },
+  "choices.2.text": {
+   "es": "En una consulta programada de BigQuery que corre cada minuto.",
+   "src": "16575cb5fd99"
+  },
+  "choices.2.why": {
+   "es": "Una consulta no convierte archivos PDF en texto cuando llega un mensaje.",
+   "src": "0ab823a045e2"
+  },
+  "choices.3.text": {
+   "es": "En un servicio de Cloud Run que recibe cada mensaje.",
+   "src": "bb3a528394ae"
+  },
+  "choices.3.why": {
+   "es": "Ejecuta el contenedor por cada solicitud, y no hay máquinas que administrar.",
+   "src": "eb5d17e674ff"
+  },
+  "explanation": {
+   "es": "Una tarea pequeña e independiente que empieza con un mensaje es buena para Cloud Run. Dataflow y Spark son para grandes conjuntos de registros.",
+   "src": "a3d4c612ac58"
+  }
+ },
+ "lab-297": {
+  "text": {
+   "es": "Una empresa debe mover 200 trabajos a Google Cloud en dos meses. Usan Spark, Hive y Trino en un clúster Hadoop de su oficina, y deben seguir las mismas herramientas. ¿Cuál es el mejor primer paso?",
+   "src": "16624dc0f7bb"
+  },
+  "choices.0.text": {
+   "es": "Clústeres de Managed Service for Apache Spark, con pocos cambios de código.",
+   "src": "4e38b15db882"
+  },
+  "choices.0.why": {
+   "es": "Los clústeres ejecutan Spark junto con herramientas como Hive y Trino.",
+   "src": "3133d5a8d56f"
+  },
+  "choices.1.text": {
+   "es": "Spark serverless para los 200 trabajos, incluidos los de Hive y Trino.",
+   "src": "962811a5a07c"
+  },
+  "choices.1.why": {
+   "es": "Serverless solo ejecuta trabajo de Spark. Hive y Trino necesitan un clúster.",
+   "src": "24a7860b10aa"
+  },
+  "choices.2.text": {
+   "es": "Dataflow, después de que el equipo escriba otra vez los 200 trabajos en Beam.",
+   "src": "d0059cc57ff2"
+  },
+  "choices.2.why": {
+   "es": "Dos meses no bastan para reescribirlos y probarlos todos.",
+   "src": "4f15f15d6254"
+  },
+  "choices.3.text": {
+   "es": "BigQuery, con una vista materializada para cada uno de los trabajos.",
+   "src": "3bc1b16e7984"
+  },
+  "choices.3.why": {
+   "es": "Una vista materializada no reemplaza un programa de Spark.",
+   "src": "f0089a41bbe4"
+  },
+  "explanation": {
+   "es": "Poco tiempo y varias herramientas de código abierto apuntan a clústeres. El equipo puede mejorar los trabajos después.",
+   "src": "1e1a3d94011d"
+  }
+ },
+ "lab-298": {
+  "text": {
+   "es": "Un trabajo de PySpark funciona bien, pero su clúster está encendido todo el día y el trabajo corre solo 25 minutos cada noche. El equipo quiere dejar de administrar máquinas y no quiere cambiar su código. ¿Qué recomiendas?",
+   "src": "b13a4f9309da"
+  },
+  "choices.0.text": {
+   "es": "Reescribir el trabajo en Beam y ejecutarlo en Dataflow.",
+   "src": "991dccb9e01b"
+  },
+  "choices.0.why": {
+   "es": "Quita el clúster, pero pide código nuevo sin necesidad.",
+   "src": "64d207aaff13"
+  },
+  "choices.1.text": {
+   "es": "Mantener el clúster y agregar más máquinas para terminar antes.",
+   "src": "a82ec3664a9f"
+  },
+  "choices.1.why": {
+   "es": "Cuesta más, y el equipo todavía administra las máquinas.",
+   "src": "aedb36970c8f"
+  },
+  "choices.2.text": {
+   "es": "Mover el trabajo a una tarea dentro de Managed Airflow.",
+   "src": "3a3fb051bad3"
+  },
+  "choices.2.why": {
+   "es": "Airflow inicia trabajos. No debe procesar los datos.",
+   "src": "04f2a37732a3"
+  },
+  "choices.3.text": {
+   "es": "Ejecutar el mismo código como un lote de Spark serverless.",
+   "src": "fb9e6de40809"
+  },
+  "choices.3.why": {
+   "es": "Google prepara las máquinas, y pagas solo mientras corre el trabajo.",
+   "src": "9c2379077481"
+  },
+  "explanation": {
+   "es": "Un trabajo corto que solo usa Spark es bueno para serverless. El código queda y el clúster desaparece.",
+   "src": "991c86a539f3"
+  }
  }
 }

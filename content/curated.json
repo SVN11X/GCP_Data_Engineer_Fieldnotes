@@ -15488,5 +15488,1525 @@
     "mockOnly": true,
     "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
     "difficulty": "Applied"
+  },
+  {
+    "id": "lab-283",
+    "number": 283,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "beam-portability",
+    "text": "A Dataflow pipeline joins a table of 400 million orders with a table of 300 million payments. Both sides are far larger than the memory of a worker. Which join should the pipeline use?",
+    "html": "A Dataflow pipeline joins a table of 400 million orders with a table of 300 million payments. Both sides are far larger than the memory of a worker. Which join should the pipeline use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A side input with the payments, loaded again every hour.",
+        "html": "A side input with the payments, loaded again every hour.",
+        "why": "A side input that does not fit in memory is read again and again from disk, and the job is slow."
+      },
+      {
+        "letter": "B",
+        "text": "A side input with the orders, because they are the larger table.",
+        "html": "A side input with the orders, because they are the larger table.",
+        "why": "A side input is for the small side. This is the largest one."
+      },
+      {
+        "letter": "C",
+        "text": "CoGroupByKey on the order ID, which spreads both tables among the workers.",
+        "html": "CoGroupByKey on the order ID, which spreads both tables among the workers.",
+        "why": "It groups the rows of both sides by key, so no worker needs a complete table."
+      },
+      {
+        "letter": "D",
+        "text": "One database query for each order, sent from the DoFn.",
+        "html": "One database query for each order, sent from the DoFn.",
+        "why": "That is 400 million queries. The database becomes the slowest part."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A side input is for a table that fits in the memory of a worker. When both sides are very large, CoGroupByKey joins them by key.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfpatterns"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-284",
+    "number": 284,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "beam-portability",
+    "text": "A streaming pipeline adds the name of the store to each sale. The list has 900 stores and changes once a day. Today each sale calls an external service, and that service fails at busy hours. What should you change?",
+    "html": "A streaming pipeline adds the name of the store to each sale. The list has 900 stores and changes once a day. Today each sale calls an external service, and that service fails at busy hours. What should you change?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Load the list as a side input and load it again every day.",
+        "html": "Load the list as a side input and load it again every day.",
+        "why": "The list is small and changes slowly, so each worker can keep it in memory."
+      },
+      {
+        "letter": "B",
+        "text": "Add more workers, so that all the calls to the service finish sooner.",
+        "html": "Add more workers, so that all the calls to the service finish sooner.",
+        "why": "More workers send even more calls to a service that already fails."
+      },
+      {
+        "letter": "C",
+        "text": "Use a longer window, so that fewer sales arrive.",
+        "html": "Use a longer window, so that fewer sales arrive.",
+        "why": "A window groups events by time. The same number of sales still needs the name."
+      },
+      {
+        "letter": "D",
+        "text": "Send the sales without a name to a dead-letter topic.",
+        "html": "Send the sales without a name to a dead-letter topic.",
+        "why": "The sales are correct. A dead-letter topic is for records that cannot be processed."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A small table that changes slowly is the best case for a side input. It avoids one external call for each event.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfpatterns"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-285",
+    "number": 285,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.2",
+    "lesson": "composer-retries",
+    "text": "Every night at 2, a team must start one workflow in Workflows. There are no other tasks and no dependencies. The team wants the least cost and no environment to maintain. What should start it?",
+    "html": "Every night at 2, a team must start one workflow in Workflows. There are no other tasks and no dependencies. The team wants the least cost and no environment to maintain. What should start it?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A Managed Airflow environment with one DAG that has one task.",
+        "html": "A Managed Airflow environment with one DAG that has one task.",
+        "why": "It works, but you pay for the environment all day to make one call."
+      },
+      {
+        "letter": "B",
+        "text": "A Cloud Scheduler job that runs at that hour.",
+        "html": "A Cloud Scheduler job that runs at that hour.",
+        "why": "It starts one thing at a fixed time, and there is no environment to maintain."
+      },
+      {
+        "letter": "C",
+        "text": "A Dataflow streaming job that waits until 2 every night.",
+        "html": "A Dataflow streaming job that waits until 2 every night.",
+        "why": "The job runs and costs money all day only to look at the clock."
+      },
+      {
+        "letter": "D",
+        "text": "A Pub/Sub subscription with messages kept for 24 hours.",
+        "html": "A Pub/Sub subscription with messages kept for 24 hours.",
+        "why": "Pub/Sub delivers messages. It does not start work at a fixed time by itself."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose the smallest tool that does the job. One start at a fixed time needs only Cloud Scheduler.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "choosesched",
+      "scheduler"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-286",
+    "number": 286,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.2",
+    "lesson": "composer-retries",
+    "text": "A data team has 60 daily tasks in BigQuery, Dataflow and Spark that depend on each other. When a rule changes, it must run the last 30 days again, one date at a time. Which tool suits it best?",
+    "html": "A data team has 60 daily tasks in BigQuery, Dataflow and Spark that depend on each other. When a rule changes, it must run the last 30 days again, one date at a time. Which tool suits it best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud Scheduler, with one job for each of the tasks.",
+        "html": "Cloud Scheduler, with one job for each of the tasks.",
+        "why": "It starts tasks by the clock. It does not know if the task before finished well."
+      },
+      {
+        "letter": "B",
+        "text": "Workflows, with all the tasks in one long workflow.",
+        "html": "Workflows, with all the tasks in one long workflow.",
+        "why": "It can call the services, but it has no built-in backfill for past dates."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Run, with one container that calls the services.",
+        "html": "Cloud Run, with one container that calls the services.",
+        "why": "You would have to write the dependencies, the retries and the dates yourself."
+      },
+      {
+        "letter": "D",
+        "text": "Managed Airflow, with a DAG and its backfill.",
+        "html": "Managed Airflow, with a DAG and its backfill.",
+        "why": "It was made for data tasks with dependencies, and it can run past dates again."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Many dependent data tasks and a backfill by date are the two clues for Managed Airflow.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "choosesched"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-287",
+    "number": 287,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.3",
+    "lesson": "portability",
+    "text": "A company keeps its logs in Amazon S3, and a contract does not allow it to copy the original files out. Analysts already know BigQuery and need totals by day. What should they use?",
+    "html": "A company keeps its logs in Amazon S3, and a contract does not allow it to copy the original files out. Analysts already know BigQuery and need totals by day. What should they use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "BigQuery Omni, which runs the query in the other cloud.",
+        "html": "BigQuery Omni, which runs the query in the other cloud.",
+        "why": "The files stay in Amazon S3, and only the result travels."
+      },
+      {
+        "letter": "B",
+        "text": "Storage Transfer Service, to copy the files every night.",
+        "html": "Storage Transfer Service, to copy the files every night.",
+        "why": "It copies the original files, which the contract does not allow."
+      },
+      {
+        "letter": "C",
+        "text": "BigQuery Data Transfer Service, to load the files into a table.",
+        "html": "BigQuery Data Transfer Service, to load the files into a table.",
+        "why": "It also copies the original data to Google Cloud."
+      },
+      {
+        "letter": "D",
+        "text": "Transfer Appliance, to move the files without the internet.",
+        "html": "Transfer Appliance, to move the files without the internet.",
+        "why": "It is a device to move files to Google Cloud. The files cannot leave."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery Omni takes the engine to the data. The other three options take the data out.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "omni"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-288",
+    "number": 288,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.3",
+    "lesson": "portability",
+    "text": "A team reads files in Azure Blob Storage with BigQuery Omni. Now it wants to train a BigQuery ML model with that data every week. What should it do?",
+    "html": "A team reads files in Azure Blob Storage with BigQuery Omni. Now it wants to train a BigQuery ML model with that data every week. What should it do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Run CREATE MODEL in the same Omni region as the files.",
+        "html": "Run CREATE MODEL in the same Omni region as the files.",
+        "why": "BigQuery ML statements do not work in the Omni regions."
+      },
+      {
+        "letter": "B",
+        "text": "Change all of the files to CSV, because Omni trains models only with CSV.",
+        "html": "Change all of the files to CSV, because Omni trains models only with CSV.",
+        "why": "The format is not the limit. Omni does not train models with any format."
+      },
+      {
+        "letter": "C",
+        "text": "Copy the data that it needs to a BigQuery region and train there.",
+        "html": "Copy the data that it needs to a BigQuery region and train there.",
+        "why": "In a normal region all of BigQuery ML is available."
+      },
+      {
+        "letter": "D",
+        "text": "Buy more slots, because the model needs more memory.",
+        "html": "Buy more slots, because the model needs more memory.",
+        "why": "More slots do not add a function that the region does not have."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery Omni is for queries. For BigQuery ML, load the data into a normal BigQuery region first.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "omni"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-289",
+    "number": 289,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A pipeline works in development and fails in production, because someone created the production bucket by hand with another region. The team wants equal environments and to review each change before it happens. What should it adopt?",
+    "html": "A pipeline works in development and fails in production, because someone created the production bucket by hand with another region. The team wants equal environments and to review each change before it happens. What should it adopt?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A written list of steps that each person follows by hand.",
+        "html": "A written list of steps that each person follows by hand.",
+        "why": "A person can still skip a step, and nothing shows the change before it happens."
+      },
+      {
+        "letter": "B",
+        "text": "Terraform files in Git, with a review of the plan.",
+        "html": "Terraform files in Git, with a review of the plan.",
+        "why": "The same files create each environment, and the plan shows what will change."
+      },
+      {
+        "letter": "C",
+        "text": "A DAG in Managed Airflow that copies the data each night.",
+        "html": "A DAG in Managed Airflow that copies the data each night.",
+        "why": "It moves data. It does not define how the buckets must be."
+      },
+      {
+        "letter": "D",
+        "text": "The Editor role for all the team, so anyone can fix it.",
+        "html": "The Editor role for all the team, so anyone can fix it.",
+        "why": "More permissions make more changes by hand, and more differences."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Infrastructure as code describes the environment in files. Terraform shows the plan first and then applies it.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "terraform"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-290",
+    "number": 290,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A small Python program changes one PDF file into text in 20 seconds. It must run when a message arrives in Pub/Sub, a few hundred times a day. The team does not want to manage machines. Where should it run?",
+    "html": "A small Python program changes one PDF file into text in 20 seconds. It must run when a message arrives in Pub/Sub, a few hundred times a day. The team does not want to manage machines. Where should it run?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "In a Dataproc cluster that is always on.",
+        "html": "In a Dataproc cluster that is always on.",
+        "why": "You would pay for a cluster all day for a small task."
+      },
+      {
+        "letter": "B",
+        "text": "In a worker of Managed Airflow, inside a task.",
+        "html": "In a worker of Managed Airflow, inside a task.",
+        "why": "Airflow should start work in other services, not do the work in its own machines."
+      },
+      {
+        "letter": "C",
+        "text": "In a BigQuery scheduled query that runs every minute.",
+        "html": "In a BigQuery scheduled query that runs every minute.",
+        "why": "A query does not change PDF files into text when a message arrives."
+      },
+      {
+        "letter": "D",
+        "text": "In a Cloud Run service that receives each message.",
+        "html": "In a Cloud Run service that receives each message.",
+        "why": "It runs the container for each request, and there are no machines to manage."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A small independent task that starts with a message suits Cloud Run. Dataflow and Spark are for large sets of records.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "cloudrun",
+      "dataflow"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-291",
+    "number": 291,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.5",
+    "lesson": "recovery",
+    "text": "At 10:32 a person runs a wrong DELETE in a Cloud SQL database with high availability. At 10:40 the team sees it. Backups and logs are active. How can it get the rows back?",
+    "html": "At 10:32 a person runs a wrong DELETE in a Cloud SQL database with high availability. At 10:40 the team sees it. Backups and logs are active. How can it get the rows back?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Fail over to the standby in the other zone.",
+        "html": "Fail over to the standby in the other zone.",
+        "why": "The standby copied the DELETE at once, so it lost the same rows."
+      },
+      {
+        "letter": "B",
+        "text": "Promote a read replica in another region.",
+        "html": "Promote a read replica in another region.",
+        "why": "The replica also received the DELETE, normally in seconds."
+      },
+      {
+        "letter": "C",
+        "text": "Recover to 10:31 in a new instance and copy the rows.",
+        "html": "Recover to 10:31 in a new instance and copy the rows.",
+        "why": "Point-in-time recovery creates a new instance with the data before the mistake."
+      },
+      {
+        "letter": "D",
+        "text": "Restart the main instance, so it reads the logs again.",
+        "html": "Restart the main instance, so it reads the logs again.",
+        "why": "A restart does not undo a change that was saved."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Copies that follow each change also copy the mistakes. For a wrong DELETE, go back in time with point-in-time recovery.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sqlpitr",
+      "sqlha"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-292",
+    "number": 292,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.5",
+    "lesson": "recovery",
+    "text": "A store keeps the shopping carts only in Memorystore for Redis Cluster, with one replica for each shard. After a failover, some carts lost their last product. Why did this happen?",
+    "html": "A store keeps the shopping carts only in Memorystore for Redis Cluster, with one replica for each shard. After a failover, some carts lost their last product. Why did this happen?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "The replica receives changes a moment later, so the last ones were missing.",
+        "html": "The replica receives changes a moment later, so the last ones were missing.",
+        "why": "Redis confirms a write before the replica has it. A failover can lose it."
+      },
+      {
+        "letter": "B",
+        "text": "The failover needs a person, and nobody started it in time.",
+        "html": "The failover needs a person, and nobody started it in time.",
+        "why": "In Memorystore the replica takes over by itself."
+      },
+      {
+        "letter": "C",
+        "text": "A replica keeps only half of the data of its shard.",
+        "html": "A replica keeps only half of the data of its shard.",
+        "why": "A replica keeps all the data of its shard."
+      },
+      {
+        "letter": "D",
+        "text": "The replica was in another zone, and zones cannot share data.",
+        "html": "The replica was in another zone, and zones cannot share data.",
+        "why": "Replicas in other zones are normal, and they are recommended."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "The copy to a replica is not immediate. Keep the data that you cannot lose in a database, and use Redis as a cache.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "redisha"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-293",
+    "number": 293,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "region-recovery-design",
+    "text": "A batch Dataflow job fails because its zone has no free machines. The job was started with the option that fixes one worker zone. The data and the job may use any zone of the region. What should you do?",
+    "html": "A batch Dataflow job fails because its zone has no free machines. The job was started with the option that fixes one worker zone. The data and the job may use any zone of the region. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Fix another zone of the region, and change it again each time that it fails.",
+        "html": "Fix another zone of the region, and change it again each time that it fails.",
+        "why": "The next zone can also run out of machines."
+      },
+      {
+        "letter": "B",
+        "text": "Ask for a larger quota of slots in BigQuery.",
+        "html": "Ask for a larger quota of slots in BigQuery.",
+        "why": "Slots are for BigQuery. They do not give machines to Dataflow."
+      },
+      {
+        "letter": "C",
+        "text": "Copy the data to another continent before each run.",
+        "html": "Copy the data to another continent before each run.",
+        "why": "It costs time and money, and the problem is only one zone."
+      },
+      {
+        "letter": "D",
+        "text": "Give only the region, so that Dataflow can use any of its zones.",
+        "html": "Give only the region, so that Dataflow can use any of its zones.",
+        "why": "With Dataflow Shuffle, the workers can start in any zone that has machines."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Do not fix a zone without a reason. With only the region, Dataflow can place the workers where there is capacity.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfregions"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-294",
+    "number": 294,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "region-recovery-design",
+    "text": "A nightly batch job reads files from a bucket in one region and writes a report. The plan for a regional failure says \"start the job in the second region\". In the drill, the job starts there and fails at once. What is the most probable cause?",
+    "html": "A nightly batch job reads files from a bucket in one region and writes a report. The plan for a regional failure says \"start the job in the second region\". In the drill, the job starts there and fails at once. What is the most probable cause?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Dataflow jobs can run only in the region where they were written.",
+        "html": "Dataflow jobs can run only in the region where they were written.",
+        "why": "The same code can start in any region that Dataflow supports."
+      },
+      {
+        "letter": "B",
+        "text": "The files exist only in the first region, which is not available.",
+        "html": "The files exist only in the first region, which is not available.",
+        "why": "The job can move in minutes, but the data had to be copied before."
+      },
+      {
+        "letter": "C",
+        "text": "A batch job needs an active watermark from the first region.",
+        "html": "A batch job needs an active watermark from the first region.",
+        "why": "The watermark is a matter of event time in streaming, not of regions."
+      },
+      {
+        "letter": "D",
+        "text": "The second region always needs the Enterprise Plus edition.",
+        "html": "The second region always needs the Enterprise Plus edition.",
+        "why": "Editions belong to BigQuery slots, not to Dataflow jobs."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "To run in another region, the data must already be there. This is why you practice the plan before a real failure.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfworkflows"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-295",
+    "number": 295,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "A PostgreSQL application in one region has very many transactions. The managers also want sums over the live tables during the day, and those reports slow down the sales. The team does not want to rewrite the application. Which database suits it?",
+    "html": "A PostgreSQL application in one region has very many transactions. The managers also want sums over the live tables during the day, and those reports slow down the sales. The team does not want to rewrite the application. Which database suits it?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Bigtable, with one row key for each sale.",
+        "html": "Bigtable, with one row key for each sale.",
+        "why": "It is not PostgreSQL. The team would have to rewrite the application."
+      },
+      {
+        "letter": "B",
+        "text": "AlloyDB, with a read pool and the columnar engine.",
+        "html": "AlloyDB, with a read pool and the columnar engine.",
+        "why": "It is compatible with PostgreSQL, and the reports read from other machines."
+      },
+      {
+        "letter": "C",
+        "text": "Firestore, because it can grow without any fixed tables.",
+        "html": "Firestore, because it can grow without any fixed tables.",
+        "why": "It is a document database, with another way to write queries."
+      },
+      {
+        "letter": "D",
+        "text": "BigQuery, as the only database of the application.",
+        "html": "BigQuery, as the only database of the application.",
+        "why": "It is made for analysis, not for many small transactions."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "PostgreSQL, heavy use and reports on live data are the clues for AlloyDB.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "alloydb",
+      "alloydbcolumnar"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-296",
+    "number": 296,
+    "origin": "authored",
+    "timed": false,
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "A bank application uses SQL and changes balances from America, Europe and Asia at the same time. Every reader must see the last balance, and the number of writes doubles each year. Which database suits it?",
+    "html": "A bank application uses SQL and changes balances from America, Europe and Asia at the same time. Every reader must see the last balance, and the number of writes doubles each year. Which database suits it?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud SQL with a read replica on each continent.",
+        "html": "Cloud SQL with a read replica on each continent.",
+        "why": "Replicas answer reads, sometimes a little late. All the writes still go to one machine."
+      },
+      {
+        "letter": "B",
+        "text": "AlloyDB with a read pool of many machines.",
+        "html": "AlloyDB with a read pool of many machines.",
+        "why": "A read pool adds reads. The writes still go to one instance."
+      },
+      {
+        "letter": "C",
+        "text": "Spanner with a configuration of several regions.",
+        "html": "Spanner with a configuration of several regions.",
+        "why": "It divides the writes among machines and keeps SQL and strong consistency."
+      },
+      {
+        "letter": "D",
+        "text": "Memorystore, because memory answers faster than a disk.",
+        "html": "Memorystore, because memory answers faster than a disk.",
+        "why": "A cache can lose the last writes. A balance cannot be lost."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Relational data, several regions and writes that keep growing are the three clues for Spanner.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "spanner",
+      "spannerschema"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-297",
+    "number": 297,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "spark-execution",
+    "text": "A company must move 200 jobs to Google Cloud in two months. They use Spark, Hive and Trino on a Hadoop cluster in its office, and the same tools must continue. What is the best first step?",
+    "html": "A company must move 200 jobs to Google Cloud in two months. They use Spark, Hive and Trino on a Hadoop cluster in its office, and the same tools must continue. What is the best first step?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Clusters of Managed Service for Apache Spark, with few code changes.",
+        "html": "Clusters of Managed Service for Apache Spark, with few code changes.",
+        "why": "Clusters run Spark together with tools such as Hive and Trino."
+      },
+      {
+        "letter": "B",
+        "text": "Serverless Spark for all of the 200 jobs, including the Hive and Trino ones.",
+        "html": "Serverless Spark for all of the 200 jobs, including the Hive and Trino ones.",
+        "why": "Serverless runs only Spark work. Hive and Trino need a cluster."
+      },
+      {
+        "letter": "C",
+        "text": "Dataflow, after the team writes the 200 jobs again in Beam.",
+        "html": "Dataflow, after the team writes the 200 jobs again in Beam.",
+        "why": "Two months are not enough to rewrite and test them all."
+      },
+      {
+        "letter": "D",
+        "text": "BigQuery, with one materialized view for each of the jobs.",
+        "html": "BigQuery, with one materialized view for each of the jobs.",
+        "why": "A materialized view does not replace a Spark program."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Little time and several open source tools point to clusters. The team can improve the jobs later.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sparkcompare"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-298",
+    "number": 298,
+    "origin": "authored",
+    "timed": false,
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "spark-execution",
+    "text": "A PySpark job works well, but its cluster is on all day and the job runs only 25 minutes each night. The team wants to stop managing machines and does not want to change its code. What do you recommend?",
+    "html": "A PySpark job works well, but its cluster is on all day and the job runs only 25 minutes each night. The team wants to stop managing machines and does not want to change its code. What do you recommend?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Rewrite the job in Beam and run it on Dataflow.",
+        "html": "Rewrite the job in Beam and run it on Dataflow.",
+        "why": "It removes the cluster, but it asks for new code without need."
+      },
+      {
+        "letter": "B",
+        "text": "Keep the cluster and add more machines to finish sooner.",
+        "html": "Keep the cluster and add more machines to finish sooner.",
+        "why": "It costs more, and the team still manages the machines."
+      },
+      {
+        "letter": "C",
+        "text": "Move the job to a task inside Managed Airflow.",
+        "html": "Move the job to a task inside Managed Airflow.",
+        "why": "Airflow starts jobs. It should not process the data itself."
+      },
+      {
+        "letter": "D",
+        "text": "Run the same code as a serverless Spark batch.",
+        "html": "Run the same code as a serverless Spark batch.",
+        "why": "Google prepares the machines, and you pay only while the job runs."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A short job that uses only Spark suits serverless. The code stays and the cluster disappears.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sparkcompare"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-299",
+    "number": 299,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "transfer-decisions",
+    "text": "The marketing team needs the results of Google Ads in BigQuery every morning. Nobody wants to write or maintain code. Which service should it use?",
+    "html": "The marketing team needs the results of Google Ads in BigQuery every morning. Nobody wants to write or maintain code. Which service should it use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Datastream, with Google Ads as the source database.",
+        "html": "Datastream, with Google Ads as the source database.",
+        "why": "Datastream follows the changes of databases. Google Ads is not one of its sources."
+      },
+      {
+        "letter": "B",
+        "text": "BigQuery Data Transfer Service, with a daily schedule.",
+        "html": "BigQuery Data Transfer Service, with a daily schedule.",
+        "why": "It has a connector for Google Ads and loads the data into BigQuery."
+      },
+      {
+        "letter": "C",
+        "text": "Database Migration Service, with one migration each day.",
+        "html": "Database Migration Service, with one migration each day.",
+        "why": "It moves application databases to Cloud SQL or AlloyDB."
+      },
+      {
+        "letter": "D",
+        "text": "Storage Transfer Service, with a filter for new files.",
+        "html": "Storage Transfer Service, with a filter for new files.",
+        "why": "It copies files between storage places. It does not read Google Ads."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A business application, a schedule and BigQuery as the destination are the clues for BigQuery Data Transfer Service.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqdts"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-300",
+    "number": 300,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "transfer-decisions",
+    "text": "An online store uses an Oracle database that must continue working. Analysts need each new, changed or deleted order in BigQuery a few minutes later. Which service should you use?",
+    "html": "An online store uses an Oracle database that must continue working. Analysts need each new, changed or deleted order in BigQuery a few minutes later. Which service should you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Storage Transfer Service, with one copy each hour.",
+        "html": "Storage Transfer Service, with one copy each hour.",
+        "why": "It copies files. It does not read the changes of a live database."
+      },
+      {
+        "letter": "B",
+        "text": "Transfer Appliance, with a new device each month.",
+        "html": "Transfer Appliance, with a new device each month.",
+        "why": "It is for large sets of files and slow networks, not for live changes."
+      },
+      {
+        "letter": "C",
+        "text": "Datastream, which reads the changes and sends them to BigQuery.",
+        "html": "Datastream, which reads the changes and sends them to BigQuery.",
+        "why": "It follows new, changed and deleted rows without stopping the store."
+      },
+      {
+        "letter": "D",
+        "text": "Database Migration Service, with BigQuery as the destination.",
+        "html": "Database Migration Service, with BigQuery as the destination.",
+        "why": "Its destinations are databases such as Cloud SQL and AlloyDB, not BigQuery."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "To follow every change of a live database into BigQuery, use change data capture with Datastream.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "stream",
+      "dms"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-301",
+    "number": 301,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.1",
+    "lesson": "warehouse-economics",
+    "text": "A team moves its project from on demand to a reservation with the Standard edition to save money. The next day its BigQuery ML training and its row policies do not work. What should it do?",
+    "html": "A team moves its project from on demand to a reservation with the Standard edition to save money. The next day its BigQuery ML training and its row policies do not work. What should it do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Raise the maximum number of slots of the reservation.",
+        "html": "Raise the maximum number of slots of the reservation.",
+        "why": "More slots give speed. They do not add functions to the edition."
+      },
+      {
+        "letter": "B",
+        "text": "Give the team the Owner role on the project.",
+        "html": "Give the team the Owner role on the project.",
+        "why": "The problem is not a permission. The edition does not include those functions."
+      },
+      {
+        "letter": "C",
+        "text": "Create all the tables again with partitions.",
+        "html": "Create all the tables again with partitions.",
+        "why": "Partitions reduce the bytes that a query reads. They do not change the edition."
+      },
+      {
+        "letter": "D",
+        "text": "Use the Enterprise edition, or go back to on demand.",
+        "html": "Use the Enterprise edition, or go back to on demand.",
+        "why": "Both include BigQuery ML and security by row. Standard does not."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Before you choose an edition for its price, check that it includes the functions that you use.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqeditions"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-302",
+    "number": 302,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.1",
+    "lesson": "warehouse-economics",
+    "text": "One project runs steady loads all day. Another project belongs to two analysts who send a few small queries each week. How should the company pay for BigQuery?",
+    "html": "One project runs steady loads all day. Another project belongs to two analysts who send a few small queries each week. How should the company pay for BigQuery?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A reservation for the first project and on demand for the second one.",
+        "html": "A reservation for the first project and on demand for the second one.",
+        "why": "Each project can use the model that suits its work."
+      },
+      {
+        "letter": "B",
+        "text": "On demand for both projects, because a company can use only one payment model.",
+        "html": "On demand for both projects, because a company can use only one payment model.",
+        "why": "A company can mix both models, project by project."
+      },
+      {
+        "letter": "C",
+        "text": "A baseline in both projects, with the same number of slots.",
+        "html": "A baseline in both projects, with the same number of slots.",
+        "why": "The analysts would pay all week for slots that they almost never use."
+      },
+      {
+        "letter": "D",
+        "text": "Enterprise Plus for both, because it always costs less.",
+        "html": "Enterprise Plus for both, because it always costs less.",
+        "why": "It adds functions such as managed disaster recovery. It is not a way to save."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Steady work suits slots, and rare small queries suit on demand. You choose for each project.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqeditions"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-303",
+    "number": 303,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "identity-boundaries",
+    "text": "A bank sends 40 terabytes each day from its data center to Google Cloud. The rules say that the traffic must not use the public internet and that it must be encrypted on the way. What should it use?",
+    "html": "A bank sends 40 terabytes each day from its data center to Google Cloud. The rules say that the traffic must not use the public internet and that it must be encrypted on the way. What should it use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "One Cloud VPN tunnel with a strong key.",
+        "html": "One Cloud VPN tunnel with a strong key.",
+        "why": "It encrypts, but it uses the public internet and is slow for this amount."
+      },
+      {
+        "letter": "B",
+        "text": "Dedicated Interconnect without any other product.",
+        "html": "Dedicated Interconnect without any other product.",
+        "why": "It avoids the public internet, but it does not encrypt by default."
+      },
+      {
+        "letter": "C",
+        "text": "HA VPN over Cloud Interconnect.",
+        "html": "HA VPN over Cloud Interconnect.",
+        "why": "Interconnect gives the private line, and the VPN adds the encryption."
+      },
+      {
+        "letter": "D",
+        "text": "Private Google Access in the subnet of the data center.",
+        "html": "Private Google Access in the subnet of the data center.",
+        "why": "It lets machines reach Google APIs. It is not a line between two networks."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "The question has two rules: a private path and encryption. Interconnect gives only the first one, so add HA VPN.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "hybridchoose"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-304",
+    "number": 304,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "identity-boundaries",
+    "text": "A security rule removes the external IP addresses from all the Dataflow workers. Now each job stops with a timeout when it writes to BigQuery. The roles did not change. What is the simplest solution?",
+    "html": "A security rule removes the external IP addresses from all the Dataflow workers. Now each job stops with a timeout when it writes to BigQuery. The roles did not change. What is the simplest solution?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Turn on Private Google Access in the subnet of the workers.",
+        "html": "Turn on Private Google Access in the subnet of the workers.",
+        "why": "It opens the road to the Google APIs without external addresses."
+      },
+      {
+        "letter": "B",
+        "text": "Give the BigQuery Admin role to the service account of the workers.",
+        "html": "Give the BigQuery Admin role to the service account of the workers.",
+        "why": "A timeout is a problem of the road, not of permission."
+      },
+      {
+        "letter": "C",
+        "text": "Give the external addresses back to the workers.",
+        "html": "Give the external addresses back to the workers.",
+        "why": "It works, but it breaks the security rule."
+      },
+      {
+        "letter": "D",
+        "text": "Buy a Dedicated Interconnect line for the project.",
+        "html": "Buy a Dedicated Interconnect line for the project.",
+        "why": "It joins an office with Google Cloud. The workers are already inside."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Workers without an external address need Private Google Access to reach BigQuery and Cloud Storage.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "privateaccess",
+      "network"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-305",
+    "number": 305,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "Analysts must join two tables by national ID, but they must never see the real ID. If there is fraud, a small team with a key must be able to recover it. How should the ID be changed?",
+    "html": "Analysts must join two tables by national ID, but they must never see the real ID. If there is fraud, a small team with a key must be able to recover it. How should the ID be changed?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "With redaction, which deletes the value in both tables.",
+        "html": "With redaction, which deletes the value in both tables.",
+        "why": "Without a value, the tables cannot be joined."
+      },
+      {
+        "letter": "B",
+        "text": "With deterministic encryption, using the same key for both tables.",
+        "html": "With deterministic encryption, using the same key for both tables.",
+        "why": "The same ID gives the same code, and the key can recover it."
+      },
+      {
+        "letter": "C",
+        "text": "With cryptographic hashing, using the same key for both tables.",
+        "html": "With cryptographic hashing, using the same key for both tables.",
+        "why": "The tables can be joined, but nobody can recover the ID."
+      },
+      {
+        "letter": "D",
+        "text": "With masking, which leaves only the last three digits.",
+        "html": "With masking, which leaves only the last three digits.",
+        "why": "Many people share the same three digits, so the join mixes them."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Ask two things: must the tables still join, and must someone recover the value? With two yes answers, use deterministic encryption.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dlptransform"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-306",
+    "number": 306,
+    "origin": "authored",
+    "timed": false,
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "A hospital will publish statistics of visits by age. The exact age, together with the city, could reveal who a patient is. The charts must still show how visits change with age. What should you do with the age?",
+    "html": "A hospital will publish statistics of visits by age. The exact age, together with the city, could reveal who a patient is. The charts must still show how visits change with age. What should you do with the age?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Delete the age column before the publication.",
+        "html": "Delete the age column before the publication.",
+        "why": "It protects people, but the chart by age is no longer possible."
+      },
+      {
+        "letter": "B",
+        "text": "Encrypt the table with a key of the hospital (CMEK).",
+        "html": "Encrypt the table with a key of the hospital (CMEK).",
+        "why": "It protects the stored bytes. A reader with permission still sees the exact age."
+      },
+      {
+        "letter": "C",
+        "text": "Change each age into a code with cryptographic hashing.",
+        "html": "Change each age into a code with cryptographic hashing.",
+        "why": "A code has no order, so the chart cannot show younger and older people."
+      },
+      {
+        "letter": "D",
+        "text": "Change each age into a range of ten years.",
+        "html": "Change each age into a range of ten years.",
+        "why": "This is bucketing. It hides the exact age and keeps the order."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Bucketing loses detail on purpose. The groups still work for statistics.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dlptransform"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-307",
+    "number": 307,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.3",
+    "lesson": "capacity",
+    "text": "Every afternoon 300 report queries compete with the analysts, who are waiting at their screens. The reports must be ready only by the next morning. The team does not want to buy slots. What should it change first?",
+    "html": "Every afternoon 300 report queries compete with the analysts, who are waiting at their screens. The reports must be ready only by the next morning. The team does not want to buy slots. What should it change first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Add LIMIT 100 to each of the report queries.",
+        "html": "Add LIMIT 100 to each of the report queries.",
+        "why": "It cuts the rows of the result. It normally does not reduce the work, and the reports would be incomplete."
+      },
+      {
+        "letter": "B",
+        "text": "Send the queries of the analysts with batch priority.",
+        "html": "Send the queries of the analysts with batch priority.",
+        "why": "Then the people who are waiting would go after the reports."
+      },
+      {
+        "letter": "C",
+        "text": "Send the report queries with batch priority.",
+        "html": "Send the report queries with batch priority.",
+        "why": "They wait in the queue and start when there is capacity."
+      },
+      {
+        "letter": "D",
+        "text": "Create a budget with an alert at 90 percent.",
+        "html": "Create a budget with an alert at 90 percent.",
+        "why": "A budget warns about money. It does not order the queries."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Batch priority is for work that nobody is waiting for. The interactive queries go first.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "queryqueues"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-308",
+    "number": 308,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.3",
+    "lesson": "capacity",
+    "text": "A manager wants to double the slots because \"BigQuery is slow\". Before the company pays, you must check if the reservation really reaches its maximum and at which hours. Where do you look first?",
+    "html": "A manager wants to double the slots because \"BigQuery is slow\". Before the company pays, you must check if the reservation really reaches its maximum and at which hours. Where do you look first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "In Cloud Audit Logs, to see who changed the reservation.",
+        "html": "In Cloud Audit Logs, to see who changed the reservation.",
+        "why": "They show who did an action, not how many slots were in use."
+      },
+      {
+        "letter": "B",
+        "text": "In the resource charts of BigQuery, over the last weeks.",
+        "html": "In the resource charts of BigQuery, over the last weeks.",
+        "why": "They show the use of slots over time, up to 30 days back."
+      },
+      {
+        "letter": "C",
+        "text": "In a dry run of the slowest query of the month.",
+        "html": "In a dry run of the slowest query of the month.",
+        "why": "It estimates the bytes of one query. It does not show the reservation."
+      },
+      {
+        "letter": "D",
+        "text": "In the Cloud Billing report of the last month.",
+        "html": "In the Cloud Billing report of the last month.",
+        "why": "It shows the cost by day, not the slots in use at each hour."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Measure before you buy. If the use never reaches the maximum, more slots will not help.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqcharts"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-309",
+    "number": 309,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "The BigQuery bill of one project, which pays on demand, is five times higher this week. You already know the project and the day from the billing report. What do you do next to find the cause?",
+    "html": "The BigQuery bill of one project, which pays on demand, is five times higher this week. You already know the project and the day from the billing report. What do you do next to find the cause?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Delete the largest tables of the project to reduce the cost of storage.",
+        "html": "Delete the largest tables of the project to reduce the cost of storage.",
+        "why": "You do not know yet if storage is the cause, and you could lose data."
+      },
+      {
+        "letter": "B",
+        "text": "Buy a reservation for the project on the same day.",
+        "html": "Buy a reservation for the project on the same day.",
+        "why": "It changes the way to pay before you know the cause."
+      },
+      {
+        "letter": "C",
+        "text": "Remove the BigQuery roles of all the analysts.",
+        "html": "Remove the BigQuery roles of all the analysts.",
+        "why": "It stops the work of everybody, and it does not show the cause."
+      },
+      {
+        "letter": "D",
+        "text": "Ask INFORMATION_SCHEMA.JOBS which queries billed the most bytes.",
+        "html": "Ask INFORMATION_SCHEMA.JOBS which queries billed the most bytes.",
+        "why": "It shows each query of that day, its bytes and who ran it."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Go from large to small: project, day, query and person. Then correct the cause.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "billingreports",
+      "jobs"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-310",
+    "number": 310,
+    "origin": "authored",
+    "timed": false,
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "A new analyst can run queries by mistake that read many terabytes. The project pays on demand. You want BigQuery to stop that person after 2 terabytes in one day, without affecting the others. What do you use?",
+    "html": "A new analyst can run queries by mistake that read many terabytes. The project pays on demand. You want BigQuery to stop that person after 2 terabytes in one day, without affecting the others. What do you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A custom quota of bytes for each user and day.",
+        "html": "A custom quota of bytes for each user and day.",
+        "why": "When a person reaches the limit, only the queries of that person fail."
+      },
+      {
+        "letter": "B",
+        "text": "A budget in Cloud Billing with an alert by email.",
+        "html": "A budget in Cloud Billing with an alert by email.",
+        "why": "It warns you, but the queries continue."
+      },
+      {
+        "letter": "C",
+        "text": "A label with the name of the analyst in each query.",
+        "html": "A label with the name of the analyst in each query.",
+        "why": "It helps to divide the cost later. It does not stop anything."
+      },
+      {
+        "letter": "D",
+        "text": "A custom quota of bytes for the whole project and day.",
+        "html": "A custom quota of bytes for the whole project and day.",
+        "why": "When it runs out, the queries of all the people fail."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A budget warns, and a custom quota stops. The quota by user leaves the others working.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqquotas"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
   }
 ]
