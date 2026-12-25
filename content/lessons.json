@@ -501,6 +501,16 @@
           "cmek",
           "replication"
         ]
+      },
+      {
+        "title": "4. A zone fails or a region fails: what happens to your jobs",
+        "body": "A region has several zones. With Streaming Engine or Dataflow Shuffle, Dataflow can create workers in any zone of the region. If one zone fails, new workers start in another one. But by default some internal parts of a streaming job live in one zone, so the job can still stop. Streaming high availability copies them to several zones. In December 2026 it is still a preview. If the whole region fails, start the batch job again in another region. That works only if the data is already there, so copy the data before the problem.",
+        "references": [
+          "dfregions",
+          "dfha",
+          "dfworkflows"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A backup in the same region does not help if the whole region goes down.",
@@ -508,7 +518,10 @@
       "locations",
       "bqreliability",
       "replication",
-      "cmek"
+      "cmek",
+      "dfregions",
+      "dfha",
+      "dfworkflows"
     ],
     "code": "",
     "reviewed": "2026-11-03",
@@ -7969,6 +7982,25 @@
           "replication"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Cloud SQL: standby, read replica and point-in-time recovery",
+        "body": "Three protections look alike. The standby of high availability is in another zone and takes over by itself. It cannot answer queries while it waits. A read replica does answer reads, so the main database works less. If the replica is in another region, you can promote it, which means turn it into the main database, when the first region fails. A person must start that, and the last changes may be lost. Point-in-time recovery is for mistakes. It creates a new instance with the data as it was just before the wrong DELETE.",
+        "references": [
+          "sqlha",
+          "sqlreplicas",
+          "sqlpitr"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Redis in Memorystore: a cache can lose the last writes",
+        "body": "Memorystore for Redis Cluster divides the data into parts called shards. Give each shard at least one replica. If the main node of a shard fails, the replica takes over by itself, often in tens of seconds. The connections are cut, so the program must try again and wait a little longer each time. The replica receives each change a moment later, so a write that Redis already confirmed can be lost. Keep the real data in a database such as Cloud SQL. Use Redis for copies that you can calculate again.",
+        "references": [
+          "redisha",
+          "redis"
+        ],
+        "expansion": true
       }
     ],
     "trap": "Keeping each daily copy for 30 days says how far back you can go. It does not say how much recent data you can lose.",
@@ -7977,7 +8009,11 @@
       "snapshot",
       "replication",
       "sqlha",
-      "bqreliability"
+      "bqreliability",
+      "sqlreplicas",
+      "sqlpitr",
+      "redisha",
+      "redis"
     ],
     "code": "",
     "level": "Core",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Two lessons now teach what happens when something fails: the standby, replicas and point-in-time recovery of Cloud SQL, failover in Memorystore for Redis Cluster, and Dataflow jobs when a zone or a region stops.
 - Four lessons now teach side inputs, how to choose between Cloud Scheduler, Workflows and Airflow, BigQuery Omni, Terraform and Cloud Run. The mock exams already asked about some of them.
 - Added 39 long cases (`lab-244` to `lab-282`), so the first two full mock exams share no question, and confirmed 36 more imported answers. 45 stay without a score (decision 0026).
 - Compared 228 imported answers with the official documentation. 147 are confirmed, link to their sources and now count in your score. 81 stay without a score and say that the answer is not confirmed (decision 0024).

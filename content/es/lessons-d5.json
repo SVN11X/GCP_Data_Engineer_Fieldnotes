@@ -1348,6 +1348,22 @@
    "es": "Alguien cambió una tabla por error ayer: usa time travel. Necesitas la tabla como estaba al final del mes pasado: usa una instantánea (snapshot) que guardaste ese día. Toda la región está caída: la replicación entre regiones por sí sola no está pensada como plan para este caso. La recuperación ante desastres administrada de BigQuery, en la edición Enterprise Plus, agrega la conmutación por error (failover), que significa pasar el trabajo a la otra región. Guardar archivos diez años por una ley es otro tema, llamado retención.",
    "src": "e6c1296cac96"
   },
+  "sections.6.title": {
+   "es": "7. Cloud SQL: standby, réplica de lectura y recuperación a un momento",
+   "src": "ab3ab29c8cf0"
+  },
+  "sections.6.body": {
+   "es": "Tres protecciones se parecen. El standby de la alta disponibilidad está en otra zona y toma el control solo. No puede responder consultas mientras espera. Una réplica de lectura sí responde lecturas, así que la base principal trabaja menos. Si la réplica está en otra región, puedes promoverla, es decir, convertirla en la base principal, cuando falla la primera región. Una persona debe iniciar eso, y se pueden perder los últimos cambios. La recuperación a un momento dado es para errores. Crea una instancia nueva con los datos como estaban justo antes del DELETE equivocado.",
+   "src": "1718bc92d54b"
+  },
+  "sections.7.title": {
+   "es": "8. Redis en Memorystore: una caché puede perder las últimas escrituras",
+   "src": "5cd83d727243"
+  },
+  "sections.7.body": {
+   "es": "Memorystore for Redis Cluster divide los datos en partes llamadas shards. Da a cada shard al menos una réplica. Si falla el nodo principal de un shard, la réplica toma el control sola, a menudo en decenas de segundos. Las conexiones se cortan, así que el programa debe intentar otra vez y esperar un poco más en cada intento. La réplica recibe cada cambio un momento después, así que se puede perder una escritura que Redis ya confirmó. Guarda los datos reales en una base como Cloud SQL. Usa Redis para copias que puedes calcular otra vez.",
+   "src": "071f4eb3637c"
+  },
   "trap": {
    "es": "Guardar cada copia diaria durante 30 días dice qué tan atrás puedes ir. No dice cuántos datos recientes puedes perder.",
    "src": "0317be3e84af"
@@ -1453,8 +1469,8 @@
    "src": "f4cbbc27cf10"
   },
   "verification.note": {
-   "es": "Se agregó que la replicación por sí sola no es un plan para una caída regional y que la recuperación ante desastres administrada requiere Enterprise Plus. Se confirmó que los snapshots duran más que el time travel y que la alta disponibilidad (HA) copia las escrituras. No se comprobó la aritmética del RPO.",
-   "src": "07ae170043b0"
+   "es": "Se comprobaron el standby, las réplicas entre regiones y la recuperación a un momento dado de Cloud SQL, y la conmutación por error y las escrituras perdidas en Memorystore for Redis Cluster. Siguen vigentes las revisiones anteriores: la replicación por sí sola no es un plan para una caída regional, la recuperación ante desastres administrada requiere Enterprise Plus y los snapshots duran más que el time travel. No se comprobó la aritmética del RPO.",
+   "src": "51480e532425"
   }
  },
  "recovery-runbook": {
