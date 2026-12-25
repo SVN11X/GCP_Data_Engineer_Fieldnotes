@@ -1846,5 +1846,551 @@
    "es": "Un esquema copo de nieve divide las descripciones en más tablas. Corriges cada nombre en un solo lugar, pero los reportes necesitan más joins.",
    "src": "dc9531fc5cc1"
   }
+ },
+ "lab-211": {
+  "text": {
+   "es": "Una empresa de energía recibe 500,000 lecturas por segundo de sus medidores y guarda varios cientos de terabytes. La pantalla principal muestra la última hora de un medidor y debe responder en unos milisegundos. No hay joins ni transacciones entre medidores. ¿Qué dos decisiones encajan con este sistema? (Elige 2.)",
+   "src": "2f7c26b44345"
+  },
+  "choices.0.text": {
+   "es": "Empezar la clave de fila con la hora y luego agregar el ID del medidor.",
+   "src": "27521410c34e"
+  },
+  "choices.0.why": {
+   "es": "Todas las escrituras nuevas van a la misma parte de la tabla, y una máquina recibe todo el tráfico.",
+   "src": "5b7eb4bbf8b8"
+  },
+  "choices.1.text": {
+   "es": "Empezar la clave de fila con el ID del medidor y luego agregar la hora.",
+   "src": "f817165f99a6"
+  },
+  "choices.1.why": {
+   "es": "Las lecturas de un medidor quedan juntas, y las escrituras se reparten entre muchos medidores.",
+   "src": "cb17299bc550"
+  },
+  "choices.2.text": {
+   "es": "Guardar las lecturas en Bigtable.",
+   "src": "4cbf6666ed23"
+  },
+  "choices.2.why": {
+   "es": "Acepta una cantidad muy alta de escrituras y encuentra filas por clave en milisegundos.",
+   "src": "e8e4b7ec735d"
+  },
+  "choices.3.text": {
+   "es": "Guardar las lecturas en BigQuery, agrupadas por medidor.",
+   "src": "c7be6bab5e5c"
+  },
+  "choices.3.why": {
+   "es": "Es excelente para reportes sobre muchos medidores, pero no está hecho para responder a una pantalla en unos milisegundos.",
+   "src": "7df9d60a68f2"
+  },
+  "explanation": {
+   "es": "Bigtable encaja con muchísimas escrituras y lecturas por clave. La clave decide la velocidad: pon primero lo que buscas, y no dejes que todas las filas nuevas empiecen con el mismo valor.",
+   "src": "4ec7e7fde361"
+  }
+ },
+ "lab-212": {
+  "text": {
+   "es": "Un equipo pequeño construye una aplicación móvil para inspectores. Cada inspección es un documento con campos distintos, fotos y notas. Los inspectores trabajan a menudo en lugares sin conexión, y sus cambios se deben guardar en el teléfono y enviar después. Otras personas en la oficina deben ver los cambios sin recargar la página. ¿Qué base de datos necesita menos código propio?",
+   "src": "5c838acbaabe"
+  },
+  "choices.0.text": {
+   "es": "Firestore, con sus bibliotecas para aplicaciones móviles y web.",
+   "src": "6c584b28f6f2"
+  },
+  "choices.0.why": {
+   "es": "Guarda documentos, sigue funcionando sin conexión y envía los cambios a otras pantallas por sí mismo.",
+   "src": "689dad247fdd"
+  },
+  "choices.1.text": {
+   "es": "Bigtable, con una fila para cada inspección.",
+   "src": "e06fe41cd8d3"
+  },
+  "choices.1.why": {
+   "es": "Está hecho para cantidades enormes de datos y tráfico. No ofrece trabajo sin conexión para teléfonos.",
+   "src": "28be07da2efb"
+  },
+  "choices.2.text": {
+   "es": "Cloud SQL, con una tabla para cada tipo de inspección.",
+   "src": "e8b80041dc61"
+  },
+  "choices.2.why": {
+   "es": "El equipo escribiría el guardado sin conexión y los avisos en vivo, y cada campo nuevo cambiaría una tabla.",
+   "src": "c0fb7fcdd10c"
+  },
+  "choices.3.text": {
+   "es": "Memorystore, con una clave para cada inspección.",
+   "src": "dfadcf0c7a18"
+  },
+  "choices.3.why": {
+   "es": "Es un almacén rápido en memoria para datos temporales, no el lugar principal de documentos importantes.",
+   "src": "da3c02b4e78a"
+  },
+  "explanation": {
+   "es": "Las señales son documentos con campos que cambian, teléfonos sin conexión y cambios en vivo. Juntas apuntan a Firestore.",
+   "src": "cf0949273271"
+  }
+ },
+ "lab-213": {
+  "text": {
+   "es": "El catálogo de una tienda en línea vive en Cloud SQL. Durante las ofertas, los mismos 500 productos reciben 95 por ciento de las lecturas, la CPU de la base llega a su límite y las páginas se vuelven lentas. Un precio de un minuto atrás es aceptable. La aplicación debe leer un producto popular en menos de un milisegundo, y la base debe seguir como fuente oficial. ¿Qué debes agregar?",
+   "src": "8d0b7c5084b9"
+  },
+  "choices.0.text": {
+   "es": "Una caché en Memorystore, donde los productos quedan sin tiempo de vencimiento.",
+   "src": "2547ac329c4a"
+  },
+  "choices.0.why": {
+   "es": "Es igual de rápida, pero un precio que cambia en Cloud SQL podría quedar antiguo en la caché durante días.",
+   "src": "33367e2d8aa9"
+  },
+  "choices.1.text": {
+   "es": "Una caché en Memorystore, donde cada producto vence después de un minuto.",
+   "src": "293b6cffb990"
+  },
+  "choices.1.why": {
+   "es": "Los productos populares se leen de la memoria. Después de un minuto, la aplicación toma otra vez el valor de Cloud SQL.",
+   "src": "cb6e852913d6"
+  },
+  "choices.2.text": {
+   "es": "Dos réplicas de lectura de Cloud SQL, con las lecturas repartidas entre ellas.",
+   "src": "19e36b8d805f"
+  },
+  "choices.2.why": {
+   "es": "Bajan la carga de la base principal, pero cada lectura sigue siendo una consulta SQL y no baja de un milisegundo.",
+   "src": "6a198c19e779"
+  },
+  "choices.3.text": {
+   "es": "Una copia del catálogo en BigQuery con BI Engine para las páginas de la tienda.",
+   "src": "1c54a6139f20"
+  },
+  "choices.3.why": {
+   "es": "Acelera reportes y tableros. No es un almacén para productos individuales en una página web.",
+   "src": "958d19170b02"
+  },
+  "explanation": {
+   "es": "Una caché encaja cuando pocos valores se leen muchas veces y pueden ser un poco antiguos. El tiempo de vencimiento dice qué tan antiguos pueden ser.",
+   "src": "e5a2bfe3dd04"
+  }
+ },
+ "lab-214": {
+  "text": {
+   "es": "Una empresa de pagos tiene clientes en América, Europa y Asia. Las cuentas y transferencias son datos relacionales, y una transferencia entre dos cuentas debe ser correcta en todo momento, también cuando las cuentas están en continentes distintos. Las escrituras crecen rápido y ya superan la máquina más grande de la base actual. El servicio debe continuar si falla una región. ¿Qué base de datos debes elegir?",
+   "src": "c9c536609235"
+  },
+  "choices.0.text": {
+   "es": "Bigtable, con replicación entre tres regiones.",
+   "src": "e1f9a784e9ab"
+  },
+  "choices.0.why": {
+   "es": "Escala las escrituras, pero no tiene transacciones entre filas, y sus réplicas pueden estar un poco atrasadas.",
+   "src": "e307023b7070"
+  },
+  "choices.1.text": {
+   "es": "Cloud SQL, con una réplica de lectura en cada continente.",
+   "src": "32b9a6024a97"
+  },
+  "choices.1.why": {
+   "es": "Las réplicas ayudan con las lecturas. Todas las escrituras siguen yendo a una máquina, que ya es demasiado pequeña.",
+   "src": "7c975b854a6e"
+  },
+  "choices.2.text": {
+   "es": "Spanner, con una configuración multirregión.",
+   "src": "b70573d045cb"
+  },
+  "choices.2.why": {
+   "es": "Es relacional, mantiene correctas las transacciones en todas las regiones, agrega máquinas para más escrituras y resiste la pérdida de una región.",
+   "src": "4d0a0cf2ee4d"
+  },
+  "choices.3.text": {
+   "es": "Firestore, con una colección de cuentas para cada continente.",
+   "src": "acf09d82999f"
+  },
+  "choices.3.why": {
+   "es": "Guarda documentos. Un sistema relacional de pagos con este volumen de escrituras necesitaría un diseño nuevo.",
+   "src": "d64f0736ecae"
+  },
+  "explanation": {
+   "es": "Busca tres señales juntas: datos relacionales, transacciones correctas en todas partes y escrituras que superan una máquina. Solo entonces se justifica el costo de Spanner.",
+   "src": "04efb26d4059"
+  }
+ },
+ "lab-215": {
+  "text": {
+   "es": "Una aplicación de seguros usa PostgreSQL con muchas extensiones, y el equipo no puede cambiar su código este año. Todos los usuarios están en una región. Los gerentes también quieren reportes pesados sobre los datos de los últimos minutos, pero hoy esos reportes vuelven lenta la aplicación. ¿Qué opción resuelve el problema con menos cambios?",
+   "src": "037886e684a4"
+  },
+  "choices.0.text": {
+   "es": "BigQuery, con una copia de las tablas cargada cada noche.",
+   "src": "80ea12292781"
+  },
+  "choices.0.why": {
+   "es": "Los reportes dejarían tranquila a la aplicación, pero mostrarían los datos de ayer.",
+   "src": "750836ea0835"
+  },
+  "choices.1.text": {
+   "es": "Cloud SQL para MySQL, con una máquina más grande para los dos usos.",
+   "src": "00350beec460"
+  },
+  "choices.1.why": {
+   "es": "MySQL es otra base de datos, así que el código cambiaría. Los reportes y la aplicación seguirían compitiendo por una máquina.",
+   "src": "d86977d0850f"
+  },
+  "choices.2.text": {
+   "es": "Spanner, con un grupo separado de máquinas para los reportes.",
+   "src": "2e4a224ca188"
+  },
+  "choices.2.why": {
+   "es": "Escala muy bien, pero la aplicación y sus extensiones necesitarían cambios, y aquí basta una región.",
+   "src": "df94e53e8c28"
+  },
+  "choices.3.text": {
+   "es": "AlloyDB, con su motor de columnas y un grupo de lectura para los reportes.",
+   "src": "c230baad35fd"
+  },
+  "choices.3.why": {
+   "es": "Es compatible con PostgreSQL. El grupo de lectura separa los reportes, y el motor de columnas los acelera sobre datos frescos.",
+   "src": "6f6442d3d077"
+  },
+  "explanation": {
+   "es": "Las palabras PostgreSQL, trabajo exigente y análisis sobre datos frescos juntas apuntan a AlloyDB. Sin el análisis pesado, Cloud SQL puede bastar.",
+   "src": "5267c6d14f61"
+  }
+ },
+ "lab-216": {
+  "text": {
+   "es": "Una empresa guarda registros de aplicaciones en Cloud Storage. El equipo de soporte los lee muchas veces durante los primeros 30 días. Después, alguien abre un archivo más o menos una vez cada cuatro meses, y debe abrir de inmediato. Después de un año los registros se deben borrar. La empresa quiere el menor costo sin escribir programas. ¿Qué debes configurar?",
+   "src": "8a5a9c08ed7f"
+  },
+  "choices.0.text": {
+   "es": "Reglas de ciclo de vida que muevan los archivos de Standard a Coldline a los 30 días y los borren a los 365.",
+   "src": "da37c79a45e6"
+  },
+  "choices.0.why": {
+   "es": "Standard es mejor para lecturas frecuentes, y Coldline es para datos leídos menos de una vez por trimestre. Ambos abren de inmediato.",
+   "src": "58b58beaed1e"
+  },
+  "choices.1.text": {
+   "es": "Control de versiones de objetos en el bucket, con un recordatorio mensual para borrar archivos antiguos.",
+   "src": "088f6846348a"
+  },
+  "choices.1.why": {
+   "es": "Guarda copias extra, que cuestan más, y una persona debe hacer el borrado.",
+   "src": "1c5c475520dd"
+  },
+  "choices.2.text": {
+   "es": "Una política de retención de 365 días en el bucket, con todos los archivos en Standard.",
+   "src": "5bd694b320e4"
+  },
+  "choices.2.why": {
+   "es": "Impide borrar antes de un año. No borra nada después y no baja el costo.",
+   "src": "21caa5745166"
+  },
+  "choices.3.text": {
+   "es": "Reglas de ciclo de vida que pongan los archivos nuevos en Coldline desde el primer día y los borren a los 365.",
+   "src": "e885b87b8988"
+  },
+  "choices.3.why": {
+   "es": "El almacenamiento es más barato, pero cada lectura tiene un cargo, y en los primeros 30 días hay muchas lecturas.",
+   "src": "39d95d7252b5"
+  },
+  "explanation": {
+   "es": "Elige la clase por la frecuencia de lectura, no solo por el precio de almacenar. Una regla de ciclo de vida cambia la clase o borra, y una política de retención impide borrar.",
+   "src": "1893c775f919"
+  }
+ },
+ "lab-217": {
+  "text": {
+   "es": "Una tabla de BigQuery tiene 10 TB de ventas de los últimos cinco años. Casi todas las consultas piden una o dos semanas y unos pocos clientes entre 2 millones. Hoy la tabla no tiene un diseño especial, así que cada consulta lee todas las filas, y el costo crece cada mes. ¿Cómo debes diseñar la tabla?",
+   "src": "20386e30a49f"
+  },
+  "choices.0.text": {
+   "es": "Mantener la tabla como está y agregar LIMIT a las consultas.",
+   "src": "b45fe7791c1d"
+  },
+  "choices.0.why": {
+   "es": "LIMIT corta las filas del resultado. En una tabla sin clustering, la consulta igual lee y cobra todo.",
+   "src": "57a4f51cb3cc"
+  },
+  "choices.1.text": {
+   "es": "Particionar por fecha de venta y agrupar (clustering) por ID de cliente.",
+   "src": "1b540ff021d7"
+  },
+  "choices.1.why": {
+   "es": "La consulta abre solo los días que necesita, y dentro de ellos lee solo los bloques con esos clientes.",
+   "src": "21eb4ae127c9"
+  },
+  "choices.2.text": {
+   "es": "Particionar por ID de cliente y agrupar (clustering) por fecha de venta.",
+   "src": "5533e2ae58ef"
+  },
+  "choices.2.why": {
+   "es": "Una tabla puede tener solo algunos miles de particiones, y hay 2 millones de clientes.",
+   "src": "f50d7109fec7"
+  },
+  "choices.3.text": {
+   "es": "Crear una tabla para cada día y unirlas en las consultas.",
+   "src": "fd19cee4f565"
+  },
+  "choices.3.why": {
+   "es": "BigQuery debe abrir y revisar muchas tablas, y cada consulta es más difícil de escribir que con particiones.",
+   "src": "a9fd7e654ac9"
+  },
+  "explanation": {
+   "es": "Particiona por la fecha que filtra la mayoría de las consultas. Usa clustering en las columnas con muchos valores distintos que las personas también filtran.",
+   "src": "0a7fa5b6f90c"
+  }
+ },
+ "lab-218": {
+  "text": {
+   "es": "Una tienda guarda pedidos y líneas de pedido en dos tablas grandes de BigQuery. Casi todos los reportes unen las dos, y el join mueve terabytes entre máquinas. Un pedido tiene de 1 a 40 líneas, y las líneas no cambian cuando el pedido se cierra. Las personas siempre leen las líneas junto con su pedido. ¿Cómo puedes hacer los reportes más rápidos y baratos?",
+   "src": "d8a0b19cec40"
+  },
+  "choices.0.text": {
+   "es": "Copiar las columnas del pedido en cada línea y dejar solo una tabla plana.",
+   "src": "24f86f21488b"
+  },
+  "choices.0.why": {
+   "es": "El join desaparece, pero el total del pedido se repite en cada línea, y una suma simple da un número incorrecto.",
+   "src": "fac58e7d7c2e"
+  },
+  "choices.1.text": {
+   "es": "Crear una vista lógica con el join y usar la vista en los reportes.",
+   "src": "754f2ea78082"
+  },
+  "choices.1.why": {
+   "es": "Una vista lógica guarda solo el texto SQL. El join se ejecuta otra vez en cada reporte.",
+   "src": "44986021fe91"
+  },
+  "choices.2.text": {
+   "es": "Guardar las líneas dentro de cada pedido como una columna anidada y repetida.",
+   "src": "c989d139a133"
+  },
+  "choices.2.why": {
+   "es": "El pedido y sus líneas se guardan juntos, así que el join desaparece y cada pedido sigue siendo una fila.",
+   "src": "cc30610ff4d7"
+  },
+  "choices.3.text": {
+   "es": "Dividir las líneas en más tablas, una para cada tipo de producto.",
+   "src": "9dd857d15f05"
+  },
+  "choices.3.why": {
+   "es": "Más tablas necesitan más joins, así que los reportes serían más lentos.",
+   "src": "62afbbea2491"
+  },
+  "explanation": {
+   "es": "Anida datos cuando las partes pertenecen a un padre, se leen con él y no son demasiadas. Evitas el join y mantienes una fila por padre.",
+   "src": "00c9cda4f02b"
+  }
+ },
+ "lab-219": {
+  "text": {
+   "es": "Una tabla de ventas de BigQuery tiene 5 TB, y cada fila tiene un ID de producto. La tabla de productos tiene 20,000 filas. El equipo de marketing cambia nombres de categorías varias veces por semana, y todos los reportes, también los de años pasados, deben mostrar el nombre nuevo el mismo día. Un ingeniero propone copiar el nombre de la categoría en cada venta para evitar un join. ¿Qué debes recomendar?",
+   "src": "fe5b10d9a71a"
+  },
+  "choices.0.text": {
+   "es": "Copiar el nombre en cada venta y actualizar todas las ventas cuando cambia un nombre.",
+   "src": "b3c75b1b7672"
+  },
+  "choices.0.why": {
+   "es": "Cada nombre nuevo reescribiría una gran parte de 5 TB, varias veces por semana.",
+   "src": "94acad84dffb"
+  },
+  "choices.1.text": {
+   "es": "Copiar el nombre en cada venta nueva y dejar las ventas antiguas sin cambios.",
+   "src": "bda8a7c01522"
+  },
+  "choices.1.why": {
+   "es": "Los reportes de años pasados mostrarían los nombres antiguos, y los totales por categoría quedarían divididos.",
+   "src": "d86d3c8a78b6"
+  },
+  "choices.2.text": {
+   "es": "Dividir la tabla de productos en cinco tablas más pequeñas, para que ningún texto se repita.",
+   "src": "d54e55b44fb9"
+  },
+  "choices.2.why": {
+   "es": "Una tabla con 20,000 filas ya es pequeña. Más tablas agregan joins y no dan un ahorro real.",
+   "src": "536fa1e19611"
+  },
+  "choices.3.text": {
+   "es": "Mantener la tabla de productos separada y unirla con las ventas en los reportes.",
+   "src": "111fbe474004"
+  },
+  "choices.3.why": {
+   "es": "Un nombre nuevo cambia pocas filas en una tabla pequeña. Un join con una tabla pequeña es barato en BigQuery.",
+   "src": "278f5d2a4cf1"
+  },
+  "explanation": {
+   "es": "Copiar un valor evita un join pero encarece cada cambio. Mantén los valores que cambian a menudo en una tabla pequeña, y copia solo lo que casi nunca cambia.",
+   "src": "5ffe09c16826"
+  }
+ },
+ "lab-220": {
+  "text": {
+   "es": "Una empresa tiene 80 TB de archivos Parquet en Cloud Storage. Los científicos de datos los leen con Spark, y los analistas los leen con BigQuery. Una regla nueva dice que solo el grupo de finanzas puede ver la columna de salario, en las dos herramientas. La empresa no quiere una segunda copia, y las personas no deben tener acceso directo al bucket. ¿Qué debes hacer?",
+   "src": "835d4914a04b"
+  },
+  "choices.0.text": {
+   "es": "Crear tablas de BigLake sobre los archivos y proteger la columna de salario con una etiqueta de política.",
+   "src": "effc51d7d250"
+  },
+  "choices.0.why": {
+   "es": "BigLake lee los archivos con su propia conexión, así que las personas no necesitan acceso al bucket, y las dos herramientas siguen la regla de la columna.",
+   "src": "0143f29a33b0"
+  },
+  "choices.1.text": {
+   "es": "Cargar los archivos en BigQuery para los analistas y dejar los archivos para los científicos de datos.",
+   "src": "8a32e4d1126c"
+  },
+  "choices.1.why": {
+   "es": "Esto es una segunda copia, y en Spark la columna de salario seguiría abierta.",
+   "src": "d642b65e4655"
+  },
+  "choices.2.text": {
+   "es": "Mover los archivos de salario a otro bucket que solo pueda abrir el grupo de finanzas.",
+   "src": "21c48c2f9834"
+  },
+  "choices.2.why": {
+   "es": "Un archivo Parquet tiene todas sus columnas juntas. Un permiso en un bucket no puede ocultar solo una columna.",
+   "src": "b813337be28d"
+  },
+  "choices.3.text": {
+   "es": "Crear tablas externas normales sobre los archivos y dar a los lectores acceso al bucket.",
+   "src": "5fe0f9fc1352"
+  },
+  "choices.3.why": {
+   "es": "Una tabla externa normal necesita acceso a los archivos, así que cualquiera podría abrir un archivo y ver los salarios.",
+   "src": "97b41c68f1c9"
+  },
+  "explanation": {
+   "es": "Los permisos en un bucket funcionan con archivos completos. BigLake agrega permisos por fila y columna sobre los mismos archivos, para BigQuery y para otros motores.",
+   "src": "1c8afcddf15f"
+  }
+ },
+ "lab-221": {
+  "text": {
+   "es": "Un proceso en streaming agrega datos a un lago y crea unos 2 millones de archivos muy pequeños cada día. Las consultas se vuelven más lentas cada semana. La empresa necesita un formato de tabla abierto, porque un socio leerá los mismos datos con otro motor. El equipo quiere cambiar filas con SQL y no quiere escribir trabajos que junten archivos pequeños. ¿Qué debes usar?",
+   "src": "91b7f001a970"
+  },
+  "choices.0.text": {
+   "es": "Los mismos archivos en formato CSV, divididos en una carpeta para cada hora.",
+   "src": "59f771087f71"
+  },
+  "choices.0.why": {
+   "es": "Cualquier herramienta puede leer CSV, pero es más grande y lento de consultar, y el número de archivos no bajaría.",
+   "src": "f580b54e192d"
+  },
+  "choices.1.text": {
+   "es": "Tablas administradas de Apache Iceberg en BigQuery, con los datos en tu propio bucket.",
+   "src": "b59a24fbd174"
+  },
+  "choices.1.why": {
+   "es": "BigQuery junta los archivos pequeños y mantiene la tabla por sí mismo. Los datos quedan en un formato abierto que otros motores pueden leer.",
+   "src": "1b24ea6d881f"
+  },
+  "choices.2.text": {
+   "es": "Tablas externas sobre los archivos actuales, con una caché de los metadatos.",
+   "src": "0728aee1c125"
+  },
+  "choices.2.why": {
+   "es": "La caché acelera la lista de archivos, pero siguen existiendo millones de archivos pequeños, y las filas no se pueden cambiar con SQL.",
+   "src": "58fcf855796e"
+  },
+  "choices.3.text": {
+   "es": "Tablas normales de BigQuery, con una exportación diaria para el socio.",
+   "src": "f7a308b76472"
+  },
+  "choices.3.why": {
+   "es": "El equipo tendría poco mantenimiento, pero los datos principales no están en un formato abierto, y la exportación es otra copia.",
+   "src": "931ddcccb424"
+  },
+  "explanation": {
+   "es": "Muchos archivos pequeños vuelven lento un lago, porque hay que abrir cada archivo. Alguien los debe juntar: tu propio trabajo, o una tabla administrada que lo hace por ti.",
+   "src": "65730fc59f4b"
+  }
+ },
+ "lab-222": {
+  "text": {
+   "es": "Una empresa tiene 12 áreas de negocio, cada una con sus propios proyectos de Google Cloud. Un equipo central de datos crea todas las tablas, y un pedido nuevo espera 3 meses. Las áreas conocen sus datos mejor que el equipo central. La empresa quiere trabajar más rápido, pero los datos personales se deben marcar y proteger igual en todas partes, y las personas deben poder encontrar los datos de otras áreas. ¿Qué modelo debes proponer?",
+   "src": "d9f9f25640d8"
+  },
+  "choices.0.text": {
+   "es": "Cada área es dueña de sus datos y elige sus propias reglas, nombres y catálogo.",
+   "src": "c2732cc511f1"
+  },
+  "choices.0.why": {
+   "es": "El trabajo sería más rápido, pero los datos personales se protegerían de 12 maneras y serían difíciles de encontrar.",
+   "src": "074375b84a18"
+  },
+  "choices.1.text": {
+   "es": "El equipo central conserva todas las tablas y contrata más personas para los pedidos.",
+   "src": "afc8e7dd3629"
+  },
+  "choices.1.why": {
+   "es": "La fila puede ser más corta un tiempo, pero quienes conocen los datos siguen sin ser sus dueños.",
+   "src": "40b941f89f43"
+  },
+  "choices.2.text": {
+   "es": "Cada área es dueña de sus datos y los publica, con reglas comunes y un catálogo compartido.",
+   "src": "9e5d5408884a"
+  },
+  "choices.2.why": {
+   "es": "Las áreas no esperan al equipo central. Las reglas comunes protegen los datos personales, y Knowledge Catalog ayuda a encontrar tablas.",
+   "src": "629cc30eee07"
+  },
+  "choices.3.text": {
+   "es": "Todas las áreas copian sus datos a un proyecto donde cada empleado puede leerlos.",
+   "src": "dd6e26deb5a6"
+  },
+  "choices.3.why": {
+   "es": "Las personas encontrarían los datos, pero los datos personales quedarían abiertos a todos los empleados.",
+   "src": "675d00f47454"
+  },
+  "explanation": {
+   "es": "Esto es una malla de datos con gobierno federado: las áreas son dueñas de los datos, y unas pocas reglas comunes son iguales para todas.",
+   "src": "59c9c3d096e6"
+  }
+ },
+ "lab-223": {
+  "text": {
+   "es": "Los analistas de una empresa grande encuentran cinco tablas con la palabra cliente en su nombre. Nadie sabe cuál es la oficial, quién la mantiene ni si los datos están completos, así que cada reporte da un número distinto. Las tablas están en varios proyectos de BigQuery. La empresa quiere que las personas decidan por sí mismas en qué tabla confiar. ¿Qué debes hacer primero?",
+   "src": "b84cb9567bc5"
+  },
+  "choices.0.text": {
+   "es": "Dar a todos los analistas permiso para leer las cinco tablas, para que cada persona compare las filas y elija una.",
+   "src": "ffb61f3116d0"
+  },
+  "choices.0.why": {
+   "es": "El acceso no explica el significado. Cada persona podría elegir una tabla distinta, como pasa hoy.",
+   "src": "14c185a1efbb"
+  },
+  "choices.1.text": {
+   "es": "Unir las cinco tablas con una consulta cada noche y pedir a los analistas que usen la tabla nueva desde ahora.",
+   "src": "0666eb2005a2"
+  },
+  "choices.1.why": {
+   "es": "Mezcla significados distintos de cliente y crea una sexta tabla que nadie puede explicar.",
+   "src": "7efa5cf6d59e"
+  },
+  "choices.2.text": {
+   "es": "Escribir una lista de las tablas en un documento compartido y pedir a cada equipo que la actualice cuando algo cambie.",
+   "src": "82e8dbd5f433"
+  },
+  "choices.2.why": {
+   "es": "El documento no tiene conexión con las tablas. Después de unas semanas ya no sería verdad.",
+   "src": "bb30bf697293"
+  },
+  "choices.3.text": {
+   "es": "Describir cada tabla en Knowledge Catalog con su dueño y su uso, y publicar los resultados de las revisiones de calidad.",
+   "src": "0a1aa08e0523"
+  },
+  "choices.3.why": {
+   "es": "Las personas pueden buscar en un solo lugar y ver el significado, el responsable y el estado de los datos antes de usarlos.",
+   "src": "ec4ddcaa9f1f"
+  },
+  "explanation": {
+   "es": "Las personas confían en una tabla cuando pueden ver su significado, su dueño y su calidad. Un catálogo conectado a las tablas reales da estas tres cosas.",
+   "src": "a75bb1a61115"
+  }
  }
 }

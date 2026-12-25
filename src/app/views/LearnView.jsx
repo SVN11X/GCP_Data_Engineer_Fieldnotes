@@ -27,7 +27,7 @@ export default function LearnView({ catalog, progress, lang, copy, initialDomain
   const activeCountByLesson = useMemo(() => {
     const map = {};
     for (const q of catalog.questions) {
-      if (q.examRelevance === 'retired') continue;
+      if (q.examRelevance === 'retired' || q.mockOnly) continue;
       map[q.lesson] = (map[q.lesson] || 0) + 1;
     }
     return map;

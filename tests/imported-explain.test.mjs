@@ -97,7 +97,7 @@ test('archived questions say why, and a duplicate points to an active question',
   assert.deepEqual(data.summary, { retired: count('retired'), current: count('current'), renamed: count('renamed') });
   const home = fs.readFileSync(new URL('../src/app/views/HomeView.jsx', import.meta.url), 'utf8');
   const authored = readJson('content/curated.json'), archived = count('retired') + authored.filter(q => q.examRelevance === 'retired').length;
-  const active = authored.filter(q => q.examRelevance !== 'retired').length;
+  const active = authored.filter(q => q.examRelevance !== 'retired' && !q.mockOnly).length;
   assert.ok(home.includes(`${archived} archived`) && home.includes(`${archived} archivadas`));
   assert.ok(home.includes(`${active} written for this site`) && home.includes(`${active} escritas para este sitio`));
   for (const [id, rv] of entries) {

@@ -34,6 +34,7 @@ import {
   LessonMiniSimulator,
 } from '../components/Playgrounds.jsx';
 import { NewWords, RichText } from '../components/Terms.jsx';
+import { KeyCheck } from '../components/KeyCheck.jsx';
 import { usesSql } from '../terms.js';
 import MentalModelStudio from '../components/MentalModelStudio.jsx';
 
@@ -360,7 +361,7 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
         >
           <div className="font-bold">
             {!isGradable
-              ? (isEs ? `Referencia técnica: ${q.answer.join(', ')}` : `Reviewed reference: ${q.answer.join(', ')}`)
+              ? (isEs ? `Respuesta sin confirmar: ${q.answer.join(', ')}` : `Answer not confirmed: ${q.answer.join(', ')}`)
               : isRight
                 ? copy.practice.correct
                 : `${copy.practice.incorrect} · ${q.answer.join(', ')}`}
@@ -383,6 +384,7 @@ function InlineLessonQuestions({ questions, lesson, assets, lang, copy, onRecord
             <div className="font-bold">{isEs ? 'Explicación importada, defiende la clave original' : 'Imported rationale, argues for the source key'}</div>
           )}
           <p className="whitespace-pre-line"><RichText text={q.explanation || q.sourceExplanation} /></p>
+          <KeyCheck check={q.keyCheck} lang={lang} />
         </div>
       )}
 
@@ -520,7 +522,7 @@ export default function LessonView({
 
         const revMap = impRev?.items || {};
         const matchedAuthored = (authoredQs || [])
-          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired')
+          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired' && !q.mockOnly)
           .map(q => (isEs ? localizeQuestion(q, esAuthQs) : q));
 
         const matchedImported = (importedQs || [])

@@ -117,7 +117,7 @@ test('DOMAIN_BADGE_COLORS meet WCAG 2.2 AA 4.5:1 contrast with white text and bo
   }
   const bootCat = readJson('dist/data/boot-catalog.json');
   assert.equal(bootCat.lessons.length, 52);
-  assert.equal(bootCat.questions.length, 531);
+  assert.equal(bootCat.questions.length, 592);
   assert.ok(bootCat.questions.every(q => !q.answer && q.choices.length === 0));
 });
 

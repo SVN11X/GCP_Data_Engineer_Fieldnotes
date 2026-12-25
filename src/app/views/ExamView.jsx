@@ -1,31 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Timer, Flag, CheckCircle2, XCircle, Play, RotateCcw } from 'lucide-react';
+import { Timer, Flag, CheckCircle2, XCircle, Play, RotateCcw, Languages } from 'lucide-react';
 import { fetchData, localizeQuestion, equalAnswers } from '../store.js';
 import { RichText } from '../components/Terms.jsx';
+import { isReserved, pickExam, seenIds } from '../mock.js';
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+const FULL_EXAM = 50;
 
-/* Largest-remainder weighted quota allocation so domain counts sum exactly to total */
-export function domainQuotas(domains, total) {
-  const sumW = domains.reduce((n, d) => n + d.weight, 0) || 100;
-  const raw = domains.map(d => {
-    const exact = (total * d.weight) / sumW;
-    return { id: d.id, floor: Math.floor(exact), rem: exact - Math.floor(exact) };
-  });
-  let left = total - raw.reduce((n, r) => n + r.floor, 0);
-  const byRem = [...raw].sort((a, b) => b.rem - a.rem || a.id - b.id);
-  for (let i = 0; i < left; i++) byRem[i % byRem.length].floor += 1;
-  return Object.fromEntries(raw.map(r => [r.id, r.floor]));
-}
-
-export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam }) {
+export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam, onFinishExam, onToggleLang }) {
   const isEs = lang === 'es';
   const [phase, setPhase] = useState('setup'); // setup | running | done
   const [questions, setQuestions] = useState([]);
@@ -49,6 +30,11 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     () => catalog.questions.filter(q => q.origin === 'authored' && q.timed !== false),
     [catalog.questions],
   );
+
+  const reservedLeft = useMemo(() => {
+    const seen = seenIds(progress);
+    return timedPoolMeta.filter(q => isReserved(q, seen)).length;
+  }, [timedPoolMeta, progress.attempts, progress.mockSeen]);
 
   const loadAuthoredQuestions = useCallback(async () => {
     const domainNums = [1, 2, 3, 4, 5];
@@ -88,9 +74,9 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
       const sel = answers[q.id] || [];
       if (sel.length) onRecordAttempt(q, sel, equalAnswers(sel, q.answer));
     }
-    if (onSaveExam) onSaveExam(null);
+    onFinishExam(questions.filter(q => q.mockOnly).map(q => q.id));
     setPhase('done');
-  }, [questions, answers, onRecordAttempt, onSaveExam]);
+  }, [questions, answers, onRecordAttempt, onFinishExam]);
 
   // Wall-clock deadline tick (no state updates inside another state updater)
   useEffect(() => {
@@ -155,13 +141,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
     setLoadError('');
     try {
       const fullPool = (await loadAuthoredQuestions()).filter(q => q.timed !== false);
-      const quotas = domainQuotas(catalog.domains, count);
-      const picked = [];
-      for (const d of catalog.domains) {
-        const dQs = shuffle(fullPool.filter(q => q.domain === d.id));
-        picked.push(...dQs.slice(0, quotas[d.id] || 0));
-      }
-      const chosen = shuffle(picked).slice(0, count);
+      const chosen = pickExam(fullPool, catalog.domains, count, seenIds(progress), count === FULL_EXAM);
       const now = Date.now();
       const dl = now + mins * 60000;
       finishedRef.current = false;
@@ -196,6 +176,23 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
           </div>
           <h1 className="mt-3 text-2xl font-extrabold text-[var(--fg)] sm:text-3xl">{copy.exam.title}</h1>
           <p className="mt-2 text-sm text-[var(--fg-muted)]">{copy.exam.subtitle}</p>
+          <p className="mt-2 text-sm text-[var(--fg-muted)]">{reservedLeft > 0 ? copy.exam.reserved(reservedLeft) : copy.exam.reservedNone}</p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-700/40 bg-amber-500/12 p-4">
+            <p className="flex min-w-0 flex-1 basis-64 items-start gap-2.5 text-sm text-[var(--fg)]">
+              <Languages className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-400" aria-hidden="true" />
+              <span>{copy.exam.language}</span>
+            </p>
+            {isEs && (
+              <button
+                type="button"
+                onClick={onToggleLang}
+                className="min-h-[36px] rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--fg)] hover:border-blue-600"
+              >
+                {copy.exam.languageSwitch}
+              </button>
+            )}
+          </div>
 
           {loadError && (
             <div className="mt-4 rounded-xl border border-rose-600/40 bg-rose-500/10 p-3 text-xs text-rose-800 dark:text-rose-200">
@@ -234,7 +231,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
             <button
               type="button"
               disabled={loading}
-              onClick={() => startSession(50, 120)}
+              onClick={() => startSession(FULL_EXAM, 120)}
               className="flex flex-col justify-between rounded-2xl border border-blue-700 bg-blue-700 p-5 text-left text-white shadow-xs transition hover:bg-blue-800 disabled:opacity-50"
             >
               <Play className="h-6 w-6" />

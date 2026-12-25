@@ -46,7 +46,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
   const isEs = lang === 'es';
   const [savedEntry, setSavedEntry] = useState(() => loadPath());
   const completedSet = new Set(progress.completed || []);
-  const activeQuestions = catalog.questions.filter(q => q.examRelevance !== 'retired');
+  const activeQuestions = catalog.questions.filter(q => q.examRelevance !== 'retired' && !q.mockOnly);
   const nextLesson = catalog.lessons.find(l => !completedSet.has(l.id)) || catalog.lessons[0];
 
   const domainCards = catalog.domains.map(d => {
@@ -182,6 +182,11 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
                 {copy.learn.sql}
               </button>
             </div>
+
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-[var(--fg-muted)]">
+              <Languages className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-400" aria-hidden="true" />
+              {copy.home.examLanguage}
+            </p>
 
             {/* Compact live status strip */}
             <div className="flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-4 text-xs text-[var(--fg-muted)]">

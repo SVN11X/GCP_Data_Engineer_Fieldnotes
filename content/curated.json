@@ -10024,5 +10024,3346 @@
     "issues": [],
     "reviewNote": "Original current-exam scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
     "difficulty": "Applied"
+  },
+  {
+    "id": "lab-183",
+    "number": 183,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "least-privilege",
+    "text": "A bank stores data in 40 projects under one Google Cloud organization. A regulator requires that every new BigQuery dataset and Cloud Storage bucket is created in the European Union. Project owners change often, and some of them create resources by hand in the console. The security team must prevent a wrong location, not only discover it later. What should you do?",
+    "html": "A bank stores data in 40 projects under one Google Cloud organization. A regulator requires that every new BigQuery dataset and Cloud Storage bucket is created in the European Union. Project owners change often, and some of them create resources by hand in the console. The security team must prevent a wrong location, not only discover it later. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Set an organization policy that limits resource locations to the European Union.",
+        "html": "Set an organization policy that limits resource locations to the European Union.",
+        "why": "The policy is checked when a resource is created, in every project below the organization, whoever creates it."
+      },
+      {
+        "letter": "B",
+        "text": "Create an alert from the audit logs that warns the security team when a resource is created elsewhere.",
+        "html": "Create an alert from the audit logs that warns the security team when a resource is created elsewhere.",
+        "why": "The alert arrives after the resource exists. The team must prevent the mistake, not discover it."
+      },
+      {
+        "letter": "C",
+        "text": "Publish a Terraform module with the correct location and ask all the teams to use it for new resources.",
+        "html": "Publish a Terraform module with the correct location and ask all the teams to use it for new resources.",
+        "why": "A module helps the teams that use it. It does not stop someone who creates a bucket by hand."
+      },
+      {
+        "letter": "D",
+        "text": "Give project owners a custom IAM role that removes the permission to delete datasets and buckets.",
+        "html": "Give project owners a custom IAM role that removes the permission to delete datasets and buckets.",
+        "why": "IAM decides who can act. This role still lets an owner create a dataset in any location."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "An organization policy sets what can be configured, and IAM sets who can act. A rule for every project that nobody can skip belongs in an organization policy.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "orgpolicy",
+      "orglocations"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-184",
+    "number": 184,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "A health company keeps patient records in BigQuery. A new contract says that the company must control the encryption key, rotate it on its own schedule and be able to make the data unreadable by disabling the key. The analysts must keep using their current SQL queries, and the team does not want to run its own key servers. Which option meets the contract with the least work?",
+    "html": "A health company keeps patient records in BigQuery. A new contract says that the company must control the encryption key, rotate it on its own schedule and be able to make the data unreadable by disabling the key. The analysts must keep using their current SQL queries, and the team does not want to run its own key servers. Which option meets the contract with the least work?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Keep the default encryption of BigQuery and limit access to the dataset with IAM groups.",
+        "html": "Keep the default encryption of BigQuery and limit access to the dataset with IAM groups.",
+        "why": "The default encryption is strong, but Google manages those keys. The company cannot disable them."
+      },
+      {
+        "letter": "B",
+        "text": "Protect the dataset with a customer-managed encryption key in Cloud KMS.",
+        "html": "Protect the dataset with a customer-managed encryption key in Cloud KMS.",
+        "why": "The company controls, rotates and disables the key in Cloud KMS, and the queries do not change."
+      },
+      {
+        "letter": "C",
+        "text": "Encrypt every column in the application before loading the records into BigQuery.",
+        "html": "Encrypt every column in the application before loading the records into BigQuery.",
+        "why": "The company would control the key, but the analysts could not filter or join the encrypted columns with their current SQL."
+      },
+      {
+        "letter": "D",
+        "text": "Hide the sensitive columns with policy tags and review the list of readers every month.",
+        "html": "Hide the sensitive columns with policy tags and review the list of readers every month.",
+        "why": "Policy tags control who reads a column. They do not give control over the encryption key."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Data in Google Cloud is always encrypted. Use a customer-managed key when you must control the life of the key, for example to rotate it or disable it yourself.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "cmek"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-185",
+    "number": 185,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "A retailer has one BigQuery table with purchases and customer emails. About 80 marketing analysts must join this table with other tables by email, but they must never see a real address. A fraud team of 5 people needs the real emails in the same table. The company does not want to maintain a second copy of the data. What should you configure?",
+    "html": "A retailer has one BigQuery table with purchases and customer emails. About 80 marketing analysts must join this table with other tables by email, but they must never see a real address. A fraud team of 5 people needs the real emails in the same table. The company does not want to maintain a second copy of the data. What should you configure?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A nightly query that writes a table without emails for marketing, with access to the original table only for fraud.",
+        "html": "A nightly query that writes a table without emails for marketing, with access to the original table only for fraud.",
+        "why": "This is the second copy that the company does not want, and marketing could not join by email."
+      },
+      {
+        "letter": "B",
+        "text": "A policy tag on the email column, with a masking rule that returns a null value to marketing and full read access for fraud.",
+        "html": "A policy tag on the email column, with a masking rule that returns a null value to marketing and full read access for fraud.",
+        "why": "The addresses are hidden, but every row has the same empty value, so marketing cannot join by email."
+      },
+      {
+        "letter": "C",
+        "text": "A policy tag on the email column, with a hash masking rule for marketing and full read access for fraud.",
+        "html": "A policy tag on the email column, with a hash masking rule for marketing and full read access for fraud.",
+        "why": "The same email always gives the same hash, so joins still work. The fraud team reads the real value."
+      },
+      {
+        "letter": "D",
+        "text": "A row access policy that shows the rows with emails only to the members of the fraud team.",
+        "html": "A row access policy that shows the rows with emails only to the members of the fraud team.",
+        "why": "A row policy hides whole purchases. Marketing would lose the rows that it needs to analyze."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Dynamic data masking changes what each person sees in a column without copying the table. Choose the hash rule when people must still join by the hidden value.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "mask",
+      "column"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-186",
+    "number": 186,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "identity-boundaries",
+    "text": "A company runs a reporting job on servers in another cloud provider. Every hour the job uploads files to a Cloud Storage bucket. Today it uses a service account key that was created two years ago and copied to several servers. An audit asks the team to remove all long-lived credentials, and the job must stay in the other cloud. What should you do?",
+    "html": "A company runs a reporting job on servers in another cloud provider. Every hour the job uploads files to a Cloud Storage bucket. Today it uses a service account key that was created two years ago and copied to several servers. An audit asks the team to remove all long-lived credentials, and the job must stay in the other cloud. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Attach the service account directly to the servers of the other provider and then delete the old key.",
+        "html": "Attach the service account directly to the servers of the other provider and then delete the old key.",
+        "why": "You can attach a service account only to resources in Google Cloud, not to servers of another provider."
+      },
+      {
+        "letter": "B",
+        "text": "Let the job sign in with the account of an engineer who has permission to write to the bucket.",
+        "html": "Let the job sign in with the account of an engineer who has permission to write to the bucket.",
+        "why": "A personal account is also a long-lived credential, and the job stops when that person leaves."
+      },
+      {
+        "letter": "C",
+        "text": "Create a new service account key every 90 days and save it in the secret store of the other cloud provider.",
+        "html": "Create a new service account key every 90 days and save it in the secret store of the other cloud provider.",
+        "why": "Rotation lowers the risk, but between rotations there is still a key that works if someone copies it."
+      },
+      {
+        "letter": "D",
+        "text": "Set up Workload Identity Federation, so the job exchanges its own cloud identity for short-lived tokens.",
+        "html": "Set up Workload Identity Federation, so the job exchanges its own cloud identity for short-lived tokens.",
+        "why": "The job proves who it is with the identity it already has. No key is stored, and each token expires soon."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Inside Google Cloud, attach a service account to the resource. Outside it, federate the identity that the program already has. Neither case needs a key file.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "wif",
+      "sa"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-187",
+    "number": 187,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.1",
+    "lesson": "protect-data",
+    "text": "A team develops and runs its pipelines in a single Google Cloud project. Last month a developer tested a query and deleted rows from a table that a customer report uses. Developers need realistic data to test, but the data has names and phone numbers that they are not allowed to see. Which design solves both problems?",
+    "html": "A team develops and runs its pipelines in a single Google Cloud project. Last month a developer tested a query and deleted rows from a table that a customer report uses. Developers need realistic data to test, but the data has names and phone numbers that they are not allowed to see. Which design solves both problems?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Separate projects for development and production, and a de-identified copy of the data in development.",
+        "html": "Separate projects for development and production, and a de-identified copy of the data in development.",
+        "why": "A test cannot touch production, and Sensitive Data Protection can replace names and phones while keeping the data realistic."
+      },
+      {
+        "letter": "B",
+        "text": "One project with read-only access for developers, who test their queries on the production tables.",
+        "html": "One project with read-only access for developers, who test their queries on the production tables.",
+        "why": "Nobody could delete rows, but developers would see personal data and could not test a pipeline that writes."
+      },
+      {
+        "letter": "C",
+        "text": "Separate projects for development and production, and a full copy of the production data refreshed every night.",
+        "html": "Separate projects for development and production, and a full copy of the production data refreshed every night.",
+        "why": "The separation protects the report, but developers would see the real names and phone numbers."
+      },
+      {
+        "letter": "D",
+        "text": "One project with two datasets, and a rule in the team guide that says which dataset is only for tests.",
+        "html": "One project with two datasets, and a rule in the team guide that says which dataset is only for tests.",
+        "why": "A written rule does not stop a mistake. A developer with access could still change production."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A project is a strong border for permissions, cost and mistakes. Use one per environment, and remove personal data before it goes to an environment with fewer controls.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dlp",
+      "iam"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-188",
+    "number": 188,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.2",
+    "lesson": "fidelity",
+    "text": "An online store must create an order and reduce the stock in the same operation. If one of the two changes fails, neither can remain. The application uses PostgreSQL, has 2 TB of data and serves one region. Analysts also need the orders in BigQuery a few minutes later, and their queries must not slow down the store. Which design fits best?",
+    "html": "An online store must create an order and reduce the stock in the same operation. If one of the two changes fails, neither can remain. The application uses PostgreSQL, has 2 TB of data and serves one region. Analysts also need the orders in BigQuery a few minutes later, and their queries must not slow down the store. Which design fits best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Orders and stock directly in BigQuery tables, so that the store and the analysts share the same data at any time.",
+        "html": "Orders and stock directly in BigQuery tables, so that the store and the analysts share the same data at any time.",
+        "why": "BigQuery is made for analysis. A store needs many small and fast transactions, which is work for a transactional database."
+      },
+      {
+        "letter": "B",
+        "text": "Both changes in one Cloud SQL transaction, and Datastream to copy the changes to BigQuery.",
+        "html": "Both changes in one Cloud SQL transaction, and Datastream to copy the changes to BigQuery.",
+        "why": "The transaction keeps both changes or none. Datastream reads the change log, so analysts never query the store database."
+      },
+      {
+        "letter": "C",
+        "text": "Two Pub/Sub messages, one for the order and one for the stock, with a subscriber that writes each change.",
+        "html": "Two Pub/Sub messages, one for the order and one for the stock, with a subscriber that writes each change.",
+        "why": "Each message is processed separately. For some time, or after an error, only one change exists."
+      },
+      {
+        "letter": "D",
+        "text": "One row for the order and one for the stock in Bigtable, with analysts reading through an external table.",
+        "html": "One row for the order and one for the stock in Bigtable, with analysts reading through an external table.",
+        "why": "Bigtable changes are atomic only inside one row. A failure between the two writes leaves half of the operation."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Atomic means all or nothing. Changes that must happen together belong in one transaction of a relational database. Send a copy to BigQuery for analysis.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "cloudsql",
+      "stream",
+      "bigtable"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-189",
+    "number": 189,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.2",
+    "lesson": "fidelity",
+    "text": "A team transforms sales data in BigQuery with SQL every night. Twice this month the source sent repeated order numbers, and managers saw wrong totals in the morning. The team wants the checks to live in the same repository as the SQL. When a check fails, the table that managers read must keep the last correct version. What should you do?",
+    "html": "A team transforms sales data in BigQuery with SQL every night. Twice this month the source sent repeated order numbers, and managers saw wrong totals in the morning. The team wants the checks to live in the same repository as the SQL. When a check fails, the table that managers read must keep the last correct version. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Add DISTINCT to every query of the dashboard so that the repeated orders are not counted twice.",
+        "html": "Add DISTINCT to every query of the dashboard so that the repeated orders are not counted twice.",
+        "why": "Each new report would need the same fix, and DISTINCT keeps two rows of one order when any column differs."
+      },
+      {
+        "letter": "B",
+        "text": "Compare the number of rows with the day before and stop the load when it grows more than 10 percent.",
+        "html": "Compare the number of rows with the day before and stop the load when it grows more than 10 percent.",
+        "why": "A few repeated orders change the totals without a big change in the number of rows."
+      },
+      {
+        "letter": "C",
+        "text": "Add Dataform assertions to the staging table and make the final table depend on them.",
+        "html": "Add Dataform assertions to the staging table and make the final table depend on them.",
+        "why": "The final table runs only when the assertions pass. If they fail, managers keep reading the last correct version."
+      },
+      {
+        "letter": "D",
+        "text": "Add Dataform assertions to the final table and send an email to the team when one of them fails.",
+        "html": "Add Dataform assertions to the final table and send an email to the team when one of them fails.",
+        "why": "The check runs after the final table was replaced. Managers can already see the wrong totals."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A check protects readers only when it runs before publishing and can stop it. Put it between the staging table and the final table.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dataform",
+      "dependencies"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-190",
+    "number": 190,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.2",
+    "lesson": "fidelity",
+    "text": "An analyst asks Gemini in BigQuery to write a query that joins orders with payments and adds the order amount per month. The query runs without errors, and the result looks reasonable. However, many customers pay one order in several parts, so an order can have more than one payment. The query will feed a report for the directors. What should the analyst do first?",
+    "html": "An analyst asks Gemini in BigQuery to write a query that joins orders with payments and adds the order amount per month. The query runs without errors, and the result looks reasonable. However, many customers pay one order in several parts, so an order can have more than one payment. The query will feed a report for the directors. What should the analyst do first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Ask Gemini to explain the query, and schedule it when the explanation matches the request.",
+        "html": "Ask Gemini to explain the query, and schedule it when the explanation matches the request.",
+        "why": "The explanation can sound right and still not mention that orders repeat. It is not a check against the data."
+      },
+      {
+        "letter": "B",
+        "text": "Schedule the query, because BigQuery validates the syntax and the types before it runs.",
+        "html": "Schedule the query, because BigQuery validates the syntax and the types before it runs.",
+        "why": "Valid syntax does not mean a correct result. This query runs well and still counts an order several times."
+      },
+      {
+        "letter": "C",
+        "text": "Run the query again with a different month, and schedule it when it finishes without errors.",
+        "html": "Run the query again with a different month, and schedule it when it finishes without errors.",
+        "why": "The same mistake would happen in every month. Finishing without errors does not prove the total."
+      },
+      {
+        "letter": "D",
+        "text": "Compare the monthly total with a sum of the orders table alone, and fix the join if they differ.",
+        "html": "Compare the monthly total with a sum of the orders table alone, and fix the join if they differ.",
+        "why": "The join repeats an order once per payment and inflates the sum. A total without the join shows the error."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Treat SQL written by a model as a draft. Check what one row means in each table, and compare the result with a number that you already trust.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "geminisql",
+      "bqsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-191",
+    "number": 191,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.3",
+    "lesson": "portability",
+    "text": "A company processes payments in several countries. In most of them the pipeline will run on Dataflow. In one country the law keeps the data inside a local data center, which already runs an Apache Flink cluster. The same logic must process the daily files and the live events, and the team wants to maintain only one code base. How should you build the pipeline?",
+    "html": "A company processes payments in several countries. In most of them the pipeline will run on Dataflow. In one country the law keeps the data inside a local data center, which already runs an Apache Flink cluster. The same logic must process the daily files and the live events, and the team wants to maintain only one code base. How should you build the pipeline?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Write it with the Apache Beam SDK and choose the runner for each country.",
+        "html": "Write it with the Apache Beam SDK and choose the runner for each country.",
+        "why": "Beam separates the logic from the engine. The same code runs on Dataflow or Flink, for files and for live events."
+      },
+      {
+        "letter": "B",
+        "text": "Write one version for Dataflow and another for Flink, and share a document with the rules.",
+        "html": "Write one version for Dataflow and another for Flink, and share a document with the rules.",
+        "why": "Two versions become different with time. The team asked for only one code base."
+      },
+      {
+        "letter": "C",
+        "text": "Write it as SQL transformations in Dataform and export the results to each country.",
+        "html": "Write it as SQL transformations in Dataform and export the results to each country.",
+        "why": "Dataform runs SQL inside BigQuery. It does not run on Flink or in a local data center."
+      },
+      {
+        "letter": "D",
+        "text": "Write it in Apache Spark and run it on Dataproc in every country.",
+        "html": "Write it in Apache Spark and run it on Dataproc in every country.",
+        "why": "Dataproc runs in Google Cloud, so it cannot process the data that must stay in the local data center."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Apache Beam is a programming model with several runners. It fits when one logic must run on different engines and also process both batch and streaming data.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "beam",
+      "dataflow"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-192",
+    "number": 192,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.3",
+    "lesson": "portability",
+    "text": "A company analyzes sales in BigQuery. It buys another business that keeps 60 TB of Parquet files in Amazon S3. A contract says that these files cannot leave that cloud for the next two years. Analysts want to query them with the SQL they already know and with column permissions. The files are in a region that BigQuery Omni supports. What should you do?",
+    "html": "A company analyzes sales in BigQuery. It buys another business that keeps 60 TB of Parquet files in Amazon S3. A contract says that these files cannot leave that cloud for the next two years. Analysts want to query them with the SQL they already know and with column permissions. The files are in a region that BigQuery Omni supports. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Move the files with Transfer Appliance and delete the originals after checking the copy.",
+        "html": "Move the files with Transfer Appliance and delete the originals after checking the copy.",
+        "why": "This also moves the files, and the appliance is made to bring data from your own data center."
+      },
+      {
+        "letter": "B",
+        "text": "Create BigLake tables over the files in S3 and query them with BigQuery Omni.",
+        "html": "Create BigLake tables over the files in S3 and query them with BigQuery Omni.",
+        "why": "BigQuery Omni runs the query next to the files, so the files stay in place. BigLake adds the column permissions."
+      },
+      {
+        "letter": "C",
+        "text": "Copy the files to Cloud Storage every night with Storage Transfer Service and load them.",
+        "html": "Copy the files to Cloud Storage every night with Storage Transfer Service and load them.",
+        "why": "The copy takes the files out of the other cloud, and the contract does not allow it."
+      },
+      {
+        "letter": "D",
+        "text": "Give the analysts access to S3 and ask them to use a query tool of the other provider.",
+        "html": "Give the analysts access to S3 and ask them to use a query tool of the other provider.",
+        "why": "The files stay, but the analysts must learn and secure another tool instead of using BigQuery."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "When data cannot move, bring the query to the data. BigQuery Omni does this for files in other clouds, with the same SQL.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "biglake"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-193",
+    "number": 193,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "transfer-decisions",
+    "text": "A film company must move 300 TB of video files from its own data center to Cloud Storage. The project ends in 6 weeks. The internet connection gives about 100 Mbps, it is shared with the office, and a faster line needs 4 months. New files are small and arrive at about 10 GB per day. Which plan meets the date?",
+    "html": "A film company must move 300 TB of video files from its own data center to Cloud Storage. The project ends in 6 weeks. The internet connection gives about 100 Mbps, it is shared with the office, and a faster line needs 4 months. New files are small and arrive at about 10 GB per day. Which plan meets the date?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Order the faster line and start the copy with Datastream when it is ready.",
+        "html": "Order the faster line and start the copy with Datastream when it is ready.",
+        "why": "The line arrives after the end of the project, and Datastream copies database changes, not video files."
+      },
+      {
+        "letter": "B",
+        "text": "Run many parallel copies with the gcloud tool during the night and the weekends.",
+        "html": "Run many parallel copies with the gcloud tool during the night and the weekends.",
+        "why": "Parallel copies share the same 100 Mbps. With only part of the day, it takes even longer."
+      },
+      {
+        "letter": "C",
+        "text": "Send the current files with Transfer Appliance and the new files over the network.",
+        "html": "Send the current files with Transfer Appliance and the new files over the network.",
+        "why": "At 100 Mbps, 300 TB need about 9 months. The device moves the big part, and 10 GB per day fit in the network."
+      },
+      {
+        "letter": "D",
+        "text": "Install agents of Storage Transfer Service and copy all the files over the connection.",
+        "html": "Install agents of Storage Transfer Service and copy all the files over the connection.",
+        "why": "The service retries and checks the files, but it cannot send more data than the connection allows."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "First calculate the time: size divided by the real speed. When the network needs months, send the data on a physical device and use the network only for what changes.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "appliance",
+      "transfer"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-194",
+    "number": 194,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "migration",
+    "text": "A booking company has a MySQL database of 800 GB in its own data center. It wants to move it to Cloud SQL and keep the same application. Customers book day and night, so the company accepts only a few minutes without service. The team also wants to test the new database with current data before the change. Which approach should you choose?",
+    "html": "A booking company has a MySQL database of 800 GB in its own data center. It wants to move it to Cloud SQL and keep the same application. Customers book day and night, so the company accepts only a few minutes without service. The team also wants to test the new database with current data before the change. Which approach should you choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A Datastream stream that sends the changes to BigQuery, where the application reads and writes.",
+        "html": "A Datastream stream that sends the changes to BigQuery, where the application reads and writes.",
+        "why": "BigQuery is for analysis. The booking application needs a transactional database such as MySQL."
+      },
+      {
+        "letter": "B",
+        "text": "A nightly export of every table to Cloud Storage, imported into Cloud SQL each morning until the change.",
+        "html": "A nightly export of every table to Cloud Storage, imported into Cloud SQL each morning until the change.",
+        "why": "The copy is always some hours old. The bookings made after the last export would be lost in the change."
+      },
+      {
+        "letter": "C",
+        "text": "A one-time dump of the database, imported into Cloud SQL while the application is stopped for the weekend.",
+        "html": "A one-time dump of the database, imported into Cloud SQL while the application is stopped for the weekend.",
+        "why": "It is simple, but the application stays stopped during the whole export and import, not a few minutes."
+      },
+      {
+        "letter": "D",
+        "text": "A continuous migration with Database Migration Service, and a short stop to promote the new database.",
+        "html": "A continuous migration with Database Migration Service, and a short stop to promote the new database.",
+        "why": "It copies the data and then keeps applying the changes. The team tests, waits until the copy is current and changes over in minutes."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "For a small stop, use a continuous migration: a first full copy, then the changes, and a short final change when both databases are equal.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dms",
+      "cloudsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-195",
+    "number": 195,
+    "origin": "authored",
+    "domain": 1,
+    "objective": "1.4",
+    "lesson": "migration",
+    "text": "A company wants to move an old data warehouse with 4,000 reports to BigQuery. Nobody knows which reports are still used. The directors fear wrong numbers on the day of the change, and the license of the old system ends in 14 months. The team is ready to start this week. Which migration plan has the lowest risk?",
+    "html": "A company wants to move an old data warehouse with 4,000 reports to BigQuery. Nobody knows which reports are still used. The directors fear wrong numbers on the day of the change, and the license of the old system ends in 14 months. The team is ready to start this week. Which migration plan has the lowest risk?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Measure what is used, move one business area at a time, and compare both systems before each change.",
+        "html": "Measure what is used, move one business area at a time, and compare both systems before each change.",
+        "why": "Unused reports are left behind, each step is small, and the comparison finds wrong numbers before people depend on them."
+      },
+      {
+        "letter": "B",
+        "text": "Copy all the tables, translate the 4,000 reports, and change every user to BigQuery on the same day.",
+        "html": "Copy all the tables, translate the 4,000 reports, and change every user to BigQuery on the same day.",
+        "why": "It moves work that nobody uses, and any mistake reaches the whole company at once."
+      },
+      {
+        "letter": "C",
+        "text": "Move the largest tables first, because they need more time, and leave the reports for the last month.",
+        "html": "Move the largest tables first, because they need more time, and leave the reports for the last month.",
+        "why": "Tables alone do not prove that the reports are right, and the riskiest work waits until the end."
+      },
+      {
+        "letter": "D",
+        "text": "Design a new data model for the whole company first, and start to move data when all the areas approve it.",
+        "html": "Design a new data model for the whole company first, and start to move data when all the areas approve it.",
+        "why": "A design for everything can take most of the 14 months, and no number is checked until the end."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A migration starts with what people use today. Move it in small groups, run both systems for a time and compare the results before each change.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dwschema",
+      "transfer"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-196",
+    "number": 196,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.1",
+    "lesson": "pipeline-contract",
+    "text": "A security rule says that virtual machines cannot have external IP addresses. A team starts a Dataflow job with workers that use only internal addresses in a custom subnet. The job reads from Cloud Storage and writes to BigQuery. The service account has the correct roles, but the workers cannot reach the two services. What should you do?",
+    "html": "A security rule says that virtual machines cannot have external IP addresses. A team starts a Dataflow job with workers that use only internal addresses in a custom subnet. The job reads from Cloud Storage and writes to BigQuery. The service account has the correct roles, but the workers cannot reach the two services. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Create a VPC Service Controls perimeter that contains both services.",
+        "html": "Create a VPC Service Controls perimeter that contains both services.",
+        "why": "A perimeter limits where data can go. It does not give the workers a path to the services."
+      },
+      {
+        "letter": "B",
+        "text": "Turn on Private Google Access in the subnet that the workers use.",
+        "html": "Turn on Private Google Access in the subnet that the workers use.",
+        "why": "It lets machines without an external address reach Google services such as BigQuery and Cloud Storage."
+      },
+      {
+        "letter": "C",
+        "text": "Allow external addresses only for the workers of this Dataflow job.",
+        "html": "Allow external addresses only for the workers of this Dataflow job.",
+        "why": "The job would work, but it breaks the security rule."
+      },
+      {
+        "letter": "D",
+        "text": "Give the service account of the workers the Editor role in the project.",
+        "html": "Give the service account of the workers the Editor role in the project.",
+        "why": "The roles are already correct. A larger role does not create a network path."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A program needs two things: permission and a network path. Here the permission is right, so fix the path.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "network"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-197",
+    "number": 197,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.1",
+    "lesson": "pubsub-contracts",
+    "text": "A bank publishes the movements of 3 million accounts to a Pub/Sub topic. The program that calculates balances must receive the movements of one account in the order in which they were published. The order between different accounts does not matter, and the program must process many accounts at the same time. What should you do?",
+    "html": "A bank publishes the movements of 3 million accounts to a Pub/Sub topic. The program that calculates balances must receive the movements of one account in the order in which they were published. The order between different accounts does not matter, and the program must process many accounts at the same time. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Publish with one fixed ordering key for all the messages and turn on ordering in the subscription.",
+        "html": "Publish with one fixed ordering key for all the messages and turn on ordering in the subscription.",
+        "why": "Everything arrives in order, but all the accounts wait in a single line and cannot be processed in parallel."
+      },
+      {
+        "letter": "B",
+        "text": "Turn on exactly-once delivery in the subscription and leave the messages without an ordering key.",
+        "html": "Turn on exactly-once delivery in the subscription and leave the messages without an ordering key.",
+        "why": "It avoids repeated deliveries. It does not promise the order of the messages."
+      },
+      {
+        "letter": "C",
+        "text": "Publish with the account number as ordering key and turn on message ordering in the subscription.",
+        "html": "Publish with the account number as ordering key and turn on message ordering in the subscription.",
+        "why": "Messages with the same key arrive in order, and different keys can be processed in parallel."
+      },
+      {
+        "letter": "D",
+        "text": "Create one topic and one subscription for each account and connect the program to all of them.",
+        "html": "Create one topic and one subscription for each account and connect the program to all of them.",
+        "why": "Millions of topics are hard to manage and go over the limits of a project."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose as ordering key the smallest thing that needs order. Here it is the account, so accounts stay independent and run in parallel.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "ordering"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-198",
+    "number": 198,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.1",
+    "lesson": "pubsub-contracts",
+    "text": "An application publishes 2,000 events per second to Pub/Sub. Each event already has the same fields and types as a BigQuery table, and no change or calculation is needed. The data must be in the table a few seconds later. The team has two people and wants to run as few components as possible. Which option should you choose?",
+    "html": "An application publishes 2,000 events per second to Pub/Sub. Each event already has the same fields and types as a BigQuery table, and no change or calculation is needed. The data must be in the table a few seconds later. The team has two people and wants to run as few components as possible. Which option should you choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A subscription that saves files in Cloud Storage and a load job every hour.",
+        "html": "A subscription that saves files in Cloud Storage and a load job every hour.",
+        "why": "The load is cheap, but the data arrives up to one hour later, not in seconds."
+      },
+      {
+        "letter": "B",
+        "text": "A streaming Dataflow job that reads the subscription and writes to the table.",
+        "html": "A streaming Dataflow job that reads the subscription and writes to the table.",
+        "why": "It works and is the right choice when you must transform. Here it adds workers to run without a need."
+      },
+      {
+        "letter": "C",
+        "text": "A program in Cloud Run that receives each message and inserts it as one row.",
+        "html": "A program in Cloud Run that receives each message and inserts it as one row.",
+        "why": "The team would write, test and watch code for something that Pub/Sub already does."
+      },
+      {
+        "letter": "D",
+        "text": "A BigQuery subscription that writes the messages directly to the table.",
+        "html": "A BigQuery subscription that writes the messages directly to the table.",
+        "why": "Pub/Sub writes to the table by itself. There is no pipeline to run, scale or pay for separately."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use Dataflow when data must be cleaned, joined or grouped on the way. When a message already matches the table, a BigQuery subscription is enough.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "pubsubbq"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-199",
+    "number": 199,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "processing-engine",
+    "text": "A company has 200 Spark jobs on a Hadoop cluster in its own data center. The cluster must be turned off in 3 months, and there is no time to rewrite the jobs. The jobs run between midnight and 4 in the morning, and the cluster is idle the rest of the day. The company wants to pay only when the jobs run. Which design should you choose?",
+    "html": "A company has 200 Spark jobs on a Hadoop cluster in its own data center. The cluster must be turned off in 3 months, and there is no time to rewrite the jobs. The jobs run between midnight and 4 in the morning, and the cluster is idle the rest of the day. The company wants to pay only when the jobs run. Which design should you choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Data in Cloud Storage and temporary Dataproc clusters that are deleted after the jobs.",
+        "html": "Data in Cloud Storage and temporary Dataproc clusters that are deleted after the jobs.",
+        "why": "The Spark code stays almost the same. The data survives when a cluster is deleted, so you pay only for the hours of work."
+      },
+      {
+        "letter": "B",
+        "text": "Data in Cloud Storage and a group of virtual machines with Hadoop installed by the team.",
+        "html": "Data in Cloud Storage and a group of virtual machines with Hadoop installed by the team.",
+        "why": "The team would install, update and repair Hadoop, and must also turn the machines on and off."
+      },
+      {
+        "letter": "C",
+        "text": "Data in BigQuery and all the jobs written again as Dataflow pipelines.",
+        "html": "Data in BigQuery and all the jobs written again as Dataflow pipelines.",
+        "why": "It can be a good future design, but writing 200 jobs again does not fit in 3 months."
+      },
+      {
+        "letter": "D",
+        "text": "Data in the disks of a permanent Dataproc cluster with the same size as today.",
+        "html": "Data in the disks of a permanent Dataproc cluster with the same size as today.",
+        "why": "The jobs would run, but the cluster costs money 24 hours a day, and deleting it deletes the data."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "To move Spark quickly, keep the code and separate storage from computing. With the data in Cloud Storage, a cluster can live only as long as its job.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "spark",
+      "classes"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-200",
+    "number": 200,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "processing-engine",
+    "text": "The operations team of a manufacturer must bring data from a sales application, an Oracle database and CSV files into BigQuery. The team knows the business well but does not write code. It wants to draw the flow, use ready-made connectors and clean a few columns in the same tool. Which service should you recommend?",
+    "html": "The operations team of a manufacturer must bring data from a sales application, an Oracle database and CSV files into BigQuery. The team knows the business well but does not write code. It wants to draw the flow, use ready-made connectors and clean a few columns in the same tool. Which service should you recommend?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Dataflow, with a pipeline written in the Apache Beam SDK for Python.",
+        "html": "Dataflow, with a pipeline written in the Apache Beam SDK for Python.",
+        "why": "It can do the work, but someone must write and maintain Python code."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud Data Fusion, with a pipeline designed in its visual editor.",
+        "html": "Cloud Data Fusion, with a pipeline designed in its visual editor.",
+        "why": "It has a visual editor, ready connectors and tools to clean columns, so the team does not write code."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud Composer, with one task for each source and a daily schedule.",
+        "html": "Cloud Composer, with one task for each source and a daily schedule.",
+        "why": "It decides when each step runs, and its flows are Python code. It is not a visual tool to move data."
+      },
+      {
+        "letter": "D",
+        "text": "Dataform, with a repository of SQL transformations and tests.",
+        "html": "Dataform, with a repository of SQL transformations and tests.",
+        "why": "It transforms data that is already in BigQuery. It does not bring data from Oracle or an application."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Look at who will build the pipeline. For people who do not code and need many connectors, choose the visual tool.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "fusion"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-201",
+    "number": 201,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "event-time",
+    "text": "A delivery application sends one event for each sale. Phones can lose the connection and send their events up to 2 hours late. The manager needs sales per hour, counted in the hour when the sale happened. The dashboard must show a first number quickly and correct it when late sales arrive. How should you configure the Dataflow pipeline?",
+    "html": "A delivery application sends one event for each sale. Phones can lose the connection and send their events up to 2 hours late. The manager needs sales per hour, counted in the hour when the sale happened. The dashboard must show a first number quickly and correct it when late sales arrive. How should you configure the Dataflow pipeline?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Hourly windows by event time, with a single result when the watermark passes and no allowed lateness.",
+        "html": "Hourly windows by event time, with a single result when the watermark passes and no allowed lateness.",
+        "why": "The hours are right, but the first number is not early, and sales that arrive after the watermark are dropped."
+      },
+      {
+        "letter": "B",
+        "text": "Hourly windows by processing time, with a result at the end of each hour.",
+        "html": "Hourly windows by processing time, with a result at the end of each hour.",
+        "why": "A late sale would be counted in the hour when it arrives, not in the hour when it happened."
+      },
+      {
+        "letter": "C",
+        "text": "Hourly windows by event time, with early results and an allowed lateness of 2 hours.",
+        "html": "Hourly windows by event time, with early results and an allowed lateness of 2 hours.",
+        "why": "Each sale goes to its real hour. Early results give the first number, and the late sales correct it."
+      },
+      {
+        "letter": "D",
+        "text": "One global window by event time, with a total that is updated for every sale.",
+        "html": "One global window by event time, with a total that is updated for every sale.",
+        "why": "It gives one total for all time. It does not separate the sales of each hour."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "The window says which hour a sale belongs to. The trigger says when to show a result. The allowed lateness says how long to accept corrections.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "beam",
+      "windowapi"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-202",
+    "number": 202,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "event-time",
+    "text": "A news site wants to know how many pages people read in each visit. A visit has no fixed length: it starts with the first page and ends when the reader does nothing for 30 minutes. Some visits last 2 minutes, and others last 3 hours. The events arrive in Pub/Sub and are processed with Dataflow. Which window should you use?",
+    "html": "A news site wants to know how many pages people read in each visit. A visit has no fixed length: it starts with the first page and ends when the reader does nothing for 30 minutes. Some visits last 2 minutes, and others last 3 hours. The events arrive in Pub/Sub and are processed with Dataflow. Which window should you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "One global window for each reader, with a result every 30 minutes.",
+        "html": "One global window for each reader, with a result every 30 minutes.",
+        "why": "It never closes, so the visits of today and yesterday are added together."
+      },
+      {
+        "letter": "B",
+        "text": "Sliding windows for each reader, 30 minutes long, starting every minute.",
+        "html": "Sliding windows for each reader, 30 minutes long, starting every minute.",
+        "why": "They overlap, so the same page is counted in many windows. They are good for moving averages."
+      },
+      {
+        "letter": "C",
+        "text": "Fixed windows for each reader, with a length of 30 minutes.",
+        "html": "Fixed windows for each reader, with a length of 30 minutes.",
+        "why": "They cut the time every 30 minutes, so a visit of 3 hours becomes several visits."
+      },
+      {
+        "letter": "D",
+        "text": "Session windows for each reader, with a gap of 30 minutes.",
+        "html": "Session windows for each reader, with a gap of 30 minutes.",
+        "why": "A session window grows while events arrive and closes after the gap, exactly like the visit."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use fixed windows for equal pieces of time, sliding windows for moving averages and session windows when a pause of the person ends the group.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "windowapi",
+      "beam"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-203",
+    "number": 203,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "bad-records",
+    "text": "A streaming Dataflow pipeline reads JSON messages and writes them to BigQuery. A new version of a device sends some messages with a broken format. The code throws an error on them, and the pipeline tries the same messages again and again while the delay grows. The team must keep the good data moving and be able to repair the bad messages later. What should you do?",
+    "html": "A streaming Dataflow pipeline reads JSON messages and writes them to BigQuery. A new version of a device sends some messages with a broken format. The code throws an error on them, and the pipeline tries the same messages again and again while the delay grows. The team must keep the good data moving and be able to repair the bad messages later. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Catch the error in the code and send the message, with its reason, to a separate output.",
+        "html": "Catch the error in the code and send the message, with its reason, to a separate output.",
+        "why": "The pipeline continues with the good messages. The bad ones wait in a table or topic, with the reason, until the team repairs them."
+      },
+      {
+        "letter": "B",
+        "text": "Raise the maximum number of workers, so the pipeline can process the retries faster.",
+        "html": "Raise the maximum number of workers, so the pipeline can process the retries faster.",
+        "why": "A broken message fails on every worker. More machines only repeat the same error."
+      },
+      {
+        "letter": "C",
+        "text": "Stop the pipeline each time a bad message appears and start it again after the repair.",
+        "html": "Stop the pipeline each time a bad message appears and start it again after the repair.",
+        "why": "The good data would stop for every bad message, and the delay would grow even more."
+      },
+      {
+        "letter": "D",
+        "text": "Catch the error in the code and ignore the message, so the pipeline can continue.",
+        "html": "Catch the error in the code and ignore the message, so the pipeline can continue.",
+        "why": "The delay disappears, but the bad messages are lost and nobody can repair them."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A retry helps with a problem that passes, such as a short network failure. A broken message never gets better, so set it aside with its reason.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfpatterns",
+      "dataflow"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-204",
+    "number": 204,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "write-contracts",
+    "text": "A program receives card payments and writes them to BigQuery with the Storage Write API. Sometimes the network fails after BigQuery has received the rows but before the program gets the answer. The program then sends the same rows again, and the daily total is too high. Finance needs each payment exactly once and wants to see it a few seconds later. What should you change?",
+    "html": "A program receives card payments and writes them to BigQuery with the Storage Write API. Sometimes the network fails after BigQuery has received the rows but before the program gets the answer. The program then sends the same rows again, and the daily total is too high. Finance needs each payment exactly once and wants to see it a few seconds later. What should you change?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Write to the default stream and wait longer before each new attempt.",
+        "html": "Write to the default stream and wait longer before each new attempt.",
+        "why": "The default stream delivers at least once. A longer wait does not prevent the second copy."
+      },
+      {
+        "letter": "B",
+        "text": "Create a committed stream in the program and send an offset with each append.",
+        "html": "Create a committed stream in the program and send an offset with each append.",
+        "why": "BigQuery rejects an append whose offset was already written, so a retry cannot add the rows twice. Rows are visible at once."
+      },
+      {
+        "letter": "C",
+        "text": "Save the payments in files and run one load job at the end of each day.",
+        "html": "Save the payments in files and run one load job at the end of each day.",
+        "why": "A load job adds all its rows or none, but finance would wait until the next day."
+      },
+      {
+        "letter": "D",
+        "text": "Stop the retries in the program and write the failed rows to a log.",
+        "html": "Stop the retries in the program and write the failed rows to a log.",
+        "why": "Some of the payments that failed were never saved, so the total would become too low."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "After a timeout, the sender does not know if the write worked. An offset gives each write a position, so the receiver can recognize a repeated one.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "offset",
+      "write"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-205",
+    "number": 205,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "ai-enrichment",
+    "text": "A travel company stores 3 million customer reviews in BigQuery and receives about 5,000 new ones each day. The analysts know SQL but not Python. They want a column that says if each review is positive, negative or neutral, and another with the main topic. The cost of the model must stay low. What should you do?",
+    "html": "A travel company stores 3 million customer reviews in BigQuery and receives about 5,000 new ones each day. The analysts know SQL but not Python. They want a column that says if each review is positive, negative or neutral, and another with the main topic. The cost of the model must stay low. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Export the reviews to Cloud Storage and train a new language model with them every night.",
+        "html": "Export the reviews to Cloud Storage and train a new language model with them every night.",
+        "why": "Training needs labeled data, skills and money. An existing model can already do this task."
+      },
+      {
+        "letter": "B",
+        "text": "Search each review for a list of positive and negative words with SQL functions.",
+        "html": "Search each review for a list of positive and negative words with SQL functions.",
+        "why": "It is cheap, but it fails with phrases such as not good, and it does not find the main topic."
+      },
+      {
+        "letter": "C",
+        "text": "Call a Gemini model from BigQuery SQL, only for the new reviews, and save the results in a table.",
+        "html": "Call a Gemini model from BigQuery SQL, only for the new reviews, and save the results in a table.",
+        "why": "The analysts use the SQL they know. Each review goes to the model only once, and reports read the saved result."
+      },
+      {
+        "letter": "D",
+        "text": "Call a Gemini model from BigQuery SQL inside a view, so the reports always show the newest answer.",
+        "html": "Call a Gemini model from BigQuery SQL inside a view, so the reports always show the newest answer.",
+        "why": "A view runs again each time someone reads it. The company would pay for the same reviews many times."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "When you add data with a model, process each row once and store the answer. Check a sample by hand, because a model can be wrong.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "generate",
+      "ai"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-206",
+    "number": 206,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "streaming-semantics",
+    "text": "A device publishes readings to Pub/Sub. When the device does not receive a confirmation, it publishes the reading again, so the same reading can enter the topic twice as two messages with different message IDs. Each reading has its own event ID. The subscription already uses exactly-once delivery, but the results still have duplicates. Why does this happen, and what should you do?",
+    "html": "A device publishes readings to Pub/Sub. When the device does not receive a confirmation, it publishes the reading again, so the same reading can enter the topic twice as two messages with different message IDs. Each reading has its own event ID. The subscription already uses exactly-once delivery, but the results still have duplicates. Why does this happen, and what should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "The messages arrive out of order, so publish with an ordering key for each device.",
+        "html": "The messages arrive out of order, so publish with an ordering key for each device.",
+        "why": "The ordering key gives the order. Both copies would still arrive, one after the other."
+      },
+      {
+        "letter": "B",
+        "text": "The confirmation time is too short, so make the acknowledgement deadline of the subscription longer.",
+        "html": "The confirmation time is too short, so make the acknowledgement deadline of the subscription longer.",
+        "why": "A longer deadline reduces repeated deliveries of one message. Here there are two separate messages."
+      },
+      {
+        "letter": "C",
+        "text": "The subscriber is too slow, so add more workers and a second subscription to share the messages.",
+        "html": "The subscriber is too slow, so add more workers and a second subscription to share the messages.",
+        "why": "A second subscription receives its own copy of every message, so there would be more repeated work."
+      },
+      {
+        "letter": "D",
+        "text": "Pub/Sub sees two different messages, so remove the duplicates by event ID in the pipeline.",
+        "html": "Pub/Sub sees two different messages, so remove the duplicates by event ID in the pipeline.",
+        "why": "Exactly-once delivery works with the message ID. Only the event ID shows that both messages are the same reading."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Ask where the copy is born. If the sender creates it, the messaging service cannot know. Use an ID that comes from the event itself.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "psexact",
+      "pubsub-dataflow"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-207",
+    "number": 207,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.2",
+    "lesson": "dataflow-bottlenecks",
+    "text": "A Dataflow pipeline adds the sales of 500 stores. One online store creates 40 percent of the events. The pipeline groups all the events by store with GroupByKey and then adds the amounts. One worker is always busy, the others are almost idle, and adding workers does not reduce the delay. What should you change?",
+    "html": "A Dataflow pipeline adds the sales of 500 stores. One online store creates 40 percent of the events. The pipeline groups all the events by store with GroupByKey and then adds the amounts. One worker is always busy, the others are almost idle, and adding workers does not reduce the delay. What should you change?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Replace the grouping with a Combine that adds partial sums on many workers first.",
+        "html": "Replace the grouping with a Combine that adds partial sums on many workers first.",
+        "why": "Each worker adds its part, and only small partial sums go to the worker of the busy store."
+      },
+      {
+        "letter": "B",
+        "text": "Raise the maximum number of workers, so that autoscaling can divide the stores better.",
+        "html": "Raise the maximum number of workers, so that autoscaling can divide the stores better.",
+        "why": "All the events of one key go to one worker. More workers cannot share that key."
+      },
+      {
+        "letter": "C",
+        "text": "Make the windows longer, so that the pipeline writes fewer results for each store.",
+        "html": "Make the windows longer, so that the pipeline writes fewer results for each store.",
+        "why": "Longer windows put even more events of the busy store in one group."
+      },
+      {
+        "letter": "D",
+        "text": "Use larger machines, so that the busy worker can keep all the events of the store in memory.",
+        "html": "Use larger machines, so that the busy worker can keep all the events of the store in memory.",
+        "why": "It can help for some time, but one machine still does all the work of that store."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "One busy worker with idle neighbors is the sign of a hot key, a key with far more data than the rest. Add in parts before you bring the data together.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfpatterns",
+      "dftrouble"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-208",
+    "number": 208,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A small team must run three steps each night: call an HTTP service that prepares a file, wait until it finishes, and then start a BigQuery job. If a step fails, it must be tried again. There are no other pipelines, nobody on the team knows Python, and the monthly budget is very small. Which option fits best?",
+    "html": "A small team must run three steps each night: call an HTTP service that prepares a file, wait until it finishes, and then start a BigQuery job. If a step fails, it must be tried again. There are no other pipelines, nobody on the team knows Python, and the monthly budget is very small. Which option fits best?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Cloud Scheduler alone, with three jobs that start 30 minutes apart.",
+        "html": "Cloud Scheduler alone, with three jobs that start 30 minutes apart.",
+        "why": "If the first step takes longer or fails, the next one starts anyway and works with a missing file."
+      },
+      {
+        "letter": "B",
+        "text": "Workflows for the steps and the retries, started by Cloud Scheduler.",
+        "html": "Workflows for the steps and the retries, started by Cloud Scheduler.",
+        "why": "The steps are written in a text file, retries are included, and you pay for the steps that run, not for an environment that is always on."
+      },
+      {
+        "letter": "C",
+        "text": "A streaming Dataflow pipeline that calls the service and starts the job.",
+        "html": "A streaming Dataflow pipeline that calls the service and starts the job.",
+        "why": "Dataflow transforms large amounts of data. Here there is no data to transform, only steps to coordinate."
+      },
+      {
+        "letter": "D",
+        "text": "Cloud Composer, with one DAG that has three tasks and a daily schedule.",
+        "html": "Cloud Composer, with one DAG that has three tasks and a daily schedule.",
+        "why": "It is good for many connected pipelines. Here the team would pay for an environment all day and write Python."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose the coordinator by size. A few calls to services fit in Workflows. Many pipelines with dependencies, history and reruns fit in Cloud Composer.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "workflows",
+      "composer"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-209",
+    "number": 209,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "Six engineers maintain 50 DAGs in Cloud Composer. Today each person edits the files directly in the bucket of the production environment. Last week a typing error stopped all the night loads, and nobody could say who changed the file. The team wants to find errors before production and to return to an earlier version quickly. What should you do?",
+    "html": "Six engineers maintain 50 DAGs in Cloud Composer. Today each person edits the files directly in the bucket of the production environment. Last week a typing error stopped all the night loads, and nobody could say who changed the file. The team wants to find errors before production and to return to an earlier version quickly. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Turn on object versioning in the bucket, and ask each engineer to write the reason for a change in a shared document.",
+        "html": "Turn on object versioning in the bucket, and ask each engineer to write the reason for a change in a shared document.",
+        "why": "The team could recover an old file, but a broken DAG would still go directly to production."
+      },
+      {
+        "letter": "B",
+        "text": "Give write access to the bucket to only one engineer, who reviews and copies the files of the others by hand.",
+        "html": "Give write access to the bucket to only one engineer, who reviews and copies the files of the others by hand.",
+        "why": "It reduces the changes, but a person can miss an error and becomes a point where all the work waits."
+      },
+      {
+        "letter": "C",
+        "text": "Keep the DAGs in Git, test each change automatically, and let Cloud Build copy approved files to the environment.",
+        "html": "Keep the DAGs in Git, test each change automatically, and let Cloud Build copy approved files to the environment.",
+        "why": "Git shows who changed what and keeps earlier versions. The tests stop a broken file before it reaches production."
+      },
+      {
+        "letter": "D",
+        "text": "Create a second environment with the same files, and change to it when the first one stops working.",
+        "html": "Create a second environment with the same files, and change to it when the first one stops working.",
+        "why": "Both environments would have the same broken file. The copy does not find the error or show who made it."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "CI/CD means that every change is tested and delivered by an automatic path. People change the repository, and only the automatic path changes production.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "composercicd"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-210",
+    "number": 210,
+    "origin": "authored",
+    "domain": 2,
+    "objective": "2.3",
+    "lesson": "deploy-pipeline",
+    "text": "A streaming Dataflow pipeline groups orders in windows of 10 minutes. The new version changes the way of grouping, and the compatibility check says that the running job cannot be updated. The orders come from Pub/Sub, and the company cannot lose the data that the old job has already read. A pause of a few minutes and some incomplete windows are acceptable. What should you do?",
+    "html": "A streaming Dataflow pipeline groups orders in windows of 10 minutes. The new version changes the way of grouping, and the compatibility check says that the running job cannot be updated. The orders come from Pub/Sub, and the company cannot lose the data that the old job has already read. A pause of a few minutes and some incomplete windows are acceptable. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Start the new version with the same job name and the update option, and repeat it until it is accepted.",
+        "html": "Start the new version with the same job name and the update option, and repeat it until it is accepted.",
+        "why": "The check fails because the change is not compatible. Trying again gives the same answer."
+      },
+      {
+        "letter": "B",
+        "text": "Start the new version on the same subscription, and leave the old job running for one more day.",
+        "html": "Start the new version on the same subscription, and leave the old job running for one more day.",
+        "why": "The two jobs would share the messages, so each one would see only a part of the orders."
+      },
+      {
+        "letter": "C",
+        "text": "Cancel the old job, and then start the new version on the same subscription as soon as possible.",
+        "html": "Cancel the old job, and then start the new version on the same subscription as soon as possible.",
+        "why": "Canceling is immediate and throws away the data that was read but not yet written."
+      },
+      {
+        "letter": "D",
+        "text": "Drain the old job, wait until it finishes, and start the new version on the same subscription.",
+        "html": "Drain the old job, wait until it finishes, and start the new version on the same subscription.",
+        "why": "Draining stops the reading and processes what was already read. New messages wait in the subscription for the new job."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Update keeps the state when the change is compatible. When it is not, drain to finish the work in progress. Cancel only when you can lose it.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "upgrade",
+      "dflifecycle"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-211",
+    "number": 211,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "An energy company receives 500,000 readings per second from its meters and keeps several hundred terabytes. The main screen shows the last hour of one meter and must answer in a few milliseconds. There are no joins and no transactions between meters. Which two decisions fit this system? (Choose 2.)",
+    "html": "An energy company receives 500,000 readings per second from its meters and keeps several hundred terabytes. The main screen shows the last hour of one meter and must answer in a few milliseconds. There are no joins and no transactions between meters. Which two decisions fit this system? (Choose 2.)",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Start the row key with the time and then add the meter ID.",
+        "html": "Start the row key with the time and then add the meter ID.",
+        "why": "All the new writes go to the same part of the table, and one machine receives all the traffic."
+      },
+      {
+        "letter": "B",
+        "text": "Start the row key with the meter ID and then add the time.",
+        "html": "Start the row key with the meter ID and then add the time.",
+        "why": "The readings of one meter stay together, and the writes are spread over many meters."
+      },
+      {
+        "letter": "C",
+        "text": "Store the readings in Bigtable.",
+        "html": "Store the readings in Bigtable.",
+        "why": "It accepts a very high number of writes and finds rows by key in milliseconds."
+      },
+      {
+        "letter": "D",
+        "text": "Store the readings in BigQuery, clustered by meter.",
+        "html": "Store the readings in BigQuery, clustered by meter.",
+        "why": "It is excellent for reports over many meters, but it is not made to answer a screen in a few milliseconds."
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 2,
+    "explanation": "Bigtable fits huge writes and reads by key. The key decides the speed: put first what you search for, and never let all the new rows start with the same value.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bigtable",
+      "timeseries"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-212",
+    "number": 212,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "storage-choice",
+    "text": "A small team builds a mobile application for inspectors. Each inspection is a document with different fields, photos and notes. Inspectors often work in places without a connection, and their changes must be saved on the phone and sent later. Other people in the office must see the changes without reloading the page. Which database needs the least custom code?",
+    "html": "A small team builds a mobile application for inspectors. Each inspection is a document with different fields, photos and notes. Inspectors often work in places without a connection, and their changes must be saved on the phone and sent later. Other people in the office must see the changes without reloading the page. Which database needs the least custom code?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Firestore, with its libraries for mobile and web applications.",
+        "html": "Firestore, with its libraries for mobile and web applications.",
+        "why": "It stores documents, keeps working without a connection and sends the changes to other screens by itself."
+      },
+      {
+        "letter": "B",
+        "text": "Bigtable, with one row for each inspection.",
+        "html": "Bigtable, with one row for each inspection.",
+        "why": "It is made for huge amounts of data and traffic. It has no offline support for phones."
+      },
+      {
+        "letter": "C",
+        "text": "Cloud SQL, with a table for each type of inspection.",
+        "html": "Cloud SQL, with a table for each type of inspection.",
+        "why": "The team would write the offline saving and the live updates, and each new field would change a table."
+      },
+      {
+        "letter": "D",
+        "text": "Memorystore, with one key for each inspection.",
+        "html": "Memorystore, with one key for each inspection.",
+        "why": "It is a fast store in memory for temporary data, not the main place for important documents."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "The signals are documents with changing fields, phones without a connection and live updates. Together they point to Firestore.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "firestore"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-213",
+    "number": 213,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "storage-choice",
+    "text": "The catalog of an online store lives in Cloud SQL. During sales, the same 500 products receive 95 percent of the reads, the CPU of the database reaches its limit, and pages become slow. A price that is one minute old is acceptable. The application must read a popular product in less than one millisecond, and the database must stay the official source. What should you add?",
+    "html": "The catalog of an online store lives in Cloud SQL. During sales, the same 500 products receive 95 percent of the reads, the CPU of the database reaches its limit, and pages become slow. A price that is one minute old is acceptable. The application must read a popular product in less than one millisecond, and the database must stay the official source. What should you add?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A cache in Memorystore, where the products stay without an expiry time.",
+        "html": "A cache in Memorystore, where the products stay without an expiry time.",
+        "why": "It is as fast, but a price that changes in Cloud SQL could stay old in the cache for days."
+      },
+      {
+        "letter": "B",
+        "text": "A cache in Memorystore, where each product expires after one minute.",
+        "html": "A cache in Memorystore, where each product expires after one minute.",
+        "why": "Popular products are read from memory. After one minute, the application takes the value from Cloud SQL again."
+      },
+      {
+        "letter": "C",
+        "text": "Two read replicas of Cloud SQL, with the reads divided between them.",
+        "html": "Two read replicas of Cloud SQL, with the reads divided between them.",
+        "why": "They reduce the load of the main database, but each read is still a SQL query and is not below one millisecond."
+      },
+      {
+        "letter": "D",
+        "text": "A copy of the catalog in BigQuery with BI Engine for the pages of the store.",
+        "html": "A copy of the catalog in BigQuery with BI Engine for the pages of the store.",
+        "why": "It speeds up reports and dashboards. It is not a store for single products on a web page."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A cache fits when a few values are read many times and can be a little old. The expiry time says how old they can be.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "redis",
+      "cloudsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-214",
+    "number": 214,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "A payment company has customers in America, Europe and Asia. Accounts and transfers are relational data, and a transfer between two accounts must be correct at any moment, also when the accounts are in different continents. Writes grow fast and already go beyond the largest machine of the current database. The service must continue if one region fails. Which database should you choose?",
+    "html": "A payment company has customers in America, Europe and Asia. Accounts and transfers are relational data, and a transfer between two accounts must be correct at any moment, also when the accounts are in different continents. Writes grow fast and already go beyond the largest machine of the current database. The service must continue if one region fails. Which database should you choose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Bigtable, with replication between three regions.",
+        "html": "Bigtable, with replication between three regions.",
+        "why": "It scales writes, but it has no transactions between rows, and its replicas can be a little behind."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud SQL, with a read replica in each continent.",
+        "html": "Cloud SQL, with a read replica in each continent.",
+        "why": "Replicas help with reads. All the writes still go to one machine, which is already too small."
+      },
+      {
+        "letter": "C",
+        "text": "Spanner, with a multi-region configuration.",
+        "html": "Spanner, with a multi-region configuration.",
+        "why": "It is relational, keeps transactions correct in all regions, adds machines for more writes and survives the loss of a region."
+      },
+      {
+        "letter": "D",
+        "text": "Firestore, with one collection of accounts for each continent.",
+        "html": "Firestore, with one collection of accounts for each continent.",
+        "why": "It stores documents. A relational payment system with this volume of writes would need a new design."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Look for three signals together: relational data, correct transactions everywhere and writes beyond one machine. Only then is the cost of Spanner justified.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "spanner",
+      "cloudsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-215",
+    "number": 215,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "database-requirements",
+    "text": "An insurance application uses PostgreSQL with many extensions, and the team cannot change its code this year. All the users are in one region. The managers also want heavy reports on the data of the last minutes, but today those reports make the application slow. Which option solves the problem with the fewest changes?",
+    "html": "An insurance application uses PostgreSQL with many extensions, and the team cannot change its code this year. All the users are in one region. The managers also want heavy reports on the data of the last minutes, but today those reports make the application slow. Which option solves the problem with the fewest changes?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "BigQuery, with a copy of the tables loaded every night.",
+        "html": "BigQuery, with a copy of the tables loaded every night.",
+        "why": "The reports would leave the application alone, but they would show the data of yesterday."
+      },
+      {
+        "letter": "B",
+        "text": "Cloud SQL for MySQL, with a larger machine for both uses.",
+        "html": "Cloud SQL for MySQL, with a larger machine for both uses.",
+        "why": "MySQL is another database, so the code would change. Reports and application would still compete for one machine."
+      },
+      {
+        "letter": "C",
+        "text": "Spanner, with a separate group of machines for the reports.",
+        "html": "Spanner, with a separate group of machines for the reports.",
+        "why": "It scales very well, but the application and its extensions would need changes, and one region is enough here."
+      },
+      {
+        "letter": "D",
+        "text": "AlloyDB, with its columnar engine and a read pool for the reports.",
+        "html": "AlloyDB, with its columnar engine and a read pool for the reports.",
+        "why": "It is compatible with PostgreSQL. The read pool separates the reports, and the columnar engine makes them faster on fresh data."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "The words PostgreSQL, demanding work and analysis on fresh data together point to AlloyDB. Without the heavy analysis, Cloud SQL can be enough.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "alloydb",
+      "cloudsql"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-216",
+    "number": 216,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.1",
+    "lesson": "lifecycle",
+    "text": "A company saves application logs in Cloud Storage. The support team reads them many times during the first 30 days. After that, somebody opens a file about once every four months, and it must open immediately. After one year the logs must be deleted. The company wants the lowest cost without writing programs. What should you configure?",
+    "html": "A company saves application logs in Cloud Storage. The support team reads them many times during the first 30 days. After that, somebody opens a file about once every four months, and it must open immediately. After one year the logs must be deleted. The company wants the lowest cost without writing programs. What should you configure?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Lifecycle rules that move the files from Standard to Coldline after 30 days and delete them after 365.",
+        "html": "Lifecycle rules that move the files from Standard to Coldline after 30 days and delete them after 365.",
+        "why": "Standard is best for frequent reads, and Coldline is for data read less than once per quarter. Both open at once."
+      },
+      {
+        "letter": "B",
+        "text": "Object versioning on the bucket, with a monthly reminder to delete old files.",
+        "html": "Object versioning on the bucket, with a monthly reminder to delete old files.",
+        "why": "It keeps extra copies, which cost more, and a person must do the deletion."
+      },
+      {
+        "letter": "C",
+        "text": "A retention policy of 365 days on the bucket, with all the files in Standard.",
+        "html": "A retention policy of 365 days on the bucket, with all the files in Standard.",
+        "why": "It prevents deletion before one year. It does not delete anything later, and it does not lower the cost."
+      },
+      {
+        "letter": "D",
+        "text": "Lifecycle rules that put new files in Coldline from the first day and delete them after 365.",
+        "html": "Lifecycle rules that put new files in Coldline from the first day and delete them after 365.",
+        "why": "Storage is cheaper, but each read has a charge, and in the first 30 days there are many reads."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose the class by how often you read, not only by the price of storage. A lifecycle rule changes the class or deletes, and a retention policy prevents deletion.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "lifecycle",
+      "classes"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-217",
+    "number": 217,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.2",
+    "lesson": "warehouse-economics",
+    "text": "A BigQuery table has 10 TB of sales from the last five years. Almost every query asks for one or two weeks and for a few customers out of 2 million. Today the table has no special design, so each query reads all the rows, and the cost grows every month. How should you design the table?",
+    "html": "A BigQuery table has 10 TB of sales from the last five years. Almost every query asks for one or two weeks and for a few customers out of 2 million. Today the table has no special design, so each query reads all the rows, and the cost grows every month. How should you design the table?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Keep the table as it is and add LIMIT to the queries.",
+        "html": "Keep the table as it is and add LIMIT to the queries.",
+        "why": "LIMIT cuts the rows of the result. In a table without clustering, the query still reads and charges for everything."
+      },
+      {
+        "letter": "B",
+        "text": "Partition by sale date and cluster by customer ID.",
+        "html": "Partition by sale date and cluster by customer ID.",
+        "why": "The query opens only the days it needs, and inside them it reads only the blocks with those customers."
+      },
+      {
+        "letter": "C",
+        "text": "Partition by customer ID and cluster by sale date.",
+        "html": "Partition by customer ID and cluster by sale date.",
+        "why": "A table can have only some thousands of partitions, and there are 2 million customers."
+      },
+      {
+        "letter": "D",
+        "text": "Create one table for each day and join them in the queries.",
+        "html": "Create one table for each day and join them in the queries.",
+        "why": "BigQuery must open and check many tables, and each query becomes harder to write than with partitions."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Partition by the date that filters most queries. Cluster by the columns with many different values that people also filter.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "partition",
+      "cluster"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-218",
+    "number": 218,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.2",
+    "lesson": "warehouse-model",
+    "text": "A store keeps orders and order lines in two large BigQuery tables. Almost every report joins both, and the join moves terabytes between machines. An order has 1 to 40 lines, and the lines never change after the order is closed. People always read the lines together with their order. How can you make the reports faster and cheaper?",
+    "html": "A store keeps orders and order lines in two large BigQuery tables. Almost every report joins both, and the join moves terabytes between machines. An order has 1 to 40 lines, and the lines never change after the order is closed. People always read the lines together with their order. How can you make the reports faster and cheaper?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Copy the columns of the order in each line and keep only one flat table.",
+        "html": "Copy the columns of the order in each line and keep only one flat table.",
+        "why": "The join disappears, but the order total is repeated in each line, and a simple sum gives a wrong number."
+      },
+      {
+        "letter": "B",
+        "text": "Create a logical view with the join, and use the view in the reports.",
+        "html": "Create a logical view with the join, and use the view in the reports.",
+        "why": "A logical view saves only the SQL text. The join runs again in each report."
+      },
+      {
+        "letter": "C",
+        "text": "Store the lines inside each order as a nested and repeated column.",
+        "html": "Store the lines inside each order as a nested and repeated column.",
+        "why": "The order and its lines are saved together, so the join disappears and each order is still one row."
+      },
+      {
+        "letter": "D",
+        "text": "Split the lines in more tables, one for each type of product.",
+        "html": "Split the lines in more tables, one for each type of product.",
+        "why": "More tables need more joins, so the reports would become slower."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Nest data when the parts belong to one parent, are read with it and are not too many. You avoid the join and keep one row per parent.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqnested",
+      "dwschema"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-219",
+    "number": 219,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.2",
+    "lesson": "warehouse-model",
+    "text": "A BigQuery sales table has 5 TB, and each row has a product ID. The product table has 20,000 rows. The marketing team renames categories several times a week, and all the reports, also those about past years, must show the new name on the same day. An engineer proposes to copy the category name into each sale to avoid a join. What should you recommend?",
+    "html": "A BigQuery sales table has 5 TB, and each row has a product ID. The product table has 20,000 rows. The marketing team renames categories several times a week, and all the reports, also those about past years, must show the new name on the same day. An engineer proposes to copy the category name into each sale to avoid a join. What should you recommend?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Copy the name in each sale and update all the sales when a name changes.",
+        "html": "Copy the name in each sale and update all the sales when a name changes.",
+        "why": "Each new name would rewrite a large part of 5 TB, several times a week."
+      },
+      {
+        "letter": "B",
+        "text": "Copy the name in each new sale and leave the old sales without changes.",
+        "html": "Copy the name in each new sale and leave the old sales without changes.",
+        "why": "The reports about past years would show the old names, and the totals by category would be divided."
+      },
+      {
+        "letter": "C",
+        "text": "Split the product table in five smaller tables, so that no text is repeated.",
+        "html": "Split the product table in five smaller tables, so that no text is repeated.",
+        "why": "A table with 20,000 rows is already small. More tables add joins and give no real saving."
+      },
+      {
+        "letter": "D",
+        "text": "Keep the product table separate and join it with the sales in the reports.",
+        "html": "Keep the product table separate and join it with the sales in the reports.",
+        "why": "A new name changes a few rows in one small table. A join with a small table is cheap in BigQuery."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Copying a value avoids a join but makes each change expensive. Keep values that change often in a small table, and copy only what almost never changes.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dwschema"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-220",
+    "number": 220,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.3",
+    "lesson": "biglake-access",
+    "text": "A company has 80 TB of Parquet files in Cloud Storage. Data scientists read them with Spark, and analysts read them with BigQuery. A new rule says that only the finance group can see the salary column, in both tools. The company does not want a second copy, and people must not have direct access to the bucket. What should you do?",
+    "html": "A company has 80 TB of Parquet files in Cloud Storage. Data scientists read them with Spark, and analysts read them with BigQuery. A new rule says that only the finance group can see the salary column, in both tools. The company does not want a second copy, and people must not have direct access to the bucket. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Create BigLake tables over the files and protect the salary column with a policy tag.",
+        "html": "Create BigLake tables over the files and protect the salary column with a policy tag.",
+        "why": "BigLake reads the files with its own connection, so people need no access to the bucket, and both tools follow the column rule."
+      },
+      {
+        "letter": "B",
+        "text": "Load the files into BigQuery for the analysts and leave the files for the data scientists.",
+        "html": "Load the files into BigQuery for the analysts and leave the files for the data scientists.",
+        "why": "This is a second copy, and in Spark the salary column would still be open."
+      },
+      {
+        "letter": "C",
+        "text": "Move the salary files to another bucket that only the finance group can open.",
+        "html": "Move the salary files to another bucket that only the finance group can open.",
+        "why": "A Parquet file has all its columns together. A permission on a bucket cannot hide only one column."
+      },
+      {
+        "letter": "D",
+        "text": "Create standard external tables over the files and give the readers access to the bucket.",
+        "html": "Create standard external tables over the files and give the readers access to the bucket.",
+        "why": "A standard external table needs access to the files, so anyone could open a file and see the salaries."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Permissions on a bucket work with whole files. BigLake adds permissions by row and column on the same files, for BigQuery and for other engines.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "biglake",
+      "column"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-221",
+    "number": 221,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.3",
+    "lesson": "lake-file-layout",
+    "text": "A streaming process adds data to a lake and creates about 2 million very small files every day. Queries become slower each week. The company needs an open table format, because a partner will read the same data with another engine. The team wants to change rows with SQL and does not want to write jobs that join small files. What should you use?",
+    "html": "A streaming process adds data to a lake and creates about 2 million very small files every day. Queries become slower each week. The company needs an open table format, because a partner will read the same data with another engine. The team wants to change rows with SQL and does not want to write jobs that join small files. What should you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "The same files in CSV format, divided in one folder for each hour.",
+        "html": "The same files in CSV format, divided in one folder for each hour.",
+        "why": "Any tool can read CSV, but it is larger and slower to query, and the number of files would not go down."
+      },
+      {
+        "letter": "B",
+        "text": "Apache Iceberg managed tables in BigQuery, with the data in your own bucket.",
+        "html": "Apache Iceberg managed tables in BigQuery, with the data in your own bucket.",
+        "why": "BigQuery joins small files and maintains the table by itself. The data stays in an open format that other engines can read."
+      },
+      {
+        "letter": "C",
+        "text": "External tables over the current files, with a cache of the metadata.",
+        "html": "External tables over the current files, with a cache of the metadata.",
+        "why": "The cache makes it faster to list the files, but there are still millions of small files, and rows cannot be changed with SQL."
+      },
+      {
+        "letter": "D",
+        "text": "Standard BigQuery tables, with a daily export for the partner.",
+        "html": "Standard BigQuery tables, with a daily export for the partner.",
+        "why": "The team would have little maintenance, but the main data is not in an open format, and the export is another copy."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Many small files make a lake slow, because each file must be opened. Someone must join them: your own job, or a managed table that does it for you.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "iceberg-managed"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-222",
+    "number": 222,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.4",
+    "lesson": "governance",
+    "text": "A company has 12 business areas, each with its own Google Cloud projects. A central data team creates all the tables, and a new request waits 3 months. The areas know their data better than the central team. The company wants to work faster, but personal data must be marked and protected in the same way everywhere, and people must be able to find the data of other areas. Which model should you propose?",
+    "html": "A company has 12 business areas, each with its own Google Cloud projects. A central data team creates all the tables, and a new request waits 3 months. The areas know their data better than the central team. The company wants to work faster, but personal data must be marked and protected in the same way everywhere, and people must be able to find the data of other areas. Which model should you propose?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Each area owns its data and chooses its own rules, names and catalog.",
+        "html": "Each area owns its data and chooses its own rules, names and catalog.",
+        "why": "The work would be faster, but personal data would be protected in 12 ways, and it would be hard to find."
+      },
+      {
+        "letter": "B",
+        "text": "The central team keeps all the tables and hires more people for the requests.",
+        "html": "The central team keeps all the tables and hires more people for the requests.",
+        "why": "The queue may be shorter for some time, but the people who know the data still do not own it."
+      },
+      {
+        "letter": "C",
+        "text": "Each area owns and publishes its data, with common rules and one shared catalog.",
+        "html": "Each area owns and publishes its data, with common rules and one shared catalog.",
+        "why": "The areas do not wait for the central team. Common rules protect personal data, and Knowledge Catalog helps people find tables."
+      },
+      {
+        "letter": "D",
+        "text": "All the areas copy their data to one project where every employee can read it.",
+        "html": "All the areas copy their data to one project where every employee can read it.",
+        "why": "People would find the data, but the personal data would be open to all the employees."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "This is a data mesh with federated governance: the areas own the data, and a few common rules are the same for all.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "catalog",
+      "sharing"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-223",
+    "number": 223,
+    "origin": "authored",
+    "domain": 3,
+    "objective": "3.4",
+    "lesson": "governance",
+    "text": "Analysts of a large company find five tables with the word customer in their name. Nobody knows which one is official, who maintains it or if the data is complete, so each report gives a different number. The tables are in several BigQuery projects. The company wants people to decide by themselves which table to trust. What should you do first?",
+    "html": "Analysts of a large company find five tables with the word customer in their name. Nobody knows which one is official, who maintains it or if the data is complete, so each report gives a different number. The tables are in several BigQuery projects. The company wants people to decide by themselves which table to trust. What should you do first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Give all the analysts permission to read the five tables, so that each person can compare the rows and choose one.",
+        "html": "Give all the analysts permission to read the five tables, so that each person can compare the rows and choose one.",
+        "why": "Access does not explain the meaning. Each person could choose a different table, as happens today."
+      },
+      {
+        "letter": "B",
+        "text": "Join the five tables with a query every night, and ask the analysts to use the new table from now on.",
+        "html": "Join the five tables with a query every night, and ask the analysts to use the new table from now on.",
+        "why": "It mixes different meanings of customer and creates a sixth table that nobody can explain."
+      },
+      {
+        "letter": "C",
+        "text": "Write a list of the tables in a shared document, and ask each team to update it when something changes.",
+        "html": "Write a list of the tables in a shared document, and ask each team to update it when something changes.",
+        "why": "The document has no connection with the tables. After some weeks it would no longer be true."
+      },
+      {
+        "letter": "D",
+        "text": "Describe each table in Knowledge Catalog with its owner and its use, and publish the results of data quality scans.",
+        "html": "Describe each table in Knowledge Catalog with its owner and its use, and publish the results of data quality scans.",
+        "why": "People can search in one place and see the meaning, the person responsible and the state of the data before they use it."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "People trust a table when they can see its meaning, its owner and its quality. A catalog connected to the real tables gives these three things.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "catalog",
+      "dataprofile"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-224",
+    "number": 224,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "analytics",
+    "text": "A dashboard connected to BigQuery is used by 200 people at the same time. It reads a table of 40 GB, and each person chooses different filters, so two queries are almost never equal. The answers take 6 seconds, and people want them in less than one. The team does not want to change the SQL or move the data. What should you do?",
+    "html": "A dashboard connected to BigQuery is used by 200 people at the same time. It reads a table of 40 GB, and each person chooses different filters, so two queries are almost never equal. The answers take 6 seconds, and people want them in less than one. The team does not want to change the SQL or move the data. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Reserve memory in BI Engine for the table that the dashboard reads.",
+        "html": "Reserve memory in BI Engine for the table that the dashboard reads.",
+        "why": "It keeps the data that is used often in memory and speeds up many different queries without new SQL."
+      },
+      {
+        "letter": "B",
+        "text": "Trust the cache of BigQuery results, which answers repeated queries without cost.",
+        "html": "Trust the cache of BigQuery results, which answers repeated queries without cost.",
+        "why": "That cache works only when the same query runs again. Here almost every query is different."
+      },
+      {
+        "letter": "C",
+        "text": "Export the table to Cloud SQL and connect the dashboard to this database.",
+        "html": "Export the table to Cloud SQL and connect the dashboard to this database.",
+        "why": "The data would move, and the database is not made for analysis with free filters over 40 GB."
+      },
+      {
+        "letter": "D",
+        "text": "Change the queries of the dashboard to batch priority during the day.",
+        "html": "Change the queries of the dashboard to batch priority during the day.",
+        "why": "Batch queries can wait until there is capacity. They would not be faster for a person who is waiting."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BI Engine fits small or medium data with many different interactive queries. A materialized view fits when the same calculation repeats.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bi",
+      "mv"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-225",
+    "number": 225,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "materialized-freshness",
+    "text": "A BigQuery table of 20 TB receives new sales during the whole day. Fifty reports calculate the same thing: the total by day and by store. Each report reads the large table again, and the cost is high. The numbers must include the sales of the last minutes, and the team does not want to maintain a refresh job. What should you create?",
+    "html": "A BigQuery table of 20 TB receives new sales during the whole day. Fifty reports calculate the same thing: the total by day and by store. Each report reads the large table again, and the cost is high. The numbers must include the sales of the last minutes, and the team does not want to maintain a refresh job. What should you create?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A logical view with the total by day and by store.",
+        "html": "A logical view with the total by day and by store.",
+        "why": "It makes the SQL shorter, but each report still reads the large table."
+      },
+      {
+        "letter": "B",
+        "text": "A materialized view with the total by day and by store.",
+        "html": "A materialized view with the total by day and by store.",
+        "why": "BigQuery saves the totals, updates them by itself and adds the newest rows of the table when a query runs."
+      },
+      {
+        "letter": "C",
+        "text": "A snapshot of the sales table, taken before each report runs.",
+        "html": "A snapshot of the sales table, taken before each report runs.",
+        "why": "A snapshot is a copy of the table at one moment. It does not calculate or save any total."
+      },
+      {
+        "letter": "D",
+        "text": "A table with the totals, replaced by a scheduled query at midnight.",
+        "html": "A table with the totals, replaced by a scheduled query at midnight.",
+        "why": "It is cheap to read, but during the day it does not have the new sales."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A materialized view saves the result of a repeated calculation and stays correct when new rows arrive. A logical view saves only the text of the query.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "mv"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-226",
+    "number": 226,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "analytics",
+    "text": "A BigQuery query for a report takes 12 minutes. It selects all the columns of two very large tables, joins them by customer and only then filters by country and by the last 7 days. The execution graph shows that most of the time is spent moving data between steps before the join. The report uses 5 columns. What should you change first?",
+    "html": "A BigQuery query for a report takes 12 minutes. It selects all the columns of two very large tables, joins them by customer and only then filters by country and by the last 7 days. The execution graph shows that most of the time is spent moving data between steps before the join. The report uses 5 columns. What should you change first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Buy more slots, so that BigQuery can move the data faster.",
+        "html": "Buy more slots, so that BigQuery can move the data faster.",
+        "why": "It can hide the problem for some time, but you pay to move data that the report does not use."
+      },
+      {
+        "letter": "B",
+        "text": "Split the report in 7 queries, one for each day, and join the results.",
+        "html": "Split the report in 7 queries, one for each day, and join the results.",
+        "why": "Each query would still move too many columns, and the same work would be done 7 times."
+      },
+      {
+        "letter": "C",
+        "text": "Select only the 5 columns and filter both tables before the join.",
+        "html": "Select only the 5 columns and filter both tables before the join.",
+        "why": "Less data moves between the machines, so the slow step becomes small, and the query also reads fewer bytes."
+      },
+      {
+        "letter": "D",
+        "text": "Add ORDER BY to both tables, so that the join finds the customers faster.",
+        "html": "Add ORDER BY to both tables, so that the join finds the customers faster.",
+        "why": "Sorting two very large tables adds a heavy step, and the join does not need it."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Reduce the data early. Choose the columns, filter the rows, and then join. Buy more capacity only when the query is already good.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "compute"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-227",
+    "number": 227,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.1",
+    "lesson": "share",
+    "text": "A company has 60 regional managers and one Looker Studio report over a BigQuery sales table. Each manager must see only the sales of their own region, and the directors must see everything. Today an engineer maintains 60 copies of the report. The managers sign in with their own Google accounts. How can the company use only one report safely?",
+    "html": "A company has 60 regional managers and one Looker Studio report over a BigQuery sales table. Each manager must see only the sales of their own region, and the directors must see everything. Today an engineer maintains 60 copies of the report. The managers sign in with their own Google accounts. How can the company use only one report safely?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Add a filter by region at the top of the report and ask the managers to choose their own.",
+        "html": "Add a filter by region at the top of the report and ask the managers to choose their own.",
+        "why": "A filter is a help to read, not a permission. A manager can choose another region."
+      },
+      {
+        "letter": "B",
+        "text": "Create row access policies on the table and make the report use the credentials of its owner.",
+        "html": "Create row access policies on the table and make the report use the credentials of its owner.",
+        "why": "BigQuery would see the owner of the report every time, so all the managers would see the same rows."
+      },
+      {
+        "letter": "C",
+        "text": "Hide the region column with a policy tag that only the directors can read.",
+        "html": "Hide the region column with a policy tag that only the directors can read.",
+        "why": "A policy tag protects a column. The managers would still see the sales of all the regions."
+      },
+      {
+        "letter": "D",
+        "text": "Create row access policies on the table and make the report use the credentials of the viewer.",
+        "html": "Create row access policies on the table and make the report use the credentials of the viewer.",
+        "why": "BigQuery knows who is looking and returns only the rows that this person can read, in any tool."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Put the rule next to the data, not in the report. The report must also pass the identity of the person, or BigQuery cannot apply the rule.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "row"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-228",
+    "number": 228,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "features",
+    "text": "A team trains a model with BigQuery ML to predict late deliveries. Before training, a query scales the distance and groups the hours of the day. For predictions, another program does the same steps, but a colleague changed one of them last month, and the predictions became worse. How can you make sure that training and prediction always prepare the data in the same way?",
+    "html": "A team trains a model with BigQuery ML to predict late deliveries. Before training, a query scales the distance and groups the hours of the day. For predictions, another program does the same steps, but a colleague changed one of them last month, and the predictions became worse. How can you make sure that training and prediction always prepare the data in the same way?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Put the preparation steps in the TRANSFORM clause when you create the model.",
+        "html": "Put the preparation steps in the TRANSFORM clause when you create the model.",
+        "why": "The steps are saved inside the model, and BigQuery ML applies them automatically in each prediction."
+      },
+      {
+        "letter": "B",
+        "text": "Remove the preparation and train the model with the original columns only.",
+        "html": "Remove the preparation and train the model with the original columns only.",
+        "why": "Both sides would be equal, but the model would lose useful information that the team already prepared."
+      },
+      {
+        "letter": "C",
+        "text": "Write the steps in a document and review both programs every month.",
+        "html": "Write the steps in a document and review both programs every month.",
+        "why": "Between two reviews, a small difference can still make the predictions worse."
+      },
+      {
+        "letter": "D",
+        "text": "Train the model again every night with the newest deliveries.",
+        "html": "Train the model again every night with the newest deliveries.",
+        "why": "New data does not repair the difference. The other program would still prepare the data in another way."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "When training and prediction prepare data in different ways, the model receives values that it does not know. Save the preparation with the model.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "transform",
+      "bqmlintro"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-229",
+    "number": 229,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "features",
+    "text": "A model predicts which customers will leave next month. It is right 99 percent of the time in the tests, but with real customers it is not useful. One of the columns is the date of the last call to the cancellation desk, which is filled in when a customer asks to leave. The test rows were chosen at random from the same two years. What should you do?",
+    "html": "A model predicts which customers will leave next month. It is right 99 percent of the time in the tests, but with real customers it is not useful. One of the columns is the date of the last call to the cancellation desk, which is filled in when a customer asks to leave. The test rows were chosen at random from the same two years. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Change to a more complex model, because a simple one cannot learn the real customers.",
+        "html": "Change to a more complex model, because a simple one cannot learn the real customers.",
+        "why": "The problem is in the data. A complex model would use the same answer that is hidden in the column."
+      },
+      {
+        "letter": "B",
+        "text": "Remove the column, and test with months that come after the training months.",
+        "html": "Remove the column, and test with months that come after the training months.",
+        "why": "The column already contains the answer, and it is empty at the moment of the prediction. A test with later months is like real use."
+      },
+      {
+        "letter": "C",
+        "text": "Keep the column, and train with a larger number of customers from the same years.",
+        "html": "Keep the column, and train with a larger number of customers from the same years.",
+        "why": "More rows teach the model to depend even more on a value that it will not have in real use."
+      },
+      {
+        "letter": "D",
+        "text": "Keep the column, and fill the empty dates with the average date of the other customers.",
+        "html": "Keep the column, and fill the empty dates with the average date of the other customers.",
+        "why": "An invented date does not help. The model would still have learned from the answer."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A result that is too good is a warning. For each column, ask if you will know its value at the moment of the prediction. If not, remove it.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqmlintro",
+      "evaluation"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-230",
+    "number": 230,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.2",
+    "lesson": "embeddings",
+    "text": "A company has 9,000 PDF manuals and wants an assistant that answers questions with their content. In the first version, each complete manual was changed into one embedding. The search finds the correct manual, but the model receives 200 pages, and the answers are vague or wrong. The assistant must also show the section where the answer comes from. What should you change?",
+    "html": "A company has 9,000 PDF manuals and wants an assistant that answers questions with their content. In the first version, each complete manual was changed into one embedding. The search finds the correct manual, but the model receives 200 pages, and the answers are vague or wrong. The assistant must also show the section where the answer comes from. What should you change?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Keep one embedding per manual, and choose a model that accepts longer texts in each question.",
+        "html": "Keep one embedding per manual, and choose a model that accepts longer texts in each question.",
+        "why": "The model would still search for one sentence in 200 pages, with more cost and without a clear section."
+      },
+      {
+        "letter": "B",
+        "text": "Keep one embedding per manual, and add a vector index so that the search is faster.",
+        "html": "Keep one embedding per manual, and add a vector index so that the search is faster.",
+        "why": "The index makes the search faster. It does not change what is found or how much text the model receives."
+      },
+      {
+        "letter": "C",
+        "text": "Divide the text by sections, keep the manual and section with each part, and create one embedding per part.",
+        "html": "Divide the text by sections, keep the manual and section with each part, and create one embedding per part.",
+        "why": "The search returns only the parts that match the question, and the saved section lets the assistant show its source."
+      },
+      {
+        "letter": "D",
+        "text": "Divide the text in single words, and create one embedding for each word with its page number.",
+        "html": "Divide the text in single words, and create one embedding for each word with its page number.",
+        "why": "One word alone has almost no context, so the search cannot understand what the text explains."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "In RAG, the model answers with the text that the search gives it. Parts with one complete idea and their source give better answers than whole documents.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "vectors",
+      "vectorindex"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-231",
+    "number": 231,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.3",
+    "lesson": "share",
+    "text": "A weather company updates a BigQuery dataset every day and wants to offer it to 30 other companies. The customers must query the current data in their own projects and pay for their own queries. The weather company must see who is subscribed and be able to remove a customer. It does not want to send files. What should you use?",
+    "html": "A weather company updates a BigQuery dataset every day and wants to offer it to 30 other companies. The customers must query the current data in their own projects and pay for their own queries. The weather company must see who is subscribed and be able to remove a customer. It does not want to send files. What should you use?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A daily export to a public Cloud Storage bucket.",
+        "html": "A daily export to a public Cloud Storage bucket.",
+        "why": "It sends files, anyone could read them, and nobody would know who uses the data."
+      },
+      {
+        "letter": "B",
+        "text": "A scheduled copy of the dataset to a project of each customer.",
+        "html": "A scheduled copy of the dataset to a project of each customer.",
+        "why": "There would be 30 copies to pay and to watch, and a removed customer would keep the last one."
+      },
+      {
+        "letter": "C",
+        "text": "A user account of the weather company for each customer.",
+        "html": "A user account of the weather company for each customer.",
+        "why": "The customers would work in the project of the weather company, which would also pay for their queries."
+      },
+      {
+        "letter": "D",
+        "text": "BigQuery sharing, with a listing that the customers subscribe to.",
+        "html": "BigQuery sharing, with a listing that the customers subscribe to.",
+        "why": "Each customer gets a linked dataset that shows the current data without a copy. The owner sees and removes subscriptions."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "BigQuery sharing was called Analytics Hub. It separates the owner, who publishes and pays for storage, from the subscriber, who queries and pays for computing.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sharing"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-232",
+    "number": 232,
+    "origin": "authored",
+    "domain": 4,
+    "objective": "4.3",
+    "lesson": "share",
+    "text": "The support area of a company needs the number of open cases per product and per day. The cases table is in a dataset of the health area and has names and medical notes. Support must not be able to read the table itself, also not with a query of their own. The numbers must be current when somebody opens the report. What should you create?",
+    "html": "The support area of a company needs the number of open cases per product and per day. The cases table is in a dataset of the health area and has names and medical notes. Support must not be able to read the table itself, also not with a query of their own. The numbers must be current when somebody opens the report. What should you create?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "An authorized view with the counts, in a separate dataset that support can read.",
+        "html": "An authorized view with the counts, in a separate dataset that support can read.",
+        "why": "The view has permission to read the table, but the people do not. They see only the counts, always current."
+      },
+      {
+        "letter": "B",
+        "text": "A report made by the health area and sent to support as a file every Monday.",
+        "html": "A report made by the health area and sent to support as a file every Monday.",
+        "why": "It protects the data, but the numbers are not current when somebody opens the report."
+      },
+      {
+        "letter": "C",
+        "text": "A normal view with the counts, with read access to both datasets for support.",
+        "html": "A normal view with the counts, with read access to both datasets for support.",
+        "why": "The view works, but with access to the health dataset, support could also query the table with the notes."
+      },
+      {
+        "letter": "D",
+        "text": "A copy of the cases table without names, updated once a week for support.",
+        "html": "A copy of the cases table without names, updated once a week for support.",
+        "why": "The medical notes would still be there, and the numbers could be several days old."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "With an authorized view, you give access to the result of a query without giving access to the tables that it reads.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "views"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-233",
+    "number": 233,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.1",
+    "lesson": "warehouse-economics",
+    "text": "A company pays for BigQuery by the amount of data that the queries read. Last month, an analyst ran the same large query by mistake many times in one day and spent the budget of the month. The company wants a hard limit per person and per day, and the other analysts must be able to continue. What should you configure?",
+    "html": "A company pays for BigQuery by the amount of data that the queries read. Last month, an analyst ran the same large query by mistake many times in one day and spent the budget of the month. The company wants a hard limit per person and per day, and the other analysts must be able to continue. What should you configure?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "A budget with an alert when the project spends 80 percent.",
+        "html": "A budget with an alert when the project spends 80 percent.",
+        "why": "The alert sends a message. It does not stop any query, and the cost can arrive some hours later."
+      },
+      {
+        "letter": "B",
+        "text": "A custom quota for the data that each user can process per day.",
+        "html": "A custom quota for the data that each user can process per day.",
+        "why": "When a person reaches the limit, their next queries fail until the quota renews. The others continue."
+      },
+      {
+        "letter": "C",
+        "text": "A custom quota for the data that the whole project can process per day.",
+        "html": "A custom quota for the data that the whole project can process per day.",
+        "why": "It is a hard limit, but one person could use it all, and the other analysts would have to stop."
+      },
+      {
+        "letter": "D",
+        "text": "A rule that all the queries must end with LIMIT 1000.",
+        "html": "A rule that all the queries must end with LIMIT 1000.",
+        "why": "LIMIT makes the result shorter. In most tables, the query still reads and pays for the same data."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "An alert informs and a quota stops. To protect a budget from mistakes, combine them, and choose if the limit is for each user or for the project.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqcost",
+      "budget"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-234",
+    "number": 234,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.1",
+    "lesson": "resource-cost",
+    "text": "Every night a Dataproc cluster runs a Spark job of 3 hours over files in Cloud Storage. The job can repeat a part when a machine disappears, and it does not matter if it ends one hour later. The company wants to reduce the cost of the machines, but the job must not fail completely when Google takes some machines back. How should you design the cluster?",
+    "html": "Every night a Dataproc cluster runs a Spark job of 3 hours over files in Cloud Storage. The job can repeat a part when a machine disappears, and it does not matter if it ends one hour later. The company wants to reduce the cost of the machines, but the job must not fail completely when Google takes some machines back. How should you design the cluster?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "One very large normal machine that does the work of the master and of the workers.",
+        "html": "One very large normal machine that does the work of the master and of the workers.",
+        "why": "The price per hour is not lower, the job cannot share the work, and a failure stops everything."
+      },
+      {
+        "letter": "B",
+        "text": "Normal machines for the master and all the workers, with the cluster running the whole week.",
+        "html": "Normal machines for the master and all the workers, with the cluster running the whole week.",
+        "why": "It is stable, but it is the most expensive option, because the job needs only 3 hours per night."
+      },
+      {
+        "letter": "C",
+        "text": "Normal machines for the master and a few primary workers, and Spot machines as secondary workers.",
+        "html": "Normal machines for the master and a few primary workers, and Spot machines as secondary workers.",
+        "why": "The control of the job stays on stable machines. Spot machines add cheap power, and losing some only repeats a part."
+      },
+      {
+        "letter": "D",
+        "text": "Spot machines for the master, and normal machines for all the primary and secondary workers.",
+        "html": "Spot machines for the master, and normal machines for all the primary and secondary workers.",
+        "why": "If Google takes the master back, the whole job stops, and most of the cost would still be at the normal price."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Use Spot machines for work that can be repeated. Keep the master and the machines that hold needed data on normal ones.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "spark"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-235",
+    "number": 235,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.2",
+    "lesson": "composer-retries",
+    "text": "A DAG in Cloud Composer loads the sales of each day into a BigQuery table that is partitioned by date. The task adds the rows with INSERT. When the task fails at the end and Airflow tries again, the rows of that day appear twice. The team also needs to run past days again after a correction. How should you change the task?",
+    "html": "A DAG in Cloud Composer loads the sales of each day into a BigQuery table that is partitioned by date. The task adds the rows with INSERT. When the task fails at the end and Airflow tries again, the rows of that day appear twice. The team also needs to run past days again after a correction. How should you change the task?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Set the number of retries of the task to zero and send an email on failure.",
+        "html": "Set the number of retries of the task to zero and send an email on failure.",
+        "why": "The rows would not appear twice by themselves, but each small failure needs a person, and a manual rerun still repeats them."
+      },
+      {
+        "letter": "B",
+        "text": "Add a second task that deletes the repeated rows of the table every Sunday.",
+        "html": "Add a second task that deletes the repeated rows of the table every Sunday.",
+        "why": "The reports would be wrong during the week, and two equal sales that are real could be deleted."
+      },
+      {
+        "letter": "C",
+        "text": "Replace the complete partition of the current date each time the task runs.",
+        "html": "Replace the complete partition of the current date each time the task runs.",
+        "why": "A retry on the same day works. But when a past day runs again, it would write in the partition of today."
+      },
+      {
+        "letter": "D",
+        "text": "Replace the complete partition of the date that the DAG run belongs to.",
+        "html": "Replace the complete partition of the date that the DAG run belongs to.",
+        "why": "The result is the same after one run or five, and a past day can be repeated without touching the others."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "A task is idempotent when repeating it gives the same result. Use the date of the DAG run, not the clock, and replace instead of adding.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "airflow-practices",
+      "bqmerge"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-236",
+    "number": 236,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.2",
+    "lesson": "repeatability",
+    "text": "A supplier leaves a file in Cloud Storage every night, at any time between 2 and 5 in the morning. A DAG in Cloud Composer starts at 3 and loads the file. On some days the file is not there yet, and the load fails. On other days the load works, but the reports could have been ready earlier. The environment has few workers. What should you do?",
+    "html": "A supplier leaves a file in Cloud Storage every night, at any time between 2 and 5 in the morning. A DAG in Cloud Composer starts at 3 and loads the file. On some days the file is not there yet, and the load fails. On other days the load works, but the reports could have been ready earlier. The environment has few workers. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Start at 2 with a deferrable sensor that waits for the file, and load it when it arrives.",
+        "html": "Start at 2 with a deferrable sensor that waits for the file, and load it when it arrives.",
+        "why": "The load starts as soon as the file exists. While it waits, a deferrable sensor does not occupy a worker."
+      },
+      {
+        "letter": "B",
+        "text": "Change the start of the DAG to 6, when the file has always arrived.",
+        "html": "Change the start of the DAG to 6, when the file has always arrived.",
+        "why": "The failures stop on normal days, but the reports are always late, and a file after 6 still fails."
+      },
+      {
+        "letter": "C",
+        "text": "Start at 3 and load the file of the day before when the new one is missing.",
+        "html": "Start at 3 and load the file of the day before when the new one is missing.",
+        "why": "The load does not fail, but the reports would show old data as if it were new."
+      },
+      {
+        "letter": "D",
+        "text": "Start at 2 with a Python task that sleeps and checks the file until it arrives.",
+        "html": "Start at 2 with a Python task that sleeps and checks the file until it arrives.",
+        "why": "It would find the file, but the task occupies one of the few workers during hours of waiting."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "When the time of arrival changes, wait for the event and not for the clock. Give the wait a maximum time and an alert, so that a missing file is noticed.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "composer3",
+      "airflow-practices"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-237",
+    "number": 237,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.3",
+    "lesson": "capacity",
+    "text": "A company uses one BigQuery reservation for everybody. Between 7 and 9 in the morning the finance reports must finish on time. In the same hours, data scientists start very large queries, and the finance reports become late. The work of finance is stable, but the work of the scientists changes a lot. Both groups have their own projects. How should you organize the capacity?",
+    "html": "A company uses one BigQuery reservation for everybody. Between 7 and 9 in the morning the finance reports must finish on time. In the same hours, data scientists start very large queries, and the finance reports become late. The work of finance is stable, but the work of the scientists changes a lot. Both groups have their own projects. How should you organize the capacity?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "One larger reservation for both groups, with a maximum that covers the busiest hour.",
+        "html": "One larger reservation for both groups, with a maximum that covers the busiest hour.",
+        "why": "It costs more, and the large queries can still take the slots that finance needs."
+      },
+      {
+        "letter": "B",
+        "text": "Two reservations: finance with baseline slots, and the scientists with autoscaling and a maximum.",
+        "html": "Two reservations: finance with baseline slots, and the scientists with autoscaling and a maximum.",
+        "why": "Finance always has its slots ready. The scientists receive slots when they need them, up to a limit of cost."
+      },
+      {
+        "letter": "C",
+        "text": "Two reservations: the scientists with baseline slots, and finance without any baseline.",
+        "html": "Two reservations: the scientists with baseline slots, and finance without any baseline.",
+        "why": "It protects the work that can wait. The critical work would depend on slots that must be added at that moment."
+      },
+      {
+        "letter": "D",
+        "text": "One reservation for both groups, with a message that asks the scientists to wait until 9.",
+        "html": "One reservation for both groups, with a message that asks the scientists to wait until 9.",
+        "why": "It depends on each person. One large query by mistake would make the reports late again."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Separate work with different needs. Baseline slots fit stable and critical work, and autoscaling fits work that goes up and down. Baseline slots need the Enterprise edition or higher.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "reservations",
+      "slots"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-238",
+    "number": 238,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.3",
+    "lesson": "capacity",
+    "text": "At 18:00 a company starts 3,000 BigQuery export queries. They must be finished before 6 in the morning, but nobody waits for them. At the same time, people in another country use dashboards in the same project, and their queries start to fail or wait because too many interactive queries run at once. The company does not want to buy more capacity. What should you change?",
+    "html": "At 18:00 a company starts 3,000 BigQuery export queries. They must be finished before 6 in the morning, but nobody waits for them. At the same time, people in another country use dashboards in the same project, and their queries start to fail or wait because too many interactive queries run at once. The company does not want to buy more capacity. What should you change?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Run the exports with LIMIT, so that each one finishes sooner.",
+        "html": "Run the exports with LIMIT, so that each one finishes sooner.",
+        "why": "The exported files would not be complete, and 3,000 queries would still start together."
+      },
+      {
+        "letter": "B",
+        "text": "Run the dashboard queries with batch priority.",
+        "html": "Run the dashboard queries with batch priority.",
+        "why": "The people would wait even more. Batch is for work that nobody is waiting for."
+      },
+      {
+        "letter": "C",
+        "text": "Run the export queries with batch priority.",
+        "html": "Run the export queries with batch priority.",
+        "why": "BigQuery starts them when there is free capacity, and they do not compete as interactive queries with the dashboards."
+      },
+      {
+        "letter": "D",
+        "text": "Run all the exports again each time that one of them fails.",
+        "html": "Run all the exports again each time that one of them fails.",
+        "why": "It adds more interactive queries at the busiest moment and makes the problem larger."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Ask if a person is waiting. If yes, use interactive priority. If the work only has a limit hour, use batch priority. The price per query does not change.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "bqdocs",
+      "slots"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-239",
+    "number": 239,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "query-diagnosis",
+    "text": "The BigQuery cost of a project was three times higher this month. The project has 90 users, several service accounts and hundreds of scheduled queries, all with the on-demand price. The manager asks which people or programs caused the change and with which queries. The answer must come from real data of the last weeks. What should you do?",
+    "html": "The BigQuery cost of a project was three times higher this month. The project has 90 users, several service accounts and hundreds of scheduled queries, all with the on-demand price. The manager asks which people or programs caused the change and with which queries. The answer must come from real data of the last weeks. What should you do?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Open the billing report and look at the total of BigQuery for each day.",
+        "html": "Open the billing report and look at the total of BigQuery for each day.",
+        "why": "It shows when the cost went up, but not which person or query caused it."
+      },
+      {
+        "letter": "B",
+        "text": "Ask the 90 users for a list of the queries that they remember from this month.",
+        "html": "Ask the 90 users for a list of the queries that they remember from this month.",
+        "why": "It is slow and not complete, and the service accounts cannot answer."
+      },
+      {
+        "letter": "C",
+        "text": "Query INFORMATION_SCHEMA.TABLES and look for the largest tables of the project.",
+        "html": "Query INFORMATION_SCHEMA.TABLES and look for the largest tables of the project.",
+        "why": "It describes the tables. A large table that nobody reads does not raise the cost of queries."
+      },
+      {
+        "letter": "D",
+        "text": "Query INFORMATION_SCHEMA.JOBS and add the bytes billed by user and by query.",
+        "html": "Query INFORMATION_SCHEMA.JOBS and add the bytes billed by user and by query.",
+        "why": "It has the history of the jobs, with the user, the text of the query and the bytes that were charged."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "First find who and what with the job history. Then act: correct the query, partition the table or set a quota.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "jobs",
+      "bqcost"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-240",
+    "number": 240,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "pipeline-slo",
+    "text": "A streaming Dataflow pipeline normally shows data that is 20 seconds old. Since the start of a campaign, the data is 15 minutes old and the delay keeps growing. All the workers show 95 percent of CPU, the work is divided equally between them, and the job is already using the maximum of 10 workers that the team set. There are no errors. What should you do first?",
+    "html": "A streaming Dataflow pipeline normally shows data that is 20 seconds old. Since the start of a campaign, the data is 15 minutes old and the delay keeps growing. All the workers show 95 percent of CPU, the work is divided equally between them, and the job is already using the maximum of 10 workers that the team set. There are no errors. What should you do first?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Raise the maximum number of workers so that autoscaling can continue.",
+        "html": "Raise the maximum number of workers so that autoscaling can continue.",
+        "why": "The workers are full, the work is well divided and the limit is reached. More workers can process the backlog."
+      },
+      {
+        "letter": "B",
+        "text": "Look for a hot key and change how the data is grouped.",
+        "html": "Look for a hot key and change how the data is grouped.",
+        "why": "With a hot key, one worker is full and the others are almost idle. Here all of them are equally busy."
+      },
+      {
+        "letter": "C",
+        "text": "Cancel the job and start it again with the same options.",
+        "html": "Cancel the job and start it again with the same options.",
+        "why": "The same 10 workers would find the same traffic, and the data in progress would be lost."
+      },
+      {
+        "letter": "D",
+        "text": "Lower the maximum number of workers to reduce the messages between them.",
+        "html": "Lower the maximum number of workers to reduce the messages between them.",
+        "why": "The pipeline would have less power, and the delay would grow faster."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Read the signals together. High CPU on all the workers and the maximum reached mean that power is missing. High CPU on only one means that the work is badly divided.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "dfautoscale",
+      "dfmetrics"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-241",
+    "number": 241,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.4",
+    "lesson": "observability",
+    "text": "A pipeline writes the text payment rejected in Cloud Logging when the bank refuses a payment. A few of these messages per hour are normal. When there are more than 50 in 5 minutes, the bank connection is usually broken, and the team must know immediately. Today a person searches the logs each morning. What should you configure?",
+    "html": "A pipeline writes the text payment rejected in Cloud Logging when the bank refuses a payment. A few of these messages per hour are normal. When there are more than 50 in 5 minutes, the bank connection is usually broken, and the team must know immediately. Today a person searches the logs each morning. What should you configure?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "An alert that sends a message to the team each time that the text appears in Cloud Logging, also at night.",
+        "html": "An alert that sends a message to the team each time that the text appears in Cloud Logging, also at night.",
+        "why": "A few messages per hour are normal. The team would receive many warnings and stop reading them."
+      },
+      {
+        "letter": "B",
+        "text": "A log-based metric that counts the message, and an alert in Cloud Monitoring above 50 in 5 minutes.",
+        "html": "A log-based metric that counts the message, and an alert in Cloud Monitoring above 50 in 5 minutes.",
+        "why": "The metric changes the messages into a number, and the alert warns only when the number is not normal."
+      },
+      {
+        "letter": "C",
+        "text": "An export of the logs to BigQuery, and a report in Cloud Monitoring that the team opens each morning.",
+        "html": "An export of the logs to BigQuery, and a report in Cloud Monitoring that the team opens each morning.",
+        "why": "It is useful to study the history, but the team would learn about the failure hours later."
+      },
+      {
+        "letter": "D",
+        "text": "An alert in Cloud Monitoring when the CPU of the pipeline is higher than 80 percent for 5 minutes.",
+        "html": "An alert in Cloud Monitoring when the CPU of the pipeline is higher than 80 percent for 5 minutes.",
+        "why": "When the bank refuses payments, the CPU can be completely normal. It is the wrong signal."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "Choose a signal that shows the problem of the user, and a limit that separates normal from broken. An alert for every message is soon ignored.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "logmetrics",
+      "alerts"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-242",
+    "number": 242,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.5",
+    "lesson": "recovery",
+    "text": "At 14:00 an engineer ran a DELETE without the correct filter and removed half of a BigQuery table. The team finds the mistake at 17:00 on the same day. The table did not receive other changes after 14:00. The last snapshot is from Sunday, four days ago. The time travel window of the dataset has its default value. What is the best way to recover the data?",
+    "html": "At 14:00 an engineer ran a DELETE without the correct filter and removed half of a BigQuery table. The team finds the mistake at 17:00 on the same day. The table did not receive other changes after 14:00. The last snapshot is from Sunday, four days ago. The time travel window of the dataset has its default value. What is the best way to recover the data?",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "Read the replica of the dataset in another region, because it is a separate copy.",
+        "html": "Read the replica of the dataset in another region, because it is a separate copy.",
+        "why": "A replica receives all the changes, so it also received the DELETE. In addition, the case does not mention one."
+      },
+      {
+        "letter": "B",
+        "text": "Restore the snapshot from Sunday, and ask the teams to send the data of the last four days.",
+        "html": "Restore the snapshot from Sunday, and ask the teams to send the data of the last four days.",
+        "why": "It works only in part. The data after Sunday would be missing, although BigQuery still has it."
+      },
+      {
+        "letter": "C",
+        "text": "Use time travel to read the table as it was just before 14:00, and save that result.",
+        "html": "Use time travel to read the table as it was just before 14:00, and save that result.",
+        "why": "The default window is 7 days, so the complete table of that moment is still available, without losing four days."
+      },
+      {
+        "letter": "D",
+        "text": "Contact support to use the fail-safe period, because the DELETE has already finished.",
+        "html": "Contact support to use the fail-safe period, because the DELETE has already finished.",
+        "why": "Fail-safe is an emergency option after the time travel window ends. Here the window is still open."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "sourceAnswer": [],
+    "required": 1,
+    "explanation": "For a recent mistake, use time travel. For a state that you must keep longer, use a snapshot. A replica protects from the loss of a region, not from a mistake.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "time",
+      "snapshot"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
+  },
+  {
+    "id": "lab-243",
+    "number": 243,
+    "origin": "authored",
+    "domain": 5,
+    "objective": "5.5",
+    "lesson": "recovery",
+    "text": "An application uses one Cloud SQL instance in a single zone. The company has two new requirements. If the zone fails, the service must continue by itself in a few minutes without losing confirmed data. If the whole region fails, the team accepts doing some manual steps and losing a few seconds of data. Which two measures should you add? (Choose 2.)",
+    "html": "An application uses one Cloud SQL instance in a single zone. The company has two new requirements. If the zone fails, the service must continue by itself in a few minutes without losing confirmed data. If the whole region fails, the team accepts doing some manual steps and losing a few seconds of data. Which two measures should you add? (Choose 2.)",
+    "choices": [
+      {
+        "letter": "A",
+        "text": "High availability for the instance, with a standby in another zone of the region.",
+        "html": "High availability for the instance, with a standby in another zone of the region.",
+        "why": "The data is written in two zones at the same time, and the change to the standby is automatic."
+      },
+      {
+        "letter": "B",
+        "text": "A read replica in another region, which the team can promote.",
+        "html": "A read replica in another region, which the team can promote.",
+        "why": "The replica is a little behind, and a person promotes it. That is what the second requirement accepts."
+      },
+      {
+        "letter": "C",
+        "text": "A larger machine for the instance, with more memory and storage.",
+        "html": "A larger machine for the instance, with more memory and storage.",
+        "why": "A larger machine is still only one machine in one zone."
+      },
+      {
+        "letter": "D",
+        "text": "A daily backup of the instance, saved in the same region.",
+        "html": "A daily backup of the instance, saved in the same region.",
+        "why": "It helps after a wrong change, but it can lose one day of data and depends on the region that failed."
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "sourceAnswer": [],
+    "required": 2,
+    "explanation": "Match each failure with its protection: high availability for a zone, a replica in another region for a region, and backups for wrong changes.",
+    "sourceExplanation": "",
+    "sources": [],
+    "references": [
+      "sqlha"
+    ],
+    "status": "reviewed",
+    "gradable": true,
+    "hasImages": false,
+    "issues": [],
+    "mockOnly": true,
+    "reviewNote": "Original long scenario aligned with the Professional Data Engineer exam guide v4.2 (2026-12-24).",
+    "difficulty": "Applied"
   }
 ]

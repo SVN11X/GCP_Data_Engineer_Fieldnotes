@@ -22,6 +22,7 @@ const DEFAULT_PROGRESS = {
   streak: { days: 0, best: 0, last: null },
   focus: null,
   exam: null,
+  mockSeen: [],
 };
 
 export function localDateStr(date = new Date()) {
@@ -139,6 +140,7 @@ export function sanitizeProgress(raw, catalog = null) {
     briefed: strArray(raw.briefed, lessonSet),
     missionCompletions: strArray(raw.missionCompletions),
     ready: strArray(raw.ready),
+    mockSeen: strArray(raw.mockSeen, questionSet),
     srs: sanitizeSrs(raw.srs),
     streak: sanitizeStreak(raw.streak),
     focus: raw.focus ?? null,
@@ -556,6 +558,8 @@ export function applyImportedReview(q, reviewItem, esReviewItem = null, useEs = 
     duplicateOf: reviewItem.duplicateOf ?? q.duplicateOf,
     displayChoices: useEs ? undefined : (reviewItem.displayChoices ?? q.displayChoices),
     ...(studySummary ? { studySummary } : {}),
+    ...(reviewItem.keyCheck ? { keyCheck: reviewItem.keyCheck } : {}),
+    gradable: reviewItem.keyCheck?.verdict === 'confirmed' || q.gradable,
     ...(reviewItem.reviewedAnswer ? { answer: reviewItem.reviewedAnswer, reviewNote: '' } : {}),
     choices: (q.choices || []).map(c => {
       const overlayWhy = esWhy?.[c.letter] || enWhy?.[c.letter];

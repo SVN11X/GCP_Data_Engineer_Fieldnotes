@@ -39,6 +39,7 @@ export const UI = {
       domainsTitle: 'The 5 parts of the exam, called domains',
       domainsSub: 'Choose one to see its lessons and questions.',
       lessonsCount: 'lessons',
+      examLanguage: 'The official exam is offered in English and Japanese.',
       activeQs: 'questions',
       weight: 'of the exam',
       studioTools: 'More ways to study',
@@ -148,7 +149,7 @@ export const UI = {
     },
     practice: {
       title: 'Practice questions',
-      subtitle: '182 questions written for this site and 349 imported ones. This is not an official Google question bank. Questions about topics that left the exam are archived, and you can still open them.',
+      subtitle: '182 questions written for this site and 349 imported ones. Another 61 appear only in the full mock exam until you finish one that includes them. This is not an official Google question bank. Questions about topics that left the exam are archived, and you can still open them.',
       scopes: {
         active: 'Topics of the current exam',
         all: 'All 531, also archived',
@@ -186,7 +187,10 @@ export const UI = {
     },
     exam: {
       title: 'Practice exam with a timer',
-      subtitle: 'Uses 113 questions written for this site. Each part of the exam has the same weight as in the official guide.',
+      reserved: n => `The full exam starts with long cases that practice does not show. You have ${n} new ones left.`,
+      reservedNone: 'You have already seen all the long cases reserved for the full exam, so a new score can be higher from memory.',
+      language: 'The official exam is offered in English and Japanese. Practice in English at least once before you book it.',
+      subtitle: 'Uses 174 questions written for this site. Each part of the exam has the same weight as in the official guide.',
       startFull: 'Start the full exam · 50 questions (120 min)',
       startSprint: 'Start the short exam · 15 questions (30 min)',
       resume: 'Continue where you left off',
@@ -245,6 +249,7 @@ export const UI = {
       domainsTitle: 'Las 5 partes del examen, llamadas dominios',
       domainsSub: 'Elige una para ver sus lecciones y preguntas.',
       lessonsCount: 'lecciones',
+      examLanguage: 'El examen oficial se ofrece en inglés y japonés, no en español. Estudia en español y practica las preguntas en inglés.',
       activeQs: 'preguntas',
       weight: 'del examen',
       studioTools: 'Más formas de estudiar',
@@ -354,7 +359,7 @@ export const UI = {
     },
     practice: {
       title: 'Preguntas de práctica',
-      subtitle: '182 preguntas escritas para este sitio y 349 importadas. No es un banco de preguntas oficial de Google. Las de temas que salieron del examen están archivadas, y puedes abrirlas igual.',
+      subtitle: '182 preguntas escritas para este sitio y 349 importadas. Otras 61 salen solo en el simulacro completo hasta que termines uno que las incluya. No es un banco de preguntas oficial de Google. Las de temas que salieron del examen están archivadas, y puedes abrirlas igual.',
       scopes: {
         active: 'Temas del examen actual',
         all: 'Las 531, también archivadas',
@@ -392,7 +397,11 @@ export const UI = {
     },
     exam: {
       title: 'Examen de práctica con tiempo',
-      subtitle: 'Usa 113 preguntas escritas para este sitio. Cada parte del examen pesa lo mismo que en la guía oficial.',
+      reserved: n => `El examen completo empieza por casos largos que no salen en la práctica. Te quedan ${n} nuevos.`,
+      reservedNone: 'Ya viste todos los casos largos reservados para el examen completo, así que un puntaje nuevo puede subir por memoria.',
+      language: 'El examen oficial se ofrece en inglés y japonés, no en español. Haz al menos un simulacro en inglés antes de reservarlo.',
+      languageSwitch: 'Cambiar a inglés',
+      subtitle: 'Usa 174 preguntas escritas para este sitio. Cada parte del examen pesa lo mismo que en la guía oficial.',
       startFull: 'Empezar el examen completo · 50 preguntas (120 min)',
       startSprint: 'Empezar el examen corto · 15 preguntas (30 min)',
       resume: 'Continuar donde lo dejaste',
