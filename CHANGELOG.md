@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Two new labs: find why a query is slow and wrong, which is free, and train a model with BigQuery ML and discover a data leak.
 - 28 new practice questions, two for each lesson that gained sections, in English and Spanish. They stay outside timed sessions and mock exams.
 - Four lessons now teach VPN and Interconnect, private access to Google APIs, five ways to hide personal data, batch queries, resource charts, how to investigate a bill and planned use.
 - Four lessons now help you choose between services that look alike: Cloud SQL, AlloyDB and Spanner, then Spark, Dataflow and BigQuery, then the four transfer services, and the BigQuery editions.

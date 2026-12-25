@@ -13,7 +13,7 @@ test('every lab is complete in both languages, with a lesson and official source
   for(const [k,x] of Object.entries(v))walk(x,path+'/'+k);
  };
  walk(data,'labs');
- assert.equal(data.labs.length,7);
+ assert.equal(data.labs.length,9);
  for(const x of data.labs){
   assert.equal(lessons.find(l=>l.id===x.lesson)?.domain,x.domain,x.id);
   for(const id of x.references)assert.equal(sources[id]?.kind,'official',id);
@@ -30,10 +30,20 @@ test('the clean-up deletes everything that a lab creates',()=>{
   assert.deepEqual(roles(gone,'remove'),roles(made,'add'),x.id+' leaves roles');
  }
 });
-test('only two labs are free, and neither one creates paid resources',()=>{
- assert.deepEqual(data.labs.filter(x=>!x.billing).map(x=>x.id),['partition','airflow']);
+test('only three labs are free, and none of them creates paid resources',()=>{
+ assert.deepEqual(data.labs.filter(x=>!x.billing).map(x=>x.id),['partition','airflow','slow-query']);
  assert.doesNotMatch(codes(lab('airflow')),/gcloud|bq /);
  assert.doesNotMatch(codes(lab('partition')),/^(INSERT|UPDATE|DELETE|MERGE)/m);
+ assert.doesNotMatch(codes(lab('slow-query')),/^(INSERT|UPDATE|DELETE|MERGE)/m);
+});
+test('the slow query lab promises what its tables give',()=>{
+ const N=200000,ids=Array.from({length:N},(_,i)=>i+1),mine=ids.filter(x=>x%1000===7),sum=mine.reduce((s,x)=>s+x%100,0),f=x=>x.toLocaleString('en-US');
+ const steps=lab('slow-query').steps;for(const i of [1,2])assert.ok(steps[i].code.includes(`GENERATE_ARRAY(1, ${N})`)&&steps[i].code.includes('MOD(n, 1000) AS customer_id'));
+ for(const l of ['en','es']){for(const x of [mine.length**2,sum*mine.length])assert.ok(steps[3].expect[l].includes(f(x)),l+' '+x);for(const x of [mine.length,sum])assert.ok(steps[4].expect[l].includes(f(x)),l+' '+x);}
+});
+test('the model lab always tests with rows that the model did not see',()=>{
+ const steps=lab('penguins').steps,split=s=>s.code.match(/MOD\(ABS\(FARM_FINGERPRINT\(TO_JSON_STRING\(p\)\)\), 5\) (!?=) 0/)?.[1];
+ assert.deepEqual([2,3,5,6].map(i=>split(steps[i])),['!=','=','!=','=']);
 });
 test('the numbers a learner should see are true',()=>{
  const today=Array.from({length:300000},(_,i)=>i+1).filter(n=>n%30===0);

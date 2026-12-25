@@ -704,6 +704,230 @@
         "en": "It helps when the problem goes away by itself, such as a network cut of a few seconds. If the data is missing or the code is wrong, the retry fails too. Fix the cause first and then run that day again. It is safe here because each run replaces the file of its own day.",
         "es": "Ayuda cuando el problema se va solo, como un corte de red de unos segundos. Si faltan los datos o el código está mal, el reintento también falla. Primero arregla la causa y después ejecuta otra vez ese día. Aquí es seguro porque cada ejecución reemplaza el archivo de su propio día."
       }
+    },
+    {
+      "id": "slow-query",
+      "domain": 5,
+      "lesson": "query-diagnosis",
+      "billing": false,
+      "minutes": 25,
+      "references": [
+        "queryplan",
+        "jobs",
+        "bqsandbox"
+      ],
+      "title": {
+        "en": "Find out why a query is slow and wrong",
+        "es": "Descubre por qué una consulta es lenta y da mal"
+      },
+      "goal": {
+        "en": "Run a join that multiplies rows, read its execution graph, correct it and compare the work of both queries.",
+        "es": "Ejecuta un join que multiplica filas, lee su gráfico de ejecución, corrígelo y compara el trabajo de las dos consultas."
+      },
+      "steps": [
+        {
+          "run": "sql",
+          "code": "CREATE SCHEMA lab_slow OPTIONS (location = 'US')",
+          "body": {
+            "en": "Create a dataset, the folder for the tables of this lab.",
+            "es": "Crea un dataset, la carpeta para las tablas de este laboratorio."
+          },
+          "expect": {
+            "en": "lab_slow appears in the Explorer panel.",
+            "es": "lab_slow aparece en el panel Explorer."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE TABLE lab_slow.orders AS\nSELECT n AS order_id, MOD(n, 1000) AS customer_id, MOD(n, 100) AS total\nFROM UNNEST(GENERATE_ARRAY(1, 200000)) AS n",
+          "body": {
+            "en": "Invent 200,000 orders of 1,000 customers. Each customer has 200 orders.",
+            "es": "Inventa 200,000 pedidos de 1,000 clientes. Cada cliente tiene 200 pedidos."
+          },
+          "expect": {
+            "en": "A table with 200,000 rows.",
+            "es": "Una tabla con 200,000 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE TABLE lab_slow.visits AS\nSELECT n AS visit_id, MOD(n, 1000) AS customer_id\nFROM UNNEST(GENERATE_ARRAY(1, 200000)) AS n",
+          "body": {
+            "en": "Invent 200,000 visits to the site. Each customer has 200 visits.",
+            "es": "Inventa 200,000 visitas al sitio. Cada cliente tiene 200 visitas."
+          },
+          "expect": {
+            "en": "Another table with 200,000 rows.",
+            "es": "Otra tabla con 200,000 filas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT o.customer_id, COUNT(*) AS row_count, SUM(o.total) AS total_sold\nFROM lab_slow.orders AS o\nJOIN lab_slow.visits AS v ON o.customer_id = v.customer_id\nGROUP BY o.customer_id\nORDER BY o.customer_id\nLIMIT 10",
+          "body": {
+            "en": "Ask for the sales and the visits of each customer in the obvious way. Then open the Execution graph tab and find the step that does the join.",
+            "es": "Pide las ventas y las visitas de cada cliente de la forma más obvia. Después abre la pestaña Execution graph y busca el paso que hace el join."
+          },
+          "expect": {
+            "en": "Customer 7 has 40,000 rows and 280,000 in sales. Both are wrong. Each of the 200 orders was joined with each of the 200 visits.",
+            "es": "El cliente 7 tiene 40,000 filas y 280,000 en ventas. Los dos números están mal. Cada uno de los 200 pedidos se unió con cada una de las 200 visitas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "WITH sales AS (\n  SELECT customer_id, COUNT(*) AS order_count, SUM(total) AS total_sold\n  FROM lab_slow.orders\n  GROUP BY customer_id\n), visit_counts AS (\n  SELECT customer_id, COUNT(*) AS visit_count\n  FROM lab_slow.visits\n  GROUP BY customer_id\n)\nSELECT customer_id, order_count, visit_count, total_sold\nFROM sales\nJOIN visit_counts USING (customer_id)\nORDER BY customer_id\nLIMIT 10",
+          "body": {
+            "en": "Group each table first, so that it has one row for each customer. Join them after that.",
+            "es": "Agrupa primero cada tabla, para que tenga una fila por cliente. Únelas después."
+          },
+          "expect": {
+            "en": "Customer 7 has 200 orders, 200 visits and 1,400 in sales. Now the numbers are right.",
+            "es": "El cliente 7 tiene 200 pedidos, 200 visitas y 1,400 en ventas. Ahora los números están bien."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT creation_time, total_slot_ms, total_bytes_processed, SUBSTR(query, 1, 60) AS query_start\nFROM `region-us`.INFORMATION_SCHEMA.JOBS_BY_USER\nWHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR)\n  AND statement_type = 'SELECT'\nORDER BY total_slot_ms DESC",
+          "body": {
+            "en": "Compare the work of your queries of the last hour. The slot-milliseconds say how much computing each one used.",
+            "es": "Compara el trabajo de tus consultas de la última hora. Los slot-milisegundos dicen cuánto cómputo usó cada una."
+          },
+          "expect": {
+            "en": "The first join should use more slot-milliseconds than the corrected query. The exact numbers change each time. Both read the same columns, so their bytes are the same.",
+            "es": "El primer join debería usar más slot-milisegundos que la consulta corregida. Los números exactos cambian cada vez. Las dos leen las mismas columnas, así que sus bytes son iguales."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "sql",
+        "code": "DROP SCHEMA lab_slow CASCADE"
+      },
+      "think": {
+        "en": "Would partitions or more slots repair the first query?",
+        "es": "¿Las particiones o más slots arreglarían la primera consulta?"
+      },
+      "answer": {
+        "en": "No. More slots would only finish the same wrong work sooner, and partitions would not change how many rows match. The problem is the join. When a sum looks too large, check if the key repeats in both tables.",
+        "es": "No. Más slots solo terminarían antes el mismo trabajo equivocado, y las particiones no cambiarían cuántas filas coinciden. El problema es el join. Cuando una suma parece demasiado grande, revisa si la clave se repite en las dos tablas."
+      }
+    },
+    {
+      "id": "penguins",
+      "domain": 4,
+      "lesson": "features",
+      "billing": true,
+      "minutes": 30,
+      "references": [
+        "bqmltutorial",
+        "bqmlglm",
+        "bqmlintro"
+      ],
+      "title": {
+        "en": "Train a model with SQL and discover a leak",
+        "es": "Entrena un modelo con SQL y descubre una fuga"
+      },
+      "goal": {
+        "en": "Predict the weight of a penguin with BigQuery ML, test it with rows that it did not see, and then see why a perfect result is a bad sign.",
+        "es": "Predice el peso de un pingüino con BigQuery ML, pruébalo con filas que no vio y después mira por qué un resultado perfecto es mala señal."
+      },
+      "steps": [
+        {
+          "run": "sql",
+          "code": "CREATE SCHEMA lab_ml OPTIONS (location = 'US')",
+          "body": {
+            "en": "Create a dataset for the models. It must be in the US, like the public data that we use.",
+            "es": "Crea un dataset para los modelos. Debe estar en US, como los datos públicos que usamos."
+          },
+          "expect": {
+            "en": "lab_ml appears in the Explorer panel.",
+            "es": "lab_ml aparece en el panel Explorer."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT MOD(ABS(FARM_FINGERPRINT(TO_JSON_STRING(p))), 5) = 0 AS is_test, COUNT(*) AS penguin_count\nFROM `bigquery-public-data.ml_datasets.penguins` AS p\nWHERE body_mass_g IS NOT NULL\nGROUP BY is_test",
+          "body": {
+            "en": "Divide the penguins into two groups. FARM_FINGERPRINT turns each row into a number that is always the same, so a penguin never changes group.",
+            "es": "Divide los pingüinos en dos grupos. FARM_FINGERPRINT convierte cada fila en un número que siempre es el mismo, así que un pingüino nunca cambia de grupo."
+          },
+          "expect": {
+            "en": "Two rows. The test group, with is_test = true, has about one fifth of the penguins.",
+            "es": "Dos filas. El grupo de prueba, con is_test = true, tiene cerca de un quinto de los pingüinos."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE OR REPLACE MODEL lab_ml.weight_model\nOPTIONS (model_type = 'linear_reg', input_label_cols = ['body_mass_g']) AS\nSELECT *\nFROM `bigquery-public-data.ml_datasets.penguins` AS p\nWHERE body_mass_g IS NOT NULL\n  AND MOD(ABS(FARM_FINGERPRINT(TO_JSON_STRING(p))), 5) != 0",
+          "body": {
+            "en": "Train with the larger group. The label, the value that we want to predict, is the weight in grams.",
+            "es": "Entrena con el grupo más grande. La etiqueta, el valor que queremos predecir, es el peso en gramos."
+          },
+          "expect": {
+            "en": "weight_model appears under Models in the dataset. It takes about 30 seconds in the official tutorial.",
+            "es": "weight_model aparece en Models dentro del dataset. En el tutorial oficial tarda unos 30 segundos."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT mean_absolute_error, r2_score\nFROM ML.EVALUATE(MODEL lab_ml.weight_model, (\n  SELECT *\n  FROM `bigquery-public-data.ml_datasets.penguins` AS p\n  WHERE body_mass_g IS NOT NULL\n    AND MOD(ABS(FARM_FINGERPRINT(TO_JSON_STRING(p))), 5) = 0))",
+          "body": {
+            "en": "Test the model with the penguins that it did not see. The first number is the average error in grams. The second one is close to 1 when the predictions follow the real values.",
+            "es": "Prueba el modelo con los pingüinos que no vio. El primer número es el error promedio en gramos. El segundo se acerca a 1 cuando las predicciones siguen los valores reales."
+          },
+          "expect": {
+            "en": "The official tutorial tests with the same rows that it used to train, and gets an error of 227 grams and an r2_score of 0.87. Yours will be different, because it uses new rows.",
+            "es": "El tutorial oficial prueba con las mismas filas que usó para entrenar, y obtiene un error de 227 gramos y un r2_score de 0.87. El tuyo será distinto, porque usa filas nuevas."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT predicted_body_mass_g\nFROM ML.PREDICT(MODEL lab_ml.weight_model, (\n  SELECT 'Gentoo penguin (Pygoscelis papua)' AS species, 'Biscoe' AS island,\n    45.2 AS culmen_length_mm, 16.4 AS culmen_depth_mm,\n    223.0 AS flipper_length_mm, 'MALE' AS sex))",
+          "body": {
+            "en": "Predict the weight of one penguin from its species, island, sex and three measurements.",
+            "es": "Predice el peso de un pingüino a partir de su especie, isla, sexo y tres medidas."
+          },
+          "expect": {
+            "en": "One number in grams. In the official tutorial this penguin gets 5,414 and its real weight is 5,950.",
+            "es": "Un número en gramos. En el tutorial oficial este pingüino obtiene 5,414 y su peso real es 5,950."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "CREATE OR REPLACE MODEL lab_ml.leak_model\nOPTIONS (model_type = 'linear_reg', input_label_cols = ['body_mass_g']) AS\nSELECT *, body_mass_g / 1000 AS weight_kg\nFROM `bigquery-public-data.ml_datasets.penguins` AS p\nWHERE body_mass_g IS NOT NULL\n  AND MOD(ABS(FARM_FINGERPRINT(TO_JSON_STRING(p))), 5) != 0",
+          "body": {
+            "en": "Now make a mistake on purpose. Add a column that is the same weight in kilograms.",
+            "es": "Ahora comete un error a propósito. Agrega una columna que es el mismo peso en kilogramos."
+          },
+          "expect": {
+            "en": "leak_model appears next to the first model.",
+            "es": "leak_model aparece junto al primer modelo."
+          }
+        },
+        {
+          "run": "sql",
+          "code": "SELECT mean_absolute_error, r2_score\nFROM ML.EVALUATE(MODEL lab_ml.leak_model, (\n  SELECT *, body_mass_g / 1000 AS weight_kg\n  FROM `bigquery-public-data.ml_datasets.penguins` AS p\n  WHERE body_mass_g IS NOT NULL\n    AND MOD(ABS(FARM_FINGERPRINT(TO_JSON_STRING(p))), 5) = 0))",
+          "body": {
+            "en": "Test the second model with the same test group.",
+            "es": "Prueba el segundo modelo con el mismo grupo de prueba."
+          },
+          "expect": {
+            "en": "An r2_score very close to 1 and a very small error. It looks perfect.",
+            "es": "Un r2_score muy cercano a 1 y un error muy pequeño. Parece perfecto."
+          }
+        }
+      ],
+      "cleanup": {
+        "run": "sql",
+        "code": "DROP SCHEMA lab_ml CASCADE"
+      },
+      "think": {
+        "en": "The second model is almost perfect with rows that it did not see. Why is it useless?",
+        "es": "El segundo modelo es casi perfecto con filas que no vio. ¿Por qué no sirve?"
+      },
+      "answer": {
+        "en": "To know weight_kg you must weigh the penguin, and then you do not need a prediction. This is a data leak: a column contains the answer. Keeping test rows apart does not discover it. For each column, ask if you will have it at the moment of the prediction.",
+        "es": "Para saber weight_kg tienes que pesar el pingüino, y entonces no necesitas una predicción. Esto es una fuga de datos: una columna contiene la respuesta. Separar filas de prueba no la descubre. Para cada columna, pregunta si la tendrás en el momento de la predicción."
+      }
     }
   ]
 }
