@@ -380,6 +380,22 @@
       "es": "Cuando alguien paga, la tienda debe guardar el pedido y reducir el inventario a la vez. Eso necesita una transacción ACID, así que los pedidos viven en Cloud SQL o Spanner. Los gerentes quieren las ventas por país cada hora. Leer eso de la misma base haría más lentos los pagos. Por eso Datastream o Dataflow copia los cambios a BigQuery y el informe lee allí. Acuerda el retraso, por ejemplo \"el informe puede ir unos minutos atrás\".",
       "src": "c120e98aa515"
     },
+    "sections.3.title": {
+      "es": "4. Cloud SQL o AlloyDB: dos formas de usar PostgreSQL",
+      "src": "1740744f5e0c"
+    },
+    "sections.3.body": {
+      "es": "Los dos ejecutan aplicaciones PostgreSQL con pocos cambios. Empieza con Cloud SQL cuando la carga es normal. También es la opción para MySQL y SQL Server, porque AlloyDB es solo para PostgreSQL. Mira AlloyDB cuando PostgreSQL ya está al límite: una cantidad enorme de transacciones, muchas lecturas o reportes sobre los mismos datos en vivo. Sus read pools agregan máquinas que solo leen. Su motor columnar guarda columnas elegidas en memoria, así que las sumas grandes son más rápidas. En un clúster de AlloyDB, solo una instancia acepta escrituras.",
+      "src": "374c16191a60"
+    },
+    "sections.4.title": {
+      "es": "5. Spanner: cuando las escrituras son demasiadas para una máquina",
+      "src": "70809b234c89"
+    },
+    "sections.4.body": {
+      "es": "Pregunta qué crece. Si crecen las lecturas, pueden bastar réplicas de lectura o read pools. Si las escrituras superan lo que soporta una máquina, piensa en Spanner. Divide los datos y las escrituras entre muchas máquinas, y mantiene SQL y consistencia fuerte. A cambio pide trabajo. Debes diseñar las claves con cuidado, porque una clave que siempre sube envía cada fila nueva al mismo lugar, un hotspot. En una pregunta de examen, busca tres pistas juntas: datos relacionales, usuarios en muchas regiones y escrituras que no paran de crecer.",
+      "src": "50be4608bc9f"
+    },
     "trap": {
       "es": "Una caché como Redis hace más rápidas las lecturas, pero no reemplaza un respaldo. Si los datos se pierden, la caché no puede recuperarlos.",
       "src": "e1bb70d920d2"
@@ -497,8 +513,8 @@
       "src": "b9a826baa7ab"
     },
     "verification.note": {
-      "es": "Se comprobaron los motores relacionales administrados de Cloud SQL, la compatibilidad de AlloyDB con PostgreSQL y la consistencia fuerte de Spanner a gran escala. No se comprobaron el ajuste de la clave de fila de Bigtable ni el patrón de dos almacenes con responsables claros.",
-      "src": "c4c04decd45f"
+      "es": "Se comprobaron la instancia principal única, los read pools y el motor columnar de AlloyDB, y los hotspots en las claves de Spanner. Sigue vigente la revisión anterior sobre los motores de Cloud SQL y la consistencia fuerte. Las pistas de examen son consejos de este sitio.",
+      "src": "daa2a120e3ea"
     }
   },
   "warehouse-model": {
