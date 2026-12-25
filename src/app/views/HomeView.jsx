@@ -46,7 +46,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
   const isEs = lang === 'es';
   const [savedEntry, setSavedEntry] = useState(() => loadPath());
   const completedSet = new Set(progress.completed || []);
-  const activeQuestions = catalog.questions.filter(q => q.examRelevance !== 'retired');
+  const activeQuestions = catalog.questions.filter(q => q.examRelevance !== 'retired' && !q.mockOnly);
   const nextLesson = catalog.lessons.find(l => !completedSet.has(l.id)) || catalog.lessons[0];
 
   const domainCards = catalog.domains.map(d => {

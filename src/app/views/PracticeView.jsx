@@ -30,6 +30,7 @@ import {
 import { buildSocraticHints } from '../tutorHints.js';
 import { DOMAIN_NAMES_ES } from '../i18n.js';
 import { RichText } from '../components/Terms.jsx';
+import { isReserved, seenIds } from '../mock.js';
 
 function isTinyPlaceholder(meta) {
   return Boolean(meta && meta.width > 0 && meta.height > 0 && meta.width <= 20 && meta.height <= 20);
@@ -173,21 +174,26 @@ export default function PracticeView({
     );
   }, [progress.srs, today]);
 
+  const practiceQuestions = useMemo(() => {
+    const seen = seenIds(progress);
+    return catalog.questions.filter(q => !isReserved(q, seen));
+  }, [catalog.questions, progress.attempts]);
+
   const counts = useMemo(() => {
     let active = 0;
     let archived = 0;
     let authored = 0;
-    for (const q of catalog.questions) {
+    for (const q of practiceQuestions) {
       if (q.origin === 'authored' && q.examRelevance !== 'retired') authored++;
       if (q.examRelevance === 'retired') archived++;
       else active++;
     }
-    return { active, archived, authored, all: catalog.questions.length };
-  }, [catalog.questions]);
+    return { active, archived, authored, all: practiceQuestions.length };
+  }, [practiceQuestions]);
 
   const filtered = useMemo(() => {
     const qNorm = query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const list = catalog.questions.filter(item => {
+    const list = practiceQuestions.filter(item => {
       if (scope === 'active' && item.examRelevance === 'retired') return false;
       if (scope === 'due' && !dueSet.has(item.id)) return false;
       if (scope === 'archived' && item.examRelevance !== 'retired') return false;
@@ -203,7 +209,7 @@ export default function PracticeView({
       return true;
     });
     return shuffleSeed > 0 ? deterministicShuffle(list, shuffleSeed) : list;
-  }, [catalog.questions, scope, domain, lessonFilter, query, bookmarkSet, missedSet, dueSet, catalogSearch, shuffleSeed]);
+  }, [practiceQuestions, scope, domain, lessonFilter, query, bookmarkSet, missedSet, dueSet, catalogSearch, shuffleSeed]);
 
   const currentIdx = useMemo(() => {
     if (!filtered.length) return -1;

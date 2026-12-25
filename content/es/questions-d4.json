@@ -1090,5 +1090,383 @@
    "es": "Elige según el momento del trabajo. Un canvas sirve para explorar una pregunta nueva. Un dashboard sirve para números que se miran seguido.",
    "src": "00af1aaa53f7"
   }
+ },
+ "lab-224": {
+  "text": {
+   "es": "Un tablero conectado a BigQuery lo usan 200 personas al mismo tiempo. Lee una tabla de 40 GB, y cada persona elige filtros distintos, así que dos consultas casi nunca son iguales. Las respuestas tardan 6 segundos, y las personas las quieren en menos de uno. El equipo no quiere cambiar el SQL ni mover los datos. ¿Qué debes hacer?",
+   "src": "d88315a587df"
+  },
+  "choices.0.text": {
+   "es": "Reservar memoria en BI Engine para la tabla que lee el tablero.",
+   "src": "23c6c46f2fb9"
+  },
+  "choices.0.why": {
+   "es": "Mantiene en memoria los datos que se usan a menudo y acelera muchas consultas distintas sin SQL nuevo.",
+   "src": "0d12f32278ed"
+  },
+  "choices.1.text": {
+   "es": "Confiar en la caché de resultados de BigQuery, que responde consultas repetidas sin costo.",
+   "src": "99ca9a8c0a3b"
+  },
+  "choices.1.why": {
+   "es": "Esa caché funciona solo cuando la misma consulta se ejecuta otra vez. Aquí casi todas las consultas son distintas.",
+   "src": "2199603dd90f"
+  },
+  "choices.2.text": {
+   "es": "Exportar la tabla a Cloud SQL y conectar el tablero a esa base de datos.",
+   "src": "df47f782c46d"
+  },
+  "choices.2.why": {
+   "es": "Los datos se moverían, y la base no está hecha para análisis con filtros libres sobre 40 GB.",
+   "src": "618c8adb77e8"
+  },
+  "choices.3.text": {
+   "es": "Cambiar las consultas del tablero a prioridad por lotes durante el día.",
+   "src": "c34c1a01d5f9"
+  },
+  "choices.3.why": {
+   "es": "Las consultas por lotes pueden esperar hasta que haya capacidad. No serían más rápidas para una persona que espera.",
+   "src": "b0b0e6c68d02"
+  },
+  "explanation": {
+   "es": "BI Engine encaja con datos pequeños o medianos y muchas consultas interactivas distintas. Una vista materializada encaja cuando el mismo cálculo se repite.",
+   "src": "1c5e8a8fd1a5"
+  }
+ },
+ "lab-225": {
+  "text": {
+   "es": "Una tabla de BigQuery de 20 TB recibe ventas nuevas durante todo el día. Cincuenta reportes calculan lo mismo: el total por día y por tienda. Cada reporte lee otra vez la tabla grande, y el costo es alto. Los números deben incluir las ventas de los últimos minutos, y el equipo no quiere mantener un trabajo de actualización. ¿Qué debes crear?",
+   "src": "74c8d3d65b74"
+  },
+  "choices.0.text": {
+   "es": "Una vista lógica con el total por día y por tienda.",
+   "src": "25a08058c7ea"
+  },
+  "choices.0.why": {
+   "es": "Acorta el SQL, pero cada reporte sigue leyendo la tabla grande.",
+   "src": "9165b1fc848b"
+  },
+  "choices.1.text": {
+   "es": "Una vista materializada con el total por día y por tienda.",
+   "src": "698b61bdb879"
+  },
+  "choices.1.why": {
+   "es": "BigQuery guarda los totales, los actualiza por sí mismo y suma las filas más nuevas de la tabla cuando corre una consulta.",
+   "src": "09b7b3154d75"
+  },
+  "choices.2.text": {
+   "es": "Una instantánea de la tabla de ventas, tomada antes de cada reporte.",
+   "src": "31dff02faae7"
+  },
+  "choices.2.why": {
+   "es": "Una instantánea es una copia de la tabla en un momento. No calcula ni guarda ningún total.",
+   "src": "b419f02bb070"
+  },
+  "choices.3.text": {
+   "es": "Una tabla con los totales, reemplazada por una consulta programada a medianoche.",
+   "src": "462bcf7b986f"
+  },
+  "choices.3.why": {
+   "es": "Es barata de leer, pero durante el día no tiene las ventas nuevas.",
+   "src": "50914032882a"
+  },
+  "explanation": {
+   "es": "Una vista materializada guarda el resultado de un cálculo repetido y sigue correcta cuando llegan filas nuevas. Una vista lógica guarda solo el texto de la consulta.",
+   "src": "e45e1855822d"
+  }
+ },
+ "lab-226": {
+  "text": {
+   "es": "Una consulta de BigQuery para un reporte tarda 12 minutos. Selecciona todas las columnas de dos tablas muy grandes, las une por cliente y solo entonces filtra por país y por los últimos 7 días. El gráfico de ejecución muestra que la mayor parte del tiempo se gasta moviendo datos entre pasos antes del join. El reporte usa 5 columnas. ¿Qué debes cambiar primero?",
+   "src": "1bc72dbae1d7"
+  },
+  "choices.0.text": {
+   "es": "Comprar más slots, para que BigQuery pueda mover los datos más rápido.",
+   "src": "07a307dbfbd1"
+  },
+  "choices.0.why": {
+   "es": "Puede ocultar el problema un tiempo, pero pagas por mover datos que el reporte no usa.",
+   "src": "b83cb8456e52"
+  },
+  "choices.1.text": {
+   "es": "Dividir el reporte en 7 consultas, una para cada día, y unir los resultados.",
+   "src": "afb4cc2d333e"
+  },
+  "choices.1.why": {
+   "es": "Cada consulta seguiría moviendo demasiadas columnas, y el mismo trabajo se haría 7 veces.",
+   "src": "e80e5e59db28"
+  },
+  "choices.2.text": {
+   "es": "Seleccionar solo las 5 columnas y filtrar las dos tablas antes del join.",
+   "src": "b96438080215"
+  },
+  "choices.2.why": {
+   "es": "Se mueven menos datos entre las máquinas, así que el paso lento se vuelve pequeño, y la consulta también lee menos bytes.",
+   "src": "bfe0a45730c9"
+  },
+  "choices.3.text": {
+   "es": "Agregar ORDER BY a las dos tablas, para que el join encuentre más rápido a los clientes.",
+   "src": "e95ff1dbb78b"
+  },
+  "choices.3.why": {
+   "es": "Ordenar dos tablas muy grandes agrega un paso pesado, y el join no lo necesita.",
+   "src": "fb225315e637"
+  },
+  "explanation": {
+   "es": "Reduce los datos temprano. Elige las columnas, filtra las filas y después une. Compra más capacidad solo cuando la consulta ya sea buena.",
+   "src": "97f0d3434675"
+  }
+ },
+ "lab-227": {
+  "text": {
+   "es": "Una empresa tiene 60 gerentes regionales y un reporte de Looker Studio sobre una tabla de ventas de BigQuery. Cada gerente debe ver solo las ventas de su propia región, y los directores deben ver todo. Hoy un ingeniero mantiene 60 copias del reporte. Los gerentes inician sesión con sus propias cuentas de Google. ¿Cómo puede la empresa usar un solo reporte de forma segura?",
+   "src": "78d104392345"
+  },
+  "choices.0.text": {
+   "es": "Agregar un filtro por región arriba del reporte y pedir a los gerentes que elijan la suya.",
+   "src": "c22db81e1751"
+  },
+  "choices.0.why": {
+   "es": "Un filtro es una ayuda para leer, no un permiso. Un gerente puede elegir otra región.",
+   "src": "abb362dfa82e"
+  },
+  "choices.1.text": {
+   "es": "Crear políticas de acceso por fila en la tabla y hacer que el reporte use las credenciales de su dueño.",
+   "src": "2ed7bfcd7e05"
+  },
+  "choices.1.why": {
+   "es": "BigQuery vería siempre al dueño del reporte, así que todos los gerentes verían las mismas filas.",
+   "src": "ac8c532d25cb"
+  },
+  "choices.2.text": {
+   "es": "Ocultar la columna de región con una etiqueta de política que solo los directores puedan leer.",
+   "src": "762c96bea14f"
+  },
+  "choices.2.why": {
+   "es": "Una etiqueta de política protege una columna. Los gerentes seguirían viendo las ventas de todas las regiones.",
+   "src": "fad18beb5c65"
+  },
+  "choices.3.text": {
+   "es": "Crear políticas de acceso por fila en la tabla y hacer que el reporte use las credenciales de quien lo mira.",
+   "src": "1c6879222dfa"
+  },
+  "choices.3.why": {
+   "es": "BigQuery sabe quién mira y devuelve solo las filas que esa persona puede leer, en cualquier herramienta.",
+   "src": "2a4ab7231d97"
+  },
+  "explanation": {
+   "es": "Pon la regla junto a los datos, no en el reporte. El reporte también debe pasar la identidad de la persona, o BigQuery no puede aplicar la regla.",
+   "src": "bb91b1b4efca"
+  }
+ },
+ "lab-228": {
+  "text": {
+   "es": "Un equipo entrena un modelo con BigQuery ML para predecir entregas tardías. Antes de entrenar, una consulta escala la distancia y agrupa las horas del día. Para las predicciones, otro programa hace los mismos pasos, pero un colega cambió uno el mes pasado, y las predicciones empeoraron. ¿Cómo puedes asegurar que el entrenamiento y la predicción siempre preparen los datos de la misma forma?",
+   "src": "59cc8ffbed65"
+  },
+  "choices.0.text": {
+   "es": "Poner los pasos de preparación en la cláusula TRANSFORM al crear el modelo.",
+   "src": "6e43379e7b6b"
+  },
+  "choices.0.why": {
+   "es": "Los pasos se guardan dentro del modelo, y BigQuery ML los aplica de forma automática en cada predicción.",
+   "src": "176c5e590dd9"
+  },
+  "choices.1.text": {
+   "es": "Quitar la preparación y entrenar el modelo solo con las columnas originales.",
+   "src": "655822f62d74"
+  },
+  "choices.1.why": {
+   "es": "Los dos lados serían iguales, pero el modelo perdería información útil que el equipo ya preparó.",
+   "src": "0bd37871efa5"
+  },
+  "choices.2.text": {
+   "es": "Escribir los pasos en un documento y revisar los dos programas cada mes.",
+   "src": "2419c6dc15cc"
+  },
+  "choices.2.why": {
+   "es": "Entre dos revisiones, una diferencia pequeña todavía puede empeorar las predicciones.",
+   "src": "84bb60224baa"
+  },
+  "choices.3.text": {
+   "es": "Entrenar el modelo otra vez cada noche con las entregas más nuevas.",
+   "src": "db0783048cc3"
+  },
+  "choices.3.why": {
+   "es": "Los datos nuevos no reparan la diferencia. El otro programa seguiría preparando los datos de otra forma.",
+   "src": "3011d55ee7f6"
+  },
+  "explanation": {
+   "es": "Cuando el entrenamiento y la predicción preparan los datos de forma distinta, el modelo recibe valores que no conoce. Guarda la preparación junto con el modelo.",
+   "src": "659bc74ac2b7"
+  }
+ },
+ "lab-229": {
+  "text": {
+   "es": "Un modelo predice qué clientes se irán el próximo mes. Acierta 99 por ciento de las veces en las pruebas, pero con clientes reales no es útil. Una de las columnas es la fecha de la última llamada a la oficina de cancelación, que se llena cuando un cliente pide irse. Las filas de prueba se eligieron al azar de los mismos dos años. ¿Qué debes hacer?",
+   "src": "abfe6419fd4a"
+  },
+  "choices.0.text": {
+   "es": "Cambiar a un modelo más complejo, porque uno simple no puede aprender a los clientes reales.",
+   "src": "2982b6780942"
+  },
+  "choices.0.why": {
+   "es": "El problema está en los datos. Un modelo complejo usaría la misma respuesta que está escondida en la columna.",
+   "src": "475168796e38"
+  },
+  "choices.1.text": {
+   "es": "Quitar la columna y probar con meses posteriores a los meses de entrenamiento.",
+   "src": "eb24a43dd0e1"
+  },
+  "choices.1.why": {
+   "es": "La columna ya contiene la respuesta, y está vacía en el momento de la predicción. Una prueba con meses posteriores se parece al uso real.",
+   "src": "95d26820c91d"
+  },
+  "choices.2.text": {
+   "es": "Mantener la columna y entrenar con más clientes de los mismos años.",
+   "src": "d169500d8c3e"
+  },
+  "choices.2.why": {
+   "es": "Más filas enseñan al modelo a depender aún más de un valor que no tendrá en el uso real.",
+   "src": "a9b9228727e7"
+  },
+  "choices.3.text": {
+   "es": "Mantener la columna y llenar las fechas vacías con la fecha promedio de los otros clientes.",
+   "src": "b71ce8c98c3e"
+  },
+  "choices.3.why": {
+   "es": "Una fecha inventada no ayuda. El modelo igual habría aprendido de la respuesta.",
+   "src": "519998b61b90"
+  },
+  "explanation": {
+   "es": "Un resultado demasiado bueno es una advertencia. Para cada columna, pregunta si conocerás su valor en el momento de la predicción. Si no, quítala.",
+   "src": "55d1fcae06ff"
+  }
+ },
+ "lab-230": {
+  "text": {
+   "es": "Una empresa tiene 9,000 manuales en PDF y quiere un asistente que responda preguntas con su contenido. En la primera versión, cada manual completo se convirtió en un embedding. La búsqueda encuentra el manual correcto, pero el modelo recibe 200 páginas, y las respuestas son vagas o incorrectas. El asistente también debe mostrar la sección de donde viene la respuesta. ¿Qué debes cambiar?",
+   "src": "32fc040624f2"
+  },
+  "choices.0.text": {
+   "es": "Mantener un embedding por manual y elegir un modelo que acepte textos más largos en cada pregunta.",
+   "src": "32667dca7787"
+  },
+  "choices.0.why": {
+   "es": "El modelo seguiría buscando una frase en 200 páginas, con más costo y sin una sección clara.",
+   "src": "d1e359c218c4"
+  },
+  "choices.1.text": {
+   "es": "Mantener un embedding por manual y agregar un índice vectorial para que la búsqueda sea más rápida.",
+   "src": "895e25d467c6"
+  },
+  "choices.1.why": {
+   "es": "El índice acelera la búsqueda. No cambia lo que se encuentra ni cuánto texto recibe el modelo.",
+   "src": "f1ab4e9d2bb3"
+  },
+  "choices.2.text": {
+   "es": "Dividir el texto por secciones, guardar el manual y la sección con cada parte, y crear un embedding por parte.",
+   "src": "69bdaacc573e"
+  },
+  "choices.2.why": {
+   "es": "La búsqueda devuelve solo las partes que coinciden con la pregunta, y la sección guardada permite mostrar la fuente.",
+   "src": "acf3e739ea6b"
+  },
+  "choices.3.text": {
+   "es": "Dividir el texto en palabras sueltas y crear un embedding para cada palabra con su número de página.",
+   "src": "84bcc0776494"
+  },
+  "choices.3.why": {
+   "es": "Una palabra sola casi no tiene contexto, así que la búsqueda no puede entender qué explica el texto.",
+   "src": "1f90262aa2e1"
+  },
+  "explanation": {
+   "es": "En RAG, el modelo responde con el texto que le da la búsqueda. Partes con una idea completa y su fuente dan mejores respuestas que documentos enteros.",
+   "src": "4dd9f825bddb"
+  }
+ },
+ "lab-231": {
+  "text": {
+   "es": "Una empresa de clima actualiza un dataset de BigQuery cada día y quiere ofrecerlo a otras 30 empresas. Los clientes deben consultar los datos actuales en sus propios proyectos y pagar sus propias consultas. La empresa de clima debe ver quién está suscrito y poder quitar a un cliente. No quiere enviar archivos. ¿Qué debes usar?",
+   "src": "10280329b5a0"
+  },
+  "choices.0.text": {
+   "es": "Una exportación diaria a un bucket público de Cloud Storage.",
+   "src": "bba420e94f41"
+  },
+  "choices.0.why": {
+   "es": "Envía archivos, cualquiera podría leerlos y nadie sabría quién usa los datos.",
+   "src": "7f0a24098e27"
+  },
+  "choices.1.text": {
+   "es": "Una copia programada del dataset a un proyecto de cada cliente.",
+   "src": "b3dc4469be01"
+  },
+  "choices.1.why": {
+   "es": "Habría 30 copias que pagar y vigilar, y un cliente eliminado conservaría la última.",
+   "src": "22891aa76bf7"
+  },
+  "choices.2.text": {
+   "es": "Una cuenta de usuario de la empresa de clima para cada cliente.",
+   "src": "d8b58daea0f9"
+  },
+  "choices.2.why": {
+   "es": "Los clientes trabajarían en el proyecto de la empresa de clima, que además pagaría sus consultas.",
+   "src": "06ad2837a8f6"
+  },
+  "choices.3.text": {
+   "es": "BigQuery sharing, con una publicación a la que se suscriben los clientes.",
+   "src": "d37845f667c2"
+  },
+  "choices.3.why": {
+   "es": "Cada cliente recibe un dataset vinculado que muestra los datos actuales sin copia. La dueña ve y quita suscripciones.",
+   "src": "1306b59f6cbb"
+  },
+  "explanation": {
+   "es": "BigQuery sharing se llamaba Analytics Hub. Separa a la dueña, que publica y paga el almacenamiento, del suscriptor, que consulta y paga el cómputo.",
+   "src": "40f8e2a0ecb0"
+  }
+ },
+ "lab-232": {
+  "text": {
+   "es": "El área de soporte de una empresa necesita el número de casos abiertos por producto y por día. La tabla de casos está en un dataset del área de salud y tiene nombres y notas médicas. Soporte no debe poder leer la tabla misma, tampoco con una consulta propia. Los números deben estar al día cuando alguien abra el reporte. ¿Qué debes crear?",
+   "src": "cc96a55a33bc"
+  },
+  "choices.0.text": {
+   "es": "Una vista autorizada con los conteos, en un dataset separado que soporte pueda leer.",
+   "src": "3097b1b9dbe4"
+  },
+  "choices.0.why": {
+   "es": "La vista tiene permiso para leer la tabla, pero las personas no. Ven solo los conteos, siempre al día.",
+   "src": "0b05fc2d8be9"
+  },
+  "choices.1.text": {
+   "es": "Un reporte hecho por el área de salud y enviado a soporte como archivo cada lunes.",
+   "src": "41479d3a83be"
+  },
+  "choices.1.why": {
+   "es": "Protege los datos, pero los números no están al día cuando alguien abre el reporte.",
+   "src": "19c5e44d4cf2"
+  },
+  "choices.2.text": {
+   "es": "Una vista normal con los conteos, con acceso de lectura a los dos datasets para soporte.",
+   "src": "24ff01599a9a"
+  },
+  "choices.2.why": {
+   "es": "La vista funciona, pero con acceso al dataset de salud, soporte también podría consultar la tabla con las notas.",
+   "src": "4c238618ad3d"
+  },
+  "choices.3.text": {
+   "es": "Una copia de la tabla de casos sin nombres, actualizada una vez por semana para soporte.",
+   "src": "75d8f0c2e96d"
+  },
+  "choices.3.why": {
+   "es": "Las notas médicas seguirían ahí, y los números podrían tener varios días de atraso.",
+   "src": "4ea87121c7ef"
+  },
+  "explanation": {
+   "es": "Con una vista autorizada, das acceso al resultado de una consulta sin dar acceso a las tablas que lee.",
+   "src": "b7ad591005fd"
+  }
  }
 }

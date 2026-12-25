@@ -1888,5 +1888,635 @@
    "es": "Los datos ya están en BigQuery y el equipo escribe poco código, así que límpialos ahí. La tabla de errores guarda las filas malas para revisarlas después.",
    "src": "bfccd5b06626"
   }
+ },
+ "lab-196": {
+  "text": {
+   "es": "Una regla de seguridad dice que las máquinas virtuales no pueden tener direcciones IP externas. Un equipo inicia un trabajo de Dataflow con workers que usan solo direcciones internas en una subred propia. El trabajo lee de Cloud Storage y escribe en BigQuery. La cuenta de servicio tiene los roles correctos, pero los workers no pueden llegar a los dos servicios. ¿Qué debes hacer?",
+   "src": "279905dba838"
+  },
+  "choices.0.text": {
+   "es": "Crear un perímetro de VPC Service Controls que contenga los dos servicios.",
+   "src": "9843972a9ecf"
+  },
+  "choices.0.why": {
+   "es": "Un perímetro limita a dónde pueden ir los datos. No da a los workers un camino hacia los servicios.",
+   "src": "1bc1934961bc"
+  },
+  "choices.1.text": {
+   "es": "Activar el Acceso privado a Google en la subred que usan los workers.",
+   "src": "f8d073c1f418"
+  },
+  "choices.1.why": {
+   "es": "Permite que máquinas sin dirección externa lleguen a servicios de Google como BigQuery y Cloud Storage.",
+   "src": "2cc6e37dc696"
+  },
+  "choices.2.text": {
+   "es": "Permitir direcciones externas solo para los workers de este trabajo de Dataflow.",
+   "src": "bc98bbfeb56d"
+  },
+  "choices.2.why": {
+   "es": "El trabajo funcionaría, pero rompe la regla de seguridad.",
+   "src": "eaf2fe273aa6"
+  },
+  "choices.3.text": {
+   "es": "Dar a la cuenta de servicio de los workers el rol Editor en el proyecto.",
+   "src": "35d4daa05e7d"
+  },
+  "choices.3.why": {
+   "es": "Los roles ya son correctos. Un rol más grande no crea un camino de red.",
+   "src": "6dfb892e1ca8"
+  },
+  "explanation": {
+   "es": "Un programa necesita dos cosas: permiso y camino de red. Aquí el permiso está bien, así que arregla el camino.",
+   "src": "98d3348af210"
+  }
+ },
+ "lab-197": {
+  "text": {
+   "es": "Un banco publica los movimientos de 3 millones de cuentas en un topic de Pub/Sub. El programa que calcula saldos debe recibir los movimientos de una cuenta en el orden en que se publicaron. El orden entre cuentas distintas no importa, y el programa debe procesar muchas cuentas al mismo tiempo. ¿Qué debes hacer?",
+   "src": "34e15f178d78"
+  },
+  "choices.0.text": {
+   "es": "Publicar con una sola clave de orden fija para todos los mensajes y activar el orden en la suscripción.",
+   "src": "9578b30f0b54"
+  },
+  "choices.0.why": {
+   "es": "Todo llega en orden, pero todas las cuentas esperan en una sola fila y no se pueden procesar en paralelo.",
+   "src": "84f0a44a1bd3"
+  },
+  "choices.1.text": {
+   "es": "Activar la entrega exactamente una vez en la suscripción y dejar los mensajes sin clave de orden.",
+   "src": "ff00f2990515"
+  },
+  "choices.1.why": {
+   "es": "Evita entregas repetidas. No promete el orden de los mensajes.",
+   "src": "d33ffa3f4237"
+  },
+  "choices.2.text": {
+   "es": "Publicar con el número de cuenta como clave de orden y activar el orden de mensajes en la suscripción.",
+   "src": "cad503fd70fb"
+  },
+  "choices.2.why": {
+   "es": "Los mensajes con la misma clave llegan en orden, y claves distintas se pueden procesar en paralelo.",
+   "src": "08a5f7456831"
+  },
+  "choices.3.text": {
+   "es": "Crear un topic y una suscripción para cada cuenta y conectar el programa a todas.",
+   "src": "78a99e9cd63c"
+  },
+  "choices.3.why": {
+   "es": "Millones de topics son difíciles de administrar y superan los límites de un proyecto.",
+   "src": "3d903edeb193"
+  },
+  "explanation": {
+   "es": "Elige como clave de orden lo más pequeño que necesita orden. Aquí es la cuenta, así las cuentas quedan independientes y corren en paralelo.",
+   "src": "b8d8b3b817e0"
+  }
+ },
+ "lab-198": {
+  "text": {
+   "es": "Una aplicación publica 2,000 eventos por segundo en Pub/Sub. Cada evento ya tiene los mismos campos y tipos que una tabla de BigQuery, y no se necesita ningún cambio ni cálculo. Los datos deben estar en la tabla unos segundos después. El equipo tiene dos personas y quiere operar la menor cantidad de componentes. ¿Qué opción debes elegir?",
+   "src": "e926b1938f13"
+  },
+  "choices.0.text": {
+   "es": "Una suscripción que guarda archivos en Cloud Storage y un trabajo de carga cada hora.",
+   "src": "f1b1745fb9a5"
+  },
+  "choices.0.why": {
+   "es": "La carga es barata, pero los datos llegan hasta una hora después, no en segundos.",
+   "src": "c24746dcec22"
+  },
+  "choices.1.text": {
+   "es": "Un trabajo de Dataflow en streaming que lee la suscripción y escribe en la tabla.",
+   "src": "433bef556a86"
+  },
+  "choices.1.why": {
+   "es": "Funciona y es la opción correcta cuando debes transformar. Aquí agrega workers que operar sin necesidad.",
+   "src": "3e8e79db0915"
+  },
+  "choices.2.text": {
+   "es": "Un programa en Cloud Run que recibe cada mensaje y lo inserta como una fila.",
+   "src": "3e5e332caa14"
+  },
+  "choices.2.why": {
+   "es": "El equipo escribiría, probaría y vigilaría código para algo que Pub/Sub ya hace.",
+   "src": "111cedf19814"
+  },
+  "choices.3.text": {
+   "es": "Una suscripción de BigQuery que escribe los mensajes directamente en la tabla.",
+   "src": "eb77a01a39de"
+  },
+  "choices.3.why": {
+   "es": "Pub/Sub escribe en la tabla por sí mismo. No hay un flujo que operar, escalar ni pagar aparte.",
+   "src": "60c089eda877"
+  },
+  "explanation": {
+   "es": "Usa Dataflow cuando los datos se deban limpiar, unir o agrupar en el camino. Cuando un mensaje ya coincide con la tabla, basta una suscripción de BigQuery.",
+   "src": "d3db3bfc327c"
+  }
+ },
+ "lab-199": {
+  "text": {
+   "es": "Una empresa tiene 200 trabajos de Spark en un clúster de Hadoop en su propio centro de datos. El clúster se debe apagar en 3 meses y no hay tiempo para reescribir los trabajos. Los trabajos corren entre la medianoche y las 4 de la mañana, y el clúster queda sin uso el resto del día. La empresa quiere pagar solo cuando corren los trabajos. ¿Qué diseño debes elegir?",
+   "src": "b3544ac9db51"
+  },
+  "choices.0.text": {
+   "es": "Datos en Cloud Storage y clústeres temporales de Dataproc que se borran después de los trabajos.",
+   "src": "4328a1837d22"
+  },
+  "choices.0.why": {
+   "es": "El código de Spark queda casi igual. Los datos siguen ahí cuando se borra un clúster, así que pagas solo las horas de trabajo.",
+   "src": "f45dd12bfe2d"
+  },
+  "choices.1.text": {
+   "es": "Datos en Cloud Storage y un grupo de máquinas virtuales con Hadoop instalado por el equipo.",
+   "src": "e6db6b77df14"
+  },
+  "choices.1.why": {
+   "es": "El equipo instalaría, actualizaría y repararía Hadoop, y además debería encender y apagar las máquinas.",
+   "src": "0b5ffd1f12e9"
+  },
+  "choices.2.text": {
+   "es": "Datos en BigQuery y todos los trabajos escritos de nuevo como flujos de Dataflow.",
+   "src": "0a0328ffe839"
+  },
+  "choices.2.why": {
+   "es": "Puede ser un buen diseño futuro, pero escribir de nuevo 200 trabajos no cabe en 3 meses.",
+   "src": "02235114f45d"
+  },
+  "choices.3.text": {
+   "es": "Datos en los discos de un clúster permanente de Dataproc con el mismo tamaño de hoy.",
+   "src": "12f6b599859e"
+  },
+  "choices.3.why": {
+   "es": "Los trabajos correrían, pero el clúster cuesta dinero 24 horas al día, y al borrarlo se borran los datos.",
+   "src": "bf1828bf20a6"
+  },
+  "explanation": {
+   "es": "Para mover Spark rápido, conserva el código y separa el almacenamiento del cómputo. Con los datos en Cloud Storage, un clúster puede vivir solo lo que dura su trabajo.",
+   "src": "1b05973611e5"
+  }
+ },
+ "lab-200": {
+  "text": {
+   "es": "El equipo de operaciones de una fábrica debe llevar datos de una aplicación de ventas, una base Oracle y archivos CSV a BigQuery. El equipo conoce bien el negocio pero no escribe código. Quiere dibujar el flujo, usar conectores ya hechos y limpiar algunas columnas en la misma herramienta. ¿Qué servicio debes recomendar?",
+   "src": "9de1b273a6da"
+  },
+  "choices.0.text": {
+   "es": "Dataflow, con un flujo escrito en el SDK de Apache Beam para Python.",
+   "src": "8e97f7459e36"
+  },
+  "choices.0.why": {
+   "es": "Puede hacer el trabajo, pero alguien debe escribir y mantener código Python.",
+   "src": "6e5155489c1c"
+  },
+  "choices.1.text": {
+   "es": "Cloud Data Fusion, con un flujo diseñado en su editor visual.",
+   "src": "a063b4f453e5"
+  },
+  "choices.1.why": {
+   "es": "Tiene un editor visual, conectores listos y herramientas para limpiar columnas, así que el equipo no escribe código.",
+   "src": "5841016795ab"
+  },
+  "choices.2.text": {
+   "es": "Cloud Composer, con una tarea para cada fuente y un horario diario.",
+   "src": "830a591dc12f"
+  },
+  "choices.2.why": {
+   "es": "Decide cuándo corre cada paso, y sus flujos son código Python. No es una herramienta visual para mover datos.",
+   "src": "5d30b1532b50"
+  },
+  "choices.3.text": {
+   "es": "Dataform, con un repositorio de transformaciones y pruebas en SQL.",
+   "src": "f691152e42e7"
+  },
+  "choices.3.why": {
+   "es": "Transforma datos que ya están en BigQuery. No trae datos desde Oracle ni desde una aplicación.",
+   "src": "e0ab0cf4ed5f"
+  },
+  "explanation": {
+   "es": "Mira quién va a construir el flujo. Para personas que no programan y necesitan muchos conectores, elige la herramienta visual.",
+   "src": "662a9562e07f"
+  }
+ },
+ "lab-201": {
+  "text": {
+   "es": "Una aplicación de reparto envía un evento por cada venta. Los teléfonos pueden perder la conexión y enviar sus eventos hasta 2 horas tarde. El gerente necesita las ventas por hora, contadas en la hora en que ocurrió la venta. El tablero debe mostrar un primer número rápido y corregirlo cuando lleguen ventas tardías. ¿Cómo debes configurar el flujo de Dataflow?",
+   "src": "844d08669dd8"
+  },
+  "choices.0.text": {
+   "es": "Ventanas de una hora según la hora del evento, con un solo resultado cuando pasa la marca de agua y sin tardanza permitida.",
+   "src": "74b46aa59040"
+  },
+  "choices.0.why": {
+   "es": "Las horas son correctas, pero el primer número no es temprano, y se descartan las ventas que llegan después de la marca de agua.",
+   "src": "2d5a10a169cb"
+  },
+  "choices.1.text": {
+   "es": "Ventanas de una hora según la hora de proceso, con un resultado al final de cada hora.",
+   "src": "3fc14325f985"
+  },
+  "choices.1.why": {
+   "es": "Una venta tardía se contaría en la hora en que llega, no en la hora en que ocurrió.",
+   "src": "b32af720fbe9"
+  },
+  "choices.2.text": {
+   "es": "Ventanas de una hora según la hora del evento, con resultados tempranos y una tardanza permitida de 2 horas.",
+   "src": "c3b7ce90eef8"
+  },
+  "choices.2.why": {
+   "es": "Cada venta va a su hora real. Los resultados tempranos dan el primer número, y las ventas tardías lo corrigen.",
+   "src": "76fa5983d61e"
+  },
+  "choices.3.text": {
+   "es": "Una ventana global según la hora del evento, con un total que se actualiza con cada venta.",
+   "src": "e27bf1ab6e33"
+  },
+  "choices.3.why": {
+   "es": "Da un total de todos los tiempos. No separa las ventas de cada hora.",
+   "src": "59795e9138e1"
+  },
+  "explanation": {
+   "es": "La ventana dice a qué hora pertenece una venta. El disparador dice cuándo mostrar un resultado. La tardanza permitida dice cuánto tiempo aceptar correcciones.",
+   "src": "58b98578fb63"
+  }
+ },
+ "lab-202": {
+  "text": {
+   "es": "Un sitio de noticias quiere saber cuántas páginas leen las personas en cada visita. Una visita no tiene un largo fijo: empieza con la primera página y termina cuando el lector no hace nada durante 30 minutos. Algunas visitas duran 2 minutos y otras duran 3 horas. Los eventos llegan a Pub/Sub y se procesan con Dataflow. ¿Qué ventana debes usar?",
+   "src": "11e31d3a9850"
+  },
+  "choices.0.text": {
+   "es": "Una ventana global para cada lector, con un resultado cada 30 minutos.",
+   "src": "79539ecd9b75"
+  },
+  "choices.0.why": {
+   "es": "Nunca se cierra, así que las visitas de hoy y de ayer se suman juntas.",
+   "src": "d7ff276f8c22"
+  },
+  "choices.1.text": {
+   "es": "Ventanas deslizantes para cada lector, de 30 minutos, con inicio cada minuto.",
+   "src": "818c638d3569"
+  },
+  "choices.1.why": {
+   "es": "Se superponen, así que la misma página se cuenta en muchas ventanas. Sirven para promedios móviles.",
+   "src": "e7286d9cb8d1"
+  },
+  "choices.2.text": {
+   "es": "Ventanas fijas para cada lector, con un largo de 30 minutos.",
+   "src": "271635934cc4"
+  },
+  "choices.2.why": {
+   "es": "Cortan el tiempo cada 30 minutos, así que una visita de 3 horas se vuelve varias visitas.",
+   "src": "a9156002ce3b"
+  },
+  "choices.3.text": {
+   "es": "Ventanas de sesión para cada lector, con una pausa de 30 minutos.",
+   "src": "4d652dbcba1e"
+  },
+  "choices.3.why": {
+   "es": "Una ventana de sesión crece mientras llegan eventos y se cierra después de la pausa, igual que la visita.",
+   "src": "ad63ca6856cc"
+  },
+  "explanation": {
+   "es": "Usa ventanas fijas para trozos iguales de tiempo, ventanas deslizantes para promedios móviles y ventanas de sesión cuando una pausa de la persona termina el grupo.",
+   "src": "403b7b62607d"
+  }
+ },
+ "lab-203": {
+  "text": {
+   "es": "Un flujo de Dataflow en streaming lee mensajes JSON y los escribe en BigQuery. Una versión nueva de un dispositivo envía algunos mensajes con el formato roto. El código lanza un error con ellos, y el flujo intenta los mismos mensajes una y otra vez mientras crece el atraso. El equipo debe mantener en movimiento los datos buenos y poder reparar después los mensajes malos. ¿Qué debes hacer?",
+   "src": "6c2065fc3449"
+  },
+  "choices.0.text": {
+   "es": "Capturar el error en el código y enviar el mensaje, con su motivo, a una salida separada.",
+   "src": "e48beffc93c8"
+  },
+  "choices.0.why": {
+   "es": "El flujo sigue con los mensajes buenos. Los malos esperan en una tabla o topic, con el motivo, hasta que el equipo los repare.",
+   "src": "fea612b805ad"
+  },
+  "choices.1.text": {
+   "es": "Subir el número máximo de workers, para que el flujo pueda procesar más rápido los reintentos.",
+   "src": "3a9b783a33a9"
+  },
+  "choices.1.why": {
+   "es": "Un mensaje roto falla en todos los workers. Más máquinas solo repiten el mismo error.",
+   "src": "95cba0e489da"
+  },
+  "choices.2.text": {
+   "es": "Detener el flujo cada vez que aparece un mensaje malo e iniciarlo otra vez después de la reparación.",
+   "src": "9a8f1627a48f"
+  },
+  "choices.2.why": {
+   "es": "Los datos buenos se detendrían por cada mensaje malo, y el atraso crecería aún más.",
+   "src": "ef3fb57a93de"
+  },
+  "choices.3.text": {
+   "es": "Capturar el error en el código e ignorar el mensaje, para que el flujo pueda seguir.",
+   "src": "b47af363bb92"
+  },
+  "choices.3.why": {
+   "es": "El atraso desaparece, pero los mensajes malos se pierden y nadie puede repararlos.",
+   "src": "38205313e4a6"
+  },
+  "explanation": {
+   "es": "Un reintento ayuda con un problema que pasa, como una falla corta de red. Un mensaje roto nunca mejora, así que apártalo con su motivo.",
+   "src": "78e3eadc5af1"
+  }
+ },
+ "lab-204": {
+  "text": {
+   "es": "Un programa recibe pagos con tarjeta y los escribe en BigQuery con la Storage Write API. A veces la red falla cuando BigQuery ya recibió las filas pero el programa todavía no recibe la respuesta. El programa envía entonces las mismas filas otra vez, y el total diario queda demasiado alto. Finanzas necesita cada pago exactamente una vez y quiere verlo unos segundos después. ¿Qué debes cambiar?",
+   "src": "3aa0291efd5c"
+  },
+  "choices.0.text": {
+   "es": "Escribir en el flujo por defecto y esperar más antes de cada nuevo intento.",
+   "src": "d992ec2463e1"
+  },
+  "choices.0.why": {
+   "es": "El flujo por defecto entrega al menos una vez. Una espera más larga no evita la segunda copia.",
+   "src": "ccc42135c4b8"
+  },
+  "choices.1.text": {
+   "es": "Crear un flujo de tipo committed en el programa y enviar un offset con cada escritura.",
+   "src": "d210b0994002"
+  },
+  "choices.1.why": {
+   "es": "BigQuery rechaza una escritura con un offset ya usado, así que un reintento no agrega las filas dos veces. Las filas se ven de inmediato.",
+   "src": "b2d72d553e11"
+  },
+  "choices.2.text": {
+   "es": "Guardar los pagos en archivos y ejecutar un trabajo de carga al final de cada día.",
+   "src": "a4decce57d80"
+  },
+  "choices.2.why": {
+   "es": "Un trabajo de carga agrega todas sus filas o ninguna, pero finanzas esperaría hasta el día siguiente.",
+   "src": "bb76e9050999"
+  },
+  "choices.3.text": {
+   "es": "Quitar los reintentos del programa y escribir las filas fallidas en un registro.",
+   "src": "9a235ceb4363"
+  },
+  "choices.3.why": {
+   "es": "Algunos de los pagos que fallaron nunca se guardaron, así que el total quedaría demasiado bajo.",
+   "src": "1cd05e9bc887"
+  },
+  "explanation": {
+   "es": "Después de un tiempo de espera agotado, quien envía no sabe si la escritura funcionó. Un offset da una posición a cada escritura, así el receptor reconoce una repetida.",
+   "src": "6c7fde28ab49"
+  }
+ },
+ "lab-205": {
+  "text": {
+   "es": "Una empresa de viajes guarda 3 millones de opiniones de clientes en BigQuery y recibe unas 5,000 nuevas cada día. Los analistas saben SQL pero no Python. Quieren una columna que diga si cada opinión es positiva, negativa o neutra, y otra con el tema principal. El costo del modelo debe quedar bajo. ¿Qué debes hacer?",
+   "src": "aff8779272ad"
+  },
+  "choices.0.text": {
+   "es": "Exportar las opiniones a Cloud Storage y entrenar un modelo de lenguaje nuevo con ellas cada noche.",
+   "src": "125ef835d430"
+  },
+  "choices.0.why": {
+   "es": "Entrenar necesita datos etiquetados, conocimientos y dinero. Un modelo existente ya puede hacer esta tarea.",
+   "src": "2a63c6c84cb8"
+  },
+  "choices.1.text": {
+   "es": "Buscar en cada opinión una lista de palabras positivas y negativas con funciones de SQL.",
+   "src": "d417a71c857e"
+  },
+  "choices.1.why": {
+   "es": "Es barato, pero falla con frases como no fue bueno, y no encuentra el tema principal.",
+   "src": "90368ecc9c77"
+  },
+  "choices.2.text": {
+   "es": "Llamar a un modelo Gemini desde el SQL de BigQuery, solo para las opiniones nuevas, y guardar los resultados en una tabla.",
+   "src": "5417dd7a2c73"
+  },
+  "choices.2.why": {
+   "es": "Los analistas usan el SQL que conocen. Cada opinión va al modelo una sola vez, y los reportes leen el resultado guardado.",
+   "src": "c3d3fc9a654e"
+  },
+  "choices.3.text": {
+   "es": "Llamar a un modelo Gemini desde el SQL de BigQuery dentro de una vista, para que los reportes muestren siempre la respuesta más nueva.",
+   "src": "95646097559d"
+  },
+  "choices.3.why": {
+   "es": "Una vista se ejecuta otra vez cada vez que alguien la lee. La empresa pagaría muchas veces por las mismas opiniones.",
+   "src": "c7c1d7e83498"
+  },
+  "explanation": {
+   "es": "Cuando agregas datos con un modelo, procesa cada fila una vez y guarda la respuesta. Revisa una muestra a mano, porque un modelo se puede equivocar.",
+   "src": "85492922156f"
+  }
+ },
+ "lab-206": {
+  "text": {
+   "es": "Un dispositivo publica lecturas en Pub/Sub. Cuando el dispositivo no recibe una confirmación, publica la lectura otra vez, así que la misma lectura puede entrar dos veces al topic como dos mensajes con ID de mensaje distintos. Cada lectura tiene su propio ID de evento. La suscripción ya usa entrega exactamente una vez, pero los resultados todavía tienen duplicados. ¿Por qué pasa esto y qué debes hacer?",
+   "src": "cc5ac0723c4b"
+  },
+  "choices.0.text": {
+   "es": "Los mensajes llegan en desorden, así que publica con una clave de orden para cada dispositivo.",
+   "src": "53733221a77d"
+  },
+  "choices.0.why": {
+   "es": "La clave de orden da el orden. Las dos copias todavía llegarían, una después de la otra.",
+   "src": "f67da453417b"
+  },
+  "choices.1.text": {
+   "es": "El tiempo de confirmación es muy corto, así que alarga el plazo de confirmación de la suscripción.",
+   "src": "9bbb4b8a0d42"
+  },
+  "choices.1.why": {
+   "es": "Un plazo más largo reduce las entregas repetidas de un mensaje. Aquí hay dos mensajes separados.",
+   "src": "6afc1314686c"
+  },
+  "choices.2.text": {
+   "es": "El suscriptor es muy lento, así que agrega más workers y una segunda suscripción para repartir los mensajes.",
+   "src": "ebb982c429a2"
+  },
+  "choices.2.why": {
+   "es": "Una segunda suscripción recibe su propia copia de cada mensaje, así que habría más trabajo repetido.",
+   "src": "5e8d7cde7844"
+  },
+  "choices.3.text": {
+   "es": "Pub/Sub ve dos mensajes diferentes, así que elimina los duplicados por ID de evento en el flujo.",
+   "src": "b1c32e6833a4"
+  },
+  "choices.3.why": {
+   "es": "La entrega exactamente una vez trabaja con el ID del mensaje. Solo el ID de evento muestra que los dos mensajes son la misma lectura.",
+   "src": "fc208e02f416"
+  },
+  "explanation": {
+   "es": "Pregunta dónde nace la copia. Si la crea quien envía, el servicio de mensajería no puede saberlo. Usa un ID que venga del evento mismo.",
+   "src": "4ab64203556f"
+  }
+ },
+ "lab-207": {
+  "text": {
+   "es": "Un flujo de Dataflow suma las ventas de 500 tiendas. Una tienda en línea crea 40 por ciento de los eventos. El flujo agrupa todos los eventos por tienda con GroupByKey y luego suma los montos. Un worker siempre está ocupado, los demás casi no trabajan, y agregar workers no reduce el atraso. ¿Qué debes cambiar?",
+   "src": "a23424ee55e8"
+  },
+  "choices.0.text": {
+   "es": "Reemplazar la agrupación por un Combine que primero suma partes en muchos workers.",
+   "src": "b1cddf1abfb9"
+  },
+  "choices.0.why": {
+   "es": "Cada worker suma su parte, y solo unas sumas parciales pequeñas van al worker de la tienda con más eventos.",
+   "src": "71175119949f"
+  },
+  "choices.1.text": {
+   "es": "Subir el número máximo de workers, para que el autoescalado reparta mejor las tiendas.",
+   "src": "2b6e161bfc39"
+  },
+  "choices.1.why": {
+   "es": "Todos los eventos de una clave van a un worker. Más workers no pueden repartirse esa clave.",
+   "src": "e247542c28fb"
+  },
+  "choices.2.text": {
+   "es": "Hacer más largas las ventanas, para que el flujo escriba menos resultados por cada tienda.",
+   "src": "9767c4fcd342"
+  },
+  "choices.2.why": {
+   "es": "Las ventanas más largas ponen aún más eventos de la tienda ocupada en un grupo.",
+   "src": "bc654ac2a7eb"
+  },
+  "choices.3.text": {
+   "es": "Usar máquinas más grandes, para que el worker ocupado guarde todos los eventos de la tienda en memoria.",
+   "src": "3b797a54e2f5"
+  },
+  "choices.3.why": {
+   "es": "Puede ayudar un tiempo, pero una sola máquina sigue haciendo todo el trabajo de esa tienda.",
+   "src": "391e517c7b3d"
+  },
+  "explanation": {
+   "es": "Un worker ocupado con vecinos sin trabajo es la señal de una clave caliente, una clave con muchos más datos que el resto. Suma por partes antes de juntar los datos.",
+   "src": "9ef36795ec4d"
+  }
+ },
+ "lab-208": {
+  "text": {
+   "es": "Un equipo pequeño debe ejecutar tres pasos cada noche: llamar a un servicio HTTP que prepara un archivo, esperar a que termine y luego iniciar un trabajo de BigQuery. Si un paso falla, se debe intentar de nuevo. No hay otros flujos, nadie en el equipo sabe Python y el presupuesto mensual es muy pequeño. ¿Qué opción encaja mejor?",
+   "src": "73bb8ee92805"
+  },
+  "choices.0.text": {
+   "es": "Cloud Scheduler solo, con tres trabajos que inician con 30 minutos de diferencia.",
+   "src": "b7458aa857fc"
+  },
+  "choices.0.why": {
+   "es": "Si el primer paso tarda más o falla, el siguiente inicia igual y trabaja con un archivo que falta.",
+   "src": "59ea41f4c779"
+  },
+  "choices.1.text": {
+   "es": "Workflows para los pasos y los reintentos, iniciado por Cloud Scheduler.",
+   "src": "4a84dc87afa7"
+  },
+  "choices.1.why": {
+   "es": "Los pasos se escriben en un archivo de texto, los reintentos están incluidos y pagas por los pasos que corren, no por un ambiente siempre encendido.",
+   "src": "cfd428794bdb"
+  },
+  "choices.2.text": {
+   "es": "Un flujo de Dataflow en streaming que llama al servicio e inicia el trabajo.",
+   "src": "9b93092d358e"
+  },
+  "choices.2.why": {
+   "es": "Dataflow transforma grandes cantidades de datos. Aquí no hay datos que transformar, solo pasos que coordinar.",
+   "src": "46c804f9fbb2"
+  },
+  "choices.3.text": {
+   "es": "Cloud Composer, con un DAG de tres tareas y un horario diario.",
+   "src": "011e8155fb8b"
+  },
+  "choices.3.why": {
+   "es": "Es bueno para muchos flujos conectados. Aquí el equipo pagaría un ambiente todo el día y escribiría Python.",
+   "src": "b9344d53fa33"
+  },
+  "explanation": {
+   "es": "Elige el coordinador por tamaño. Unas pocas llamadas a servicios caben en Workflows. Muchos flujos con dependencias, historial y repeticiones caben en Cloud Composer.",
+   "src": "6cbe96cb2c9d"
+  }
+ },
+ "lab-209": {
+  "text": {
+   "es": "Seis ingenieros mantienen 50 DAG en Cloud Composer. Hoy cada persona edita los archivos directamente en el bucket del ambiente de producción. La semana pasada un error de escritura detuvo todas las cargas nocturnas y nadie pudo decir quién cambió el archivo. El equipo quiere encontrar errores antes de producción y volver rápido a una versión anterior. ¿Qué debes hacer?",
+   "src": "3ba17865f1d0"
+  },
+  "choices.0.text": {
+   "es": "Activar el control de versiones de objetos en el bucket y pedir a cada ingeniero que escriba el motivo del cambio en un documento.",
+   "src": "f94fd8559669"
+  },
+  "choices.0.why": {
+   "es": "El equipo podría recuperar un archivo antiguo, pero un DAG roto todavía iría directamente a producción.",
+   "src": "30d37006cfc5"
+  },
+  "choices.1.text": {
+   "es": "Dar acceso de escritura al bucket a un solo ingeniero, que revisa y copia a mano los archivos de los demás.",
+   "src": "473f35ab22a4"
+  },
+  "choices.1.why": {
+   "es": "Reduce los cambios, pero una persona puede pasar por alto un error y se vuelve un punto donde espera todo el trabajo.",
+   "src": "355ed780cc52"
+  },
+  "choices.2.text": {
+   "es": "Guardar los DAG en Git, probar cada cambio de forma automática y dejar que Cloud Build copie los archivos aprobados al ambiente.",
+   "src": "36eee27e3aab"
+  },
+  "choices.2.why": {
+   "es": "Git muestra quién cambió qué y conserva versiones anteriores. Las pruebas detienen un archivo roto antes de producción.",
+   "src": "12f498b736f2"
+  },
+  "choices.3.text": {
+   "es": "Crear un segundo ambiente con los mismos archivos y cambiar a él cuando el primero deje de funcionar.",
+   "src": "878ffd6bd0bc"
+  },
+  "choices.3.why": {
+   "es": "Los dos ambientes tendrían el mismo archivo roto. La copia no encuentra el error ni muestra quién lo hizo.",
+   "src": "4a0e8ab187cd"
+  },
+  "explanation": {
+   "es": "CI/CD significa que cada cambio se prueba y se entrega por un camino automático. Las personas cambian el repositorio, y solo el camino automático cambia producción.",
+   "src": "71f52543965c"
+  }
+ },
+ "lab-210": {
+  "text": {
+   "es": "Un flujo de Dataflow en streaming agrupa pedidos en ventanas de 10 minutos. La versión nueva cambia la forma de agrupar, y la revisión de compatibilidad dice que el trabajo activo no se puede actualizar. Los pedidos vienen de Pub/Sub, y la empresa no puede perder los datos que el trabajo antiguo ya leyó. Una pausa de unos minutos y algunas ventanas incompletas son aceptables. ¿Qué debes hacer?",
+   "src": "ab1a368c72f3"
+  },
+  "choices.0.text": {
+   "es": "Iniciar la versión nueva con el mismo nombre y la opción de actualizar, y repetirlo hasta que se acepte.",
+   "src": "aad7ab3d356e"
+  },
+  "choices.0.why": {
+   "es": "La revisión falla porque el cambio no es compatible. Intentarlo otra vez da la misma respuesta.",
+   "src": "61f3c19167ac"
+  },
+  "choices.1.text": {
+   "es": "Iniciar la versión nueva en la misma suscripción y dejar el trabajo antiguo activo un día más.",
+   "src": "de6c9e1857db"
+  },
+  "choices.1.why": {
+   "es": "Los dos trabajos se repartirían los mensajes, así que cada uno vería solo una parte de los pedidos.",
+   "src": "7eaa12b5fd8c"
+  },
+  "choices.2.text": {
+   "es": "Cancelar el trabajo antiguo y luego iniciar la versión nueva en la misma suscripción lo antes posible.",
+   "src": "2eea4b6e8d03"
+  },
+  "choices.2.why": {
+   "es": "Cancelar es inmediato y descarta los datos que se leyeron pero todavía no se escribieron.",
+   "src": "3a9f9989f21d"
+  },
+  "choices.3.text": {
+   "es": "Drenar el trabajo antiguo, esperar a que termine e iniciar la versión nueva en la misma suscripción.",
+   "src": "30d10a793772"
+  },
+  "choices.3.why": {
+   "es": "Drenar detiene la lectura y procesa lo que ya se leyó. Los mensajes nuevos esperan en la suscripción al trabajo nuevo.",
+   "src": "c0587054b80c"
+  },
+  "explanation": {
+   "es": "Actualizar conserva el estado cuando el cambio es compatible. Cuando no lo es, drena para terminar el trabajo en curso. Cancela solo cuando lo puedes perder.",
+   "src": "fd38024dd502"
+  }
  }
 }

@@ -713,8 +713,8 @@ export function SourcesView({ catalog, lang }) {
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
           {isEs
-            ? 'El examen de práctica usa 113 preguntas escritas para este sitio. Las 349 preguntas importadas y sus 25 imágenes se conservan sin ningún cambio.'
-            : `The practice exam uses 113 questions written for this site. The 349 imported questions and their 25 images are kept without any change.`}
+            ? 'El examen de práctica usa 174 preguntas escritas para este sitio. Las 349 preguntas importadas y sus 25 imágenes se conservan sin ningún cambio.'
+            : `The practice exam uses 174 questions written for this site. The 349 imported questions and their 25 images are kept without any change.`}
         </p>
         <div className="mt-4 flex flex-wrap gap-3 text-xs">
           <a

@@ -520,7 +520,7 @@ export default function LessonView({
 
         const revMap = impRev?.items || {};
         const matchedAuthored = (authoredQs || [])
-          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired')
+          .filter(q => q.lesson === meta.id && q.examRelevance !== 'retired' && !q.mockOnly)
           .map(q => (isEs ? localizeQuestion(q, esAuthQs) : q));
 
         const matchedImported = (importedQs || [])

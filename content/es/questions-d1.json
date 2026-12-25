@@ -1468,5 +1468,551 @@
    "es": "El SQL generado es un borrador. Léelo y compara su resultado con un total en el que confíes.",
    "src": "5d3bb83f94a5"
   }
+ },
+ "lab-183": {
+  "text": {
+   "es": "Un banco guarda datos en 40 proyectos dentro de una organización de Google Cloud. Un regulador exige que cada dataset de BigQuery y cada bucket de Cloud Storage nuevo se cree en la Unión Europea. Los dueños de los proyectos cambian a menudo y algunos crean recursos a mano en la consola. El equipo de seguridad debe impedir una ubicación incorrecta, no solo descubrirla después. ¿Qué debes hacer?",
+   "src": "888fdd6daeb8"
+  },
+  "choices.0.text": {
+   "es": "Definir una política de organización que limite las ubicaciones de recursos a la Unión Europea.",
+   "src": "a72a3477df45"
+  },
+  "choices.0.why": {
+   "es": "La política se revisa al crear un recurso, en todos los proyectos de la organización y para cualquier persona.",
+   "src": "a50f9b6a6361"
+  },
+  "choices.1.text": {
+   "es": "Crear una alerta con los registros de auditoría que avise al equipo de seguridad si un recurso se crea en otro lugar.",
+   "src": "2d2b8dfccff4"
+  },
+  "choices.1.why": {
+   "es": "La alerta llega cuando el recurso ya existe. El equipo debe impedir el error, no descubrirlo.",
+   "src": "75bade29e388"
+  },
+  "choices.2.text": {
+   "es": "Publicar un módulo de Terraform con la ubicación correcta y pedir a todos los equipos que lo usen.",
+   "src": "2fac402c5b20"
+  },
+  "choices.2.why": {
+   "es": "Un módulo ayuda a quienes lo usan. No detiene a quien crea un bucket a mano.",
+   "src": "b54e6dfddc5a"
+  },
+  "choices.3.text": {
+   "es": "Dar a los dueños un rol personalizado de IAM sin el permiso para borrar datasets y buckets.",
+   "src": "e1af37cdb277"
+  },
+  "choices.3.why": {
+   "es": "IAM decide quién puede actuar. Con este rol, un dueño todavía puede crear un dataset en cualquier ubicación.",
+   "src": "4f8039e15bf4"
+  },
+  "explanation": {
+   "es": "Una política de organización define qué se puede configurar, e IAM define quién puede actuar. Una regla para todos los proyectos que nadie pueda saltarse va en una política de organización.",
+   "src": "7fbb060fbc4e"
+  }
+ },
+ "lab-184": {
+  "text": {
+   "es": "Una empresa de salud guarda registros de pacientes en BigQuery. Un contrato nuevo dice que la empresa debe controlar la clave de cifrado, rotarla con su propio calendario y poder dejar los datos ilegibles al desactivar la clave. Los analistas deben seguir usando sus consultas SQL actuales y el equipo no quiere operar sus propios servidores de claves. ¿Qué opción cumple el contrato con menos trabajo?",
+   "src": "f4243e8b7fff"
+  },
+  "choices.0.text": {
+   "es": "Mantener el cifrado por defecto de BigQuery y limitar el acceso al dataset con grupos de IAM.",
+   "src": "638e640682e4"
+  },
+  "choices.0.why": {
+   "es": "El cifrado por defecto es fuerte, pero Google administra esas claves. La empresa no puede desactivarlas.",
+   "src": "404909be634a"
+  },
+  "choices.1.text": {
+   "es": "Proteger el dataset con una clave administrada por el cliente en Cloud KMS.",
+   "src": "5514810d2e72"
+  },
+  "choices.1.why": {
+   "es": "La empresa controla, rota y desactiva la clave en Cloud KMS, y las consultas no cambian.",
+   "src": "747ed2c1c47d"
+  },
+  "choices.2.text": {
+   "es": "Cifrar cada columna en la aplicación antes de cargar los registros en BigQuery.",
+   "src": "2ba069dd3dcc"
+  },
+  "choices.2.why": {
+   "es": "La empresa controlaría la clave, pero los analistas no podrían filtrar ni unir las columnas cifradas con su SQL actual.",
+   "src": "37b29da72f5a"
+  },
+  "choices.3.text": {
+   "es": "Ocultar las columnas sensibles con etiquetas de política y revisar la lista de lectores cada mes.",
+   "src": "a2af2d541fea"
+  },
+  "choices.3.why": {
+   "es": "Las etiquetas de política controlan quién lee una columna. No dan control sobre la clave de cifrado.",
+   "src": "f0533cbb7d79"
+  },
+  "explanation": {
+   "es": "Los datos en Google Cloud siempre están cifrados. Usa una clave administrada por el cliente cuando debas controlar la vida de la clave, por ejemplo para rotarla o desactivarla tú.",
+   "src": "afea76abaa5a"
+  }
+ },
+ "lab-185": {
+  "text": {
+   "es": "Una tienda tiene una tabla de BigQuery con compras y correos de clientes. Unos 80 analistas de marketing deben unir esta tabla con otras por el correo, pero nunca deben ver una dirección real. Un equipo de fraude de 5 personas necesita los correos reales en la misma tabla. La empresa no quiere mantener una segunda copia de los datos. ¿Qué debes configurar?",
+   "src": "708ddaa02780"
+  },
+  "choices.0.text": {
+   "es": "Una consulta nocturna que escriba una tabla sin correos para marketing, con acceso a la original solo para fraude.",
+   "src": "61be11a2eb95"
+  },
+  "choices.0.why": {
+   "es": "Es la segunda copia que la empresa no quiere, y marketing no podría unir por correo.",
+   "src": "3ab91639a069"
+  },
+  "choices.1.text": {
+   "es": "Una etiqueta de política en la columna del correo, con una regla que devuelve un valor nulo a marketing y lectura completa para fraude.",
+   "src": "7f072a49fc49"
+  },
+  "choices.1.why": {
+   "es": "Las direcciones quedan ocultas, pero todas las filas tienen el mismo valor vacío y marketing no puede unir por correo.",
+   "src": "59f1f63f8330"
+  },
+  "choices.2.text": {
+   "es": "Una etiqueta de política en la columna del correo, con una regla de máscara hash para marketing y lectura completa para fraude.",
+   "src": "311e8af21d90"
+  },
+  "choices.2.why": {
+   "es": "El mismo correo siempre da el mismo hash, así que los joins funcionan. El equipo de fraude lee el valor real.",
+   "src": "ae5078b5a031"
+  },
+  "choices.3.text": {
+   "es": "Una política de acceso por fila que muestre las filas con correo solo a los miembros del equipo de fraude.",
+   "src": "cae0b2c93ec5"
+  },
+  "choices.3.why": {
+   "es": "Una política por fila oculta compras completas. Marketing perdería las filas que necesita analizar.",
+   "src": "fb6a15d774ed"
+  },
+  "explanation": {
+   "es": "El enmascaramiento dinámico cambia lo que cada persona ve en una columna sin copiar la tabla. Elige la regla hash cuando las personas todavía deban unir por el valor oculto.",
+   "src": "70b70c707c9a"
+  }
+ },
+ "lab-186": {
+  "text": {
+   "es": "Una empresa ejecuta un trabajo de reportes en servidores de otro proveedor de nube. Cada hora el trabajo sube archivos a un bucket de Cloud Storage. Hoy usa una clave de cuenta de servicio creada hace dos años y copiada en varios servidores. Una auditoría pide eliminar todas las credenciales de larga duración, y el trabajo debe seguir en la otra nube. ¿Qué debes hacer?",
+   "src": "8925426c3b11"
+  },
+  "choices.0.text": {
+   "es": "Asociar la cuenta de servicio directamente a los servidores del otro proveedor y luego borrar la clave antigua.",
+   "src": "046e5fd298b0"
+  },
+  "choices.0.why": {
+   "es": "Solo puedes asociar una cuenta de servicio a recursos de Google Cloud, no a servidores de otro proveedor.",
+   "src": "315261eb4b51"
+  },
+  "choices.1.text": {
+   "es": "Hacer que el trabajo inicie sesión con la cuenta de un ingeniero que tenga permiso para escribir en el bucket.",
+   "src": "fea31e569c94"
+  },
+  "choices.1.why": {
+   "es": "Una cuenta personal también es una credencial de larga duración, y el trabajo se detiene cuando esa persona se va.",
+   "src": "646768499369"
+  },
+  "choices.2.text": {
+   "es": "Crear una clave de cuenta de servicio nueva cada 90 días y guardarla en el almacén de secretos del otro proveedor.",
+   "src": "635d71e0f807"
+  },
+  "choices.2.why": {
+   "es": "La rotación baja el riesgo, pero entre rotaciones sigue existiendo una clave que funciona si alguien la copia.",
+   "src": "9d9b087dba1e"
+  },
+  "choices.3.text": {
+   "es": "Configurar Workload Identity Federation, para que el trabajo cambie su propia identidad por tokens de corta duración.",
+   "src": "86678233646f"
+  },
+  "choices.3.why": {
+   "es": "El trabajo demuestra quién es con la identidad que ya tiene. No se guarda ninguna clave y cada token vence pronto.",
+   "src": "d61425309df2"
+  },
+  "explanation": {
+   "es": "Dentro de Google Cloud, asocia una cuenta de servicio al recurso. Fuera, federa la identidad que el programa ya tiene. Ningún caso necesita un archivo de clave.",
+   "src": "b244f5274385"
+  }
+ },
+ "lab-187": {
+  "text": {
+   "es": "Un equipo desarrolla y ejecuta sus flujos en un solo proyecto de Google Cloud. El mes pasado, un desarrollador probó una consulta y borró filas de una tabla que usa un reporte de clientes. Los desarrolladores necesitan datos realistas para probar, pero los datos tienen nombres y teléfonos que no pueden ver. ¿Qué diseño resuelve los dos problemas?",
+   "src": "61d2822d15e2"
+  },
+  "choices.0.text": {
+   "es": "Proyectos separados para desarrollo y producción, y una copia desidentificada de los datos en desarrollo.",
+   "src": "489552d3e908"
+  },
+  "choices.0.why": {
+   "es": "Una prueba no puede tocar producción, y Sensitive Data Protection puede reemplazar nombres y teléfonos y mantener datos realistas.",
+   "src": "8bc8b636709a"
+  },
+  "choices.1.text": {
+   "es": "Un proyecto con acceso de solo lectura para los desarrolladores, que prueban sus consultas en las tablas de producción.",
+   "src": "cd38bfcde34b"
+  },
+  "choices.1.why": {
+   "es": "Nadie podría borrar filas, pero los desarrolladores verían datos personales y no podrían probar un flujo que escribe.",
+   "src": "aebb7ce05c0e"
+  },
+  "choices.2.text": {
+   "es": "Proyectos separados para desarrollo y producción, y una copia completa de los datos de producción renovada cada noche.",
+   "src": "19f6ec38140f"
+  },
+  "choices.2.why": {
+   "es": "La separación protege el reporte, pero los desarrolladores verían los nombres y teléfonos reales.",
+   "src": "a92bebc4b214"
+  },
+  "choices.3.text": {
+   "es": "Un proyecto con dos datasets, y una regla en la guía del equipo que diga cuál dataset es solo para pruebas.",
+   "src": "c08d1bd56237"
+  },
+  "choices.3.why": {
+   "es": "Una regla escrita no detiene un error. Un desarrollador con acceso todavía podría cambiar producción.",
+   "src": "cdbbe0721e06"
+  },
+  "explanation": {
+   "es": "Un proyecto es una frontera fuerte para permisos, costos y errores. Usa uno por ambiente, y quita los datos personales antes de llevarlos a un ambiente con menos controles.",
+   "src": "12f8085ed1c5"
+  }
+ },
+ "lab-188": {
+  "text": {
+   "es": "Una tienda en línea debe crear un pedido y reducir el stock en la misma operación. Si uno de los dos cambios falla, no puede quedar ninguno. La aplicación usa PostgreSQL, tiene 2 TB de datos y atiende una región. Los analistas también necesitan los pedidos en BigQuery unos minutos después, y sus consultas no deben volver lenta la tienda. ¿Qué diseño encaja mejor?",
+   "src": "f37a1270b50c"
+  },
+  "choices.0.text": {
+   "es": "Pedidos y stock directamente en tablas de BigQuery, para que la tienda y los analistas compartan los mismos datos en todo momento.",
+   "src": "c133852ee2d9"
+  },
+  "choices.0.why": {
+   "es": "BigQuery está hecho para análisis. Una tienda necesita muchas transacciones pequeñas y rápidas, que son trabajo de una base transaccional.",
+   "src": "488544b49bb0"
+  },
+  "choices.1.text": {
+   "es": "Los dos cambios en una transacción de Cloud SQL, y Datastream para copiar los cambios a BigQuery.",
+   "src": "8ed8c12192db"
+  },
+  "choices.1.why": {
+   "es": "La transacción guarda los dos cambios o ninguno. Datastream lee el registro de cambios, así que los analistas no consultan la base de la tienda.",
+   "src": "a214e3828a7e"
+  },
+  "choices.2.text": {
+   "es": "Dos mensajes de Pub/Sub, uno para el pedido y otro para el stock, con un suscriptor que escribe cada cambio.",
+   "src": "f55c64cea7cf"
+  },
+  "choices.2.why": {
+   "es": "Cada mensaje se procesa por separado. Durante un tiempo, o después de un error, solo existe un cambio.",
+   "src": "679459431761"
+  },
+  "choices.3.text": {
+   "es": "Una fila para el pedido y otra para el stock en Bigtable, con los analistas leyendo por una tabla externa.",
+   "src": "894267310de9"
+  },
+  "choices.3.why": {
+   "es": "En Bigtable los cambios son atómicos solo dentro de una fila. Una falla entre las dos escrituras deja media operación.",
+   "src": "8a7ea86cd208"
+  },
+  "explanation": {
+   "es": "Atómico significa todo o nada. Los cambios que deben ocurrir juntos van en una transacción de una base relacional. Envía una copia a BigQuery para el análisis.",
+   "src": "d3a028bea5b3"
+  }
+ },
+ "lab-189": {
+  "text": {
+   "es": "Un equipo transforma datos de ventas en BigQuery con SQL cada noche. Dos veces este mes la fuente envió números de pedido repetidos y los gerentes vieron totales incorrectos en la mañana. El equipo quiere que las revisiones vivan en el mismo repositorio que el SQL. Cuando una revisión falla, la tabla que leen los gerentes debe conservar la última versión correcta. ¿Qué debes hacer?",
+   "src": "cdf270696978"
+  },
+  "choices.0.text": {
+   "es": "Agregar DISTINCT a cada consulta del tablero para que los pedidos repetidos no se cuenten dos veces.",
+   "src": "f67a75cde3a7"
+  },
+  "choices.0.why": {
+   "es": "Cada reporte nuevo necesitaría el mismo arreglo, y DISTINCT conserva dos filas de un pedido si alguna columna es diferente.",
+   "src": "7bac37f82631"
+  },
+  "choices.1.text": {
+   "es": "Comparar el número de filas con el día anterior y detener la carga cuando crezca más de 10 por ciento.",
+   "src": "65736b7ef141"
+  },
+  "choices.1.why": {
+   "es": "Unos pocos pedidos repetidos cambian los totales sin un gran cambio en el número de filas.",
+   "src": "6e5f81cd2ef4"
+  },
+  "choices.2.text": {
+   "es": "Agregar aserciones de Dataform a la tabla intermedia y hacer que la tabla final dependa de ellas.",
+   "src": "9d64d04ab5e5"
+  },
+  "choices.2.why": {
+   "es": "La tabla final se ejecuta solo si las aserciones pasan. Si fallan, los gerentes siguen leyendo la última versión correcta.",
+   "src": "c50e4e306f1a"
+  },
+  "choices.3.text": {
+   "es": "Agregar aserciones de Dataform a la tabla final y enviar un correo al equipo cuando una de ellas falle.",
+   "src": "1b74b36a9773"
+  },
+  "choices.3.why": {
+   "es": "La revisión corre cuando la tabla final ya fue reemplazada. Los gerentes ya pueden ver los totales incorrectos.",
+   "src": "c10defcdb06d"
+  },
+  "explanation": {
+   "es": "Una revisión protege a los lectores solo si corre antes de publicar y puede detener la publicación. Ponla entre la tabla intermedia y la tabla final.",
+   "src": "781f74ff5c27"
+  }
+ },
+ "lab-190": {
+  "text": {
+   "es": "Una analista pide a Gemini en BigQuery una consulta que una los pedidos con los pagos y sume el monto del pedido por mes. La consulta corre sin errores y el resultado parece razonable. Pero muchos clientes pagan un pedido en varias partes, así que un pedido puede tener más de un pago. La consulta alimentará un reporte para los directores. ¿Qué debe hacer primero?",
+   "src": "6b2fa255a854"
+  },
+  "choices.0.text": {
+   "es": "Pedir a Gemini que explique la consulta, y programarla si la explicación coincide con lo pedido.",
+   "src": "8ace36442b38"
+  },
+  "choices.0.why": {
+   "es": "La explicación puede sonar bien y no mencionar que los pedidos se repiten. No es una revisión contra los datos.",
+   "src": "f8716f359f80"
+  },
+  "choices.1.text": {
+   "es": "Programar la consulta, porque BigQuery valida la sintaxis y los tipos antes de ejecutarla.",
+   "src": "fe36c0a1be51"
+  },
+  "choices.1.why": {
+   "es": "Una sintaxis válida no significa un resultado correcto. Esta consulta corre bien y aun así cuenta un pedido varias veces.",
+   "src": "ef1b38a13ac7"
+  },
+  "choices.2.text": {
+   "es": "Ejecutar la consulta otra vez con otro mes, y programarla si termina sin errores.",
+   "src": "04545b8f5a76"
+  },
+  "choices.2.why": {
+   "es": "El mismo error ocurriría en todos los meses. Terminar sin errores no prueba el total.",
+   "src": "9f0fc5f36afa"
+  },
+  "choices.3.text": {
+   "es": "Comparar el total mensual con una suma de la tabla de pedidos sola, y corregir el join si no coinciden.",
+   "src": "97ebf914c2ba"
+  },
+  "choices.3.why": {
+   "es": "El join repite un pedido por cada pago e infla la suma. Un total sin el join muestra el error.",
+   "src": "bcad9e3ababa"
+  },
+  "explanation": {
+   "es": "Trata el SQL escrito por un modelo como un borrador. Revisa qué significa una fila en cada tabla, y compara el resultado con un número en el que ya confías.",
+   "src": "729bf818208f"
+  }
+ },
+ "lab-191": {
+  "text": {
+   "es": "Una empresa procesa pagos en varios países. En la mayoría, el flujo correrá en Dataflow. En un país, la ley mantiene los datos dentro de un centro de datos local, que ya tiene un clúster de Apache Flink. La misma lógica debe procesar los archivos diarios y los eventos en vivo, y el equipo quiere mantener una sola base de código. ¿Cómo debes construir el flujo?",
+   "src": "5dc1c9c05b74"
+  },
+  "choices.0.text": {
+   "es": "Escribirlo con el SDK de Apache Beam y elegir el motor de ejecución para cada país.",
+   "src": "4f3a036ef25a"
+  },
+  "choices.0.why": {
+   "es": "Beam separa la lógica del motor. El mismo código corre en Dataflow o en Flink, para archivos y para eventos en vivo.",
+   "src": "fb84183f5746"
+  },
+  "choices.1.text": {
+   "es": "Escribir una versión para Dataflow y otra para Flink, y compartir un documento con las reglas.",
+   "src": "0ee061e3d894"
+  },
+  "choices.1.why": {
+   "es": "Dos versiones se vuelven diferentes con el tiempo. El equipo pidió una sola base de código.",
+   "src": "8fbff5a83c00"
+  },
+  "choices.2.text": {
+   "es": "Escribirlo como transformaciones SQL en Dataform y exportar los resultados a cada país.",
+   "src": "68ae9c927fdd"
+  },
+  "choices.2.why": {
+   "es": "Dataform ejecuta SQL dentro de BigQuery. No corre en Flink ni en un centro de datos local.",
+   "src": "ed68eb1e61e0"
+  },
+  "choices.3.text": {
+   "es": "Escribirlo en Apache Spark y ejecutarlo en Dataproc en todos los países.",
+   "src": "c40b5794b010"
+  },
+  "choices.3.why": {
+   "es": "Dataproc corre en Google Cloud, así que no puede procesar los datos que deben quedarse en el centro de datos local.",
+   "src": "f06fdefe155b"
+  },
+  "explanation": {
+   "es": "Apache Beam es un modelo de programación con varios motores de ejecución. Encaja cuando una lógica debe correr en motores distintos y además procesar datos por lotes y en streaming.",
+   "src": "8ffa5e5e32ec"
+  }
+ },
+ "lab-192": {
+  "text": {
+   "es": "Una empresa analiza ventas en BigQuery. Compra otro negocio que guarda 60 TB de archivos Parquet en Amazon S3. Un contrato dice que estos archivos no pueden salir de esa nube durante los próximos dos años. Los analistas quieren consultarlos con el SQL que ya conocen y con permisos por columna. Los archivos están en una región que BigQuery Omni admite. ¿Qué debes hacer?",
+   "src": "fc20d8f5a52c"
+  },
+  "choices.0.text": {
+   "es": "Mover los archivos con Transfer Appliance y borrar los originales después de revisar la copia.",
+   "src": "e67349b1debf"
+  },
+  "choices.0.why": {
+   "es": "Esto también mueve los archivos, y el equipo está hecho para traer datos desde tu propio centro de datos.",
+   "src": "3a8c65b0f29b"
+  },
+  "choices.1.text": {
+   "es": "Crear tablas de BigLake sobre los archivos en S3 y consultarlas con BigQuery Omni.",
+   "src": "ebb2ebc12a32"
+  },
+  "choices.1.why": {
+   "es": "BigQuery Omni ejecuta la consulta junto a los archivos, que se quedan en su lugar. BigLake agrega los permisos por columna.",
+   "src": "c6f4c800cd77"
+  },
+  "choices.2.text": {
+   "es": "Copiar los archivos a Cloud Storage cada noche con Storage Transfer Service y cargarlos.",
+   "src": "3c8b2c80026d"
+  },
+  "choices.2.why": {
+   "es": "La copia saca los archivos de la otra nube, y el contrato no lo permite.",
+   "src": "c017a5e86456"
+  },
+  "choices.3.text": {
+   "es": "Dar a los analistas acceso a S3 y pedirles que usen una herramienta de consulta del otro proveedor.",
+   "src": "4bd7477d5643"
+  },
+  "choices.3.why": {
+   "es": "Los archivos se quedan, pero los analistas deben aprender y proteger otra herramienta en vez de usar BigQuery.",
+   "src": "1e69eff1f97d"
+  },
+  "explanation": {
+   "es": "Cuando los datos no se pueden mover, lleva la consulta a los datos. BigQuery Omni lo hace para archivos en otras nubes, con el mismo SQL.",
+   "src": "3f7fb60a356e"
+  }
+ },
+ "lab-193": {
+  "text": {
+   "es": "Una empresa de cine debe mover 300 TB de archivos de video desde su propio centro de datos a Cloud Storage. El proyecto termina en 6 semanas. La conexión a internet da unos 100 Mbps, se comparte con la oficina, y una línea más rápida necesita 4 meses. Los archivos nuevos son pequeños y llegan a unos 10 GB por día. ¿Qué plan cumple la fecha?",
+   "src": "1955cf9dd586"
+  },
+  "choices.0.text": {
+   "es": "Pedir la línea más rápida y empezar la copia con Datastream cuando esté lista.",
+   "src": "e4b8127cb49f"
+  },
+  "choices.0.why": {
+   "es": "La línea llega después del final del proyecto, y Datastream copia cambios de bases de datos, no archivos de video.",
+   "src": "d79daa1db03b"
+  },
+  "choices.1.text": {
+   "es": "Ejecutar muchas copias en paralelo con la herramienta gcloud durante la noche y los fines de semana.",
+   "src": "d39172f70125"
+  },
+  "choices.1.why": {
+   "es": "Las copias en paralelo comparten los mismos 100 Mbps. Con solo parte del día, tarda aún más.",
+   "src": "955582ae50d6"
+  },
+  "choices.2.text": {
+   "es": "Enviar los archivos actuales con Transfer Appliance y los archivos nuevos por la red.",
+   "src": "1796a1973912"
+  },
+  "choices.2.why": {
+   "es": "A 100 Mbps, 300 TB necesitan unos 9 meses. El equipo físico mueve la parte grande, y 10 GB por día caben en la red.",
+   "src": "1e53714b214a"
+  },
+  "choices.3.text": {
+   "es": "Instalar agentes de Storage Transfer Service y copiar todos los archivos por la conexión.",
+   "src": "ffed2aa41201"
+  },
+  "choices.3.why": {
+   "es": "El servicio reintenta y revisa los archivos, pero no puede enviar más datos que los que permite la conexión.",
+   "src": "84ae6bfa7469"
+  },
+  "explanation": {
+   "es": "Primero calcula el tiempo: tamaño dividido por la velocidad real. Cuando la red necesita meses, envía los datos en un equipo físico y usa la red solo para lo que cambia.",
+   "src": "ba9a704ea718"
+  }
+ },
+ "lab-194": {
+  "text": {
+   "es": "Una empresa de reservas tiene una base MySQL de 800 GB en su propio centro de datos. Quiere moverla a Cloud SQL y mantener la misma aplicación. Los clientes reservan de día y de noche, así que la empresa acepta solo unos minutos sin servicio. El equipo también quiere probar la base nueva con datos actuales antes del cambio. ¿Qué enfoque debes elegir?",
+   "src": "a0722c01e8f4"
+  },
+  "choices.0.text": {
+   "es": "Un flujo de Datastream que envía los cambios a BigQuery, donde la aplicación lee y escribe.",
+   "src": "f393c2c11fb4"
+  },
+  "choices.0.why": {
+   "es": "BigQuery es para análisis. La aplicación de reservas necesita una base transaccional como MySQL.",
+   "src": "8cb3c6f11b33"
+  },
+  "choices.1.text": {
+   "es": "Una exportación nocturna de cada tabla a Cloud Storage, importada en Cloud SQL cada mañana hasta el cambio.",
+   "src": "fe22e12c795a"
+  },
+  "choices.1.why": {
+   "es": "La copia siempre tiene algunas horas de atraso. Las reservas hechas después de la última exportación se perderían en el cambio.",
+   "src": "c873d2682889"
+  },
+  "choices.2.text": {
+   "es": "Una exportación única de la base, importada en Cloud SQL mientras la aplicación se detiene el fin de semana.",
+   "src": "99bf6be1790b"
+  },
+  "choices.2.why": {
+   "es": "Es simple, pero la aplicación queda detenida durante toda la exportación e importación, no unos minutos.",
+   "src": "719d7a47dc84"
+  },
+  "choices.3.text": {
+   "es": "Una migración continua con Database Migration Service, y una pausa corta para promover la base nueva.",
+   "src": "f15ebb1ee054"
+  },
+  "choices.3.why": {
+   "es": "Copia los datos y luego sigue aplicando los cambios. El equipo prueba, espera a que la copia esté al día y cambia en minutos.",
+   "src": "898a632fb061"
+  },
+  "explanation": {
+   "es": "Para una pausa pequeña, usa una migración continua: una primera copia completa, luego los cambios, y un cambio final corto cuando las dos bases estén iguales.",
+   "src": "c628ac00af40"
+  }
+ },
+ "lab-195": {
+  "text": {
+   "es": "Una empresa quiere mover un almacén de datos antiguo con 4,000 reportes a BigQuery. Nadie sabe cuáles reportes todavía se usan. Los directores temen números incorrectos el día del cambio, y la licencia del sistema antiguo termina en 14 meses. El equipo está listo para empezar esta semana. ¿Qué plan de migración tiene el menor riesgo?",
+   "src": "e8682a6ceb13"
+  },
+  "choices.0.text": {
+   "es": "Medir qué se usa, mover un área del negocio a la vez y comparar los dos sistemas antes de cada cambio.",
+   "src": "c9fc2ff62755"
+  },
+  "choices.0.why": {
+   "es": "Los reportes sin uso quedan atrás, cada paso es pequeño y la comparación encuentra números incorrectos antes de que las personas dependan de ellos.",
+   "src": "08e4e1aebb21"
+  },
+  "choices.1.text": {
+   "es": "Copiar todas las tablas, traducir los 4,000 reportes y cambiar a todos los usuarios a BigQuery el mismo día.",
+   "src": "cb207db615a8"
+  },
+  "choices.1.why": {
+   "es": "Mueve trabajo que nadie usa, y cualquier error llega a toda la empresa al mismo tiempo.",
+   "src": "1e1895ca472e"
+  },
+  "choices.2.text": {
+   "es": "Mover primero las tablas más grandes, porque necesitan más tiempo, y dejar los reportes para el último mes.",
+   "src": "e709cb0739a7"
+  },
+  "choices.2.why": {
+   "es": "Las tablas solas no prueban que los reportes estén bien, y el trabajo con más riesgo espera hasta el final.",
+   "src": "5c61f6e6334d"
+  },
+  "choices.3.text": {
+   "es": "Diseñar primero un modelo de datos nuevo para toda la empresa, y empezar a mover datos cuando todas las áreas lo aprueben.",
+   "src": "51be5380f9cf"
+  },
+  "choices.3.why": {
+   "es": "Un diseño para todo puede ocupar la mayor parte de los 14 meses, y ningún número se revisa hasta el final.",
+   "src": "ee2d44bd3f83"
+  },
+  "explanation": {
+   "es": "Una migración empieza por lo que las personas usan hoy. Muévela en grupos pequeños, mantén los dos sistemas por un tiempo y compara los resultados antes de cada cambio.",
+   "src": "b79e2dc7fc08"
+  }
  }
 }

@@ -1342,5 +1342,467 @@
    "es": "Elige el destino según el uso: Cloud Storage para guardar, BigQuery para estudiar y Pub/Sub para pasar a otro sistema.",
    "src": "253933f28ac7"
   }
+ },
+ "lab-233": {
+  "text": {
+   "es": "Una empresa paga BigQuery por la cantidad de datos que leen las consultas. El mes pasado, una analista ejecutó por error la misma consulta grande muchas veces en un día y gastó el presupuesto del mes. La empresa quiere un límite firme por persona y por día, y los demás analistas deben poder continuar. ¿Qué debes configurar?",
+   "src": "7b66f138aff5"
+  },
+  "choices.0.text": {
+   "es": "Un presupuesto con una alerta cuando el proyecto gasta 80 por ciento.",
+   "src": "80a3e04699b1"
+  },
+  "choices.0.why": {
+   "es": "La alerta envía un mensaje. No detiene ninguna consulta, y el costo puede aparecer algunas horas después.",
+   "src": "f98c91de3af5"
+  },
+  "choices.1.text": {
+   "es": "Una cuota personalizada para los datos que cada usuario puede procesar por día.",
+   "src": "d1548df8f898"
+  },
+  "choices.1.why": {
+   "es": "Cuando una persona llega al límite, sus siguientes consultas fallan hasta que la cuota se renueva. Los demás continúan.",
+   "src": "aec90b797727"
+  },
+  "choices.2.text": {
+   "es": "Una cuota personalizada para los datos que todo el proyecto puede procesar por día.",
+   "src": "12bff0dbf3ec"
+  },
+  "choices.2.why": {
+   "es": "Es un límite firme, pero una persona podría usarla toda, y los demás analistas tendrían que parar.",
+   "src": "b99396848a1b"
+  },
+  "choices.3.text": {
+   "es": "Una regla que obligue a terminar todas las consultas con LIMIT 1000.",
+   "src": "256ce251afcc"
+  },
+  "choices.3.why": {
+   "es": "LIMIT acorta el resultado. En la mayoría de las tablas, la consulta igual lee y paga los mismos datos.",
+   "src": "005edd609e48"
+  },
+  "explanation": {
+   "es": "Una alerta informa y una cuota detiene. Para proteger un presupuesto de errores, combínalas, y elige si el límite es para cada usuario o para el proyecto.",
+   "src": "c1df11a2095f"
+  }
+ },
+ "lab-234": {
+  "text": {
+   "es": "Cada noche un clúster de Dataproc ejecuta un trabajo de Spark de 3 horas sobre archivos en Cloud Storage. El trabajo puede repetir una parte cuando desaparece una máquina, y no importa si termina una hora más tarde. La empresa quiere reducir el costo de las máquinas, pero el trabajo no debe fallar por completo cuando Google recupere algunas máquinas. ¿Cómo debes diseñar el clúster?",
+   "src": "632363fe223a"
+  },
+  "choices.0.text": {
+   "es": "Una máquina normal muy grande que haga el trabajo del nodo maestro y de los workers.",
+   "src": "42bb2dd4b3f0"
+  },
+  "choices.0.why": {
+   "es": "El precio por hora no es menor, el trabajo no se puede repartir y una falla detiene todo.",
+   "src": "ec96439ed94c"
+  },
+  "choices.1.text": {
+   "es": "Máquinas normales para el nodo maestro y todos los workers, con el clúster encendido toda la semana.",
+   "src": "452f405e684c"
+  },
+  "choices.1.why": {
+   "es": "Es estable, pero es la opción más cara, porque el trabajo necesita solo 3 horas por noche.",
+   "src": "1a77e0496633"
+  },
+  "choices.2.text": {
+   "es": "Máquinas normales para el nodo maestro y unos pocos workers primarios, y máquinas Spot como workers secundarios.",
+   "src": "39a9d4d71ae9"
+  },
+  "choices.2.why": {
+   "es": "El control del trabajo queda en máquinas estables. Las máquinas Spot agregan potencia barata, y perder algunas solo repite una parte.",
+   "src": "4b104a74eb83"
+  },
+  "choices.3.text": {
+   "es": "Máquinas Spot para el nodo maestro, y máquinas normales para todos los workers primarios y secundarios.",
+   "src": "54e035f84b4d"
+  },
+  "choices.3.why": {
+   "es": "Si Google recupera el nodo maestro, todo el trabajo se detiene, y la mayor parte del costo seguiría con precio normal.",
+   "src": "23a918ad9442"
+  },
+  "explanation": {
+   "es": "Usa máquinas Spot para trabajo que se puede repetir. Mantén el nodo maestro y las máquinas que guardan datos necesarios como normales.",
+   "src": "d484180d999f"
+  }
+ },
+ "lab-235": {
+  "text": {
+   "es": "Un DAG en Cloud Composer carga las ventas de cada día en una tabla de BigQuery particionada por fecha. La tarea agrega las filas con INSERT. Cuando la tarea falla al final y Airflow lo intenta otra vez, las filas de ese día aparecen dos veces. El equipo también necesita ejecutar otra vez días pasados después de una corrección. ¿Cómo debes cambiar la tarea?",
+   "src": "3f46bcfeaba1"
+  },
+  "choices.0.text": {
+   "es": "Dejar en cero los reintentos de la tarea y enviar un correo cuando falle.",
+   "src": "ede50c5f5f03"
+  },
+  "choices.0.why": {
+   "es": "Las filas no se repetirían solas, pero cada falla pequeña necesita una persona, y una repetición manual igual las duplica.",
+   "src": "7da0ff883f3e"
+  },
+  "choices.1.text": {
+   "es": "Agregar una segunda tarea que borre las filas repetidas de la tabla cada domingo.",
+   "src": "cd13482496e0"
+  },
+  "choices.1.why": {
+   "es": "Los reportes estarían mal durante la semana, y se podrían borrar dos ventas iguales que son reales.",
+   "src": "78fc267cb21f"
+  },
+  "choices.2.text": {
+   "es": "Reemplazar la partición completa de la fecha actual cada vez que corre la tarea.",
+   "src": "b4d403bd263f"
+  },
+  "choices.2.why": {
+   "es": "Un reintento el mismo día funciona. Pero cuando un día pasado corre otra vez, escribiría en la partición de hoy.",
+   "src": "15b8766daae0"
+  },
+  "choices.3.text": {
+   "es": "Reemplazar la partición completa de la fecha a la que pertenece la ejecución del DAG.",
+   "src": "d22471e6e21f"
+  },
+  "choices.3.why": {
+   "es": "El resultado es el mismo después de una ejecución o de cinco, y un día pasado se puede repetir sin tocar los demás.",
+   "src": "f28b4f46cad4"
+  },
+  "explanation": {
+   "es": "Una tarea es idempotente cuando repetirla da el mismo resultado. Usa la fecha de la ejecución del DAG, no el reloj, y reemplaza en vez de agregar.",
+   "src": "dc38fd79995a"
+  }
+ },
+ "lab-236": {
+  "text": {
+   "es": "Un proveedor deja un archivo en Cloud Storage cada noche, a cualquier hora entre las 2 y las 5 de la mañana. Un DAG en Cloud Composer inicia a las 3 y carga el archivo. Algunos días el archivo todavía no está, y la carga falla. Otros días la carga funciona, pero los reportes podrían haber estado listos antes. El ambiente tiene pocos workers. ¿Qué debes hacer?",
+   "src": "1895e1843c61"
+  },
+  "choices.0.text": {
+   "es": "Iniciar a las 2 con un sensor diferible que espere el archivo, y cargarlo cuando llegue.",
+   "src": "54ec6b84eb44"
+  },
+  "choices.0.why": {
+   "es": "La carga inicia en cuanto existe el archivo. Mientras espera, un sensor diferible no ocupa un worker.",
+   "src": "8225e9bc2f80"
+  },
+  "choices.1.text": {
+   "es": "Cambiar el inicio del DAG a las 6, cuando el archivo siempre ha llegado.",
+   "src": "c97dc3e6b68a"
+  },
+  "choices.1.why": {
+   "es": "Las fallas terminan en días normales, pero los reportes siempre se atrasan, y un archivo después de las 6 igual falla.",
+   "src": "bed8f6671895"
+  },
+  "choices.2.text": {
+   "es": "Iniciar a las 3 y cargar el archivo del día anterior cuando falte el nuevo.",
+   "src": "757e27615e41"
+  },
+  "choices.2.why": {
+   "es": "La carga no falla, pero los reportes mostrarían datos antiguos como si fueran nuevos.",
+   "src": "68ae4b920327"
+  },
+  "choices.3.text": {
+   "es": "Iniciar a las 2 con una tarea de Python que duerma y revise el archivo hasta que llegue.",
+   "src": "059149dd7598"
+  },
+  "choices.3.why": {
+   "es": "Encontraría el archivo, pero la tarea ocupa uno de los pocos workers durante horas de espera.",
+   "src": "5248b4a15234"
+  },
+  "explanation": {
+   "es": "Cuando la hora de llegada cambia, espera el evento y no el reloj. Da a la espera un tiempo máximo y una alerta, para que se note un archivo que falta.",
+   "src": "1597e91ed7c6"
+  }
+ },
+ "lab-237": {
+  "text": {
+   "es": "Una empresa usa una sola reserva de BigQuery para todos. Entre las 7 y las 9 de la mañana, los reportes de finanzas deben terminar a tiempo. En las mismas horas, los científicos de datos inician consultas muy grandes, y los reportes de finanzas se atrasan. El trabajo de finanzas es estable, pero el de los científicos cambia mucho. Los dos grupos tienen sus propios proyectos. ¿Cómo debes organizar la capacidad?",
+   "src": "0f04c4334a03"
+  },
+  "choices.0.text": {
+   "es": "Una reserva más grande para los dos grupos, con un máximo que cubra la hora más ocupada.",
+   "src": "84a70c655ae6"
+  },
+  "choices.0.why": {
+   "es": "Cuesta más, y las consultas grandes todavía pueden tomar los slots que necesita finanzas.",
+   "src": "97e1f02242bc"
+  },
+  "choices.1.text": {
+   "es": "Dos reservas: finanzas con slots de base, y los científicos con autoescalado y un máximo.",
+   "src": "c26e9659ef94"
+  },
+  "choices.1.why": {
+   "es": "Finanzas siempre tiene sus slots listos. Los científicos reciben slots cuando los necesitan, hasta un límite de costo.",
+   "src": "436238b003b2"
+  },
+  "choices.2.text": {
+   "es": "Dos reservas: los científicos con slots de base, y finanzas sin ninguna base.",
+   "src": "86beb7404413"
+  },
+  "choices.2.why": {
+   "es": "Protege el trabajo que puede esperar. El trabajo crítico dependería de slots que se deben agregar en ese momento.",
+   "src": "6439214ca51d"
+  },
+  "choices.3.text": {
+   "es": "Una reserva para los dos grupos, con un mensaje que pida a los científicos esperar hasta las 9.",
+   "src": "90440ce0f6d2"
+  },
+  "choices.3.why": {
+   "es": "Depende de cada persona. Una consulta grande por error atrasaría otra vez los reportes.",
+   "src": "195c9fb328d1"
+  },
+  "explanation": {
+   "es": "Separa trabajos con necesidades distintas. Los slots de base encajan con trabajo estable y crítico, y el autoescalado con trabajo que sube y baja. Los slots de base necesitan la edición Enterprise o superior.",
+   "src": "3b89c330f7dd"
+  }
+ },
+ "lab-238": {
+  "text": {
+   "es": "A las 18:00 una empresa inicia 3,000 consultas de exportación en BigQuery. Deben terminar antes de las 6 de la mañana, pero nadie las espera. Al mismo tiempo, personas en otro país usan tableros en el mismo proyecto, y sus consultas empiezan a fallar o a esperar porque corren demasiadas consultas interactivas a la vez. La empresa no quiere comprar más capacidad. ¿Qué debes cambiar?",
+   "src": "c065f9dcd463"
+  },
+  "choices.0.text": {
+   "es": "Ejecutar las exportaciones con LIMIT, para que cada una termine antes.",
+   "src": "86081e2d56e8"
+  },
+  "choices.0.why": {
+   "es": "Los archivos exportados no estarían completos, y 3,000 consultas seguirían iniciando juntas.",
+   "src": "5ce7fcd4036a"
+  },
+  "choices.1.text": {
+   "es": "Ejecutar las consultas de los tableros con prioridad por lotes.",
+   "src": "fcf7dd0c98d6"
+  },
+  "choices.1.why": {
+   "es": "Las personas esperarían aún más. La prioridad por lotes es para trabajo que nadie espera.",
+   "src": "3bd327a457a8"
+  },
+  "choices.2.text": {
+   "es": "Ejecutar las consultas de exportación con prioridad por lotes.",
+   "src": "65ce4312935e"
+  },
+  "choices.2.why": {
+   "es": "BigQuery las inicia cuando hay capacidad libre, y no compiten como consultas interactivas con los tableros.",
+   "src": "33938acb8a51"
+  },
+  "choices.3.text": {
+   "es": "Ejecutar otra vez todas las exportaciones cada vez que falle una.",
+   "src": "0fc5991f7f7c"
+  },
+  "choices.3.why": {
+   "es": "Agrega más consultas interactivas en el momento más ocupado y agranda el problema.",
+   "src": "6bd590765114"
+  },
+  "explanation": {
+   "es": "Pregunta si una persona está esperando. Si es así, usa prioridad interactiva. Si el trabajo solo tiene una hora límite, usa prioridad por lotes. El precio por consulta no cambia.",
+   "src": "9a2845ddef7a"
+  }
+ },
+ "lab-239": {
+  "text": {
+   "es": "El costo de BigQuery de un proyecto fue tres veces más alto este mes. El proyecto tiene 90 usuarios, varias cuentas de servicio y cientos de consultas programadas, todas con el precio por demanda. La gerente pregunta qué personas o programas causaron el cambio y con qué consultas. La respuesta debe venir de datos reales de las últimas semanas. ¿Qué debes hacer?",
+   "src": "0571d225f289"
+  },
+  "choices.0.text": {
+   "es": "Abrir el reporte de facturación y mirar el total de BigQuery de cada día.",
+   "src": "d5fa2c2f8e4b"
+  },
+  "choices.0.why": {
+   "es": "Muestra cuándo subió el costo, pero no qué persona o consulta lo causó.",
+   "src": "2b4bc243a7f8"
+  },
+  "choices.1.text": {
+   "es": "Pedir a los 90 usuarios una lista de las consultas que recuerdan de este mes.",
+   "src": "2cd5d32e291b"
+  },
+  "choices.1.why": {
+   "es": "Es lento y no está completo, y las cuentas de servicio no pueden responder.",
+   "src": "9e94b721f480"
+  },
+  "choices.2.text": {
+   "es": "Consultar INFORMATION_SCHEMA.TABLES y buscar las tablas más grandes del proyecto.",
+   "src": "5d8f46c4edc4"
+  },
+  "choices.2.why": {
+   "es": "Describe las tablas. Una tabla grande que nadie lee no sube el costo de las consultas.",
+   "src": "b7b7b5074144"
+  },
+  "choices.3.text": {
+   "es": "Consultar INFORMATION_SCHEMA.JOBS y sumar los bytes facturados por usuario y por consulta.",
+   "src": "eae93d5a3598"
+  },
+  "choices.3.why": {
+   "es": "Tiene el historial de los trabajos, con el usuario, el texto de la consulta y los bytes que se cobraron.",
+   "src": "4dbf7086219d"
+  },
+  "explanation": {
+   "es": "Primero encuentra quién y qué con el historial de trabajos. Después actúa: corrige la consulta, particiona la tabla o define una cuota.",
+   "src": "9e509854d506"
+  }
+ },
+ "lab-240": {
+  "text": {
+   "es": "Un flujo de Dataflow en streaming normalmente muestra datos de 20 segundos de antigüedad. Desde el inicio de una campaña, los datos tienen 15 minutos de antigüedad y el atraso sigue creciendo. Todos los workers muestran 95 por ciento de CPU, el trabajo se reparte igual entre ellos, y el trabajo ya usa el máximo de 10 workers que definió el equipo. No hay errores. ¿Qué debes hacer primero?",
+   "src": "28a98215a372"
+  },
+  "choices.0.text": {
+   "es": "Subir el número máximo de workers para que el autoescalado pueda continuar.",
+   "src": "cc9dc08a1ca2"
+  },
+  "choices.0.why": {
+   "es": "Los workers están llenos, el trabajo está bien repartido y se llegó al límite. Más workers pueden procesar el atraso.",
+   "src": "471cb1533ae6"
+  },
+  "choices.1.text": {
+   "es": "Buscar una clave caliente y cambiar cómo se agrupan los datos.",
+   "src": "b53349c096e0"
+  },
+  "choices.1.why": {
+   "es": "Con una clave caliente, un worker está lleno y los demás casi sin trabajo. Aquí todos están igual de ocupados.",
+   "src": "f343ff627e50"
+  },
+  "choices.2.text": {
+   "es": "Cancelar el trabajo e iniciarlo otra vez con las mismas opciones.",
+   "src": "b67c9fbb9f42"
+  },
+  "choices.2.why": {
+   "es": "Los mismos 10 workers encontrarían el mismo tráfico, y se perderían los datos en curso.",
+   "src": "7fcf1294b3d5"
+  },
+  "choices.3.text": {
+   "es": "Bajar el número máximo de workers para reducir los mensajes entre ellos.",
+   "src": "e16a086af6d2"
+  },
+  "choices.3.why": {
+   "es": "El flujo tendría menos potencia, y el atraso crecería más rápido.",
+   "src": "a0442ec0ee30"
+  },
+  "explanation": {
+   "es": "Lee las señales juntas. CPU alta en todos los workers y el máximo alcanzado significan que falta potencia. CPU alta en uno solo significa que el trabajo está mal repartido.",
+   "src": "777a57bb334a"
+  }
+ },
+ "lab-241": {
+  "text": {
+   "es": "Un flujo escribe el texto pago rechazado en Cloud Logging cuando el banco rechaza un pago. Unos pocos de estos mensajes por hora son normales. Cuando hay más de 50 en 5 minutos, la conexión con el banco suele estar rota, y el equipo debe saberlo de inmediato. Hoy una persona busca en los registros cada mañana. ¿Qué debes configurar?",
+   "src": "16a9aa357748"
+  },
+  "choices.0.text": {
+   "es": "Una alerta que envíe un mensaje al equipo cada vez que el texto aparezca en Cloud Logging, también de noche.",
+   "src": "cf788b4182c5"
+  },
+  "choices.0.why": {
+   "es": "Unos pocos mensajes por hora son normales. El equipo recibiría muchos avisos y dejaría de leerlos.",
+   "src": "8558d7b90e07"
+  },
+  "choices.1.text": {
+   "es": "Una métrica basada en registros que cuente el mensaje, y una alerta en Cloud Monitoring por encima de 50 en 5 minutos.",
+   "src": "18eac065c5a7"
+  },
+  "choices.1.why": {
+   "es": "La métrica convierte los mensajes en un número, y la alerta avisa solo cuando el número no es normal.",
+   "src": "0b24354b4d8f"
+  },
+  "choices.2.text": {
+   "es": "Una exportación de los registros a BigQuery, y un reporte en Cloud Monitoring que el equipo abra cada mañana.",
+   "src": "a1e3b8092139"
+  },
+  "choices.2.why": {
+   "es": "Es útil para estudiar el historial, pero el equipo sabría de la falla horas después.",
+   "src": "295a704409aa"
+  },
+  "choices.3.text": {
+   "es": "Una alerta en Cloud Monitoring cuando la CPU del flujo supere 80 por ciento durante 5 minutos.",
+   "src": "fce909199bbd"
+  },
+  "choices.3.why": {
+   "es": "Cuando el banco rechaza pagos, la CPU puede estar completamente normal. Es la señal equivocada.",
+   "src": "bff3f7a45417"
+  },
+  "explanation": {
+   "es": "Elige una señal que muestre el problema del usuario, y un límite que separe lo normal de lo roto. Una alerta por cada mensaje pronto se ignora.",
+   "src": "60bd19069a7a"
+  }
+ },
+ "lab-242": {
+  "text": {
+   "es": "A las 14:00 un ingeniero ejecutó un DELETE sin el filtro correcto y eliminó la mitad de una tabla de BigQuery. El equipo descubre el error a las 17:00 del mismo día. La tabla no recibió otros cambios después de las 14:00. La última instantánea es del domingo, hace cuatro días. La ventana de viaje en el tiempo del dataset tiene su valor por defecto. ¿Cuál es la mejor forma de recuperar los datos?",
+   "src": "6714508eb291"
+  },
+  "choices.0.text": {
+   "es": "Leer la réplica del dataset en otra región, porque es una copia separada.",
+   "src": "b3a5e3ecd14a"
+  },
+  "choices.0.why": {
+   "es": "Una réplica recibe todos los cambios, así que también recibió el DELETE. Además, el caso no menciona ninguna.",
+   "src": "22f71250b26c"
+  },
+  "choices.1.text": {
+   "es": "Restaurar la instantánea del domingo y pedir a los equipos que envíen los datos de los últimos cuatro días.",
+   "src": "8cc7519f7627"
+  },
+  "choices.1.why": {
+   "es": "Funciona solo en parte. Faltarían los datos posteriores al domingo, aunque BigQuery todavía los tiene.",
+   "src": "75ecad2d702b"
+  },
+  "choices.2.text": {
+   "es": "Usar el viaje en el tiempo para leer la tabla como estaba justo antes de las 14:00, y guardar ese resultado.",
+   "src": "ec81067a72a5"
+  },
+  "choices.2.why": {
+   "es": "La ventana por defecto es de 7 días, así que la tabla completa de ese momento sigue disponible, sin perder cuatro días.",
+   "src": "dcf5220f2e1a"
+  },
+  "choices.3.text": {
+   "es": "Contactar a soporte para usar el periodo de seguridad, porque el DELETE ya terminó.",
+   "src": "f3a6ee2ee4f5"
+  },
+  "choices.3.why": {
+   "es": "Ese periodo es una opción de emergencia cuando termina la ventana de viaje en el tiempo. Aquí la ventana sigue abierta.",
+   "src": "ce6078ddbd81"
+  },
+  "explanation": {
+   "es": "Para un error reciente, usa el viaje en el tiempo. Para un estado que debes guardar más tiempo, usa una instantánea. Una réplica protege de la pérdida de una región, no de un error.",
+   "src": "cd0ad19818ea"
+  }
+ },
+ "lab-243": {
+  "text": {
+   "es": "Una aplicación usa una instancia de Cloud SQL en una sola zona. La empresa tiene dos requisitos nuevos. Si falla la zona, el servicio debe continuar por sí mismo en unos minutos sin perder datos confirmados. Si falla toda la región, el equipo acepta hacer algunos pasos manuales y perder unos segundos de datos. ¿Qué dos medidas debes agregar? (Elige 2.)",
+   "src": "439e0cf1d763"
+  },
+  "choices.0.text": {
+   "es": "Alta disponibilidad para la instancia, con un nodo en espera en otra zona de la región.",
+   "src": "09cb05ab08f0"
+  },
+  "choices.0.why": {
+   "es": "Los datos se escriben en dos zonas al mismo tiempo, y el cambio al nodo en espera es automático.",
+   "src": "d9e1abe698e6"
+  },
+  "choices.1.text": {
+   "es": "Una réplica de lectura en otra región, que el equipo pueda promover.",
+   "src": "eb36bd647048"
+  },
+  "choices.1.why": {
+   "es": "La réplica va un poco atrasada, y una persona la promueve. Eso es lo que acepta el segundo requisito.",
+   "src": "e1c474c3146f"
+  },
+  "choices.2.text": {
+   "es": "Una máquina más grande para la instancia, con más memoria y almacenamiento.",
+   "src": "0a101a626f54"
+  },
+  "choices.2.why": {
+   "es": "Una máquina más grande sigue siendo una sola máquina en una zona.",
+   "src": "070d3f40782a"
+  },
+  "choices.3.text": {
+   "es": "Una copia de seguridad diaria de la instancia, guardada en la misma región.",
+   "src": "58d36dcf9bf9"
+  },
+  "choices.3.why": {
+   "es": "Ayuda después de un cambio incorrecto, pero puede perder un día de datos y depende de la región que falló.",
+   "src": "b58fe521eb06"
+  },
+  "explanation": {
+   "es": "Une cada falla con su protección: alta disponibilidad para una zona, una réplica en otra región para una región, y copias de seguridad para cambios incorrectos.",
+   "src": "aaf868389bb0"
+  }
  }
 }
