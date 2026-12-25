@@ -1900,6 +1900,14 @@
    "es": "Supón que la regla de limpieza es \"quitar pedidos de prueba y convertir monedas\". Escríbela una vez en Beam, en un DoFn, que es una función que recibe un registro a la vez. Úsala para los archivos viejos de Cloud Storage y para los eventos en vivo de Pub/Sub. Lo que cambia es cómo lees, cómo escribes y a qué velocidad va. Prueba esas partes en Dataflow para cada caso, porque el mismo código puede comportarse distinto en otro runner.",
    "src": "741b059c9440"
   },
+  "sections.3.title": {
+   "es": "4. Side input: una tabla pequeña que guarda cada worker",
+   "src": "1d34d51e496c"
+  },
+  "sections.3.body": {
+   "es": "Una canalización necesita a menudo una segunda tabla pequeña. Por ejemplo, una venta en otra moneda necesita el tipo de cambio. Si cada venta pregunta a una base de datos, la canalización es lenta y la base puede fallar. Un side input entrega la tabla pequeña a los workers, y ellos la guardan en memoria. Úsalo cuando la tabla cabe en la memoria de un worker. Si cambia poco, la canalización puede cargarla otra vez cada cierto tiempo, por ejemplo cada hora. Si los dos lados son muy grandes, únelos por clave con CoGroupByKey.",
+   "src": "daefd06582b8"
+  },
   "trap": {
    "es": "Una ventana de una hora no hace que los eventos lleguen a tiempo. Los eventos tardíos necesitan su propia regla.",
    "src": "1cc55593afb8"
@@ -2017,8 +2025,8 @@
    "src": "15a533d38d76"
   },
   "verification.note": {
-   "es": "Se comprobaron estos puntos. Las canalizaciones de Beam son transformaciones sobre colecciones acotadas o no acotadas. Dataflow ejecuta canalizaciones de Beam. Beam puede correr en otros runners. No se comprobó la paridad de conectores entre runners.",
-   "src": "f2d08dc8ca28"
+   "es": "Se comprobó cuándo usar un side input y cuándo CoGroupByKey, y que las tablas que cambian poco se pueden volver a cargar. Sigue vigente la revisión anterior sobre transformaciones, colecciones y runners. No se comprobó la paridad de conectores entre runners.",
+   "src": "11c619ddaa47"
   }
  },
  "schema-evolution": {
@@ -2248,6 +2256,22 @@
    "es": "Ana cambia un DAG, el archivo que le dice a Cloud Composer qué tareas ejecutar y en qué orden. El cambio pasa a revisión en Git y Cloud Build comprueba que el DAG sea válido. Otra persona del equipo lo aprueba. Cloud Build lo copia al entorno de desarrollo, donde el equipo mira el resultado. Solo entonces el DAG pasa a producción. Cada entorno tiene su propio proyecto y su propia cuenta de servicio, así que un error en desarrollo no puede cambiar las tablas reales.",
    "src": "e4095ee9443a"
   },
+  "sections.8.title": {
+   "es": "9. Terraform: describe buckets y permisos en un archivo",
+   "src": "e828a6f3908d"
+  },
+  "sections.8.body": {
+   "es": "Si creas un bucket a mano en desarrollo, puedes olvidar una opción en producción. Terraform evita eso. Escribes un archivo que dice qué debe existir: este bucket, este dataset, este rol. El comando terraform plan muestra qué cambiaría, y terraform apply hace el cambio. El mismo archivo crea entornos iguales para desarrollo, pruebas y producción. Esto se llama infraestructura como código. Terraform prepara el lugar donde viven los datos. No procesa los datos y no reemplaza a Airflow.",
+   "src": "98a3a07728c6"
+  },
+  "sections.9.title": {
+   "es": "10. Cloud Run: ejecuta un programa pequeño sin administrar máquinas",
+   "src": "d7f0433fe283"
+  },
+  "sections.9.body": {
+   "es": "Cloud Run ejecuta un programa que empaquetaste en un contenedor, una caja con el código y todo lo que necesita. Un servicio de Cloud Run espera solicitudes, como una llamada web o un mensaje de Pub/Sub. Un job de Cloud Run hace su trabajo y termina. Sirve para tareas pequeñas, como convertir un archivo o llamar a un servicio externo. No reparte por ti un join grande entre muchos workers. Para millones de filas que debes unir o agrupar, usa Dataflow, Spark o BigQuery.",
+   "src": "0838a1f1f4c4"
+  },
   "trap": {
    "es": "Un despliegue en verde significa que el programa arrancó. No significa que sus totales sean correctos.",
    "src": "bebc679afa0f"
@@ -2361,8 +2385,8 @@
    "src": "131c4017e30f"
   },
   "verification.note": {
-   "es": "Se comprobaron las etapas de CI/CD, que los trabajos por lotes son más fáciles de desplegar solos que los de streaming, y el flujo de un DAG con Cloud Build. Sigue vigente la revisión anterior sobre actualizar, drain y cancelar.",
-   "src": "4bf45df6fbad"
+   "es": "Se comprobó qué hacen plan y apply de Terraform, y los servicios y jobs de Cloud Run. Siguen vigentes las revisiones anteriores sobre CI/CD, actualizar, drain y cancelar.",
+   "src": "a4b1f61700c9"
   }
  },
  "dataform-quality": {
