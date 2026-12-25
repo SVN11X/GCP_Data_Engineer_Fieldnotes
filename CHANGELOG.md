@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Four lessons now teach VPN and Interconnect, private access to Google APIs, five ways to hide personal data, batch queries, resource charts, how to investigate a bill and planned use.
 - Four lessons now help you choose between services that look alike: Cloud SQL, AlloyDB and Spanner, then Spark, Dataflow and BigQuery, then the four transfer services, and the BigQuery editions.
 - Two lessons now teach what happens when something fails: the standby, replicas and point-in-time recovery of Cloud SQL, failover in Memorystore for Redis Cluster, and Dataflow jobs when a zone or a region stops.
 - Four lessons now teach side inputs, how to choose between Cloud Scheduler, Workflows and Airflow, BigQuery Omni, Terraform and Cloud Run. The mock exams already asked about some of them.

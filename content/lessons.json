@@ -199,6 +199,23 @@
           "sa",
           "wif"
         ]
+      },
+      {
+        "title": "4. VPN or Interconnect: join your office with Google Cloud",
+        "body": "Cloud VPN makes an encrypted tunnel over the public internet. It suits a moderate amount of data. Cloud Interconnect does not use the public internet, and it can carry much more. Dedicated Interconnect joins your network directly to the network of Google, with lines of at least 10 gigabits per second. Partner Interconnect goes through a telecom company and can start at 50 megabits per second. Be careful with one detail: Interconnect does not encrypt the data by default. If the rules ask for encryption, add HA VPN over Interconnect.",
+        "references": [
+          "hybridchoose"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "5. Private Google Access: reach BigQuery without an external address",
+        "body": "For security, many Dataflow workers have no external IP address. Without help, they cannot reach BigQuery or Cloud Storage. Private Google Access is the simple solution: you turn it on in the subnet of the workers. Private Service Connect is another way. It gives the Google APIs an internal address inside your own network, and your office can use that address too, through VPN or Interconnect. Neither one gives permission to read data. If the road works and the answer is \"permission denied\", check IAM.",
+        "references": [
+          "privateaccess",
+          "network"
+        ],
+        "expansion": true
       }
     ],
     "trap": "Granting Project Owner may make the error disappear, but it hides which account lacked access and gives far more than needed.",
@@ -207,7 +224,9 @@
       "dfiam",
       "network",
       "sa",
-      "wif"
+      "wif",
+      "hybridchoose",
+      "privateaccess"
     ],
     "code": "",
     "reviewed": "2026-11-03",
@@ -355,6 +374,15 @@
           "dlp"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Five ways to hide personal data, and what each one loses",
+        "body": "Sensitive Data Protection finds personal data and changes it. Redaction deletes the value. Masking hides part of it, such as all the digits of a card except the last ones. Bucketing changes an exact age into a range, which still works for statistics. Cryptographic hashing turns each ID into a code. The same ID always gives the same code, so the tables can still be joined, but nobody can turn it back. Deterministic encryption also keeps the joins, and a person with the key can recover the ID. So ask: must the tables still join, and must someone recover the value?",
+        "references": [
+          "dlptransform",
+          "dlp"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A VPC network firewall rule cannot control which BigQuery columns an analyst queries.",
@@ -365,7 +393,8 @@
       "column",
       "vpcsc",
       "mask",
-      "locations"
+      "locations",
+      "dlptransform"
     ],
     "code": "",
     "level": "Core",
@@ -7401,6 +7430,23 @@
           "bqcost"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. Batch query: for work that nobody is waiting for",
+        "body": "An interactive query starts as soon as possible, and it is the default. A batch query has lower priority. It waits in the queue until there is capacity, so the people who are waiting go first. Use batch for a report that must be ready in the morning, not in a minute. Once it starts, it runs like any other query. A query cannot wait forever: by default, an interactive one leaves the queue after 6 hours and a batch one after 24 hours, with an error. So check in the morning that the report really ran.",
+        "references": [
+          "queryqueues"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "8. Resource charts: see the slots before you buy more",
+        "body": "BigQuery has charts for administrators. They show up to 30 days of slot use, queries running at the same time, how long they took and the errors. Look at them before you change a reservation. If the use touches the maximum every day at 9, that hour needs more slots or less work. If the baseline is almost never used, make it smaller. The charts read INFORMATION_SCHEMA, so you can also ask the same with SQL. To see the whole organization you need roles such as BigQuery Resource Viewer.",
+        "references": [
+          "bqcharts",
+          "jobs"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A budget alert sends a message. It does not stop any BigQuery query.",
@@ -7408,7 +7454,10 @@
       "reservations",
       "slots",
       "budget",
-      "bqcost"
+      "bqcost",
+      "queryqueues",
+      "bqcharts",
+      "jobs"
     ],
     "code": "",
     "level": "Core",
@@ -7576,6 +7625,25 @@
           "logrouting"
         ],
         "expansion": true
+      },
+      {
+        "title": "9. A bill that is too high: find what spent the money",
+        "body": "Go from large to small. First, Cloud Billing reports show which project, service and day cost more. If it was BigQuery on demand, ask INFORMATION_SCHEMA.JOBS which queries billed the most bytes and who ran them. Labels, such as team:sales, divide the cost between teams. For more detail, export the billing data to a BigQuery table and ask with SQL. Then stop it from happening again. If you pay on demand, a custom quota limits how many bytes a project or a person can query in one day. When they reach the limit, their next queries fail.",
+        "references": [
+          "billingreports",
+          "billingexport",
+          "jobs",
+          "bqquotas"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "10. Planned use: compare a normal day with today",
+        "body": "You cannot see a strange day if you do not know a normal one. Write down the usual numbers of each job: how many rows, how many minutes, how many bytes and slots. Then create an alert in Cloud Monitoring for what leaves that range, for example a load that takes double the time or writes no rows. Before a big day, such as a sale, compare the use that you expect with your quotas. A larger quota can need a request, so ask before the day, not during the problem.",
+        "references": [
+          "alerts"
+        ],
+        "expansion": true
       }
     ],
     "trap": "More slots do not repair a wrong join that creates a billion rows. They only process the extra rows faster.",
@@ -7585,7 +7653,11 @@
       "dftrouble",
       "jobs",
       "logrouting",
-      "logmetrics"
+      "logmetrics",
+      "billingreports",
+      "billingexport",
+      "bqquotas",
+      "alerts"
     ],
     "code": "",
     "level": "Core",

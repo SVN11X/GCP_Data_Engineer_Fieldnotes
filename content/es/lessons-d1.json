@@ -206,6 +206,22 @@
    "es": "Supón que un trabajo de Dataflow lee archivos de Cloud Storage pero falla al escribir en BigQuery. Lee primero el error. \"Permiso denegado\" apunta a IAM. Un nombre que no resuelve apunta a DNS. Un tiempo de espera agotado apunta a la red. Aquí el mensaje es permiso denegado, así que revisa si la cuenta de servicio del worker puede escribir en ese dataset de BigQuery. Agrega solo ese rol. Usa cuentas de servicio asociadas para que ninguna contraseña o clave termine en el código o los logs.",
    "src": "f4c5f6c0c2b1"
   },
+  "sections.3.title": {
+   "es": "4. VPN o Interconnect: une tu oficina con Google Cloud",
+   "src": "7fbf03fc7c7f"
+  },
+  "sections.3.body": {
+   "es": "Cloud VPN crea un túnel cifrado sobre el internet público. Sirve para una cantidad moderada de datos. Cloud Interconnect no usa el internet público y puede llevar mucho más. Dedicated Interconnect une tu red directamente con la red de Google, con líneas de al menos 10 gigabits por segundo. Partner Interconnect pasa por una empresa de telecomunicaciones y puede empezar en 50 megabits por segundo. Cuidado con un detalle: Interconnect no cifra los datos por defecto. Si las reglas piden cifrado, agrega HA VPN sobre Interconnect.",
+   "src": "5ecfe5c89518"
+  },
+  "sections.4.title": {
+   "es": "5. Private Google Access: llega a BigQuery sin dirección externa",
+   "src": "d86c0aaea92b"
+  },
+  "sections.4.body": {
+   "es": "Por seguridad, muchos workers de Dataflow no tienen dirección IP externa. Sin ayuda, no pueden llegar a BigQuery ni a Cloud Storage. Private Google Access es la solución simple: lo activas en la subred de los workers. Private Service Connect es otra forma. Da a las API de Google una dirección interna dentro de tu propia red, y tu oficina también puede usar esa dirección, por VPN o Interconnect. Ninguno de los dos da permiso para leer datos. Si el camino funciona y la respuesta es \"permission denied\", revisa IAM.",
+   "src": "239242c023bc"
+  },
   "trap": {
    "es": "Dar Project Owner puede hacer desaparecer el error, pero oculta qué cuenta no tenía acceso y da mucho más de lo necesario.",
    "src": "50609b4960a5"
@@ -311,8 +327,8 @@
    "src": "5399597be394"
   },
   "verification.note": {
-   "es": "Se comprobaron estos puntos. Los workers usan la cuenta de servicio del worker. Quien envía el trabajo necesita actAs sobre ella. Los workers privados necesitan Private Google Access. No se comprobó el detalle de la subred anfitriona de Shared VPC.",
-   "src": "ad89a49598d7"
+   "es": "Se comprobaron el cifrado, la velocidad y el camino de VPN e Interconnect, y cómo Private Google Access y Private Service Connect llegan a las API de Google. Sigue vigente la revisión anterior sobre cuentas de servicio de workers y actAs. No se comprobó el detalle de la subred anfitriona de Shared VPC.",
+   "src": "bf74978c4ef8"
   }
  },
  "protect-data": {
@@ -371,6 +387,14 @@
   "sections.5.body": {
    "es": "Con CMEK, un agente de servicio de Google usa tu clave de Cloud KMS por ti, así que dale permiso sobre la clave. La clave debe estar en una ubicación que corresponda a la de los datos. No puedes exportar una clave de Cloud KMS, y si la destruyes, pierdes los datos que protege. Por eso planifica quién puede desactivarla o destruirla. Una clave suele proteger una tabla entera. Puedes borrar los datos de una persona destruyendo una clave. Para eso, cifra los valores de cada persona con su propia clave. BigQuery lo hace con las funciones AEAD (Authenticated Encryption with Associated Data).",
    "src": "e35da9d2d0db"
+  },
+  "sections.6.title": {
+   "es": "7. Cinco formas de ocultar datos personales, y qué pierde cada una",
+   "src": "362ea9625bc1"
+  },
+  "sections.6.body": {
+   "es": "Sensitive Data Protection encuentra datos personales y los cambia. La redacción borra el valor. El enmascaramiento oculta una parte, como todos los dígitos de una tarjeta menos los últimos. La agrupación en rangos (bucketing) cambia una edad exacta por un rango, que todavía sirve para estadísticas. El hash criptográfico convierte cada ID en un código. El mismo ID siempre da el mismo código, así que las tablas todavía se pueden unir, pero nadie puede revertirlo. El cifrado determinista también conserva los joins, y una persona con la clave puede recuperar el ID. Entonces pregunta: ¿las tablas deben seguir uniéndose, y alguien debe recuperar el valor?",
+   "src": "377b09593874"
   },
   "trap": {
    "es": "Una regla de firewall de red VPC no decide qué columnas de BigQuery puede leer un usuario.",
@@ -477,8 +501,8 @@
    "src": "e84271207d65"
   },
   "verification.note": {
-   "es": "Se comprobaron las políticas de fila, las etiquetas de política de columna y el enmascaramiento sobre la seguridad de filas. También los perímetros contra la exfiltración. CMEK necesita que la cuenta de servicio tenga el rol de la clave. No se comprobó el alcance de la eliminación de claves.",
-   "src": "e71d29a00fd1"
+   "es": "Se comprobó qué transformaciones se pueden revertir y cuáles conservan los joins. Siguen vigentes las revisiones anteriores sobre políticas de fila, etiquetas de política, enmascaramiento, perímetros y CMEK. No se comprobó el alcance de la eliminación de claves.",
+   "src": "18ede2ec6968"
   }
  },
  "region-recovery-design": {
