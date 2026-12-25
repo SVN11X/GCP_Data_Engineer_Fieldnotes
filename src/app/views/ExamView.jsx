@@ -6,7 +6,7 @@ import { isReserved, pickExam, seenIds } from '../mock.js';
 
 const FULL_EXAM = 50;
 
-export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam, onToggleLang }) {
+export default function ExamView({ catalog, progress, lang, copy, onRecordAttempt, onSaveExam, onFinishExam, onToggleLang }) {
   const isEs = lang === 'es';
   const [phase, setPhase] = useState('setup'); // setup | running | done
   const [questions, setQuestions] = useState([]);
@@ -34,7 +34,7 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
   const reservedLeft = useMemo(() => {
     const seen = seenIds(progress);
     return timedPoolMeta.filter(q => isReserved(q, seen)).length;
-  }, [timedPoolMeta, progress.attempts]);
+  }, [timedPoolMeta, progress.attempts, progress.mockSeen]);
 
   const loadAuthoredQuestions = useCallback(async () => {
     const domainNums = [1, 2, 3, 4, 5];
@@ -74,9 +74,9 @@ export default function ExamView({ catalog, progress, lang, copy, onRecordAttemp
       const sel = answers[q.id] || [];
       if (sel.length) onRecordAttempt(q, sel, equalAnswers(sel, q.answer));
     }
-    if (onSaveExam) onSaveExam(null);
+    onFinishExam(questions.filter(q => q.mockOnly).map(q => q.id));
     setPhase('done');
-  }, [questions, answers, onRecordAttempt, onSaveExam]);
+  }, [questions, answers, onRecordAttempt, onFinishExam]);
 
   // Wall-clock deadline tick (no state updates inside another state updater)
   useEffect(() => {

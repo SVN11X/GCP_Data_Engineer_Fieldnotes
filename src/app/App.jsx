@@ -566,6 +566,7 @@ export default function App() {
                 copy={copy}
                 onRecordAttempt={handleRecordAttempt}
                 onSaveExam={exam => updateProgress(prev => ({ ...prev, exam }))}
+                onFinishExam={ids => updateProgress(prev => ({ ...prev, exam: null, mockSeen: [...new Set([...(prev.mockSeen || []), ...ids])] }))}
                 onToggleLang={toggleLang}
               />
               </TermProvider>

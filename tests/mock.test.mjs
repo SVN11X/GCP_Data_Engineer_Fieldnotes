@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pickExam,domainQuotas,isReserved,seenIds} from '../src/app/mock.js';
+import {sanitizeProgress} from '../src/app/store.js';
 
 const read=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const domains=read('content/domains.json');
@@ -32,6 +33,8 @@ test('a reserved case opens for practice after one answer',()=>{
  const q=reserved[0];
  assert.equal(isReserved(q,seenIds({})),true);
  assert.equal(isReserved(q,seenIds({attempts:[{id:q.id,correct:false}]})),false);
+ assert.equal(isReserved(q,seenIds({mockSeen:[q.id]})),false,'a case left blank was shown in the results');
+ assert.deepEqual(sanitizeProgress({version:1,mockSeen:[q.id]}).data.mockSeen,[q.id]);
 });
 test('reserved cases are long scenarios and their text is not sent with the start page or the search',()=>{
  assert.equal(reserved.length,61);

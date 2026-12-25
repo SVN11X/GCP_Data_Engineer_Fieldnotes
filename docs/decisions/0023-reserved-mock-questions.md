@@ -12,7 +12,7 @@ The mock exam drew 50 questions from 113 that the learner also met in practice, 
 ## Decision
 
 1. Add 61 original cases, `lab-183` to `lab-243`, in English and Spanish, about 280 to 450 characters long, each with one reason per option. They follow the weights of the guide. The timed pool goes from 113 to 174 questions, which replaces the pool size in decision 0018.
-2. Mark them `mockOnly`. Practice, lessons, search and counts leave them out until the learner has answered them in a mock exam. After that they behave like any other question.
+2. Mark them `mockOnly`. Practice, lessons, search and counts leave them out until a finished mock exam has shown them, answered or blank. After that they behave like any other question.
 3. A full exam takes new reserved cases first, then other new questions, then seen ones. A short exam does not use reserved cases that are still new.
 
 ## Alternatives considered

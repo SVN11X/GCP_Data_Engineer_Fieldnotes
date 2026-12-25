@@ -1,7 +1,7 @@
-/* Reserved questions stay out of practice, lessons and search until the learner has answered them in a full mock exam. */
+/* Reserved questions stay out of practice, lessons and search until a finished mock exam has shown them, even if left blank. */
 export const isReserved = (q, seen) => Boolean(q.mockOnly) && !seen.has(q.id);
 
-export const seenIds = progress => new Set((progress?.attempts || []).map(a => a.id));
+export const seenIds = progress => new Set([...(progress?.attempts || []).map(a => a.id), ...(progress?.mockSeen || [])]);
 
 export function shuffle(arr) {
   const a = [...arr];

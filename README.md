@@ -11,7 +11,7 @@ Start with one of three original two-minute playgrounds, or choose a five-minute
 - 52 lessons mapped to all 19 standard-guide objectives; review dates and scope are visible.
 - All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 243 original explained scenarios (109 questions, 97 imported and 12 original, that do not fit the current exam guide, are outdated or repeat another one are archived by default and remain inspectable under a filter).
 - Selectable text for ten code/text images and an accessible table alternative; every original image stays available at full size.
-- Foundation / Applied levels, multiple-select answers and weighted timed sessions from a pool of 174 original questions. The other 57 active original questions stay outside timed sessions. 61 long cases appear only in the full mock exam until the learner answers them.
+- Foundation / Applied levels, multiple-select answers and weighted timed sessions from a pool of 174 original questions. The other 57 active original questions stay outside timed sessions. 61 long cases appear only in the full mock exam until the learner finishes one that includes them.
 - 28 service cards and side-by-side architectural comparisons.
 - Four original interactive solution patterns with accepted / rejected paths and keyboard-accessible node explanations.
 - 12 synthetic workshops and the existing event-time, scan and architecture labs.

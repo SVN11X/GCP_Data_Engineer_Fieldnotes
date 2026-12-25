@@ -178,7 +178,7 @@ export default function PracticeView({
   const practiceQuestions = useMemo(() => {
     const seen = seenIds(progress);
     return catalog.questions.filter(q => !isReserved(q, seen));
-  }, [catalog.questions, progress.attempts]);
+  }, [catalog.questions, progress.attempts, progress.mockSeen]);
 
   const counts = useMemo(() => {
     let active = 0;
@@ -799,7 +799,7 @@ export default function PracticeView({
 
               <KeyCheck check={displayQ.keyCheck} lang={lang} />
 
-              {displayQ.reviewNote && (
+              {displayQ.reviewNote && displayQ.keyCheck?.verdict !== 'confirmed' && (
                 <p className="text-xs italic opacity-90">{displayQ.reviewNote}</p>
               )}
 

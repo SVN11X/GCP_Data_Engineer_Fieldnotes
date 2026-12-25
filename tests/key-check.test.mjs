@@ -12,7 +12,7 @@ test('every active imported question without a review has an answer check',()=>{
  const open=imported.filter(q=>items[q.id].examRelevance!=='retired'&&q.status==='unreviewed');
  assert.equal(open.length,228);
  assert.ok(open.every(q=>items[q.id].keyCheck));
- assert.equal(open.filter(q=>items[q.id].keyCheck.verdict==='confirmed').length,150);
+ assert.equal(open.filter(q=>items[q.id].keyCheck.verdict==='confirmed').length,147);
 });
 test('a confirmed answer has official evidence and a score, and a doubtful one has no score',()=>{
  for(const q of imported){

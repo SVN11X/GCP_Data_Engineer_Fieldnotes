@@ -15,7 +15,7 @@ Only 185 of the 422 practice questions had a score. The rest showed one option a
 2. AI reviewers chose an answer from the documentation first and only then compared it with the key. The verdict is `confirmed` when both agree and the pages support it. Everything else is `doubtful`.
 3. Confirmed questions count in the score and link to their pages. This replaces the last sentence on scoring in decision 0017 for these questions. Doubtful ones stay unscored and say that the answer is not confirmed.
 
-The result is 150 confirmed and 78 doubtful. A second reading of 25 confirmed answers found no disagreement. Every evidence link was opened by a script, and one that no longer exists was removed. No key was changed: `imp-268` looked wrong to the first reviewer, but more than one option can be defended, so it is doubtful.
+The result is 147 confirmed and 81 doubtful. A second reading by the main AI session compared every confirmed answer with the reviewer's reason and the page it links to. It moved three to doubtful and corrected two sets of links. A script opened every link, and one page that no longer exists was removed. No key was changed: `imp-268` looked wrong to the first reviewer, but more than one option can be defended, so it is doubtful.
 
 ## Alternatives considered
 
@@ -24,4 +24,4 @@ The result is 150 confirmed and 78 doubtful. A second reading of 25 confirmed an
 
 ## Consequences
 
-Easier: 335 of 422 practice questions have a score. Harder: the check was done by AI, so a mistake is possible, and the products change with time. To undo one, remove its `keyCheck`.
+Easier: 332 of 422 practice questions have a score. Harder: the check was done by AI, so a mistake is possible, and the products change with time. To undo one, remove its `keyCheck`.
