@@ -1292,6 +1292,17 @@
           "stream",
           "dms"
         ]
+      },
+      {
+        "title": "4. Four services with similar names: what each one moves",
+        "body": "Ask two things: where must the data end, and must it follow every change? BigQuery Data Transfer Service loads data into BigQuery on a schedule, for example from Google Ads, Amazon S3 or Teradata. Datastream follows the changes of a database, such as Oracle or MySQL, and writes them to BigQuery or Cloud Storage. Database Migration Service moves the database of an application to Cloud SQL or AlloyDB. Storage Transfer Service copies files, usually into Cloud Storage. So a daily Google Ads report needs the first one, and orders that must reach BigQuery soon after each sale need Datastream.",
+        "references": [
+          "bqdts",
+          "stream",
+          "dms",
+          "transfer"
+        ],
+        "expansion": true
       }
     ],
     "trap": "An export file of a database does not include anything that changed after the export started.",
@@ -1300,7 +1311,8 @@
       "appliance",
       "gcloud-cp",
       "stream",
-      "dms"
+      "dms",
+      "bqdts"
     ],
     "code": "",
     "level": "Applied",
@@ -3159,12 +3171,23 @@
           "spark",
           "spark-serverless"
         ]
+      },
+      {
+        "title": "4. Spark, Dataflow or BigQuery: start from the code you have",
+        "body": "First look at what the team already has. If there are many Spark or Hadoop jobs and little time, move them to Managed Service for Apache Spark with few changes. Choose a cluster if they also use Hive, Trino or Flink, and serverless if they only use Spark. For a new pipeline with live events, windows and late data, Dataflow is the usual choice. If the work is only SQL on tables that are already in BigQuery, use BigQuery. And if the team only wants to stop taking care of machines, serverless Spark is enough. There is no need to rewrite the code.",
+        "references": [
+          "sparkcompare",
+          "dataflow"
+        ],
+        "expansion": true
       }
     ],
     "trap": "Serverless Spark still needs network access (VPC), permission to read Cloud Storage and compatible libraries.",
     "references": [
       "spark",
-      "spark-serverless"
+      "spark-serverless",
+      "sparkcompare",
+      "dataflow"
     ],
     "code": "",
     "level": "Applied",
@@ -4315,6 +4338,25 @@
           "stream",
           "compute"
         ]
+      },
+      {
+        "title": "4. Cloud SQL or AlloyDB: two ways to run PostgreSQL",
+        "body": "Both run PostgreSQL applications with few changes. Start with Cloud SQL when the load is normal. It is also the choice for MySQL and SQL Server, because AlloyDB is only for PostgreSQL. Look at AlloyDB when PostgreSQL is already at its limit: a huge number of transactions, many reads, or reports on the same live data. Its read pools add machines that only read. Its columnar engine keeps chosen columns in memory, so large sums are faster. In an AlloyDB cluster, only one instance accepts writes.",
+        "references": [
+          "cloudsql",
+          "alloydb",
+          "alloydbcolumnar"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "5. Spanner: when the writes are too many for one machine",
+        "body": "Ask what grows. If the reads grow, read replicas or read pools may be enough. If the writes grow beyond one machine, think of Spanner. It divides the data and the writes among many machines, and it keeps SQL and strong consistency. It asks for work in return. You must design the keys with care, because a key that always goes up sends every new row to the same place, a hotspot. In an exam question, look for three clues together: relational data, users in many regions and writes that keep growing.",
+        "references": [
+          "spanner",
+          "spannerschema"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A cache such as Redis makes reads faster, but it does not replace a backup. If the data is lost, the cache cannot bring it back.",
@@ -4324,7 +4366,9 @@
       "spanner",
       "bigtable",
       "compute",
-      "redis"
+      "redis",
+      "alloydbcolumnar",
+      "spannerschema"
     ],
     "code": "",
     "level": "Applied",
@@ -6849,6 +6893,15 @@
           "compute",
           "mv"
         ]
+      },
+      {
+        "title": "4. On demand, Standard, Enterprise or Enterprise Plus",
+        "body": "First choose how to pay. On demand suits few or irregular queries, because you pay for the bytes that they read. An edition suits steady work, because you pay for slots. Then look at what each edition includes. Standard has no baseline, no BigQuery ML, no CMEK and no security by row or column. Enterprise has all of them. Enterprise Plus adds managed disaster recovery, to continue in another region. One project can pay on demand while another one uses an edition. Google can change these lists, so check the official table before you decide.",
+        "references": [
+          "bqeditions",
+          "reservations"
+        ],
+        "expansion": true
       }
     ],
     "trap": "LIMIT 10 reduces the rows you see. In a table without clustering, it does not reduce the bytes you pay for.",
@@ -6858,7 +6911,8 @@
       "slots",
       "reservations",
       "compute",
-      "mv"
+      "mv",
+      "bqeditions"
     ],
     "code": "",
     "level": "Applied",
