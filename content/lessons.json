@@ -831,6 +831,14 @@
           "framework"
         ],
         "expansion": true
+      },
+      {
+        "title": "7. BigQuery Omni: query files that stay in another cloud",
+        "body": "Some companies keep files in Amazon S3 or Azure Blob Storage and cannot move them. BigQuery Omni runs the BigQuery engine in that other cloud, next to the files. You create a connection and a BigLake table, and then you write SQL in the Google Cloud console. The original files do not move. Only the result travels, or you save it in the other cloud. It has limits: it works only in some regions, and there you cannot train models with BigQuery ML or change rows. If you need those functions, copy the data to BigQuery.",
+        "references": [
+          "omni"
+        ],
+        "expansion": true
       }
     ],
     "trap": "The exam may say Dataplex, and the 2026 docs also say Knowledge Catalog. Both names refer to the tool for finding and governing data.",
@@ -839,7 +847,8 @@
       "catalog",
       "transition",
       "biglake",
-      "framework"
+      "framework",
+      "omni"
     ],
     "code": "",
     "level": "Core",
@@ -3287,13 +3296,23 @@
           "beammodel",
           "dataflow"
         ]
+      },
+      {
+        "title": "4. Side input: a small table that every worker keeps",
+        "body": "A pipeline often needs a second, small table. For example, a sale in another currency needs the exchange rate. If each sale asks a database, the pipeline is slow and the database can fail. A side input gives the small table to the workers, and they keep it in memory. Use it when the table fits in the memory of a worker. If it changes slowly, the pipeline can load it again from time to time, for example every hour. If both sides are very large, join them by key with CoGroupByKey.",
+        "references": [
+          "dfpatterns",
+          "beam"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A one-hour window does not make events arrive on time. Late events still need their own rule.",
     "references": [
       "beammodel",
       "beam",
-      "dataflow"
+      "dataflow",
+      "dfpatterns"
     ],
     "code": "",
     "level": "Applied",
@@ -3624,6 +3643,22 @@
           "dfcicd"
         ],
         "expansion": true
+      },
+      {
+        "title": "9. Terraform: describe buckets and permissions in a file",
+        "body": "If you create a bucket by hand in development, you can forget one setting in production. Terraform avoids that. You write a file that says what must exist: this bucket, this dataset, this role. The command terraform plan shows what would change, and terraform apply makes the change. The same file creates equal environments for development, test and production. This is called infrastructure as code. Terraform prepares the place where the data lives. It does not process the data, and it does not replace Airflow.",
+        "references": [
+          "terraform"
+        ],
+        "expansion": true
+      },
+      {
+        "title": "10. Cloud Run: run a small program without managing machines",
+        "body": "Cloud Run runs a program that you packed in a container, a box with the code and everything it needs. A Cloud Run service waits for requests, such as a web call or a Pub/Sub message. A Cloud Run job does its work and ends. It suits small tasks, such as converting one file or calling an outside service. It does not divide a large join among many workers for you. For millions of rows that you must join or group, use Dataflow, Spark or BigQuery.",
+        "references": [
+          "cloudrun"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A green deployment means that the program started. It does not mean that its totals are right.",
@@ -3633,7 +3668,9 @@
       "dfdeploy",
       "dflifecycle",
       "dfcicd",
-      "composercicd"
+      "composercicd",
+      "terraform",
+      "cloudrun"
     ],
     "code": "",
     "level": "Core",
@@ -7114,6 +7151,16 @@
           "airflow-practices",
           "bqmerge"
         ]
+      },
+      {
+        "title": "4. Cloud Scheduler, Workflows or Airflow: which one to use",
+        "body": "Choose the smallest tool that does the job. Cloud Scheduler is an alarm clock: at a fixed time it starts one thing, such as a workflow or a web address. Workflows runs a few steps in order and calls services such as BigQuery. You pay for each step, and nothing while it is idle. Managed Airflow is for many data tasks that depend on each other, and it can run past dates again (backfill). You pay for its environment even when no DAG runs. So for one call every night, Cloud Scheduler is enough.",
+        "references": [
+          "choosesched",
+          "scheduler",
+          "workflows"
+        ],
+        "expansion": true
       }
     ],
     "trap": "A green DAG means that its tasks finished without errors. It does not mean that the totals are correct.",
@@ -7122,7 +7169,9 @@
       "airflow-practices",
       "workflows",
       "bqmerge",
-      "dataform"
+      "dataform",
+      "choosesched",
+      "scheduler"
     ],
     "code": "",
     "level": "Applied",

@@ -100,7 +100,7 @@ export default function HomeView({ catalog, progress, lang, copy, onNavigate }) 
       href: '#english',
       Icon: Languages,
       tone: 'text-amber-800 dark:text-amber-400 bg-amber-500/12',
-      title: isEs ? 'Palabras técnicas (464)' : 'Technical words (464)',
+      title: isEs ? 'Palabras técnicas (466)' : 'Technical words (466)',
       desc: isEs
         ? 'Tarjetas con el significado, un ejemplo y la pronunciación en inglés.'
         : 'Cards with the meaning, an example and the pronunciation.',

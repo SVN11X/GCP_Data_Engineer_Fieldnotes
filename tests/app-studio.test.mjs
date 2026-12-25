@@ -159,7 +159,7 @@ test('Mental Model helpers strip duplicate numbers, split scannable bullets, and
       assert.equal(tokens.map(t => t.text).join(''), sec.body, `${lesson.id} token round-trip failed`);
     }
   }
-  assert.equal(expLessonCount, 25);
+  assert.equal(expLessonCount, 27);
 
   for (const d of [1, 2, 3, 4, 5]) {
     const esOv = readJson(`content/es/lessons-d${d}.json`);

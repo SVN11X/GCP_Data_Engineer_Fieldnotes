@@ -518,6 +518,14 @@
    "es": "El DAG tiene dos tareas: cargar las ventas y enviar un mensaje. La carga funciona y el mensaje falla. Airflow repite solo el mensaje, así que las ventas están a salvo. Ahora imagina que una persona preocupada ejecuta otra vez la carga a mano. Si la tarea agrega filas, las ventas quedan dobles. Si reemplaza todo el día (WRITE_TRUNCATE sobre esa partición) o usa MERGE, el total queda igual. Por eso toda escritura debe estar lista para repetirse.",
    "src": "b4dc87f75562"
   },
+  "sections.3.title": {
+   "es": "4. Cloud Scheduler, Workflows o Airflow: cuál usar",
+   "src": "099c885032bb"
+  },
+  "sections.3.body": {
+   "es": "Elige la herramienta más pequeña que haga el trabajo. Cloud Scheduler es un despertador: a una hora fija inicia una sola cosa, como un flujo de Workflows o una dirección web. Workflows ejecuta unos pocos pasos en orden y llama a servicios como BigQuery. Pagas por cada paso y nada mientras está inactivo. Managed Airflow sirve para muchas tareas de datos que dependen unas de otras, y puede ejecutar otra vez fechas pasadas (backfill). Pagas por su entorno aunque no corra ningún DAG. Entonces, para una sola llamada cada noche, basta con Cloud Scheduler.",
+   "src": "9cd7ab7a016a"
+  },
   "trap": {
    "es": "Un DAG en verde significa que sus tareas terminaron sin errores. No significa que los totales sean correctos.",
    "src": "5a0cb29c6bc4"
@@ -635,8 +643,8 @@
    "src": "d156bdfbc2ff"
   },
   "verification.note": {
-   "es": "Se comprobaron estos puntos. El producto se llamaba antes Cloud Composer. Los DAG contienen tareas y dependencias. Los reintentos conservan la misma fecha lógica. El consejo de Airflow sobre efectos repetibles y lecturas por partición queda fuera del corpus y no se comprobó.",
-   "src": "89cb103a2113"
+   "es": "Se comprobaron las diferencias entre Workflows y Managed Airflow en cobro, latencia y backfill, y los inicios por hora de Cloud Scheduler. Sigue vigente la revisión anterior sobre nombres, DAG y reintentos. No se comprobó el consejo de Airflow sobre efectos repetibles.",
+   "src": "18c2909912d1"
   }
  },
  "capacity": {
