@@ -1,63 +1,70 @@
+[Read this page in English](README.en.md)
+
 # Google Cloud Data Engineer Fieldnotes
 
-An independent, bilingual (English and Spanish) and visual study site for the Google Cloud Professional Data Engineer exam. It takes a newcomer to exam level and lets someone who knows the exam review all five domains in 1 to 2 hours. It is not affiliated with or endorsed by Google.
+Un sitio web para estudiar, en español o en inglés, el examen Professional Data Engineer de Google Cloud. No es oficial ni está respaldado por Google.
 
-**Status:** active, improved through stacked pull requests. **Live site:** https://svn11x.github.io/GCP_Data_Engineer_Fieldnotes/
+**[Abrir el sitio](https://svn11x.github.io/GCP_Data_Engineer_Fieldnotes/)**
 
-## Study workspace
+![La portada del sitio en español, con botones para empezar desde el principio, repasar o hacer un diagnóstico.](docs/images/capture-site.es.svg)
 
-Start with one of three original two-minute playgrounds, or choose a five-minute guided session. Every chapter explains its situation, why it matters and the idea to keep. Short sessions reveal one step at a time and resume after interruption.
+## La idea en un minuto
 
-- 52 lessons mapped to all 19 standard-guide objectives; review dates and scope are visible.
-- All 349 owner-supplied imported questions, original keys, review labels and 25 unchanged images, plus 310 original explained scenarios (109 questions, 97 imported and 12 original, that do not fit the current exam guide, are outdated or repeat another one are archived by default and remain inspectable under a filter).
-- Selectable text for ten code/text images and an accessible table alternative; every original image stays available at full size.
-- Foundation / Applied levels, multiple-select answers and weighted timed sessions from a pool of 213 original questions. The other 85 active original questions stay outside timed sessions. 100 long cases appear only in the full mock exam until the learner finishes one that includes them.
-- 28 service cards and side-by-side architectural comparisons.
-- Four original interactive solution patterns with accepted / rejected paths and keyboard-accessible node explanations.
-- 12 synthetic workshops and the existing event-time, scan and architecture labs.
-- Five labs to do in your own Google Cloud account, with the expected result of each step and the commands to delete what you created. The site does not run them.
-- A readiness page that turns saved progress into study goals per domain and adds six points that only the learner can confirm. The goals belong to this site and are not official marks.
-- A page that teaches how to read SQL from zero: 8 steps over one small shop, a review and an optional practice in the BigQuery sandbox. A test runs its queries and checks every result shown.
-- 466 English terms with definitions in English and Spanish, saved vocabulary, flashcards and browser pronunciation.
-- Local progress, review flags, bookmarks, export / restore and resumed timed deadlines. Short sessions and full chapters are tracked separately.
-- Responsive layouts, system / light / dark themes and downloadable text alternatives.
-- A searchable local index requested only when search is opened.
-- A Spanish layer for the interface, all 52 lessons, the original questions and all 349 imported questions. Spanish text is flagged for the owner's review.
-- Focus mode, a fast 1 to 2 hour review path, a first-visit orientation or diagnostic and three short captioned clips.
+Quieres rendir ese examen y no sabes por dónde partir. La documentación de Google Cloud es muy extensa y está escrita sobre todo para quien ya conoce el tema.
 
-## Build and validate
+1. **🧭 Elige.** Empiezas desde el principio, haces un repaso rápido o un diagnóstico de 10 preguntas.
+2. **📖 Lee.** Son 52 lecciones cortas, cada una con una situación y la idea que conviene recordar.
+3. **✍️ Practica.** Respondes preguntas y armas un examen de ensayo con tiempo.
+4. **🔁 Vuelve.** El navegador guarda tu avance para que sigas donde quedaste.
 
-Node.js 22+ is required.
+## Palabras que vas a encontrar
 
-```sh
+| Palabra | Qué significa |
+| --- | --- |
+| Certificación | Un examen que entrega un título sobre un tema. |
+| Google Cloud | Los computadores y programas que Google arrienda por internet. |
+| SQL | El lenguaje para hacer preguntas a una base de datos. |
+| Glosario | Una lista de palabras con su significado. |
+| Terminal | La ventana donde se dan órdenes con texto. |
+
+## Inicio rápido
+
+Para estudiar basta con [abrir el sitio](https://svn11x.github.io/GCP_Data_Engineer_Fieldnotes/). No pide crear una cuenta.
+
+Para probar cambios en tu equipo necesitas [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org/) 22 o superior, el programa que construye el sitio. Escribe esto en una terminal:
+
+```bash
+git clone https://github.com/SVN11X/GCP_Data_Engineer_Fieldnotes
+cd GCP_Data_Engineer_Fieldnotes
 npm ci
 npm run build
-npm test
-npm run validate
+npm run preview
 ```
 
-`content/` is the editable knowledge source. `scripts/build.mjs` validates all knowledge files, diagrams and Spanish overlays, then writes demand-loaded JSON chunks and `dist/credits.html`. Vite (`vite.config.mjs`) compiles the React 19, Tailwind CSS v4, Motion and React Flow interactive studio (`index.html`, `src/app/`) into static relative-path bundles in `dist/app/` for GitHub Pages. `assets/` holds static icons, fonts, videos and the 25 unchanged source images. `dist/` is generated, never committed, and is the GitHub Pages output. The Actions workflow builds, tests and validates it before publication. `npm test` builds first.
+La última línea muestra en la terminal la dirección que debes abrir en el navegador.
 
-For local review, run `npm run preview` (serves `dist/` over HTTP) or `npm run dev`. Demand-loaded JSON does not work by double-clicking a `file://` entry. All assets and requests use relative paths and the application keeps hash routes, including under `/GCP_Data_Engineer_Fieldnotes/`.
+## Un paso más: qué pasa por dentro
 
-## Standard
+![El contenido se guarda en archivos, un programa lo revisa y arma las páginas, y el sitio se publica para estudiar en el navegador.](docs/images/how-it-works.es.svg)
 
-The repository follows SVN11X/standards v1 (see `.standard.yml` and `AGENTS.md`). Run the standard check with `python <path-to-standards>/scripts/standard.py check .` and fix every error. The Pages workflow runs the same check in CI.
+El contenido se guarda en archivos, un programa lo revisa y arma las páginas, y el sitio se publica gratis en GitHub Pages. No hay un servidor propio detrás. Además de las lecciones hay laboratorios para hacer en tu propia cuenta de Google Cloud, tarjetas de servicios y un glosario de 466 términos.
 
-## Knowledge and publication
+## Para profundizar
 
-The private Path 16 study pack was used as research input. Its audit reports 15,169 chunks, including 1,854 exact repetitions, and explicitly incomplete interactive and resource coverage. Metadata links help discovery; they do not verify claims. The website publishes original educational material, primary references, an explicit claim ledger and pending issues. It does not publish course copies, complete video transcripts, videos or unrecovered Path 16 provider quizzes. The separate supplied question bank is preserved. See [docs/knowledge-review.md](docs/knowledge-review.md).
+Estos documentos están en inglés, salvo la guía de instalación.
 
-The 349 imported questions and 25 source images are preserved byte-for-byte from the original repository. The user explicitly confirmed that the owner supplied this collection and instructed that it must never be removed. `AGENTS.md` records that requirement; the preservation manifest and tests detect accidental loss or alteration. Text alternatives are separate presentation overlays, not replacements for source files. Saved imported bookmarks and attempts remain active, including recovery from exports made with the earlier delivered patch.
+| Si quieres | Lee |
+| --- | --- |
+| Ver todo lo que trae y sus reglas | [Referencia](docs/reference.md) |
+| Entender el código | [Cómo funciona](docs/how-it-works.md) |
+| Saber cómo se revisa el contenido | [Revisión del conocimiento](docs/knowledge-review.md) |
+| Conocer los créditos | [Créditos](docs/credits.md) |
+| Aplicar una entrega anterior | [Instalación](docs/installation.md) |
 
-The private Path 16 provider quiz resources are a separate research input. Their partial coverage does not remove or relabel the supplied question bank. Source keys retain their review status; transcription improves readability without automatically certifying a source answer.
+## Contribuir
 
-No backend, remote search API, tracking, runtime CDN, paid dependency, browser profile or user progress file is included. Progress remains in the browser under the original storage key. The complete original-content study pack is an explicit download rather than an automatic startup request.
+Abre un [issue](https://github.com/SVN11X/GCP_Data_Engineer_Fieldnotes/issues), una nota pública para avisar de un error o proponer un cambio.
 
-The context-first flow and visual-reference inspection scope are documented in [docs/reports/design-notes.md](docs/reports/design-notes.md).
+## Licencia
 
-See [docs/installation.md](docs/installation.md), [CHANGELOG.md](CHANGELOG.md), [docs/validation.md](docs/validation.md), [docs/reports/content-inventory.md](docs/reports/content-inventory.md) and [docs/reports/update-report.md](docs/reports/update-report.md).
-
-## License
-
-The source code is released under the [MIT License](LICENSE). The license does not cover the 349 owner-supplied imported questions in `content/imported.json` or the 25 source images, which were supplied by the owner and are not relicensed here. Google Cloud product names and documentation belong to Google LLC. The original written content of the site (the lessons, authored questions, comparisons, workshops, glossary and the Spanish text of that content) is released under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The license does not cover Google Cloud documentation, names or trademarks, the imported questions or their Spanish translation, or the third-party assets listed in [docs/credits.md](docs/credits.md).
+El código usa la licencia [MIT](LICENSE). El contenido original del sitio usa [CC BY 4.0](LICENSES/CC-BY-4.0.txt), que permite reutilizarlo si das crédito. Las 349 preguntas importadas, su traducción y sus 25 imágenes no entran en esas licencias. Tampoco las marcas y la documentación de Google.
